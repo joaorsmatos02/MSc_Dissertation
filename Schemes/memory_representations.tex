@@ -1,0 +1,74 @@
+\begin{figure}[H]
+\centering
+\resizebox{1\textwidth}{!}{%
+\begin{circuitikz}
+\tikzstyle{every node}=[font=\normalsize]
+\draw [<->, >=Stealth] (12.5,17) -- (12.5,9.5);
+\draw [<->, >=Stealth] (5,13.25) -- (20,13.25);
+\node [font=\small] at (6.75,14.75) {0};
+\node [font=\small] at (8.25,14.75) {2};
+\node [font=\small] at (11.25,14.75) {6};
+\draw  (6.75,15.75) rectangle  node {\normalsize 0} (8.25,15);
+\draw  (11.25,15.75) rectangle  node {\normalsize 8} (8.25,15);
+\draw  (6.75,12) rectangle  node {\normalsize 0} (7.5,11.25);
+\draw  (7.5,12) rectangle  node {\normalsize 0} (8.25,11.25);
+\draw  (9,12) rectangle  node {\normalsize 0} (9.75,11.25);
+\draw  (8.25,12) rectangle  node {\normalsize 1} (9,11.25);
+\draw  (10.5,12) rectangle  node {\normalsize 0} (11.25,11.25);
+\draw  (9.75,12) rectangle  node {\normalsize 0} (10.5,11.25);
+\node [font=\small] at (11.25,11) {6};
+\node [font=\small] at (8.25,11) {2};
+\node [font=\small] at (6.75,11) {0};
+\draw (6.75,14.25) to[short] (11.25,14.25);
+\draw (6.75,14.5) to[short] (6.75,14);
+\draw (8.25,14.5) to[short] (8.25,14);
+\draw (11.25,14.5) to[short] (11.25,14);
+\node [font=\normalsize] at (7.5,14) {$v_1$};
+\node [font=\normalsize] at (9.75,14) {$v_2$};
+\node [font=\normalsize] at (9.75,10.25) {$v_2$};
+\node [font=\normalsize] at (7.5,10.25) {$v_1$};
+\draw (6.75,10.5) to[short] (11.25,10.5);
+\draw (8.25,10.75) to[short] (8.25,10.25);
+\draw (11.25,10.75) to[short] (11.25,10.25);
+\draw (6.75,10.75) to[short] (6.75,10.25);
+\draw  (13.75,15.75) rectangle  node {\normalsize 0} (15.25,15);
+\draw  (19.25,15.75) rectangle  node {\normalsize 8} (16.25,15);
+\node [font=\small] at (15.25,14.75) {2};
+\node [font=\small] at (13.75,14.75) {0};
+\node [font=\small] at (19.25,14.75) {6};
+\draw (19.25,14.5) to[short] (19.25,14);
+\draw (13.75,14.25) to[short] (15.25,14.25);
+\node [font=\normalsize] at (17.75,14) {$v_2$};
+\draw (16.25,14.5) to[short] (16.25,14);
+\node [font=\normalsize] at (14.5,14) {$v_1$};
+\draw (13.75,14.5) to[short] (13.75,14);
+\draw (15.25,14.5) to[short] (15.25,14);
+\draw (16.25,14.25) to[short] (19.25,14.25);
+\node [font=\small] at (16.25,14.75) {2};
+\draw  (14.5,12) rectangle  node {\normalsize 0} (15.25,11.25);
+\draw  (16.25,12) rectangle  node {\normalsize 1} (17,11.25);
+\draw  (17.75,12) rectangle  node {\normalsize 0} (18.5,11.25);
+\draw  (17,12) rectangle  node {\normalsize 0} (17.75,11.25);
+\draw  (18.5,12) rectangle  node {\normalsize 0} (19.25,11.25);
+\draw  (13.75,12) rectangle  node {\normalsize 0} (14.5,11.25);
+\draw (13.75,10.5) to[short] (15.25,10.5);
+\node [font=\normalsize] at (14.5,10.25) {$v_1$};
+\draw (13.75,10.75) to[short] (13.75,10.25);
+\draw (15.25,10.75) to[short] (15.25,10.25);
+\node [font=\small] at (15.25,11) {2};
+\node [font=\small] at (13.75,11) {0};
+\node [font=\small] at (16.25,11) {2};
+\draw (16.25,10.75) to[short] (16.25,10.25);
+\draw (16.25,10.5) to[short] (19.25,10.5);
+\node [font=\normalsize] at (17.75,10.25) {$v_2$};
+\draw (19.25,10.75) to[short] (19.25,10.25);
+\node [font=\small] at (19.25,11) {6};
+\node [font=\normalsize] at (21.25,13.25) {Segmented};
+\node [font=\normalsize] at (3.25,13.25) {Non Segmented};
+\node [font=\normalsize] at (12.5,17.5) {Value Adressable (AVB)};
+\node [font=\normalsize] at (12.5,9) {Byte Addressable (BV)};
+\end{circuitikz}
+}%
+\caption{Different memory representations}
+\label{fig:memory_representations}
+\end{figure}

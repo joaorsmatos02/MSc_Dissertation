@@ -1,0 +1,85 @@
+\section{Background} \label{sec:background}
+
+In this section we go over some of the core concepts needed for this work, as well as establish our own definitions. We will provide an example that will be used to illustrate concepts throughout the document and then define a rigorous ideal of symbolic execution.
+
+\subsection{An Example} \label{sec:example}
+\begin{minipage}{.475\linewidth}
+    Let's take algorithm \ref{alg:validate_input} as an example. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The length of \verb|x| is unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution, however, we will see that this is not the case.\\
+    \\
+    Taking a closer look, we can observe that there are several different paths along the function's body. Although the path taken depends solely on the provided input, when performing automated analysis, the process of tracing it is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can take any value permitted by the language and architecture.
+\end{minipage}%
+\hspace{0.05\linewidth}
+\begin{minipage}{.475\linewidth}
+\begin{algorithm}[H]
+\cprotect\caption{Function \verb|validate_input(x,y,z)| }\label{alg:validate_input}
+\begin{algorithmic}[1]
+    \REQUIRE \verb|x|: Integer array
+    \REQUIRE \verb|y|: Integer
+    \REQUIRE \verb|z|: Integer
+    \STATE \verb|x[y]| $\gets$ \verb|0| \label{alg:w1}
+    \STATE \verb|x[z]| $\gets$ \verb|1| \label{alg:w2}
+    \cprotect\IF{\verb|x[y] = 1|}
+        \STATE \verb|assert(false)| \label{alg:assert}
+    \ENDIF
+    \STATE \verb|result| $\gets$ \verb|0| \label{alg:result}
+    \cprotect\IF{\verb|x[y-1] % 2 = 0|} \label{alg:if1}
+        \STATE \verb|result| $\gets$ \verb|result + 10|
+    \ENDIF
+    \cprotect\IF{\verb|x[z-1] % 2 = 0|} \label{alg:if2}
+        \STATE \verb|result| $\gets$ \verb|result + 20|
+    \ENDIF
+    \RETURN \verb|1| \textbf{if} \verb|result| $\geq$ \verb|30| \textbf{else} \verb|0|
+\end{algorithmic}
+\end{algorithm}
+\end{minipage}
+\\\\\\
+By manual inspection, it is easy to see that an exception will be raised on line \ref{alg:assert} if \verb|y = z|, but this openness makes it difficult to predict the result of operations that depend on these values when there isn't a concrete state to base the analysis on. Contrary to a concrete execution, where the writes on lines \ref{alg:w1} and \ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer represent even integers, meaning that its return value is not entirely defined by \verb|y| and \verb|z|, but also by the previous contents of the symbolic memory.
+
+\subsection{Symbolic Execution}
+Symbolic execution (performed by a symbolic engine $S$) allows for the analysis of a program $P$ by exploring its execution paths $\rho$.
+\begin{definition}
+    Feasibility:\\
+    A path $\rho \in P$ is said to be feasible if it corresponds to some concrete execution of $P$
+\end{definition}
+The set of all $feasible$ values of $\rho$ is obtained through the use of symbolic input values by $S$ over $P$, as opposed to the concrete values used in regular execution. For a candidate of $p$ (following the logic of $P$), $S$ builds a first-order logic formula (path-condition) $\phi$, which contains all of the restrictions imposed on the hypothetical input required for the path to be executed. Upon reaching a branch instruction, $S$ uses a satisfiable modulo theory solver to verify if $\phi \in SAT$, implying that there is at least one input that results in such an execution. Otherwise, if $\phi \notin SAT$ no input sequence results in the given execution. The satisfiability of $\phi_\rho$ is therefore used to define if a candidate $\rho$ is $feasible$ in $P$ since an attribution of values that satisfies $\phi_\rho$ can be used to derive an input vector $\vec{i}$ for $P$ that will result in the concrete execution of $\rho$. The behavior of $S$ may be formalized as follows:
+\begin{align*}
+    S(P) &\rightarrow \{\rho_1, \dots, \rho_n\} \text{ such that:}\\
+    &\forall_{x \in \{1..n\}}: \rho_x \in P;\\
+    &\forall \rho_x, \, \exists \vec{i}_x : P(\vec{i}_x) \rightsquigarrow \rho_x.
+\end{align*}
+Following the example of algorithm \ref{alg:validate_input}, a symbolic engine would observe 5 different paths, with every \verb|if| statement forking the execution in 2. Suppose that we are interested in inputs that make the function return \verb|true|. In this case, we need to avoid the first \verb|if| statement, while entering the latter two. According to the function's logic, a valid path condition would be:
+\[
+\verb|x[y] = 0| \land \verb|x[z] = 1| \land \verb|x[y] != 1| \land \verb|x[y-1] % 2 = 0| \land \verb|x[z-1] % 2 = 0|
+\]
+Besides the immediate application of symbolic execution in identifying $dead$ $code$, it is also useful for finding $bugs$.
+\begin{definition}
+    Bug:\\
+    A $bug$ is defined as the execution of an incorrect path $\rho \in P$ that may occur on every run or only when $P$ executes over unexpected values of $\vec{i}$
+\end{definition}
+The discovery and addressing of $bugs$ is important since they cause the behavior of $P$ over $\vec{i}$ to be $undefined$, meaning it may lead to crashing, memory leaks, etc. Perhaps most important in this subject is the identification of $vulnerabilities$.
+\begin{definition}
+    Vulnerability:\\
+    A $vulnerability$ is a type of $bug$ where the executed path $\rho \in P$ does not correspond to the intended behavior of $P$ in a way that violates its security policy
+\end{definition}
+The urgency in this matter stems from the fact that programs with $feasible$ $vulnerabilities$ may be exploited by malicious actors, allowing them to manipulate $P$ in unintended ways, potentially leading to unauthorized access, data theft, or system compromise. As long as the execution patterns associated with a specific $bug$ are known, it is relatively simple to extend $S$ to identify paths in which it occurs and what inputs lead to them. Although symbolic execution has long been established as the preferred method for $bug$ finding, its inherent complexity makes it difficult to implement.\\
+
+To better understand this difficulty, we first need to observe some more components of the symbolic execution. While $\phi$ is built, $S$ manages and reasons over information about $P$, such as the current instruction pointer $I$ and its alphabet of symbols, $\Sigma$. Tied to this, there is also a symbolic store $\sigma$ such that $\forall x \in \Sigma: \exists \sigma(x)$ which maps the local variables in scope to their symbolic value and a symbolic heap $h$, which models the program's dynamically allocated memory, mapping memory addresses to their contents. These components are sufficient to fully describe a symbolic execution $state$.
+\begin{definition}
+    State:\\
+    A symbolic execution $state$ is a  5-tuple $q = (I, \Sigma, h, \sigma, F)$ where:
+    \begin{itemize}
+        \item $I$ represents the current instruction pointer
+        \item $\Sigma$ is the alphabet
+        \item $h$ represents the symbolic heap
+        \item $\sigma$ is the symbolic store
+        \item $\phi$ is the path-constraint
+    \end{itemize}
+\end{definition}
+At any given point of the symbolic execution of a path $\rho$, the corresponding state $s_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory and the restrictions on symbolic input.\\
+\\
+At its core, symbolic execution can be described as a conjunction of two complementary processes:
+\begin{enumerate}
+    \item Management of a program's memory at the user-space level
+    \item Construction and checking of path constraints
+\end{enumerate}
+As we will see later, while the processing of path constraints can borrow from the advances of $SAT$-solving, the management of memory requires more dedicated work in this field.
