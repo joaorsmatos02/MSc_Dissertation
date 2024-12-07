@@ -7,21 +7,23 @@ As with other components of a symbolic engine, the evaluation of a memory model 
 When discussing the correctness of an implementation, there are two factors to consider:
 
 \begin{itemize}
-    \item \textbf{Soundness}: Do the inputs flagged by the engine trigger the bugs that it claims?
-    \item \textbf{Completeness}: Can the engine detect all the bugs in the binary?
+    \item \textbf{Soundness}: do the inputs flagged by the engine trigger the bugs that it claims?
+    \item \textbf{Completeness}: can the engine detect all the bugs in the binary?
 \end{itemize}
 
-To measure soundness, the input outlined by the engine will be fed to the binary, while observing for any unexpected behavior from the latter. Regarding completeness, the binaries used will be from competitions such as CGC, which will act as benchmarks where every vulnerability present is thoroughly documented.\\
-
-As an intermediate step, during the implementation of the memory model, a concrete GDB execution of the binary will be used to diagnose issues. This makes it possible to check, at every point of execution, the current instruction as well as the register and memory contents, which can then be compared with the values presented in the symbolic execution.
+To measure soundness, the input outlined by the engine will be fed to the binary, while observing for any unexpected behavior from the latter. Regarding completeness, the binaries used will be from competitions such as CGC, which will act as benchmarks where every vulnerability present is thoroughly documented. As an intermediate step, during the implementation of the memory model, a concrete GDB execution of the binary will be used to diagnose issues. This makes it possible to check, at every point of execution, the current instruction pointer as well as the register and memory contents, which can then be compared with the values presented in the symbolic execution to find discrepancies.
 
 \subsection{Performance Metrics}
 
+Complementarily to correctness, performance metrics can also be divided into two domains:
+
 \begin{itemize}
-    \item \textbf{Analysis time}: What is the time complexity of the engine?
+    \item \textbf{Analysis time}: what is the time complexity of the engine?
     \item \textbf{Physical memory consumption}: what is the \textit{de facto} memory complexity of the engine?
 \end{itemize}
 
+The analysis time will be measured across a range of test programs, varying in size and complexity, once again making use of standard benchmarks. To assess scalability, tests will be conducted on these binaries in order of increasing size and complexity, tracking the impact on execution time. Memory consumption will be monitored during execution, with a particular focus on peak and average memory usage. Stress tests will be performed using programs with extensive memory requirements to evaluate the model’s efficiency under heavy workloads, with results being compared against alternative memory representations.
+
 \subsection{Additional Remarks}
 
-Despite these metrics being able to assess the objective quality of the model presented, it is still important to account for some additional factors. As an example, the ease of integration into other existing engines, as well as the support for expandability should also be taken into account.
+While these metrics are able to assess the objective quality of the model presented, it is still important to account for some additional factors. As an example, the ease of integration into other existing engines, as well as the support for expansion to other architectures should also be taken into account.
