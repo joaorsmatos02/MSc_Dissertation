@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Compile LaTeX in the current directory (don't specify -jobname here)
-latexmk -pdf main.tex -f
+# Compile LaTeX in the current directory
+sudo latexmk -pdf main.tex -f
 
 # Create output directory if it doesn't exist
 mkdir -p output
