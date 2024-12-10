@@ -1,7 +1,14 @@
 #!/bin/bash
 
+# Check the operating system
+if [[ "$(uname)" == "Linux" ]]; then
+    LATEXMK_COMMAND="sudo latexmk -pdf main.tex -f"
+else
+    LATEXMK_COMMAND="latexmk -pdf main.tex -f"
+fi
+
 # Compile LaTeX in the current directory
-sudo latexmk -pdf main.tex -f
+$LATEXMK_COMMAND
 
 # Create output directory if it doesn't exist
 mkdir -p output
