@@ -4,7 +4,7 @@ In this section we go over some of the core concepts needed for this work, as we
 
 \subsection{An Example} \label{sec:example}
 \begin{minipage}{.475\linewidth}
-    Let's take algorithm \ref{alg:validate_input} as an example. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The length of \verb|x| is unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution, however, we will see that this is not the case.\\
+    Let's take algorithm \ref{alg:validate_input} as an example. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The contents and length of \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution, however, we will see that this is not the case.\\
     \\
     Taking a closer look, we can observe that there are several different paths along the function's body. Although the path taken depends solely on the provided input, when performing automated analysis, the process of tracing it is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can take any value permitted by the language and architecture.
 \end{minipage}%
@@ -41,7 +41,7 @@ Symbolic execution (performed by a symbolic engine $S$) allows for the analysis 
     Feasibility:\\
     A path $\rho \in P$ is said to be feasible if it corresponds to some concrete execution of $P$
 \end{definition}
-The set of all $feasible$ values of $\rho$ is obtained through the use of symbolic input values by $S$ over $P$, as opposed to the concrete values used in regular execution. For a candidate of $p$ (following the logic of $P$), $S$ builds a first-order logic formula (path-condition) $\phi$, which contains all of the restrictions imposed on the hypothetical input required for the path to be executed. Upon reaching a branch instruction, $S$ uses a satisfiable modulo theory solver to verify if $\phi \in SAT$, implying that there is at least one input that results in such an execution. Otherwise, if $\phi \notin SAT$ no input sequence results in the given execution. The satisfiability of $\phi_\rho$ is therefore used to define if a candidate $\rho$ is $feasible$ in $P$ since an attribution of values that satisfies $\phi_\rho$ can be used to derive an input vector $\vec{i}$ for $P$ that will result in the concrete execution of $\rho$. The behavior of $S$ may be formalized as follows:
+The set of all $feasible$ values of $\rho$ is obtained through the use of symbolic input values by $S$ over $P$, as opposed to the concrete values used in regular execution. For a candidate of $\rho$ (following the logic of $P$), $S$ builds a first-order logic formula (path-condition) $\phi$, which contains all of the restrictions imposed on the hypothetical input required for the path to be executed. Upon reaching a branch instruction, $S$ uses a satisfiable modulo theory solver to verify if $\phi \in SAT$, implying that there is at least one input that results in such an execution. Otherwise, if $\phi \notin SAT$ no input sequence results in the given execution. The satisfiability of $\phi_\rho$ is therefore used to define if a candidate $\rho$ is $feasible$ in $P$ since an attribution of values that satisfies $\phi_\rho$ can be used to derive an input vector $\vec{i}$ for $P$ that will result in the concrete execution of $\rho$. The behavior of $S$ may be formalized as follows:
 \begin{align*}
     S(P) &\rightarrow \{\rho_1, \dots, \rho_n\} \text{ such that:}\\
     &\forall_{x \in \{1..n\}}: \rho_x \in P;\\
@@ -75,7 +75,7 @@ To better understand this difficulty, we first need to observe some more compone
         \item $\phi$ is the path-constraint
     \end{itemize}
 \end{definition}
-At any given point of the symbolic execution of a path $\rho$, the corresponding state $s_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory and the restrictions on symbolic input.\\
+At any given point of the symbolic execution of a path $\rho$, the corresponding state $q_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory and the restrictions on symbolic input.\\
 \\
 At its core, symbolic execution can be described as a conjunction of two complementary processes:
 \begin{enumerate}
