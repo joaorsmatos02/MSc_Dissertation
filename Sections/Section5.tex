@@ -20,9 +20,10 @@ Complementarily to correctness, performance metrics can also be divided into two
 \begin{itemize}
     \item \textbf{Analysis time}: what is the time complexity of the engine?
     \item \textbf{Physical memory consumption}: what is the \textit{de facto} memory complexity of the engine?
+    \item \textbf{Number of explored paths}: how many paths are explored during execution?
 \end{itemize}
 
-The analysis time will be measured across a range of test programs, varying in size and complexity, once again making use of standard benchmarks. To assess scalability, tests will be conducted on these binaries in order of increasing size and complexity, tracking the impact on execution time. Memory consumption will be monitored during execution, with a particular focus on peak and average memory usage. Stress tests will be performed using programs with extensive memory requirements to evaluate the model’s efficiency under heavy workloads, with results being compared against alternative memory representations.
+The analysis time will be measured across a range of test programs, varying in size and complexity, once again making use of standard benchmarks. To assess scalability, tests will be conducted on these binaries in order of increasing size and complexity, tracking the impact on execution time. Memory consumption will be monitored during execution, with a particular focus on peak and average memory usage. Stress tests will be performed using programs with extensive memory requirements to evaluate the model’s efficiency under heavy workloads, with results being compared against alternative memory representations. The number of paths explored during symbolic execution should also be monitored, complementing the time and memory consumption metrics.
 
 \subsection{Additional Remarks}
 
