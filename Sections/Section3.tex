@@ -105,6 +105,10 @@ In \cite{borzacchiello2019memory} the authors introduce a new approach for symbo
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\subsection{AutoVulnDetect}
+
+\ldots
+
 \subsection{Memory Models} \label{sec:related_memory}
 
 Now that we have a clearer view of some of the major advances in symbolic execution, we will focus on memory models themselves. The goal of a memory model is to support accesses of the analysed program to memory: its write and read operations. This comes with some major challenges, such as the manipulation of symbolic pointers or the storage of complex objects, like the ones available in modern languages. We will focus on three key areas of a memory model's architecture:
@@ -115,7 +119,7 @@ Now that we have a clearer view of some of the major advances in symbolic execut
 \end{itemize}
 
 \subsubsection{Memory Representation}
-Perhaps the most important characteristic of a memory model is the way that the memory space itself is represented \cite{manuel2023memory}\cite{andrel2023efficient}.\\
+Perhaps the most important characteristic of a memory model is the way that the memory space itself is represented \cite{manuel2023memory}\cite{andre2023efficient}.\\
 
 First, we will consider the \textit{segmentation} of memory, which dictates how the symbolic engine will reason over the memory layout (symbolic heap):
 \begin{itemize}
@@ -173,7 +177,7 @@ With this approach, the memory is split into different regions, like the previou
 
 \subsubsection{Memory Access}
 
-Another key characteristic of a symbolic memory model lies in how it manages memory addresses \cite{manuel2023memory}\cite{andrel2023efficient}. When accessing memory, the exact address where a given object will be written or read from may not be known. Given this uncertainty, symbolic memory models can choose whether to attribute a concrete address or to use a symbolic representation. There are three main approaches to addressing this challenge:
+Another key characteristic of a symbolic memory model lies in how it manages memory addresses \cite{manuel2023memory}\cite{andre2023efficient}. When accessing memory, the exact address where a given object will be written or read from may not be known. Given this uncertainty, symbolic memory models can choose whether to attribute a concrete address or to use a symbolic representation. There are three main approaches to addressing this challenge:
 
 \begin{itemize} 
     \item \textbf{Concretize addresses}: a specific memory location is selected and pointed to, like the \verb|NULL| address or an address of an existing object \cite{godefroid2005dart}
