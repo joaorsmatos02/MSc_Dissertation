@@ -23,10 +23,10 @@ Complementarily to correctness, performance metrics can also be divided into two
     \item \textbf{Number of explored paths}: how many paths are explored during execution?
 \end{itemize}
 
-The analysis time will be measured across a range of test programs, varying in size and complexity, once again making use of standard benchmarks. To assess scalability, tests will be conducted on these binaries in order of increasing size and complexity, tracking the impact on execution time. Memory consumption will be monitored during execution, with a particular focus on peak and average memory usage. Stress tests will be performed using programs with extensive memory requirements to evaluate the model’s efficiency under heavy workloads, with results being compared against alternative memory representations. The number of paths explored during symbolic execution should also be monitored, complementing the time and memory consumption metrics.
+The analysis time will be measured across a range of test programs, varying in size and complexity, once again making use of standard benchmarks. To assess scalability, tests will be conducted on these binaries in order of increasing size and complexity, tracking the impact on execution time. Memory consumption will be monitored during execution, with a particular focus on peak and average memory usage. Stress tests will be performed using programs with extensive memory requirements to evaluate the model's efficiency under heavy workloads, with results being compared against alternative memory representations. The number of paths explored during symbolic execution should also be monitored, complementing the time and memory consumption metrics.
 
 \subsection{Additional Remarks}
 
 While these metrics are able to assess the objective quality of the model presented, it is still important to account for some additional factors. As an example, the ease of integration into other existing engines, as well as the support for expansion to other architectures should also be taken into account.\\
 
-AVD \cite{nuno2019automatic} will be used as our test-bed. \ldots
+AVD \cite{nuno2019automatic} will be used as our test-bed. The models developed will be implemented into the engine to evaluate their correctness, performance, and scalability.
