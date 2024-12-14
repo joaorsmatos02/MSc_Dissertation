@@ -107,7 +107,9 @@ In \cite{borzacchiello2019memory} the authors introduce a new approach for symbo
 
 \subsection{AutoVulnDetect}
 
-\ldots
+AVD \cite{nuno2019automatic} uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, its intended to be used in conjunction with a fuzzer to first obtain sensible inputs which reveal interesting paths. Then, AVD can be used to \textit{"symbolically execute program paths close to the ones executed by the mentioned inputs in order to ﬁnd the reason why the binary had such behaviour"}. BAP is used as an intermediary language, as it facilitates the integration of a SAT solver by natively representing everything as a bitvector and summaries are also put in place to remove the need to executing underlying library functions.\\
+
+It models memory as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory the engine performs a backwards search on the tree, starting on the current state's memory and going up until it finds the first register of the variable. Upon finding it, it is copied into the current branch, resembling the behaviour of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \textit{"a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory"}.
 
 \subsection{Memory Models} \label{sec:related_memory}
 
