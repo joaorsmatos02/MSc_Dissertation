@@ -1,17 +1,25 @@
 
 \section{Solution} \label{sec:solution}
 
-In this section we present a brief formal description of our solution.
+In this section we present a brief description of the work we propose for this dissertation.
 
 \subsection{Overview}
 
-Our contributions to this field will be built on top of the work done prior. As previously stated, the purpose of a memory model is to allow for the representation and manipulation of states $q$ and is defined by 3 main characteristics:
+As previously stated, the purpose of a memory model is to allow for the representation and manipulation of states $q$ and is defined by 3 main characteristics:
 
 \begin{itemize}
     \item Memory layout: there may be one or more partial functions $\varphi$
-    \item Concretization strategy: it may support functions $f$ such that $\forall x \in \Sigma: \varphi(x) = sym \implies addr(x) = f(x) = \{0,1\}^*$
+    \item Concretization strategy: it may support functions $\mathcal{C}: \{sym\} \mapsto \{0, 1\}^*$ such that $\forall x \in \Sigma: \varphi(x) = sym \implies addr(x) = \mathcal{C}(x) = \{0,1\}^*$
     \item Support for state merging: it may be possible to derive a state $q_c$ from distinct states $q_a$ and $q_b$ that captures their paths
 \end{itemize}
+
+The models and engines covered in section \ref{sec:related} implement a considerable range of different strategies and combinations of these points, however, the results presented are not enough to reach a conclusion of the ideal model. This is for two reasons: first, the efficiency of a memory model is inherently bounded by the design of the rest of the symbolic engine its implemented on. Secondly, the desired characteristics of the model will depend on the program being tested, for example, a binary without any reasonable opportunities for state merging will see degraded performance when analysed in an engine that constantly looks for them, compared to one that doesn't. While the first reason is outside of the scope of this project, the second one is precisely what we aim to study.
+
+\subsection{Implementation}
+
+Our first goal is to implement some of the current best performing models into AVD, \cite{nuno2019automatic} which will be used as our test-bed. Using the same symbolic engine and set of test binaries will allow us to gather data and measure the performance each model in a way that is not constrained by any other component. After, we will analyse this data in order to better understand which type of model performs best under which circumstances, taking into account the characteristics of the test binaries individually.
+
+\subsection{Extensions}
 
 % implementar varios modelos
 % ver padroes e desenhar um novo com base neles
