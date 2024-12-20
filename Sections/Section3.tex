@@ -7,7 +7,7 @@ In this section, we review the work that has shaped this field, focusing on foun
     \item State space explosion: how does symbolic execution deal with the exponential number of paths?
     \item Constraint solving: how can the time spent on solver queries be minimized?
 \end{itemize}
-Although distinct in theory, changes in how one of these is handled can have consequences on others. We begin with a general overview of the evolution of symbolic execution, then, we analyze modern memory models, discussing their current capabilities and identifying areas for improvement.
+Although distinct in theory, changes in how one of these is handled can affect others. We begin with a general overview of the evolution of symbolic execution, then, we analyze modern memory models, discussing their current capabilities and identifying areas for improvement.
 
 \subsection{Symbolic Execution}
 
@@ -42,7 +42,7 @@ In \cite{godefroid2007compositional} the authors expand on DART, proposing a com
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=EXE]
-    EXE \cite{cadar2008exe} introduced a \textit{constraint independence} optimization that exploits the fact that a set of constraints can frequently be divided into multiple independent subsets of constraints. It also caches previous results in order to minimize calls to the solver.
+    EXE \cite{cadar2008exe} introduced a \textit{constraint independence} optimization that exploits the fact that a set of constraints can frequently be divided into multiple independent subsets of constraints. It also caches previous results to minimize calls to the solver.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -86,7 +86,7 @@ In \cite{kuznetsov2012efficient}, the path prioritization seen in KLEE would be 
 \begin{custombar}[frametitle=Mayhem]
     Mayhem's \cite{cha2012unleashing} algorithm uses a different method of path selection, prioritizing paths where there are memory accesses or symbolic instruction pointers.\\
     \\
-    It also introduces a middle ground to concretization by making use of a \textit{partial} memory model. While written addresses are always concretized, read addresses are modeled symbolically if the interval of possible values they may assume is smaller than a given threshold. This results in more complex formulas than concretization but encodes less pointers than a purely symbolic model.
+    It also introduces a middle ground to concretization by making use of a \textit{partial} memory model. While written addresses are always concretized, read addresses are modeled symbolically if the interval of possible values they may assume is smaller than a given threshold. This results in more complex formulas than concretization but encodes fewer pointers than a purely symbolic model.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -107,13 +107,13 @@ In \cite{borzacchiello2019memory} the authors introduce a new approach for symbo
 
 \subsection{AutoVulnDetect}
 
-AVD \cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a fuzzer \footnote{Refer to section \ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs which reveal interesting paths. Then, AVD can be used to \textit{"symbolically execute program paths close to the ones executed by the mentioned inputs in order to ﬁnd the reason why the binary had such behaviour"}. BAP is used as an intermediary language, as it facilitates the integration of a SAT solver by natively representing everything as a bitvector and summaries are also put in place to remove the need to executing underlying library functions.\\
+AVD \cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a fuzzer \footnote{Refer to section \ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs which reveal interesting paths. Then, AVD can be used to \textit{"symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior"}. BAP is used as an intermediary language, as it facilitates the integration of a SAT solver by natively representing everything as a bitvector and summaries are also put in place to remove the need to execute the underlying library functions.\\
  
-It models memory as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backwards search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behaviour of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \textit{"a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory"}.
+It models memory as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \textit{"a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory"}.
 
 \subsection{Memory Models} \label{sec:related_memory}
 
-The goal of a memory model is to support accesses of the analysed program to memory: its write and read operations. This comes with some major challenges, such as the manipulation of symbolic pointers or the storage of complex objects, like the ones available in modern languages. We will focus on three key areas of a memory model's architecture:
+The goal of a memory model is to support accesses of the analyzed program to memory: its write and read operations. This comes with some major challenges, such as manipulating symbolic pointers or storing complex objects, like the ones available in modern languages. We will focus on three key areas of a memory model's architecture:
 \begin{itemize}
     \item Representation of memory: how is the memory organized?
     \item Symbolic accesses to memory: how is the memory accessed?
@@ -193,7 +193,7 @@ Another key characteristic of a symbolic memory model lies in how it manages mem
 
 \input{Schemes/memory_concretization}
 
-On algorithm \ref{alg:validate_input}, if we choose to concretize on reads and writes, the values of \verb|y| and \verb|z| are concretized on lines \ref{alg:w1} and \ref{alg:w2} respectively, with read values like the ones in lines \ref{alg:if1} and \ref{alg:if2} being attributed concrete values too, limiting itself to paths that arise from these choices. If we only concretize on writes, the behaviour on lines \ref{alg:w1} and \ref{alg:w2} is unchanged, but when reading values from memory they are kept symbolic, which allows for a more comprehensive generalization. If no concretization is used, every memory interaction is kept symbolic, trading a hit in performance for the ability to explore all possible paths.\\
+On algorithm \ref{alg:validate_input}, if we choose to concretize on reads and writes, the values of \verb|y| and \verb|z| are concretized on lines \ref{alg:w1} and \ref{alg:w2} respectively, with read values like the ones in lines \ref{alg:if1} and \ref{alg:if2} being attributed concrete values too, limiting itself to paths that arise from these choices. If we only concretize on writes, the behavior on lines \ref{alg:w1} and \ref{alg:w2} is unchanged, but when reading values from memory they are kept symbolic, which allows for a more comprehensive generalization. If no concretization is used, every memory interaction is kept symbolic, trading a hit in performance for the ability to explore all possible paths.\\
 
 \textbf{Concretize on reads and writes}\\
 
