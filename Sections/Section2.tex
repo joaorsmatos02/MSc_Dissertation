@@ -75,7 +75,7 @@ To better understand this difficulty, we first need to observe some more compone
         \item $\phi$ is the path-constraint
     \end{itemize}
 \end{definition}
-At any given point of the symbolic execution of a path $\rho$, the corresponding state $q_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory and the restrictions on symbolic input. This notion of state acts as an extension of separation logic \cite{reynolds2002separation}.\\ 
+At any given point of the symbolic execution of a path $\rho$, the corresponding state $q_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory and the restrictions on symbolic input. This notion of state can be seen as an extension of separation logic \cite{reynolds2002separation}.\\ 
 
 During the computation, whenever an unknown variable $x \in \Sigma$ is found, it is explicitly labeled as $symbolic$: $x_s$. When querying $\sigma$ over $x_s$, the return of $\sigma(x_s)$ is non-explicit, meaning that it can correspond to any sequence of bits bounded by its size. Conversely, $\varphi(x_s)$ is also not concrete, as the variable could be stored in any part of the allocated memory. Note that $symbolism$ differs from $indefinition$. Although $x_s$ is symbolic, if $x_s \in \Sigma$ it is not undefined: it does not have a fixed value, but exists in the scope of execution and, as such, is valid in memory. Querying $\sigma$ or $\varphi$ with an undefined variable will result in an exception but these memory functions are clearly defined for symbolic variables, they just happen to not be concrete. Their domains can be defined as follows:
 
