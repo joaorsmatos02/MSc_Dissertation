@@ -16,12 +16,13 @@ Lastly, the use of state merging plays a significant role in reducing the search
 
 \subsection{Our contributions}
 
-\ldots
-
-In this project, we aim to study models for the representation and manipulation of memory, more specifically the following topics:
+In this project, we aim to contribute to this field in three main ways:
 \begin{enumerate}
-    \item Representation and compression of memory: study memory models that allow for its compression. The excessive use of memory has 2 possible impacts: time spent in the copy of memories every time there is a split in paths; and the creation of complex formulas that take a long time to solve
-    \item Allocation and reading of memory: study alternatives to the traditional concretization of values
+    \item Perform a survey of how different types of memory models behave when analysing binaries with different characteristics
+    \item The implementation of a general purpose memory model that performs reasonably in most circumstances
+    \item The development of a novel system to dynamically swap components of a memory model
 \end{enumerate}
+
+\subsection{Document Layout}
 
 This document is organized as follows: in section \ref{sec:background} we provide an illustrative example, as well as establish the relevant concepts that serve as a basis for this work. Section \ref{sec:related} reviews the evolution of symbolic execution since its inception, highlighting the main advancements, then, we focus on the current state of modern memory models, emphasising their structure and features. Section \ref{sec:solution} outlines our solution and implementation, which will be evaluated following the process described in section \ref{sec:evaluation}. After, in section \ref{sec:conclusion}, we present our concluding remarks, summarizing our proposal. Finally, in section \ref{sec:schedule} we establish a work schedule for the next semester, dividing the time between the necessary steps.
