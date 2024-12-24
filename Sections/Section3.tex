@@ -230,7 +230,7 @@ Merging states is a complex process and depends heavily on the chosen memory rep
     \item \textbf{Dynamic merging}: adaptive, based on execution paths
 \end{itemize}
 
-Looking at algorithm \ref{alg:validate_input}, the \verb|if| statements on lines \ref{alg:if1} and \ref{alg:if2}, as well as the \verb|return| statement would be candidates for merging. Following a static approach, all 3 sections could be merged in a single \verb|if| statement: the guard could be structured as \verb|x[y-1] % 2 = 0 and x[z-1] % 2 = 0|, with \verb|1| being returned if true, otherwise returning \verb|0|. This would reduce the 5 initial paths to just 3. With dynamic merging, the code affected would depend on the state of the variables. For example, if the guard on the first \verb|if| statement fails, there is no need to check the second one; the execution could just return \verb|0|.\\
+Looking at algorithm \ref{alg:validate_input}, the \verb|if| statements on lines \ref{alg:if1} and \ref{alg:if2}, as well as the \verb|return| statement would be candidates for merging. Following a static approach, all 3 sections could be merged in a single \verb|if| statement: the guard could be structured as \verb|x[y-1] mod 2 = 0 and x[z-1] mod 2 = 0|, with \verb|1| being returned if true, otherwise returning \verb|0|. This would reduce the 5 initial paths to just 3. With dynamic merging, the code affected would depend on the state of the variables. For example, if the guard on the first \verb|if| statement fails, there is no need to check the second one; the execution could just return \verb|0|.\\
 
 \textbf{Static merging}\\
 

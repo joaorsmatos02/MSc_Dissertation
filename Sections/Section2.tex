@@ -22,10 +22,10 @@ In this section we go over some of the core concepts needed for this work, as we
         \STATE \verb|assert(false)| \label{alg:assert}
     \ENDIF
     \STATE \verb|result| $\gets$ \verb|0| \label{alg:result}
-    \cprotect\IF{\verb|x[y-1] % 2 = 0|} \label{alg:if1}
+    \cprotect\IF{\verb|x[y-1] mod 2 = 0|} \label{alg:if1}
         \STATE \verb|result| $\gets$ \verb|result + 10|
     \ENDIF
-    \cprotect\IF{\verb|x[z-1] % 2 = 0|} \label{alg:if2}
+    \cprotect\IF{\verb|x[z-1] mod 2 = 0|} \label{alg:if2}
         \STATE \verb|result| $\gets$ \verb|result + 20|
     \ENDIF
     \RETURN \verb|1| \textbf{if} \verb|result| $\geq$ \verb|30| \textbf{else} \verb|0|
@@ -49,7 +49,7 @@ The set of all $feasible$ values of $\rho$ is obtained through the use of symbol
 \end{align*}
 Following the example of algorithm \ref{alg:validate_input}, a symbolic engine would observe 5 different paths, with every \verb|if| statement forking the execution in 2. Suppose that we are interested in inputs that make the function return \verb|true|. In this case, we need to avoid the first \verb|if| statement, while entering the latter two. According to the function's logic, a valid path condition would be:
 \[
-\verb|x[y] = 0| \land \verb|x[z] = 1| \land \verb|x[y] != 1| \land \verb|x[y-1] % 2 = 0| \land \verb|x[z-1] % 2 = 0|
+\verb|x[y] = 0| \land \verb|x[z] = 1| \land \verb|x[y] != 1| \land \verb|x[y-1] mod 2 = 0| \land \verb|x[z-1] mod 2 = 0|
 \]
 Besides the immediate application of symbolic execution in identifying $dead$ $code$, it is also useful for finding $bugs$.
 \begin{definition}
