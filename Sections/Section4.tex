@@ -4,7 +4,7 @@
 In this section we present a brief description of the work we propose for this dissertation. We divide our contributions into two different stages:
 \begin{enumerate}
     \item The conducting of a survey of modern memory models
-    \item The creation of an innovative, dynamic memory model
+    \item The creation of an innovative, modular memory model, as well as a system to dynamically manage its components
 \end{enumerate}
 We begin by explaining our motivation for this project and later provide more details on these objectives.
 
@@ -24,7 +24,7 @@ The models and engines covered in section \ref{sec:related} implement a consider
 
 Our first goal is to implement some of the current best-performing models into AVD, \cite{nuno2019automatic} which will be used as our test bed. Using the same symbolic engine and set of test binaries will allow us to gather data and measure the performance of each model in a way that is not constrained by any other component. This phase includes a qualitative analysis of the underlying components of each model. We will analyze the data obtained to better understand which type of model performs best under which circumstances, correlating the individual components of the model with the characteristics of the test binaries individually. This should allow us to identify the contributions of each component separately.\\
 
-We expect this to provide us a concrete base for the subsequent stage. The results will inform the development of predictive heuristics capable of estimating the relative effectiveness of individual model components in diverse execution contexts.
+We expect this to provide us with a concrete base for the subsequent stage. The results will inform the development of predictive heuristics capable of estimating the relative effectiveness of individual model components in diverse execution contexts.
 
 \subsection{Extensions}
 
