@@ -91,7 +91,12 @@ In \cite{kuznetsov2012efficient}, the path prioritization seen in KLEE would be 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\cite{sen2015multise} presented a new technique for performing state merging incrementally during symbolic execution. The idea presented is based on an alternate representation of state where we \textit{"map each variable, including the program counter, to a set of guarded symbolic expressions called a value summary"}. This new approach allowed multiple paths to share information, such as path constraints and symbolic expressions.
+
+\cite{sen2015multise} presented a new technique for performing state merging incrementally during symbolic execution. The idea presented is based on an alternate representation of state where we \textit{"map each variable, including the program counter, to a set of guarded symbolic expressions called a value summary"}. This new approach allowed multiple paths to share information, such as path constraints and symbolic expressions.\\
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In \cite{david2016specification} an important step was taken regarding the formalization and modularization of concretization and symbolization policies. The authors propose a mechanism to specify policies of symbolization and concretization, as well as a new algorithm for symbolic execution, which is parameterized by an arbitrary policy. This method allows for a separation of concerns between the main algorithm behind the execution and the policies for the handling of variables.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
