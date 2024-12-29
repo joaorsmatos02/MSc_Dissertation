@@ -1,5 +1,5 @@
 \section{Work Schedule} \label{sec:schedule}
-In this section, we outline our work schedule for the next semester. We plan to start in the last week of February and finish by the end of July. A Gantt chart is shown in Figure \ref{ganttchart}.
+In this section, we outline our work schedule for the next semester. We plan to start in February and finish by the end of July. A Gantt chart is shown in Figure \ref{ganttchart}.
 \begin{figure}[H]
 \centering
 \rotatebox{90}{
@@ -8,18 +8,18 @@ In this section, we outline our work schedule for the next semester. We plan to 
                     vgrid, 
                     bar top shift=-0.1, 
                     bar height=0.6, 
-                    title height=0.7]{1}{36}
+                    title height=0.7]{1}{28}
   \gantttitle{Feb'25}{4}
   \gantttitle{Mar'25}{4}
   \gantttitle{Apr'25}{4}
   \gantttitle{May'25}{4} 
   \gantttitle{Jun'25}{4} 
   \gantttitle{Jul'25}{4}
-  \gantttitle{Aug'25}{4} 
-  \gantttitle{Sep'25}{4} 
-  \gantttitle{Oct'25}{4}\\
-  \gantttitlelist{1,...,4}{1}
-  \gantttitlelist{1,...,4}{1}
+  \gantttitle{Aug'25}{4}\\ 
+  %\gantttitle{Sep'25}{4} 
+  %\gantttitle{Oct'25}{4}\\
+  %\gantttitlelist{1,...,4}{1}
+  %\gantttitlelist{1,...,4}{1}
   \gantttitlelist{1,...,4}{1}
   \gantttitlelist{1,...,4}{1}
   \gantttitlelist{1,...,4}{1}
@@ -28,16 +28,18 @@ In this section, we outline our work schedule for the next semester. We plan to 
   \gantttitlelist{1,...,4}{1}
   \gantttitlelist{1,...,4}{1} \\
   
-\ganttgroup{Study selected tools in more detail}{4}{8} \\
-\ganttbar{Test selected tools}{4}{5} \\
-\ganttbar{Evaluate results and select tool to extend}{6}{6} \\
-\ganttbar{Deeper study of the selected tool}{7}{8} \\
+\ganttgroup{Study models in more detail}{3}{6} \\
+\ganttbar{Study how AVD can be extended}{3}{4} \\
+\ganttbar{Study other models and select which ones to implement}{5}{6} \\
 
-\ganttgroup{Implementation}{9}{14} \\
-\ganttbar{Extend selected tool}{9}{14} \\
+\ganttgroup{Implementation survey}{7}{11} \\
+\ganttbar{Implement different models into AVD}{7}{11} \\
 
-\ganttgroup{Experimental evaluation}{15}{18} \\
-\ganttbar{Run tests}{15}{16} \\
+\ganttgroup{Extend models}{12}{16} \\
+\ganttbar{Extend the overarching model to make it modular}{12}{16} \\
+
+\ganttgroup{Experimental evaluation}{7}{18} \\
+\ganttbar{Run tests}{7}{16} \\
 \ganttbar{Evaluate Solution}{17}{18} \\
 
 \ganttgroup{Writing dissertation}{4}{24} \\
