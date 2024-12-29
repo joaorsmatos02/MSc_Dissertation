@@ -1,7 +1,7 @@
 \section{Related Work} \label{sec:related}
 
 In this section, we review the work that has shaped this field, focusing on foundational contributions and contemporary advances. The main challenges in this area can be categorized into 4 main sections\cite{SurveySymExec-CSUR18}:
-\begin{itemize}%%%%%%%%%
+\begin{itemize}
     \item Memory: how are memory accesses to pointers, arrays, or other complex objects handled?
     \item Environment: how does the engine handle interactions with files and other software?
     \item State space explosion: how does symbolic execution deal with the exponential number of paths?
@@ -14,7 +14,7 @@ Although distinct in theory, changes in how one of these is handled can affect o
 James C. King pioneered the work in this area, introducing symbolic execution as a technique bridging the gap between program testing, which validates correctness for specific inputs, and formal proofs, which verify correctness for all inputs \cite{king1976symbolic}. The idea of analyzing a program using arbitrary symbols as input was first presented, as well as several fundamental concepts that remain central to the field today, including computation states, path conditions, and the symbolic execution tree—a graph where branching corresponds to \verb|IF| statements in the program.
 
 \begin{custombar}[frametitle=EFFIGY]
-    EFFIGY, an early symbolic execution tool implemented for a simplified programming language, demonstrated the feasibility of symbolic execution for program analysis, even given the computational constraints of its era. \\
+    EFFIGY\cite{king1976symbolic}, an early symbolic execution tool implemented for a simplified programming language, demonstrated the feasibility of symbolic execution for program analysis, even given the computational constraints of its era. \\
     \\
     Although the system described was limited to basic arithmetic operations on integers, it raised awareness of some core challenges. In particular, the symbolic execution of IF statements was thought to be mechanically impossible and the handling of symbolic pointers was recognized as a core issue. 
 \end{custombar}
