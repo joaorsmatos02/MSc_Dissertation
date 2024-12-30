@@ -70,7 +70,7 @@ The notion of summary introduced previously was expanded in \cite{godefroid2011a
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=FuzzBALL]
-    FuzzBALL \cite{martignoni2012path} works directly on x86 binaries, without needing to access the source code. It expanded on KLEE's memory model, maintaining its segmentation and combining it with byte level precision.
+    FuzzBALL \cite{martignoni2012path} works directly on x86 binaries, without needing to access the source code. It expanded on KLEE's memory model, maintaining its segmentation and combining it with byte level precision. Unlike most implementations, it performs a depth-first exploration of the path space, executing each path to completion before returning to the remaining ones. 
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -88,7 +88,7 @@ In \cite{kuznetsov2012efficient}, the path prioritization seen in KLEE would be 
 \begin{custombar}[frametitle=Mayhem]
     Mayhem's \cite{cha2012unleashing} algorithm uses a different method of path selection, prioritizing paths where there are memory accesses or symbolic instruction pointers.\\
     \\
-    It also introduces a middle ground to concretization by making use of a \textit{partial} memory model. While written addresses are always concretized, read addresses are modeled symbolically if the interval of possible values they may assume is smaller than a given threshold. This results in more complex formulas than concretization but encodes fewer pointers than a purely symbolic model.
+    It also presents a middle ground to concretization by making use of a \textit{partial} memory model. While written addresses are always concretized, read addresses are modeled symbolically if the interval of possible values they may assume is smaller than a given threshold. This results in more complex formulas than concretization but encodes fewer pointers than a purely symbolic model.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -103,7 +103,12 @@ In \cite{david2016specification} an important step was taken regarding the forma
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=angr]
-    angr \cite{shoshitaishvili2016state} is perhaps the most complete symbolic engine currently, with support for binaries of several architectures. It extends Mayhem's memory model by supporting write operations on symbolic pointers, ranging within contiguous intervals of up to 128 addresses.
+    angr \cite{shoshitaishvili2016state} is perhaps the most complete symbolic engine currently, with support for binaries of several architectures. It implements several strategies seen so far, such as dynamic symbolic execution, based on MAYHEM's model, or under-constrained execution.\\
+    \\
+    angr is also capable of generating \textit{Control Flow Graphs} (CFGs), which represent the paths that can be taken through the program. CFGs are used to perform \textit{Value-Set Analysis} (VSA): an \textit{"analysis technique that combines numeric analysis and pointer analysis for binary programs"} that is used to approximate possible values that may be held in memory or registers at certain points of execution. Another interesting property is the implementation of a crash reproduction system, with the intent of recovering \textit{"missing relationships between input values (i.e.,
+    values that the attacker sends) and output values (i.e., values
+    that the attacker leaks from the application)"}.
+    
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
