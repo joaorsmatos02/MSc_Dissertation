@@ -16,16 +16,16 @@ James C. King pioneered the work in this area, introducing symbolic execution as
 \begin{custombar}[frametitle=EFFIGY]
     EFFIGY\cite{king1976symbolic}, an early symbolic execution tool implemented for a simplified programming language, demonstrated the feasibility of symbolic execution for program analysis, even given the computational constraints of its era. \\
     \\
-    Although the system described was limited to basic arithmetic operations on integers, it raised awareness of some core challenges. In particular, the symbolic execution of IF statements was thought to be mechanically impossible and the handling of symbolic pointers was recognized as a core issue. 
+    Although the system described was limited to basic arithmetic operations on integers, it raised awareness of some core challenges. In particular, the symbolic execution of \verb|IF| statements was thought to be mechanically impossible and the handling of symbolic pointers was recognized as a core issue. 
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-A critical advancement was the application of \textit{Constraint Logic Programming} (CLP), first introduced in \cite{jaffar1987constraint}, to the modeling of path constraints. This integration was revolutionary and was adopted almost universally on all symbolic engines developed after. It allowed symbolic execution to make use of constraint solvers, taking advantage of all the work done in this field. For instance, CLP enabled symbolic execution engines to automatically prune infeasible paths without explicitly enumerating all possible input values.\\
+An important advancement from this initial concept was the application of methods from \textit{Constraint Logic Programming} (CLP), first introduced in \cite{jaffar1987constraint}, to the modeling of path constraints. So far, the tools for solving path constraints were rudimentary.  Early symbolic execution tools relied on rudimentary methods for solving path constraints, such as manual reasoning or basic decision procedures, which limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. For instance, it enabled symbolic execution engines to automatically prune infeasible paths without explicitly enumerating all possible input values.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
- Another development is the revision of the symbolic execution algorithm through the use of \textit{lazy initialization}\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. By enabling reasoning over dynamic data structures, lazy initialization directly addresses the memory constraints identified in earlier work. This technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs with dynamic and heap-allocated data.
+ Another development was the revision of the symbolic execution algorithm through the use of \textit{lazy initialization}\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. It enables reasoning over dynamic data structures, addressing the memory constraints identified in earlier work. This technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs with dynamic and heap-allocated data.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -37,17 +37,19 @@ A critical advancement was the application of \textit{Constraint Logic Programmi
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-In \cite{godefroid2007compositional} the authors expand on DART, proposing a compositional approach that enables the generation of \textit{function summaries}. These summaries capture the effects of a function's invocation on a formula, combining the constraints on its inputs with the observed outputs. Summaries help mitigate path explosion by removing the need to step into every function. They can be applied to functions that are called repeatedly or to library functions, which are not in the scope of the analysis. By assuming the correctness of underlying functions, this approach reduces the number of paths and states, minimizing resource usage.
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{custombar}[frametitle=EXE]
-    EXE \cite{cadar2008exe} introduced a \textit{constraint independence} optimization that exploits the fact that a set of constraints can frequently be divided into multiple independent subsets of constraints. It also caches previous results to minimize calls to the solver.
-\end{custombar}
+In \cite{godefroid2007compositional} the authors expand on DART, proposing a compositional approach that enables the generation of \textit{function summaries}. These summaries capture the effects of a function's invocation on a formula, combining the constraints on its inputs with the observed outputs. Summaries help mitigate path explosion by removing the need to step into every function. They can be applied to functions that are called repeatedly or to library functions, which are not in the scope of the analysis. By assuming the correctness of underlying functions, this approach reduces the number of paths and states, minimizing resource usage.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 A new approach to symbolic execution in the form of \textit{under-constrained execution} was presented in \cite{engler2007under}. This contribution enables the modularization of the execution since it makes it possible to \textit{"select an arbitrary function and run it without initializing any of its data structures or doing environmental modeling, yet still find quality errors with few false positives"}. This is achieved by explicitly marking symbolic values as \textit{under-constrained}, which announces that their values may not meet all of the defined preconditions. It works in a very similar way to symbolic execution with lazy initialization, with just one key change: \textit{"If an error involves an under-constrained operand u, it only flags the error if it can prove the error must occur for all values of u. Otherwise, it asserts that the constraint needed to prevent the error holds and continues execution"} Such an approach enables us to run only relevant portions of a program and provides flexibility when running code whose data is incomplete.\\
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{custombar}[frametitle=EXE]
+    EXE \cite{cadar2008exe} focuses on the generation of inputs that effectively expose bugs. It introduced a \textit{constraint independence} optimization that exploits the fact that a set of constraints can frequently be divided into multiple independent subsets of constraints. It also caches previous results to minimize calls to the solver.\\
+    \\
+    Notably, EXE requires the user to explicitly label memory locations that should be treated as symbolic. Although this may yield better results in some cases, it may not be feasible in certain conditions.
+\end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
