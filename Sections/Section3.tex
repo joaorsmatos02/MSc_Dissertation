@@ -21,7 +21,7 @@ James C. King pioneered the work in this area, introducing symbolic execution as
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-An important advancement from this initial concept was the application of methods from \textit{Constraint Logic Programming} (CLP), first introduced in \cite{jaffar1987constraint}, to the modeling of path constraints. So far, the tools for solving path constraints were rudimentary.  Early symbolic execution tools relied on rudimentary methods for solving path constraints, such as manual reasoning or basic decision procedures, which limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. For instance, it enabled symbolic execution engines to automatically prune infeasible paths without explicitly enumerating all possible input values.\\
+An important advancement from this initial concept was the application of methods from \textit{Constraint Logic Programming} (CLP), first introduced in \cite{jaffar1987constraint}, to the modeling of path constraints. So far, the tools for solving path constraints were rudimentary: early symbolic execution relied on rudimentary methods for solving path constraints, such as manual reasoning or basic decision procedures, which limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. For instance, it enabled symbolic execution engines to automatically prune infeasible paths without explicitly enumerating all possible input values.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -30,9 +30,9 @@ An important advancement from this initial concept was the application of method
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=DART]
-    DART\cite{godefroid2005dart} introduces \textit{concolic execution}, a hybrid of concrete and symbolic reasoning. More specifically, \textit{dynamic symbolic execution} is employed, with concrete execution driving the symbolic part. Its memory model made use of \textit{concretization}, with symbolic pointers being concretized to a specific address, either to \verb|NULL| or a new object of the required size (in DART, the choice is made randomly).\\
+    DART\cite{godefroid2005dart} introduces \textit{concolic execution}, a hybrid of concrete and symbolic reasoning. More specifically, \textit{dynamic symbolic execution} is employed, with concrete execution (starting with random inputs) driving the symbolic part, which collects the path constraints. Its memory model made use of \textit{concretization}, falling back on concrete values when the evaluation of an expression cannot be accurately modelled.\\
     \\
-    Another interesting property of DART is that the system environment is included in the symbolic analysis. When the executed program tries to make an external call, the engine will actually execute it with concrete arguments, instead of simulating it.
+    Another interesting property of DART is that the system environment taken into account. Both external and library functions are recognized alongside the program's own functions. When the executed program tries to make a call to a library function, the engine will actually execute it with concrete arguments, as these functions are recognized as part of the program, although not defined in it. If a call to an external function is made, then a random value of the specified type is returned, since these are defined as part of the program's external interface and are controlled by the environment.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -58,7 +58,9 @@ In \cite{anand2008demand} the compositional approach introduced earlier is expan
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=KLEE]
-    One of KLEE's \cite{cadar2008klee} innovations was its object-level memory model, which abstracts memory into symbolic objects to facilitate reasoning about complex memory manipulations efficiently. This model maps concrete addresses to arrays of bitvectors, i.e. the base address of each object in memory is mapped to its value.\\
+    One of KLEE's \cite{cadar2008klee} innovations over EXE was its compact state representation. It is achieved by sharing portions of the heap between multiple states, which is made possible through implementing the heap as an immutable map. This approach also provides the benefit of allowing the heap to be cloned in constant time.\\
+    \\
+    Several query optimization strategies were also implemented, such as the rewriting of certain expressions or the simplification of the constraint set during execution. It also presented \textit{Implied Value Concretization}, a technique that allows symbolic variables to become concrete through reasoning over their constraints.\\
     \\
     Additionally, it introduced state prioritization strategies to manage path explosion, focusing execution on paths more likely to uncover bugs. It assigns probabilities to paths based on their length and on the branch arity, favouring paths that have been explored fewer times.
 \end{custombar}
@@ -75,20 +77,20 @@ The notion of summary introduced previously was expanded in \cite{godefroid2011a
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-In \cite{kuznetsov2012efficient}, the path prioritization seen in KLEE would be refined. The authors introduced a new approach to mitigate the state space explosion, \textit{dynamic state merging}, as well as \textit{query count estimation}. To determine when states can be merged, the impact that each symbolic variable has on solver queries (following a potential merge point) is estimated statically. States are merged when the result promises that it would be advantageous. The merging algorithm \textit{"uses a similarity metric to identify on-the-fly opportunities for merging"}.
+In \cite{kuznetsov2012efficient}, the path prioritization seen in KLEE was be refined. The authors introduced a new approach to mitigate the state space explosion, \textit{dynamic state merging}, as well as \textit{query count estimation}. To determine when states can be merged, the impact that each symbolic variable has on solver queries (following a potential merge point) is estimated statically. States are merged when the result promises that it would be advantageous. The merging algorithm \textit{"uses a similarity metric to identify on-the-fly opportunities for merging"}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=S$^2$E]
-    S$^2$E \cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \textit{selective symbolic execution} where, unlike the model found in DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. Its memory model was designed to support diverse software environments, seamlessly switching between concrete and symbolic memory representations.
+    S$^2$E \cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \textit{selective symbolic execution} where, unlike the model found in DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. A sophisticated mechanism was created to seamlessly switch between symbolic an concrete executions, which ensures their consistency.\\
+    \\
+    The engine makes use of symbolic hardware to \textit{"support whole-system symbolic execution"}. This addition allows for the analysis of code related to external devices, such as drivers. A virtual clock is also used in every execution to maintain consistency between all paths.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{custombar}[frametitle=Mayhem]
-    Mayhem's \cite{cha2012unleashing} algorithm uses a different method of path selection, prioritizing paths where there are memory accesses or symbolic instruction pointers.\\
-    \\
-    It also presents a middle ground to concretization by making use of a \textit{partial} memory model. While written addresses are always concretized, read addresses are modeled symbolically if the interval of possible values they may assume is smaller than a given threshold. This results in more complex formulas than concretization but encodes fewer pointers than a purely symbolic model.
+\begin{custombar}[frametitle=MAYHEM]
+    MAYHEM \cite{cha2012unleashing} uses an innovative symbolic execution system, dubbed \textit{hybrid} symbolic execution to switch between online (pure symbolic) and offline (concolic) execution modes. It makes use of a \textit{checkpointing} system: the analysis is started in online mode, but upon reaching a predefined memory limit, switches to offline and a checkpoint is created and later used to start another online execution. This allows for better memory management without having to re-execute instructions. On top of this, path selections heuristics are put in place, prioritizing paths with unexplored code for maximum coverage.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -162,7 +164,7 @@ Going back to algorithm \ref{alg:validate_input}, if we consider the attribution
 This type of architecture treats memory as a single flat array of bits, with its values represented individually and accessible directly through its address. It is relatively simple to implement, given that it consists of just a contiguous block, and works well when attempting to perform bit-precise operations or when trying to identify certain types of vulnerabilities. However, this precision may result in expensive SMT queries for constraints on individual bytes.
 
 \begin{itemize}
-    \item[--] In angr \cite{shoshitaishvili2016state} and Mayhem \cite{cha2012unleashing} each byte is assigned a unique memory address and is stored contiguously in memory
+    \item[--] In angr \cite{shoshitaishvili2016state} and MAYHEM \cite{cha2012unleashing} each byte is assigned a unique memory address and is stored contiguously in memory
 \end{itemize}
 
 \textbf{Unsegmented, value adressable memory}\\
@@ -187,7 +189,7 @@ Following this architecture, the memory is split into different regions, with ea
 With this approach, the memory is split into different regions, like the previous one, and the memory locations are identified by symbolic values, as also seen before. This combines the organizational benefits of segmentation with the flexibility of value-based access, but in turn, is the hardest to implement and results in the lowest levels of precision.
 
 \begin{itemize}
-    \item[--] KLEE \cite{cadar2008klee} and EXE \cite{cadar2008exe} split memory into segments, one for each allocated object. It maps concrete addresses to arrays of bitvectors, meaning it maps the base address of each object in memory to its value.
+    \item[--] KLEE \cite{cadar2008klee} and EXE \cite{cadar2008exe} split memory into segments, one for each allocated object. They map concrete addresses to arrays of bitvectors, meaning the base address of each object is mapped in memory to its value.
 \end{itemize}
 
 \subsubsection{Memory Access}
@@ -220,7 +222,7 @@ This approach makes use of address concretization every time the memory is acces
 Following this method, concretization is only applied when performing writes on memory. Compared to the other approaches, this one represents a middle ground, providing moderate complexity and good coverage. On the downside, the partial concretization of addresses may still lead to path explosion in some cases, as well as the modeling of some imprecisions.
 
 \begin{itemize}
-    \item[--] Mayhem \cite{cha2012unleashing} concretizes the accessed address to one of its possible values on write operations, however, it deals with symbolic read operations by creating a new object that containing all values that could be accessed by the symbolic read.
+    \item[--] MAYHEM \cite{cha2012unleashing} concretizes the accessed address to one of its possible values on write operations, however, it deals with symbolic read operations by creating a new object that containing all values that could be accessed by the symbolic read.
     \item[--] AVD's \cite{nuno2019automatic} write operations are fully concretized, while the read values are only partially concrete, with a number of possible addresses being considered. 
 \end{itemize}
 
