@@ -36,7 +36,7 @@ In this section we go over some of the core concepts needed for this work, as we
 By manual inspection, it is easy to see that an exception will be raised on line \ref{alg:assert} if \verb|y = z|, but this openness makes it difficult to predict the result of operations that depend on these values when there isn't a concrete state to base the analysis on. Contrary to a concrete execution, where the writes on lines \ref{alg:w1} and \ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer represent even integers, meaning that its return value is not entirely defined by \verb|y| and \verb|z|, but also by the previous contents of the symbolic memory.
 
 \subsection{Symbolic Execution}
-Symbolic execution (performed by a symbolic engine $S$) allows for the analysis of a program $P$ by exploring its execution paths $\rho$.
+Symbolic execution (performed by a symbolic engine $S$) allows for the analysis of a finite program $P$ by exploring its execution paths $\rho$.
 \begin{definition}
     Feasibility:\\
     A path $\rho \in P$ is said to be feasible if it corresponds to some concrete execution of $P$
@@ -78,7 +78,6 @@ To better understand this difficulty, we first need to observe some more compone
 At any given point of the symbolic execution of a path $\rho$, the corresponding state $q_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory and the restrictions on symbolic input. This notion of state can be seen as an extension of separation logic \cite{reynolds2002separation}.\\ 
 
 During the computation, whenever an unknown variable $x \in \Sigma$ is found, it is explicitly labeled as $symbolic$: $x_s$. When querying $\sigma$ over $x_s$, the return of $\sigma(x_s)$ is non-explicit, meaning that it can correspond to any sequence of bits bounded by its size. Conversely, $\varphi(x_s)$ is also not concrete, as the variable could be stored in any part of the allocated memory. Note that $symbolism$ differs from $indefinition$. Although $x_s$ is symbolic, if $x_s \in \Sigma$ it is not undefined: it does not have a fixed value, but exists in the scope of execution and, as such, is valid in memory. Querying $\sigma$ or $\varphi$ with an undefined variable will result in an exception but these memory functions are clearly defined for symbolic variables, they just happen to not be concrete. Their domains can be defined as follows:
-
 \begin{align*}
     \varphi:& \quad \Sigma \mapsto \{0, 1\}^* \cup \{sym\} & \quad \sigma:& \quad \Sigma \mapsto \{0, 1\}^* \cup \{sym\} \\
            & \quad x \mapsto addr(x) & \quad & \quad x \mapsto val(x)
@@ -92,3 +91,12 @@ At its core, symbolic execution can be described as a conjunction of two complem
     \item Construction and checking of path constraints
 \end{enumerate}
 As we will see later, while the processing of path constraints can borrow from the advances of $SAT$-solving, the management of memory requires more dedicated work in this field.
+
+\subsection{The Halting Problem}
+One of the primary concerns regarding the execution of arbitrary programs lies in the analysis time. More specifically: is it possible for $S$, under specific input, to never halt? Since any admissible value of $P$ is by definition finite in size, the cardinality of its path space is therefore also trivially limited. It is, however, possible that some paths may contain infinite loops or recursions that never terminate under regular execution. Indeed, in such cases $S$ is in conditions similar to those described in the famously undecidable $halting$ $problem$\cite{davis1958computability}: \textit{"to determine whether or not (a Turing machine) Z, if placed in a given initial state, will eventually halt"}\\
+
+The engine may be tasked with determining if a path $\rho$ will halt or not, however, there is one key difference from the problem definition: $S$ operates with finite memory. Although the symbolic execution of $P$ occurs within a layer of virtualization provided by $S$, in practice, the memory made available to the engine is limited by the resources of the machine it is executed on, likewise limiting the memory space of $P$. Under this condition, the number of possible states of the symbolic execution of a path is majored by $n$ such that:
+$$
+\#\sigma \times \#\varphi \times \# I \leq n
+$$
+Where $\#\sigma$ and $\#\varphi$ respectively represent the number of possible configurations of $\sigma$ and $\varphi$, within the memory available to $P$ and $\# I$ represents the number of instruction pointers that compose it. Since the the instruction pointer is altered with the execution of every instruction, the state is also modified, making it possible to infer that the symbolic execution of any path $\rho$ should be completed in no more than $n$ steps. If more than $n$ instructions are executed, then at least one state has witnessed repeated executions, proving that the path will never halt. This is the case because the repetition of a state implies that compared to a previous point in the execution: (a) the instruction pointer is unchanged (b) the memory contents are the same and (c) the memory layout is unaltered. As such, all the reasoning from this point onwards will be the same as the previous times: all subsequent states will also be repeated and in the same order as before, forming an endless loop. This result enables $S$ to detect such paths and interrupt their execution, ensuring that it will always halt.
