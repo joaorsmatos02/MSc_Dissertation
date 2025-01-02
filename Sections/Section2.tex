@@ -1,10 +1,10 @@
 \section{Background} \label{sec:background}
 
-In this section we go over some of the core concepts needed for this work, as well as establish our own definitions. We will provide an example that will be used to illustrate concepts throughout the document and then define a rigorous ideal of symbolic execution.
+In this section we go over some of the core concepts needed for this work, as well as establish our own definitions. We will also present an example that will be used throughout this document to illustrate these concepts  and then define a rigorous ideal of symbolic execution.
 
-\subsection{An Example} \label{sec:example}
+\subsection{Running Example} \label{sec:example}
 \begin{minipage}{.475\linewidth}
-    Let's take algorithm \ref{alg:validate_input} as an example. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The contents and length of \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution, however, we will see that this is not the case.\\
+    Let's take algorithm \ref{alg:validate_input} as an example. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The contents and length of \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.\\
     \\
     Taking a closer look, we can observe that there are several different paths along the function's body. Although the path taken depends solely on the provided input, when performing automated analysis, the process of tracing it is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can take any value permitted by the language and architecture.
 \end{minipage}%
