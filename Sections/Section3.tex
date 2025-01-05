@@ -22,18 +22,18 @@ James C. King pioneered the work in this area, introducing symbolic execution as
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-An important advancement from this initial concept was the application of methods from \textit{Constraint Logic Programming} (CLP), first introduced in \cite{jaffar1987constraint}, to the modeling of path constraints. So far, the tools for solving path constraints were rudimentary: early symbolic execution relied on rudimentary methods for solving path constraints, such as manual reasoning or basic decision procedures, which limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. For instance, it enabled symbolic execution engines to automatically prune infeasible paths without explicitly enumerating all possible input values.\\
+An important advancement from this initial concept was the application of methods from \textit{Constraint Logic Programming} (CLP), first introduced in \cite{jaffar1987constraint}, to the modeling of path constraints. So far, the tools for solving path constraints were rudimentary: early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures for solving these constraints, which resulted in limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. For instance, it enabled symbolic execution engines to automatically prune infeasible paths without explicitly enumerating all possible input values.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
- Another development was the revision of the symbolic execution algorithm through the use of \textit{lazy initialization}\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. It enables reasoning over dynamic data structures, addressing the memory constraints identified in earlier work. This technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs with dynamic and heap-allocated data.
+ Another development was the revision of the symbolic execution algorithm through the use of \textit{lazy initialization}\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. This enabled reasoning over dynamic data structures, addressing the memory constraints identified in earlier work. This technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs with dynamic and heap-allocated data.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=DART]
-    DART\cite{godefroid2005dart} introduces \textit{concolic execution}, a hybrid of concrete and symbolic reasoning. More specifically, \textit{dynamic symbolic execution} is employed, with concrete execution (starting with random inputs) driving the symbolic part, which collects the path constraints. Its memory model made use of \textit{concretization}, falling back on concrete values when the evaluation of an expression cannot be accurately modelled.\\
+    DART\cite{godefroid2005dart} introduces \textit{concolic execution}, a hybrid of concrete and symbolic reasoning. More specifically, \textit{dynamic symbolic execution} is employed, with concrete execution (starting with random inputs) driving the symbolic part, which collects the path constraints. Its memory model made use of \textit{concretization}, falling back on concrete values when the evaluation of an expression cannot be accurately modeled.\\
     \\
-    Another interesting property of DART is that the system environment taken into account. Both external and library functions are recognized alongside the program's own functions. When the executed program tries to make a call to a library function, the engine will actually execute it with concrete arguments, as these functions are recognized as part of the program, although not defined in it. If a call to an external function is made, then a random value of the specified type is returned, since these are defined as part of the program's external interface and are controlled by the environment.
+    Another interesting property of DART is that the system environment is taken into account. Both external and library functions are recognized alongside the program's own functions. When the executed program tries to make a call to a library function, the engine will actually execute it with concrete arguments, as these functions are recognized as part of the program, although not defined in it. If a call to an external function is made, then a random value of the specified type is returned, since these are defined as part of the program's external interface and are controlled by the environment.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -42,7 +42,7 @@ In \cite{godefroid2007compositional} the authors expand on DART, proposing a com
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-A new approach to symbolic execution in the form of \textit{under-constrained execution} was presented in \cite{engler2007under}. This contribution enables the modularization of the execution since it makes it possible to \textit{"select an arbitrary function and run it without initializing any of its data structures or doing environmental modeling, yet still find quality errors with few false positives"}. This is achieved by explicitly marking symbolic values as \textit{under-constrained}, which announces that their values may not meet all of the defined preconditions. It works in a very similar way to symbolic execution with lazy initialization, with just one key change: \textit{"If an error involves an under-constrained operand u, it only flags the error if it can prove the error must occur for all values of u. Otherwise, it asserts that the constraint needed to prevent the error holds and continues execution"} Such an approach enables us to run only relevant portions of a program and provides flexibility when running code whose data is incomplete.\\
+A new approach to symbolic execution in the form of \textit{under-constrained execution} was presented in \cite{engler2007under}. This contribution enables the modularization of the execution since it makes it possible to \textit{``select an arbitrary function and run it without initializing any of its data structures or doing environmental modeling, yet still find quality errors with few false positives"}. This is achieved by explicitly marking symbolic values as \textit{under-constrained}, which announces that their values may not meet all of the defined preconditions. It works in a very similar way to symbolic execution with lazy initialization, with a single key change: \textit{``If an error involves an under-constrained operand u, it only flags the error if it can prove the error must occur for all values of u. Otherwise, it asserts that the constraint needed to prevent the error holds and continues execution"} Such an approach enables us to run only relevant portions of a program and provides flexibility when running code whose data is incomplete.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -78,7 +78,7 @@ The notion of summary introduced previously was expanded in \cite{godefroid2011a
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-In \cite{kuznetsov2012efficient}, the path prioritization seen in KLEE was be refined. The authors introduced a new approach to mitigate the state space explosion, \textit{dynamic state merging}, as well as \textit{query count estimation}. To determine when states can be merged, the impact that each symbolic variable has on solver queries (following a potential merge point) is estimated statically. States are merged when the result promises that it would be advantageous. The merging algorithm \textit{"uses a similarity metric to identify on-the-fly opportunities for merging"}.
+In \cite{kuznetsov2012efficient}, the path prioritization seen in KLEE was refined. The authors introduced a new approach to mitigate the state space explosion, \textit{dynamic state merging}, as well as \textit{query count estimation}. To determine when states can be merged, the impact that each symbolic variable has on solver queries (following a potential merge point) is estimated statically. States are merged when the result promises that it would be advantageous. The merging algorithm \textit{``uses a similarity metric to identify on-the-fly opportunities for merging"}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -136,29 +136,25 @@ The goal of a memory model is to support accesses of the analyzed program to mem
 \end{itemize}
 
 \subsubsection{Memory Representation}
-Perhaps the most important characteristic of a memory model is the way that the memory space itself is represented \cite{manuel2023memory}\cite{andre2023efficient}.\\
+Perhaps the most important characteristic of a memory model is the way that the memory space itself is represented \cite{manuel2023memory,andre2023efficient}.\\
 
 First, we will consider the \textit{segmentation} of memory, which dictates how the symbolic engine will reason over the memory layout (symbolic heap):
 \begin{itemize}
-    \item \textbf{Segmented}: a memory model is said to be segmented if the memory space is subdivided into smaller partitions
-    \item \textbf{Unsegmented}: if a memory model is made up of one contiguous space it is classified as unsegmented
+    \item \textbf{Segmented}: a memory model is said to be \emph{segmented} if the memory space is subdivided into smaller partitions.
+    \item \textbf{Unsegmented}: if a memory model is made up of one contiguous space it is classified as \emph{unsegmented}.
 \end{itemize}
 
 Another way of categorizing a model's representation of memory is in regard to its \textit{adressability}, which defines how the engine reasons over memory objects (symbolic store). Similarly to segmentation, there are also two commonly used patterns of addressability in popular memory models, with modern symbolic engines relying on two popular logic theories offered by SMT solvers \cite{borzacchiello2019memory} to implement addressability:
 \begin{itemize}
-    \item \textbf{Byte addressability}: Similar to a standard, non-symbolic memory model, individual bytes in memory can be directly accessed and manipulated using their specific addresses
-        \begin{itemize}
-            \item \textbf{Theory of Bitvectors (BV)}\cite{borzacchiello2019memory}: a bitvector is a fixed-width sequence of binary digits (bits), typically representing integers in two's complement form, machine-level words, or data packed into specific widths in computing. To model uncertainty on a bitvector value, it offers \verb|If-Then-Else| (ITE) expressions. It supports concatenation and slicing, as well as basic logical, arithmetic, and relational operations;
-        \end{itemize}
-    \item \textbf{Value addressability}: The memory model supports addressing not only based on fixed, explicit memory addresses but also based on the logical or symbolic values contained in memory. This enables addressing memory locations dynamically based on their contents or properties rather than their physical position in memory
-        \begin{itemize}
-            \item \textbf{Theory of Arrays Over Bitvectors (ABV)}\cite{borzacchiello2019memory}: an unbounded array theory is used on top of BV, creating a mapping between indexes and values with both implemented as fixed-size bitvectors, instead of a flat memory region. Usually, the index bitvector represents an index space, such as a memory address, with the corresponding value representing its contents. It supports a \verb|STORE(array, index, value)| to store values and a \verb|SELECT(array, index)| operation to obtain values stored previously.
-        \end{itemize}
+    \item \textbf{Byte addressability}: Similar to a standard, non-symbolic memory model, individual bytes in memory can be directly accessed and manipulated using their specific addresses. For this, engines rely on the \emph{Theory of Bitvectors (BV)}\cite{borzacchiello2019memory}. A bitvector is a fixed-width sequence of binary digits (bits), typically representing integers in two's complement form, machine-level words, or data packed into specific widths in computing. To model uncertainty on a bitvector value, it offers \verb|If-Then-Else| (ITE) expressions. It supports concatenation and slicing, as well as basic logical, arithmetic, and relational operations.
+
+    \item \textbf{Value addressability}: The memory model supports addressing not only based on fixed, explicit memory addresses but also based on the logical or symbolic values contained in memory. This enables addressing memory locations dynamically based on their contents or properties rather than their physical position in memory. For this, engines rely on the \emph{Theory of Arrays Over Bitvectors (ABV)}\cite{borzacchiello2019memory}. An unbounded array theory is used on top of BV, creating a mapping between indexes and values with both implemented as fixed-size bitvectors, instead of a flat memory region. Usually, the index bitvector represents an index space, such as a memory address, with the corresponding value representing its contents. It supports a \verb|STORE(array, index, value)| to store values and a \verb|SELECT(array, index)| operation to obtain values stored previously.
+
 \end{itemize}
 
 \input{Schemes/memory_representations}
 
-Going back to algorithm \ref{alg:validate_input}, if we consider the attribution on line \ref{alg:w2}, a value-addressable memory model would store the value \verb|1| as a whole, similar to the representations on the top of figure \ref{fig:memory_representations}. If we consider a byte-addressable memory model, the bits will be stored individually, like in the bottom representations. On the other hand, if the memory model is segmented, the \verb|result| variable created on line \ref{alg:result} might be on a different memory space than \verb|x| for example, like on the right quadrants. Otherwise, with an unsegmented model, all variables are stored contiguously, forming a memory space like the ones seen on the left quadrants.
+Going back to Algorithm~\ref{alg:validate_input}, if we consider the attribution on line \ref{alg:w2}, a value-addressable memory model would store the value \verb|1| as a whole, similar to the representations on the top of figure \ref{fig:memory_representations}. If we consider a byte-addressable memory model, the bits will be stored individually, like in the bottom representations. On the other hand, if the memory model is segmented, the \verb|result| variable created on line \ref{alg:result} might be on a different memory space than \verb|x| for example, like on the right quadrants. Otherwise, with an unsegmented model, all variables are stored contiguously, forming a memory space like the ones seen on the left quadrants.
 
 \paragraph{Unsegmented, byte adressable memory}
 This type of architecture treats memory as a single flat array of bits, with its values represented individually and accessible directly through its address. It is relatively simple to implement, given that it consists of just a contiguous block, and works well when attempting to perform bit-precise operations or when trying to identify certain types of vulnerabilities. However, this precision may result in expensive SMT queries for constraints on individual bytes.
@@ -176,14 +172,14 @@ This method still represents memory as a flat space, differing from the previous
 \end{itemize}
 
 \paragraph{Segmented, byte adressable memory}
-Following this architecture, the memory is split into different regions, with each byte being individually addressable, regardless of it region. This allows SMT queries to be scoped to specific segments, such as stack or heap, which improves performance. However, modeling separate memory regions with byte-level precision introduces significant complexity.
+Following this architecture, the memory is split into different regions, with each byte being individually addressable, regardless of its region. This allows SMT queries to be scoped to specific segments, such as stack or heap, which improves performance. However, modeling separate memory regions with byte-level precision introduces significant complexity.
 
 \begin{itemize}
     \item[--] FuzzBALL's \cite{martignoni2012path} memory model starts with a single segment where bits are stored directly. Symbolic accesses cause new regions to be created.
 \end{itemize}
 
 \paragraph{Segmented, value adressable memory}
-With this approach, the memory is split into different regions, like the previous one, and the memory locations are identified by symbolic values, as also seen before. This combines the organizational benefits of segmentation with the flexibility of value-based access, but in turn, is the hardest to implement and results in the lowest levels of precision.
+With this approach, the memory is split into different regions, like the previous one, and the memory locations are identified by symbolic values, as also seen before. This combines the organizational benefits of segmentation with the flexibility of value-based access, but in turn, it is the hardest to implement and results in the lowest levels of precision.
 
 \begin{itemize}
     \item[--] KLEE \cite{cadar2008klee} and EXE \cite{cadar2008exe} split memory into segments, one for each allocated object. They map concrete addresses to arrays of bitvectors, meaning the base address of each object is mapped in memory to its value.
@@ -191,7 +187,7 @@ With this approach, the memory is split into different regions, like the previou
 
 \subsubsection{Memory Access}
 
-Another key characteristic of a symbolic memory model lies in how it manages memory addresses \cite{manuel2023memory}\cite{andre2023efficient}. When accessing memory, the exact address where a given object will be written or read from may not be known. Given this uncertainty, symbolic memory models can choose whether to attribute a concrete address or to use a symbolic representation. There are three main approaches to addressing this challenge:
+Another key characteristic of a symbolic memory model lies in how it manages memory addresses \cite{manuel2023memory,andre2023efficient}. When accessing memory, the exact address where a given object will be written or read from may not be known. Given this uncertainty, symbolic memory models can choose whether to attribute a concrete address or to use a symbolic representation. There are three main approaches to addressing this challenge:
 
 \begin{itemize} 
     \item \textbf{Concretize addresses}: a specific memory location is selected and pointed to, like the \verb|NULL| address or an address of an existing object \cite{godefroid2005dart}
@@ -210,19 +206,19 @@ On algorithm \ref{alg:validate_input}, if we choose to concretize on reads and w
 This approach makes use of address concretization every time the memory is accessed. The computational complexity is reduced, as it results in fewer paths to be explored, leading to lower coverage, which can lead to imprecise results in some scenarios.
 
 \begin{itemize}
-    \item[--] KLEE \cite{cadar2008klee} calculates which objects in memory could be affected by the operation, and creates a branch for each of them, effectively concretizing the memory access to said object in its respective copy of execution
+    \item[--] KLEE \cite{cadar2008klee} calculates which objects in memory could be affected by the operation, and creates a branch for each of them, effectively concretizing the memory access to said object in its respective copy of execution.
 \end{itemize}
 
 \paragraph{Concretize on writes}
 Following this method, concretization is only applied when performing writes on memory. Compared to the other approaches, this one represents a middle ground, providing moderate complexity and good coverage. On the downside, the partial concretization of addresses may still lead to path explosion in some cases, as well as the modeling of some imprecisions.
 
 \begin{itemize}
-    \item[--] MAYHEM \cite{cha2012unleashing} concretizes the accessed address to one of its possible values on write operations, however, it deals with symbolic read operations by creating a new object that containing all values that could be accessed by the symbolic read.
+    \item[--] MAYHEM \cite{cha2012unleashing} concretizes the accessed address to one of its possible values on write operations, however, it deals with symbolic read operations by creating a new object that contain all values that could be accessed by the symbolic read.
     \item[--] AVD's \cite{nuno2019automatic} write operations are fully concretized, while the read values are only partially concrete, with a number of possible addresses being considered. 
 \end{itemize}
 
 \paragraph{No concretization}
-Lastly, this approach avoids concretization entirely, with all memory accesses being purely symbolic, maintaining full flexibility and exploration of potential program behaviors. It provides maximum coverage and precision, although it comes at a high performance cost and with a risk of path explosion, as every possible outcome of an operation is explored. This is usually done by creating a branch for each possible outcome or by encoding the possible outcomes into a single \verb|if-then-else| expression
+Lastly, this approach avoids concretization entirely, with all memory accesses being purely symbolic, maintaining full flexibility and exploration of potential program behaviors. It provides maximum coverage and precision, although it comes at a high performance cost and with a risk of path explosion, as every possible outcome of an operation is explored. This is usually done by creating a branch for each possible outcome or by encoding the possible outcomes into a single \verb|if-then-else| expression.
 
 \begin{itemize}
     \item[--] MemSight \cite{borzacchiello2019memory} reduces the need for concretization by directly mapping symbolic addresses to data. On read operations, the second option is used, creating an ITE expression representing all values that can be returned.
@@ -234,11 +230,11 @@ The final characteristic that we will study is the support for state merging. Th
 
 Merging states is a complex process and depends heavily on the chosen memory representation \cite{manuel2023memory}. The general process consists of the introduction of a new formula representing all merged individual states (as if they were kept separate), in a disjunction \cite{SurveySymExec-CSUR18}. Given this, merging different paths may not even be a practical operation, since it might introduce a formula that significantly increases the complexity of the computation. There are two main strategies for state merging:
 \begin{itemize}
-    \item \textbf{Static merging}: independent of runtime conditions
-    \item \textbf{Dynamic merging}: adaptive, based on execution paths
+    \item \textbf{Static merging}: independent of runtime conditions.
+    \item \textbf{Dynamic merging}: adaptive, based on execution paths.
 \end{itemize}
 
-Looking at algorithm \ref{alg:validate_input}, the \verb|if| statements on lines \ref{alg:if1} and \ref{alg:if2}, as well as the \verb|return| statement would be candidates for merging. Following a static approach, all 3 sections could be merged in a single \verb|if| statement: the guard could be structured as \verb|x[y-1] mod 2 = 0 and x[z-1] mod 2 = 0|, with \verb|1| being returned if true, otherwise returning \verb|0|. This would reduce the 5 initial paths to just 3. With dynamic merging, the code affected would depend on the state of the variables. For example, if the guard on the first \verb|if| statement fails, there is no need to check the second one; the execution could just return \verb|0|.\\
+Looking at algorithm \ref{alg:validate_input}, the \verb|if| statements on lines \ref{alg:if1} and \ref{alg:if2}, as well as the \verb|return| statement would be candidates for merging. Following a static approach, all 3 sections could be merged in a single \verb|if| statement: the guard could be structured as \verb|x[y-1] mod 2 = 0 and x[z-1] mod 2 = 0|, with \verb|1| being returned if true, otherwise returning \verb|0|. This would reduce the 5 initial paths to just 3. With dynamic merging, the code affected would depend on the state of the variables. For example, if the guard on the first \verb|if| statement fails, then there is no need to check the second one; the execution could just return \verb|0|.
 
 \paragraph{Static merging}
 Static merging strategies involve pre-determined or fixed rules that decide when and how states are merged. These decisions are typically based on heuristics derived from the structure of the program or symbolic execution engine configuration.
