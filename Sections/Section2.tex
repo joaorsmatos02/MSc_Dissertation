@@ -4,7 +4,7 @@ In this section, we review some of the core concepts in symbolic execution, prov
 
 \subsection{Running Example} \label{sec:example}
 \begin{minipage}{.475\linewidth}
-    Let us take algorithm \ref{alg:validate_input} as an example. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The contents and length of \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.\\
+    Let us take Algorithm~\ref{alg:validate_input} as an example. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The contents and length of \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.\\
     \\
     Taking a closer look, we can observe that there are several different paths along the function's body. Although the path taken depends solely on the provided input, when performing automated analysis, the process of tracing it is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can take any value permitted by the language and architecture.
 \end{minipage}%
@@ -33,7 +33,7 @@ In this section, we review some of the core concepts in symbolic execution, prov
 \end{algorithm}
 \end{minipage}
 \\\\\\
-By manual inspection, it is easy to see that an exception will be raised on line \ref{alg:assert} if \verb|y = z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on lines \ref{alg:w1} and \ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer represent even integers, meaning that its return value is not entirely defined by \verb|y| and \verb|z|, but also by the previous contents of the symbolic memory. In section \ref{sec:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
+By manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if \verb|y = z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\cite{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer represent even integers, meaning that its return value is not entirely defined by \verb|y| and \verb|z|, but also by the previous contents of the symbolic memory. In Section~\ref{sec:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
 
 \subsection{Symbolic Execution}
 Symbolic execution (performed by a symbolic engine $S$) allows for the analysis of a finite program $P$ by exploring its execution paths $\rho$.
@@ -47,7 +47,7 @@ The set of all $feasible$ values of $\rho$ is obtained through the use of symbol
     &\forall_{x \in \{1..n\}}: \rho_x \in P;\\
     &\forall \rho_x, \, \exists \vec{i}_x : P(\vec{i}_x) \rightsquigarrow \rho_x.
 \end{align*}
-Following the example of algorithm \ref{alg:validate_input}, a symbolic engine would observe 5 different paths, with every \verb|if| statement forking the execution in 2. Suppose that we are interested in inputs that make the function return \verb|true|. In this case, we need to avoid the first \verb|if| statement, while entering the latter two. According to the function's logic, a valid path condition would be:
+Following the example of Algorithm~\ref{alg:validate_input}, a symbolic engine would observe 5 different paths, with every \verb|if| statement forking the execution in 2. Suppose that we are interested in inputs that make the function return \verb|true|. In this case, we need to avoid the first \verb|if| statement, while entering the latter two. According to the function's logic, a valid path condition would be:
 \[
 \verb|x[y] = 0| \land \verb|x[z] = 1| \land \verb|x[y] != 1| \land \verb|x[y-1] mod 2 = 0| \land \verb|x[z-1] mod 2 = 0|
 \]
