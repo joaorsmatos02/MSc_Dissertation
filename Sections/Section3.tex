@@ -1,6 +1,6 @@
 \section{Related Work} \label{sec:related}
 
-In this section, we review the work that has shaped this field, focusing on foundational contributions and contemporary advances. The main challenges in this area can be categorized into 4 main sections\cite{SurveySymExec-CSUR18}:
+In this section, we review the work that has shaped this field, focusing on foundational contributions and contemporary advances. The main challenges in this area can be categorized into 4 main sections~\cite{SurveySymExec-CSUR18}:
 \begin{itemize}
     \item Memory: how are memory accesses to pointers, arrays, or other complex objects handled?
     \item Environment: how does the engine handle interactions with files and other software?
@@ -12,42 +12,42 @@ Although distinct in theory, changes in how one of these is handled can affect o
 
 \subsection{Symbolic Execution}
 
-James C. King pioneered the work in this area, introducing symbolic execution as a technique bridging the gap between program testing, which validates correctness for specific inputs, and formal proofs, which verify correctness for all inputs \cite{king1976symbolic}. The idea of analyzing a program using arbitrary symbols as input was first presented, as well as several fundamental concepts that remain central to the field today, including computation states, path conditions, and the symbolic execution tree—a graph where branching corresponds to \verb|IF| statements in the program.
+James C. King pioneered the work in this area, introducing symbolic execution as a technique bridging the gap between program testing, which validates correctness for specific inputs, and formal proofs, which verify correctness for all inputs~\cite{king1976symbolic}. The idea of analyzing a program using arbitrary symbols as input was first presented, as well as several fundamental concepts that remain central to the field today, including computation states, path conditions, and the symbolic execution tree—a graph where branching corresponds to \verb|IF| statements in the program.
 
 \begin{custombar}[frametitle=EFFIGY]
-    EFFIGY\cite{king1976symbolic}, an early symbolic execution tool implemented for a simplified programming language, demonstrated the feasibility of symbolic execution for program analysis, even given the computational constraints of its era. \\
+    EFFIGY~\cite{king1976symbolic}, an early symbolic execution tool implemented for a simplified programming language, demonstrated the feasibility of symbolic execution for program analysis, even given the computational constraints of its era. \\
     \\
     Although the system described was limited to basic arithmetic operations on integers, it raised awareness of some core challenges. In particular, the symbolic execution of \verb|IF| statements was thought to be mechanically impossible and the handling of symbolic pointers was recognized as a core issue. 
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-An important advancement from this initial concept was the application of methods from \textit{Constraint Logic Programming} (CLP), first introduced in \cite{jaffar1987constraint}, to the modeling of path constraints. So far, the tools for solving path constraints were rudimentary: early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures for solving these constraints, which resulted in limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. For instance, it enabled symbolic execution engines to automatically prune infeasible paths without explicitly enumerating all possible input values.\\
+An important advancement from this initial concept was the application of methods from \emph{Constraint Logic Programming} (CLP), first introduced in \cite{jaffar1987constraint}, to the modeling of path constraints. So far, the tools for solving path constraints were rudimentary: early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures for solving these constraints, which resulted in limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. For instance, it enabled symbolic execution engines to automatically prune infeasible paths without explicitly enumerating all possible input values.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
- Another development was the revision of the symbolic execution algorithm through the use of \textit{lazy initialization}\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. This enabled reasoning over dynamic data structures, addressing the memory constraints identified in earlier work. This technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs with dynamic and heap-allocated data.
+ Another development was the revision of the symbolic execution algorithm through the use of \emph{lazy initialization}\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. This enabled reasoning over dynamic data structures, addressing the memory constraints identified in earlier work. This technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs with dynamic and heap-allocated data.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=DART]
-    DART\cite{godefroid2005dart} introduces \textit{concolic execution}, a hybrid of concrete and symbolic reasoning. More specifically, \textit{dynamic symbolic execution} is employed, with concrete execution (starting with random inputs) driving the symbolic part, which collects the path constraints. Its memory model made use of \textit{concretization}, falling back on concrete values when the evaluation of an expression cannot be accurately modeled.\\
+    DART\cite{godefroid2005dart} introduces \emph{concolic execution}, a hybrid of concrete and symbolic reasoning. More specifically, \emph{dynamic symbolic execution} is employed, with concrete execution (starting with random inputs) driving the symbolic part, which collects the path constraints. Its memory model made use of \emph{concretization}, falling back on concrete values when the evaluation of an expression cannot be accurately modeled.\\
     \\
     Another interesting property of DART is that the system environment is taken into account. Both external and library functions are recognized alongside the program's own functions. When the executed program tries to make a call to a library function, the engine will actually execute it with concrete arguments, as these functions are recognized as part of the program, although not defined in it. If a call to an external function is made, then a random value of the specified type is returned, since these are defined as part of the program's external interface and are controlled by the environment.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-In \cite{godefroid2007compositional} the authors expand on DART, proposing a compositional approach that enables the generation of \textit{function summaries}. These summaries capture the effects of a function's invocation on a formula, combining the constraints on its inputs with the observed outputs. Summaries help mitigate path explosion by removing the need to step into every function. They can be applied to functions that are called repeatedly or to library functions, which are not in the scope of the analysis. By assuming the correctness of underlying functions, this approach reduces the number of paths and states, minimizing resource usage.\\
+In \cite{godefroid2007compositional} the authors expand on DART, proposing a compositional approach that enables the generation of \emph{function summaries}. These summaries capture the effects of a function's invocation on a formula, combining the constraints on its inputs with the observed outputs. Summaries help mitigate path explosion by removing the need to step into every function. They can be applied to functions that are called repeatedly or to library functions, which are not in the scope of the analysis. By assuming the correctness of underlying functions, this approach reduces the number of paths and states, minimizing resource usage.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-A new approach to symbolic execution in the form of \textit{under-constrained execution} was presented in \cite{engler2007under}. This contribution enables the modularization of the execution since it makes it possible to \textit{``select an arbitrary function and run it without initializing any of its data structures or doing environmental modeling, yet still find quality errors with few false positives"}. This is achieved by explicitly marking symbolic values as \textit{under-constrained}, which announces that their values may not meet all of the defined preconditions. It works in a very similar way to symbolic execution with lazy initialization, with a single key change: \textit{``If an error involves an under-constrained operand u, it only flags the error if it can prove the error must occur for all values of u. Otherwise, it asserts that the constraint needed to prevent the error holds and continues execution"} Such an approach enables us to run only relevant portions of a program and provides flexibility when running code whose data is incomplete.\\
+A new approach to symbolic execution in the form of \emph{under-constrained execution} was presented in \cite{engler2007under}. This contribution enables the modularization of the execution since it makes it possible to \emph{``select an arbitrary function and run it without initializing any of its data structures or doing environmental modeling, yet still find quality errors with few false positives"}. This is achieved by explicitly marking symbolic values as \emph{under-constrained}, which announces that their values may not meet all of the defined preconditions. It works in a very similar way to symbolic execution with lazy initialization, with a single key change: \emph{``If an error involves an under-constrained operand u, it only flags the error if it can prove the error must occur for all values of u. Otherwise, it asserts that the constraint needed to prevent the error holds and continues execution"} Such an approach enables us to run only relevant portions of a program and provides flexibility when running code whose data is incomplete.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=EXE]
-    EXE \cite{cadar2008exe} focuses on the generation of inputs that effectively expose bugs. It introduced a \textit{constraint independence} optimization that exploits the fact that a set of constraints can frequently be divided into multiple independent subsets of constraints. It also caches previous results to minimize calls to the solver.\\
+    EXE \cite{cadar2008exe} focuses on the generation of inputs that effectively expose bugs. It introduced a \emph{constraint independence} optimization that exploits the fact that a set of constraints can frequently be divided into multiple independent subsets of constraints. It also caches previous results to minimize calls to the solver.\\
     \\
     Notably, EXE requires the user to explicitly label memory locations that should be treated as symbolic. Although this may yield better results in some cases, it may not be feasible in certain conditions.
 \end{custombar}
@@ -61,7 +61,7 @@ In \cite{anand2008demand} the compositional approach introduced earlier is expan
 \begin{custombar}[frametitle=KLEE]
     One of KLEE's \cite{cadar2008klee} innovations over EXE was its compact state representation. It is achieved by sharing portions of the heap between multiple states, which is made possible through implementing the heap as an immutable map. This approach also provides the benefit of allowing the heap to be cloned in constant time.\\
     \\
-    Several query optimization strategies were also implemented, such as the rewriting of certain expressions or the simplification of the constraint set during execution. It also presented \textit{Implied Value Concretization}, a technique that allows symbolic variables to become concrete through reasoning over their constraints.\\
+    Several query optimization strategies were also implemented, such as the rewriting of certain expressions or the simplification of the constraint set during execution. It also presented \emph{Implied Value Concretization}, a technique that allows symbolic variables to become concrete through reasoning over their constraints.\\
     \\
     Additionally, it introduced state prioritization strategies to manage path explosion, focusing execution on paths more likely to uncover bugs. It assigns probabilities to paths based on their length and on the branch arity, favouring paths that have been explored fewer times.
 \end{custombar}
@@ -78,26 +78,26 @@ The notion of summary introduced previously was expanded in \cite{godefroid2011a
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-In \cite{kuznetsov2012efficient}, the path prioritization seen in KLEE was refined. The authors introduced a new approach to mitigate the state space explosion, \textit{dynamic state merging}, as well as \textit{query count estimation}. To determine when states can be merged, the impact that each symbolic variable has on solver queries (following a potential merge point) is estimated statically. States are merged when the result promises that it would be advantageous. The merging algorithm \textit{``uses a similarity metric to identify on-the-fly opportunities for merging"}.
+In \cite{kuznetsov2012efficient}, the path prioritization seen in KLEE was refined. The authors introduced a new approach to mitigate the state space explosion, \emph{dynamic state merging}, as well as \emph{query count estimation}. To determine when states can be merged, the impact that each symbolic variable has on solver queries (following a potential merge point) is estimated statically. States are merged when the result promises that it would be advantageous. The merging algorithm \emph{``uses a similarity metric to identify on-the-fly opportunities for merging"}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=S$^2$E]
-    S$^2$E \cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \textit{selective symbolic execution} where, unlike the model found in DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. A sophisticated mechanism was created to seamlessly switch between symbolic an concrete executions, which ensures their consistency.\\
+    S$^2$E \cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \emph{selective symbolic execution} where, unlike the model found in DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. A sophisticated mechanism was created to seamlessly switch between symbolic an concrete executions, which ensures their consistency.\\
     \\
-    The engine makes use of symbolic hardware to \textit{"support whole-system symbolic execution"}. This addition allows for the analysis of code related to external devices, such as drivers. A virtual clock is also used in every execution to maintain consistency between all paths.
+    The engine makes use of symbolic hardware to \emph{"support whole-system symbolic execution"}. This addition allows for the analysis of code related to external devices, such as drivers. A virtual clock is also used in every execution to maintain consistency between all paths.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{custombar}[frametitle=MAYHEM]
-    MAYHEM \cite{cha2012unleashing} uses an innovative symbolic execution system, dubbed \textit{hybrid} symbolic execution to switch between online (pure symbolic) and offline (concolic) execution modes. It makes use of a \textit{checkpointing} system: the analysis is started in online mode, but upon reaching a predefined memory limit, switches to offline and a checkpoint is created and later used to start another online execution. This allows for better memory management without having to re-execute instructions. On top of this, path selections heuristics are put in place, prioritizing paths with unexplored code for maximum coverage.
+    MAYHEM \cite{cha2012unleashing} uses an innovative symbolic execution system, dubbed \emph{hybrid} symbolic execution to switch between online (pure symbolic) and offline (concolic) execution modes. It makes use of a \emph{checkpointing} system: the analysis is started in online mode, but upon reaching a predefined memory limit, switches to offline and a checkpoint is created and later used to start another online execution. This allows for better memory management without having to re-execute instructions. On top of this, path selections heuristics are put in place, prioritizing paths with unexplored code for maximum coverage.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-\cite{sen2015multise} presented a new technique for performing state merging incrementally during symbolic execution. The idea presented is based on an alternate representation of state where we \textit{"map each variable, including the program counter, to a set of guarded symbolic expressions called a value summary"}. This new approach allowed multiple paths to share information, such as path constraints and symbolic expressions.\\
+\cite{sen2015multise} presented a new technique for performing state merging incrementally during symbolic execution. The idea presented is based on an alternate representation of state where we \emph{"map each variable, including the program counter, to a set of guarded symbolic expressions called a value summary"}. This new approach allowed multiple paths to share information, such as path constraints and symbolic expressions.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -108,7 +108,7 @@ In \cite{david2016specification} an important step was taken regarding the forma
 \begin{custombar}[frametitle=angr]
     angr \cite{shoshitaishvili2016state} is perhaps the most complete symbolic engine currently, with support for binaries of several architectures. It implements several strategies seen so far, such as dynamic symbolic execution, based on MAYHEM's model, or under-constrained execution.\\
     \\
-    angr is also capable of generating \textit{Control Flow Graphs} (CFGs), which represent the paths that can be taken through the program. CFGs are used to perform \textit{Value-Set Analysis} (VSA): an \textit{"analysis technique that combines numeric analysis and pointer analysis for binary programs"} that is used to approximate possible values that may be held in memory or registers at certain points of execution. Another interesting property is the implementation of a crash reproduction system, with the intent of recovering \textit{"missing relationships between input values (i.e.,
+    angr is also capable of generating \emph{Control Flow Graphs} (CFGs), which represent the paths that can be taken through the program. CFGs are used to perform \emph{Value-Set Analysis} (VSA): an \emph{"analysis technique that combines numeric analysis and pointer analysis for binary programs"} that is used to approximate possible values that may be held in memory or registers at certain points of execution. Another interesting property is the implementation of a crash reproduction system, with the intent of recovering \emph{"missing relationships between input values (i.e.,
     values that the attacker sends) and output values (i.e., values
     that the attacker leaks from the application)"}.
     
@@ -122,9 +122,9 @@ In \cite{borzacchiello2019memory} the authors introduce a new approach for symbo
 
 \subsection{AutoVulnDetect}
 
-AVD \cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a fuzzer \footnote{Refer to section \ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs which reveal interesting paths. Then, AVD can be used to \textit{"symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior"}. BAP is used as an intermediary language, as it facilitates the integration of a SAT solver by natively representing everything as a bitvector. Summaries are also put in place to remove the need to execute the underlying library functions.\\
+AVD \cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a fuzzer \footnote{Refer to section \ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs which reveal interesting paths. Then, AVD can be used to \emph{"symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior"}. BAP is used as an intermediary language, as it facilitates the integration of a SAT solver by natively representing everything as a bitvector. Summaries are also put in place to remove the need to execute the underlying library functions.\\
  
-It models memory as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \textit{"a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory"}.
+It models memory as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \emph{"a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory"}.
 
 \subsection{Memory Models} \label{sec:related_memory}
 
@@ -138,13 +138,13 @@ The goal of a memory model is to support accesses of the analyzed program to mem
 \subsubsection{Memory Representation}
 Perhaps the most important characteristic of a memory model is the way that the memory space itself is represented \cite{manuel2023memory,andre2023efficient}.\\
 
-First, we will consider the \textit{segmentation} of memory, which dictates how the symbolic engine will reason over the memory layout (symbolic heap):
+First, we will consider the \emph{segmentation} of memory, which dictates how the symbolic engine will reason over the memory layout (symbolic heap):
 \begin{itemize}
     \item \textbf{Segmented}: a memory model is said to be \emph{segmented} if the memory space is subdivided into smaller partitions.
     \item \textbf{Unsegmented}: if a memory model is made up of one contiguous space it is classified as \emph{unsegmented}.
 \end{itemize}
 
-Another way of categorizing a model's representation of memory is in regard to its \textit{adressability}, which defines how the engine reasons over memory objects (symbolic store). Similarly to segmentation, there are also two commonly used patterns of addressability in popular memory models, with modern symbolic engines relying on two popular logic theories offered by SMT solvers \cite{borzacchiello2019memory} to implement addressability:
+Another way of categorizing a model's representation of memory is in regard to its \emph{adressability}, which defines how the engine reasons over memory objects (symbolic store). Similarly to segmentation, there are also two commonly used patterns of addressability in popular memory models, with modern symbolic engines relying on two popular logic theories offered by SMT solvers \cite{borzacchiello2019memory} to implement addressability:
 \begin{itemize}
     \item \textbf{Byte addressability}: Similar to a standard, non-symbolic memory model, individual bytes in memory can be directly accessed and manipulated using their specific addresses. For this, engines rely on the \emph{Theory of Bitvectors (BV)}\cite{borzacchiello2019memory}. A bitvector is a fixed-width sequence of binary digits (bits), typically representing integers in two's complement form, machine-level words, or data packed into specific widths in computing. To model uncertainty on a bitvector value, it offers \verb|If-Then-Else| (ITE) expressions. It supports concatenation and slicing, as well as basic logical, arithmetic, and relational operations.
 
@@ -239,7 +239,7 @@ Looking at algorithm \ref{alg:validate_input}, the \verb|if| statements on lines
 \paragraph{Static merging}
 Static merging strategies involve pre-determined or fixed rules that decide when and how states are merged. These decisions are typically based on heuristics derived from the structure of the program or symbolic execution engine configuration.
 \begin{itemize}
-    \item [--] Query count estimation \cite{kuznetsov2012efficient} is a technique to statically estimate the impact of a merge. It consists of estimating \textit{"the number of times each variable will appear in future solver queries after a potential merge point"}
+    \item [--] Query count estimation \cite{kuznetsov2012efficient} is a technique to statically estimate the impact of a merge. It consists of estimating \emph{"the number of times each variable will appear in future solver queries after a potential merge point"}
     \item [--] Veritesting \cite{avgerinos2014enhancing} identifies potential merges by searching for sections of the code that are simple (e.g. do not have external calls, indirect jumps, etc.) and merges them using ITE expressions
 \end{itemize}
 
@@ -276,4 +276,4 @@ Coverage-guided fuzzing, like AFL \cite{fioraldi2023dissecting}, combines lightw
 
 Model checking is a formal verification technique that systematically explores all possible states of a program or system to verify properties such as correctness or safety. By representing the program as a state-transition system, model checking algorithms exhaustively analyze state spaces to detect violations of specified properties. While powerful, model checking also faces challenges with scalability due to the state explosion problem.\\
 
-It is closely related to symbolic execution, as both techniques explore execution paths; however, model checking focuses more on exhaustive analysis, while symbolic execution uses constraint solving to scale better in certain scenarios. There has been research on using model checkers to perform symbolic execution, like in \cite{khurshid2003generalized}, that defines a \textit{"source to source translation to instrument a program, which enables standard model checkers to perform symbolic execution of the program"}
+It is closely related to symbolic execution, as both techniques explore execution paths; however, model checking focuses more on exhaustive analysis, while symbolic execution uses constraint solving to scale better in certain scenarios. There has been research on using model checkers to perform symbolic execution, like in \cite{khurshid2003generalized}, that defines a \emph{"source to source translation to instrument a program, which enables standard model checkers to perform symbolic execution of the program"}
