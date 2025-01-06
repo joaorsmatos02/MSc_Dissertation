@@ -49,7 +49,7 @@ A new approach to symbolic execution in the form of \emph{under-constrained exec
 \begin{custombar}[frametitle=EXE]
     EXE~\cite{cadar2008exe} focuses on the generation of inputs that effectively expose bugs. It introduced a \emph{constraint independence} optimization that exploits the fact that a set of constraints can frequently be divided into multiple independent subsets of constraints. It also caches previous results to minimize calls to the solver.\\
     \\
-    Notably, EXE requires the user to explicitly label memory locations that should be treated as symbolic. Although this may yield better results in some cases, it may not be feasible in certain conditions.
+    Notably, EXE requires the user to explicitly label memory locations that should be treated as symbolic. Although this may yield better results in some cases, it may not be feasible in certain conditions, besides representing a significant compromise in the automation of the process.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -121,7 +121,7 @@ Borzacchiello et al.~\cite{borzacchiello2019memory} introduced a new approach fo
 
 \subsection{AutoVulnDetect}
 
-AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a fuzzer \footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs which reveal interesting paths. Then, AVD can be used to \emph{"symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior"}. BAP is used as an intermediary language, as it facilitates the integration of a SAT solver by natively representing everything as a bitvector. Summaries are also put in place to remove the need to execute the underlying library functions.\\
+AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a fuzzer \footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs which reveal interesting paths. Then, AVD can be used to \emph{"symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior"}. An intermediary language was used to provide a layer of abstraction from the underlying assembly code. BAP was chosen as it is explicit, self-contained, and supports Python bindings. It also facilitates the integration of a \emph{SAT} solver by natively representing everything as a bitvector. Summaries are also put in place to remove the need to execute the underlying library functions.\\
  
 It models memory as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \emph{"a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory"}.
 
@@ -253,6 +253,9 @@ Dynamic merging relies on runtime conditions, such as the current execution cont
 In AVD~\cite{nuno2019automatic} the merging of heap chunks is supported, but memory states themselves are not merged.
 
 \subsection{Related Concepts}
+
+Symbolic execution is part of a broader set of methodologies in program analysis. In this section, we go over some complementary concepts that enhance or intersect with this field of study.
+
 \subsubsection{Instrumentation}
 
 Instrumentation involves the insertion of monitoring or analysis code into a program to observe its behavior during execution. It is widely used in debugging, performance profiling, and testing to collect detailed runtime information. There are two types of instrumentation:
