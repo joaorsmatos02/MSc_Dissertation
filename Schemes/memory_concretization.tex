@@ -10,17 +10,17 @@
     \node [font=\large] at (14,0.75) {READ(y)};
     \node [font=\large] at (11.75,-2) {};
     \draw [->, >=Stealth] (11.25,-5.75) -- (11.25,-4.75);
-    \node [font=\large] at (11.75,-4.25) {\&x := 0x8047689};
+    \node [font=\large] at (11.75,-4.25) {\&l := 0x8047689};
     \draw [short] (11.25,-5.75) -- (15,-5.75);
     \node [font=\large] at (14.25,-1) {};
     \draw [short] (15,-5.75) -- (15,-7.5);
-    \node [font=\large] at (12.5,-7.5) {WRITE(x)};
+    \node [font=\large] at (12.5,-7.5) {WRITE(l)};
     \draw [->, >=Stealth] (11.25,0.75) -- (12.75,0.75);
     \draw  (27.5,-3) rectangle  node {\large Memory} (33.75,-3.75);
     \node [font=\large] at (23.75,-5.25) {};
-    \node [font=\large] at (30.75,-5) {\&x := sym};
+    \node [font=\large] at (30.75,-5) {\&l := sym};
     \node [font=\large] at (21.25,-6.5) {};
-    \node [font=\large] at (30,-7.5) {WRITE(x)};
+    \node [font=\large] at (30,-7.5) {WRITE(l)};
     \node [font=\large] at (13,-7) {};
     \node [font=\large] at (11.75,-2) {};
     \node [font=\large] at (30.5,-1.75) {\&y := sym};
@@ -38,8 +38,8 @@
     \node [font=\large] at (14.25,0.25) {\&y = 0x86...};
     \draw (15,-0.75) to[short] (11.25,-0.75);
     \draw [short] (15,-7.5) -- (13.75,-7.5);
-    \node [font=\large] at (12.75,-8) {\&x = 0x80...};
-    \node [font=\large] at (30,-8) {\&x = sym};
+    \node [font=\large] at (12.75,-8) {\&l = 0x80...};
+    \node [font=\large] at (30,-8) {\&l = sym};
     \node [font=\large] at (31.5,1.25) {\&y = sym};
     \node [font=\large] at (31.5,0.25) {\&y = sym};
     \draw [dashed] (28.75,0.75) -- (30.25,0.75);
@@ -56,12 +56,12 @@
     \node [font=\large] at (22.75,1.25) {\&y = sym};
     \draw  (18.75,-3) rectangle  node {\large Memory} (25,-3.75);
     \node [font=\large] at (16.25,-6.5) {};
-    \node [font=\large] at (21.75,-7) {// x is undefined};
-    \node [font=\large] at (21.25,-7.5) {WRITE(x)};
+    \node [font=\large] at (21.75,-7) {// l is undefined};
+    \node [font=\large] at (21.25,-7.5) {WRITE(l)};
     \draw [dashed] (20,0.75) -- (20,-0.75);
     \draw [dashed] (23.75,-0.75) -- (23.75,-2);
-    \node [font=\large] at (21.5,-8) {\&x = 0x80...};
-    \node [font=\large] at (20.5,-4.25) {\&x := 0x8047689};
+    \node [font=\large] at (21.5,-8) {\&l = 0x80...};
+    \node [font=\large] at (20.5,-4.25) {\&l := 0x8047689};
     \node [font=\large] at (22.5,-6.75) {};
     \draw [short] (23.75,-7.5) -- (22.5,-7.5);
     \draw [short] (20,-5.75) -- (23.75,-5.75);
@@ -71,8 +71,8 @@
     \node [font=\Large] at (13.25,2.75) {Concretize on reads and writes};
     \node [font=\Large] at (21.75,2.75) {Concretize on writes};
     \node [font=\Large] at (30.5,2.75) {No concretization};
-    \node [font=\large] at (13,-7) {// x is undefined};
-    \node [font=\large] at (30.5,-7) {// x is undefined};
+    \node [font=\large] at (13,-7) {// l is undefined};
+    \node [font=\large] at (30.5,-7) {// l is undefined};
     \end{circuitikz}
     }%
     \caption{Different memory concretization strategies}

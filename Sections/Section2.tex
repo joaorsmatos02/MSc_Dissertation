@@ -25,14 +25,15 @@ In this section, we review some of the core concepts in symbolic execution, prov
     \cprotect\IF{\verb|x[y] = 1|}
         \STATE \verb|assert(false)| \label{alg:assert}
     \ENDIF
-    \STATE \verb|result| $\gets$ \verb|0| \label{alg:result}
+    \STATE \verb|l| $\gets$ \verb|false| \label{alg:l}
+    \STATE \verb|r| $\gets$ \verb|0| \label{alg:r}
     \cprotect\IF{\verb|x[y-1] mod 2 = 0|} \label{alg:if1}
-        \STATE \verb|result| $\gets$ \verb|result + 10|
+        \STATE \verb|l| $\gets$ \verb|not l| \label{alg:lt}
     \ENDIF
     \cprotect\IF{\verb|x[z-1] mod 2 = 0|} \label{alg:if2}
-        \STATE \verb|result| $\gets$ \verb|result + 20|
+        \STATE \verb|r| $\gets$ \verb|2| \label{alg:rt}
     \ENDIF
-    \RETURN \verb|1| \textbf{if} \verb|result| $\geq$ \verb|30| \textbf{else} \verb|0|
+    \RETURN \verb|1| \textbf{if} \verb|l and r| $\geq$ \verb|2| \textbf{else} \verb|0|
 \end{algorithmic}
 \end{algorithm}
 }
