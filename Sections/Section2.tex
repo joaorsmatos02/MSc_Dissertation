@@ -4,12 +4,16 @@ In this section, we review some of the core concepts in symbolic execution, prov
 
 \subsection{Running Example} \label{sec:example}
 \begin{minipage}{.475\linewidth}
-    Let us take Algorithm~\ref{alg:validate_input} as an example. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The contents and length of \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.\\
+    Let us take Example~\ref{alg:validate_input}. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The contents and length of \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.\\
     \\
     Taking a closer look, we can observe that there are several different paths along the function's body. Although the path taken depends solely on the provided input, when performing automated analysis, the process of tracing it is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can take any value permitted by the language and architecture.
 \end{minipage}%
 \hspace{0.05\linewidth}
 \begin{minipage}{.475\linewidth}
+{
+\makeatletter
+\renewcommand{\ALG@name}{Example} % change title to example just for this case
+\makeatother
 \begin{algorithm}[H]
 \cprotect\caption{Function \verb|validate_input(x,y,z)| }\label{alg:validate_input}
 \begin{algorithmic}[1]
@@ -31,9 +35,10 @@ In this section, we review some of the core concepts in symbolic execution, prov
     \RETURN \verb|1| \textbf{if} \verb|result| $\geq$ \verb|30| \textbf{else} \verb|0|
 \end{algorithmic}
 \end{algorithm}
+}
 \end{minipage}
 \\\\\\
-By manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if \verb|y = z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\cite{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer represent even integers, meaning that its return value is not entirely defined by \verb|y| and \verb|z|, but also by the previous contents of the symbolic memory. In Section~\ref{sec:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
+By manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if \verb|y = z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer represent even integers, meaning that its return value is not entirely defined by \verb|y| and \verb|z|, but also by the previous contents of the symbolic memory. In Section~\ref{sec:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
 
 \subsection{Symbolic Execution}
 Symbolic execution (performed by a symbolic engine $S$) allows for the analysis of a finite program $P$ by exploring its execution paths $\rho$.
