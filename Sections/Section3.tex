@@ -184,10 +184,10 @@ With this approach, the memory is split into different regions, like the previou
 
 \subsubsection{Memory Access}
 
-Another key characteristic of a symbolic memory model lies in how it manages memory addresses~\cite{manuel2023memory,andre2023efficient}. When accessing memory, the exact address where a given object will be written or read from may not be known. Given this uncertainty, symbolic memory models can choose whether to attribute a concrete address or to use a symbolic representation. There are three main approaches to addressing this challenge:
+Another key characteristic of a symbolic memory model lies in how it manages the memory contents~\cite{manuel2023memory,andre2023efficient}. When accessing memory, the exact address where a given object will be written to from may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to use concrete values of the requested type when reasoning over these variables, or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
 
 \begin{itemize} 
-    \item \textbf{Concretize addresses}: a specific memory location is selected and pointed to, like the \verb|NULL| address or an address of an existing object~\cite{godefroid2005dart}
+    \item \textbf{Concretize addresses}: a specific value is selected and used, like \verb|NULL| or a value of the requested type
     \begin{itemize}
         \item On both reads and writes 
         \item Only on writes 
@@ -197,17 +197,17 @@ Another key characteristic of a symbolic memory model lies in how it manages mem
 
 \input{Schemes/memory_concretization}
 
-On Example~\ref{alg:validate_input}, if we choose to concretize on reads and writes, the addresses of \verb|y| and \verb|z| are concretized on Lines~\ref{alg:w1}~and~\ref{alg:w2} respectively, as these variables are read from memory. Upon writing values, like the ones in Lines~\ref{alg:l}~and~\ref{alg:r}, these are attributed concrete addresses too, further restricting the execution. If we only concretize on writes, the behavior on Lines~\ref{alg:l}~and~\ref{alg:r} is unchanged, but when reading values from memory their addresses are kept symbolic, which allows for a more comprehensive generalization. If no concretization is used, every memory interaction is kept symbolic, trading a hit in performance for the ability to explore all possible paths.
+On Example~\ref{alg:validate_input}, if we choose to concretize on reads and writes, the values of \verb|y| and \verb|z| are concretized on Lines~\ref{alg:w1}~and~\ref{alg:w2} respectively, as these variables are read from memory, which greatly reduces the number of explorable paths. Upon writing to \verb|x| in these same lines, this pointer is also redirected a concrete address, making the rest of the execution trivial while further restricting the exploration of paths. If we only concretize on writes, the values of \verb|y| and \verb|z| are kept symbolic, but \verb|x| is still attributed an address. This allows us to explore more paths than before and is more likely to verify which values may lead to the assertion on line~\ref{alg:assert}, but may suffer from path explosion when dealing with symbolic offsets on Lines~\ref{alg:if1}~and~\ref{alg:if2}. If no concretization is used, every memory interaction is kept symbolic, trading a severe hit in performance for the ability to explore all possible paths.
 
 \paragraph{Concretize on reads and writes}
-This approach makes use of address concretization every time the memory is accessed. The computational complexity is reduced, as it results in fewer paths to be explored, leading to lower coverage, which can lead to imprecise results in some scenarios.
+This approach makes use of concretization every time the memory is accessed. The computational complexity is reduced, as it results in fewer paths to be explored, leading to lower coverage, which can lead to imprecise results in some scenarios.
 
 \begin{itemize}
     \item[--] KLEE~\cite{cadar2008klee} calculates which objects in memory could be affected by the operation, and creates a branch for each of them, effectively concretizing the memory access to said object in its respective copy of execution.
 \end{itemize}
 
 \paragraph{Concretize on writes}
-Following this method, concretization is only applied when performing writes on memory. Compared to the other approaches, this one represents a middle ground, providing moderate complexity and good coverage. On the downside, the partial concretization of addresses may still lead to path explosion in some cases, as well as the modeling of some imprecisions.
+Following this method, concretization is only applied when performing writes on memory. Compared to the other approaches, this one represents a middle ground, providing moderate complexity and good coverage. On the downside, the partial concretization may still lead to path explosion in some cases, as well as the modeling of some imprecisions.
 
 \begin{itemize}
     \item[--] MAYHEM~\cite{cha2012unleashing} concretizes the accessed address to one of its possible values on write operations, however, it deals with symbolic read operations by creating a new object that contains all values that the symbolic read could access.
