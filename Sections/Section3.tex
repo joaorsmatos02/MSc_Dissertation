@@ -22,11 +22,13 @@ James C. King pioneered the work in this area, introducing symbolic execution as
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\paragraph{CLP}
 An important advancement from this initial concept was the application of methods from \emph{Constraint Logic Programming} (CLP), first introduced by Jaffar and Lassez~\cite{jaffar1987constraint}, to the modeling of path constraints. So far, the tools for solving path constraints have been rudimentary: early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures to solve these constraints, which resulted in limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. It enabled symbolic execution engines to automatically prune infeasible paths, saving resources by removing the need to execute them.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
- Another development was the revision of the symbolic execution algorithm through the use of \emph{lazy initialization}~\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. This enabled reasoning over dynamic data structures, addressing the memory constraints identified in earlier work. This technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs with dynamic and heap-allocated data.\\
+\paragraph{Lazy Initialization}
+Another development was the revision of the symbolic execution algorithm through the use of \emph{lazy initialization}~\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. This enabled reasoning over dynamic data structures, addressing the memory constraints identified in earlier work. This technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs with dynamic and heap-allocated data.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -38,10 +40,12 @@ An important advancement from this initial concept was the application of method
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\paragraph{Function Summaries}
 Godefroid and Patrice~\cite{godefroid2007compositional} expanded on DART, proposing a compositional approach that enables the generation of \emph{function summaries}. These summaries capture the effects of a function's invocation on a formula, combining the constraints on its inputs with the observed outputs. Summaries help mitigate path explosion by removing the need to step into every function. They can be applied to functions that are called repeatedly or to library functions, which are not in the scope of the analysis. By assuming the correctness of underlying functions, this approach reduces the number of paths and states, minimizing resource usage.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\paragraph{Under-Constrained Execution}
 A new approach to symbolic execution in the form of \emph{under-constrained execution} was presented by Engler et al.~\cite{engler2007under}. This contribution enables the modularization of the execution since it makes it possible to \emph{``select an arbitrary function and run it without initializing any of its data structures or doing environmental modeling, yet still find quality errors with few false positives''}. This is achieved by explicitly marking symbolic values as \emph{under-constrained}, which announces that their values may not meet all of the defined preconditions. It works in a very similar way to symbolic execution with lazy initialization, with a single key change: \emph{``If an error involves an under-constrained operand u, it only flags the error if it can prove the error must occur for all values of u. Otherwise, it asserts that the constraint needed to prevent the error holds and continues execution''} Such an approach enables us to run only relevant portions of a program and provides flexibility when running code whose data is incomplete. Applying to Example~\ref{alg:validate_input}, where the input variables are now treated as \emph{under-constrained}, if it could be proven that the value of \verb|y| is larger than the length of \verb|x| (for example, due to a prior comparison), then an ``out-of-bounds`` exception will be raised on Line~\ref{alg:w1}, identifying the lack of constraints imposed on these variables.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -54,6 +58,7 @@ A new approach to symbolic execution in the form of \emph{under-constrained exec
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\paragraph{Directed Symbolic Execution}
 Anand et al.~\cite{anand2008demand} propose a type of symbolic execution that is classified both as compositional and demand-driven, which aims to produce test inputs to cover specific statements of a program. The compositional nature of this work comes from its principle of searching for \emph{``feasible interprocedural program paths by composing symbolic executions of feasible intraprocedural paths''}. It is also described as demand-driven since it tries to explore as few intraprocedural paths as possible while looking for a statement of interest (e.g. an assertion). This is achieved by allowing interprocedural paths to be composed of intraprocedural paths that end in ``dangling nodes``, which represent paths that have not yet been exercised. Experiments using this method revealed that although the time per execution increases, the number of executions needed to find a bug decreases.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -68,10 +73,12 @@ Anand et al.~\cite{anand2008demand} propose a type of symbolic execution that is
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\paragraph{Loop Summaries}
 The notion of summary introduced previously was expanded by Godefroid et al.~\cite{godefroid2011automatic}, introducing the summarization of loops. This type of summary is built by reasoning about the loop conditions and the current state of the symbolic variables. Pre and post-conditions are computed, which help to avoid having to run every iteration of a loop individually.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\paragraph{State Merging}
 Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization seen in KLEE. The authors introduced two new developments to mitigate the state space explosion. \emph{Query count estimation} consists of a process to statically estimate each symbolic variable's impact on solver queries (following a potential merge point), by calculating the number of times it will appear in solver queries. Then, \emph{dynamic state merging} is introduced, a technique that \emph{``explores paths independently of each other and uses a similarity metric to identify on-the-fly opportunities for merging''}. Both methods are employed and states are merged when the result promises that it would be advantageous.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -96,10 +103,12 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\paragraph{Incremental State Merging}
 Sen et al.~\cite{sen2015multise} presented a new technique for performing state merging incrementally during symbolic execution. The idea presented is based on an alternate representation of state where we \emph{``map each variable, including the program counter, to a set of guarded symbolic expressions called a value summary''}. This notion of \emph{value summary} can be illustrated in Example~\ref{alg:validate_input}: consider the variable \verb|r|, after the execution of the last \verb|if| statement, its representation within the symbolic stack would be \verb|x| $\mapsto \{(p, 2), (\lnot p, 0)\}$, where $p =$ \verb|x[z-1] mod 2 = 0|. This new approach ties various outcomes to each variable, allowing multiple paths to share information, such as path constraints and symbolic expressions. It also avoids introducing symbolic variables when performing a merge, which has several benefits, such as simplifying constraint solver calls.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\paragraph{Modular Policies}
 David et al.~\cite{david2016specification} present an important step regarding the formalization and modularization of concretization and symbolization policies. A mechanism to specify policies of symbolization and concretization, $CS_{ML}$ is proposed and implemented into a symbolic engine, allowing it to be parameterized by an arbitrary policy. This method allows for a separation of concerns between the main algorithm behind the execution and the policies for the handling of variables, which can be fine-tuned for specific programs. Their results showed that the overhead introduced is very low and that, although some policies are generally better than others, none of them was universally better, which validates the creation of a method to switch between them and adapt to different types of programs.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -114,6 +123,7 @@ David et al.~\cite{david2016specification} present an important step regarding t
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\paragraph{Symbolic Memory Mapping}
 Borzacchiello et al.~\cite{borzacchiello2019memory} introduced a new approach for symbolic memory, MemSight, which expands on previous models, mapping symbolic address expressions (instead of address instances) to data. This alternative allows for the exploration of states unreachable for models that perform concretization, with performance comparable to models relying on advanced solvers.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -156,14 +166,14 @@ Going back to Example~\ref{alg:validate_input}, if we consider the attribution o
 This type of architecture treats memory as a single flat array of bits, with its values represented individually and accessible directly through its address. It is relatively simple to implement, given that it consists of just a contiguous block, and works well when attempting to perform bit-precise operations or when trying to identify certain types of vulnerabilities. However, this precision consumes a considerable amount of memory and may result in expensive SMT queries for constraints on individual bytes.
 
 \begin{itemize}
-    \item[--] In angr~\cite{shoshitaishvili2016state} and MAYHEM~\cite{cha2012unleashing} each byte is assigned a unique memory address and is stored contiguously in memory
+    \item[--] In angr~\cite{shoshitaishvili2016state} and MAYHEM~\cite{cha2012unleashing} each byte is assigned a unique memory address and is stored contiguously in memory.
 \end{itemize}
 
 \paragraph{Unsegmented, value-addressable memory}
 This method still represents memory as a flat space, differing from the previous by storing whole values in memory, as opposed to individual bits. This allows for more readable and compact SMT queries, as equivalent symbolic expressions can be grouped, reducing redundancy and improving query efficiency in some cases. Conversely, it makes it harder to reason over hardware-level details and the handling of constraints involving relationships between symbolic addresses and symbolic values can be a computationally demanding task.
 
 \begin{itemize}
-    \item[--] MemSight~\cite{borzacchiello2019memory} maintains a map of symbolic address expressions to symbolic expressions, which are stored contiguously
+    \item[--] MemSight~\cite{borzacchiello2019memory} maintains a map of symbolic address expressions to symbolic expressions, which are stored contiguously.
     \item[--] AVD~\cite{nuno2019automatic} uses a single, flat memory region, which is addressable by value.
 \end{itemize}
 
@@ -186,12 +196,12 @@ With this approach, the memory is split into different regions, like the previou
 Another key characteristic of a symbolic memory model lies in how it manages the memory contents~\cite{manuel2023memory,andre2023efficient}. When accessing memory, the exact address where a given object will be written to may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to use concrete values of the requested type when reasoning over these variables or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
 
 \begin{itemize} 
-    \item \textbf{Concretize addresses}: a specific value is selected and used, like \verb|NULL| or a value of the requested type
+    \item \textbf{Concretize addresses}: a specific value is selected and used, like \verb|NULL| or a value of the requested type:
     \begin{itemize}
-        \item On both reads and writes 
-        \item Only on writes 
+        \item On both reads and writes.
+        \item Only on writes.
     \end{itemize}
-    \item \textbf{Avoid concretization}: maintain a purely symbolic memory model, exploring all outcomes of an operation
+    \item \textbf{Avoid concretization}: maintain a purely symbolic memory model, exploring all outcomes of an operation.
 \end{itemize}
 
 \input{Schemes/memory_concretization}
@@ -235,15 +245,16 @@ Looking at Example~\ref{alg:validate_input}, the \verb|if| statements on Lines~\
 \paragraph{Static merging}
 Static merging strategies involve pre-determined or fixed rules that decide when and how states are merged. These decisions are typically based on heuristics derived from the structure of the program or symbolic execution engine configuration.
 \begin{itemize}
-    \item [--] Query count estimation~\cite{kuznetsov2012efficient} is a technique to statically estimate the impact of a merge. It consists of estimating \emph{``the number of times each variable will appear in future solver queries after a potential merge point''}
-    \item [--] Veritesting~\cite{avgerinos2014enhancing} identifies potential merges by searching for sections of the code that are simple (e.g. do not have external calls, indirect jumps, etc.) and merges them using ITE expressions
+    \item [--] Query count estimation~\cite{kuznetsov2012efficient} is a technique to statically estimate the impact of a merge. It consists of estimating \emph{``the number of times each variable will appear in future solver queries after a potential merge point''},
+    \item [--] Veritesting~\cite{avgerinos2014enhancing} identifies potential merges by searching for sections of the code that are simple (e.g. do not have external calls, indirect jumps, etc.) and merges them using ITE expressions,
 \end{itemize}
 
 \paragraph{Dynamic merging}
 Dynamic merging relies on runtime conditions, such as the current execution context, system state, or resource usage, to decide when and how to merge states.
 \begin{itemize}
-    \item [--] Kuznetsov et al.~\cite{kuznetsov2012efficient} presented the first dynamic merging algorithm. When selecting the next state, the engine checks if two states are indirectly similar (e.g., a state matches a predecessor of another) and estimates the likelihood of their successors becoming similar after a few execution steps. If merging fails, the search heuristic resumes its normal exploration.
-    \item [--] angr~\cite{shoshitaishvili2016state} merges states by comparing their memory contents: if any object differs between them, it is replaced by an ITE expression
+    \item [--] With the method described by Kuznetsov et al.~\cite{kuznetsov2012efficient}, when selecting the next state, the engine checks if two states are indirectly similar (e.g., a state matches a predecessor of another) and estimates the likelihood of their successors becoming similar after a few execution steps, megining them if adequate.
+    \item [--] Sen et al.~\cite{sen2015multise} employ a notion of state that ties various possible values to each variable, facilitating the merging of states.
+    \item [--] angr~\cite{shoshitaishvili2016state} merges states by comparing their memory contents: if any object differs between them, it is replaced by an ITE expression,
 \end{itemize}
 
 \noindent
