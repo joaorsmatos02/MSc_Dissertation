@@ -3,22 +3,25 @@
 
 In this section we present a brief description of the work we propose for this dissertation. We divide our contributions into two different stages:
 \begin{enumerate}
-    \item Conducting a survey of contemporary memory models.
-    \item Creating of an innovative system to dynamically manage its components
+    \item Surveying contemporary memory models.
+    \item Creating an innovative system to manage memory policies dynamically
 \end{enumerate}
-We begin by explaining our motivation for this project and later provide more details on these objectives.
+We begin by explaining our motivation and proceed to provide more details on these objectives.
 
 \subsection{Overview}
 
-As previously stated, the purpose of a memory model is to allow for the representation and manipulation of states $q$ and is defined by 3 main characteristics:
+As previously stated, the purpose of a memory model is to allow for the representation and manipulation of states $q$ and is defined by 4 main policies:
 
-\begin{itemize}
+\begin{enumerate}
     \item Memory layout: there may be one or more partial functions $\varphi$
+    \item Memory contents: $\sigma$ may map to bytes or values
     \item Concretization strategy: it may support functions $\mathcal{C}: \{sym\} \mapsto \{0, 1\}^*$
     \item Support for state merging: it may be possible to derive a state $q_c$ from distinct states $q_a$ and $q_b$ that captures their paths
-\end{itemize}
+\end{enumerate}
 
-The models and engines covered in Section~\ref{sec:related} implement a considerable range of different strategies and combinations of these points, however, the results presented are not enough to conclude which is the ideal model. This is for two reasons: first, the efficiency of a memory model is inherently bounded by the design of the rest of the symbolic engine it is implemented on. Secondly, the desired characteristics of the model will depend on the program being tested, for example, a binary without any reasonable opportunities for state merging will see degraded performance when analyzed in an engine that constantly looks for them, compared to one that doesn't. While the first reason is outside of the scope of this project, the second one is precisely what we aim to study.
+Apart from these points, there is a more subjective characteristic: how the engine models its mapping between addresses and memory blocks. This effectively corresponds to how the symbolic stack $\sigma$ is modeled on a more abstract layer. The naive approach represents this memory relationship as a direct mapping between addresses and contents, however, more sophisticated models such as MemSight~\cite{borzacchiello2019memory} employ more complex strategies, mapping symbolic address expressions to symbolic contents in this case. Note how this does not have any implication on the nature of $\sigma$ nor on the memory contents or layout, it is just a higher-level representation for object reasoning, which can be coupled with a concretization strategy.\\
+
+On a lower layer, the memory model exposes an interface with 4 basic, type-agnostic operations: \verb|STORE|, \verb|LOAD|, \verb|MALLOC|, \verb|FREE|~\cite{andre2023efficient}. On an upper layer, the symbolic engine reasons over the objects defined by the program while using this interface to access memory. The way that this reasoning is performed is independent of the policies applied on the memory level, with these two levels being transparent to each other. This proposes a separation of concerns between the management and representation of the memory space, on the lower (memory reasoning) layer, and the reasoning over objects, including how they are reasoned by the engine and the concretization of their values, on the upper (object reasoning) layer. Parallel to this layering concept, we include the support for state merging, as it is not only tied to memory but also to other concepts of state, such as the path condition, as seen in Figure~\ref{fig:merge}. This partitioning can be visualized in Figure~\ref{fig:avd_solution}.
 
 \subsection{Implementation Survey}
 
@@ -38,10 +41,10 @@ The Operation List Block model~\cite{andre2023efficient} works similarly to the 
 \subsubsection{MemSight}
 MemSight~\cite{borzacchiello2019memory} represents memory as a mapping of symbolic addresses to symbolic expressions, as opposed to the concrete addresses seen previously. 
 
-\subsection{Extensions}
+\subsection{Policy Management}
 
-After the implementation survey phase, we have our main ambition with this project: the implementation of a system to dynamically adapt the memory model to the demands of each test binary.\\
-
-The reasoning behind this objective is that  the model can then be adapted during runtime to match the requirements of the binary, with the system being able to fine-tune its behavior as needed. This capability is particularly valuable in scenarios where the characteristics of the binary are not known \emph{a priori} or where the execution context evolves over time. In other cases, we will also provide the option to select the starting components of the memory model, as well as opt for one of the pre-existing ones implemented earlier. The parameters of the adaptation system will also be exposed to allow for customization, with the possibility of turning it off completely, which can be useful for repeated runs of the same binary where the ideal model has already been found.\\
+After the implementation survey phase, we have our main ambition with this project: the implementation of a system to dynamically adapt the memory model to the demands of each test binary. The reasoning behind this objective is that the model can then be adapted during runtime to match the requirements of the binary, with the system being able to fine-tune its behavior as needed. This capability is particularly valuable in scenarios where the characteristics of the binary are not known \emph{a priori} or where the execution context evolves over time. In other cases, we will also provide the option to select the starting components of the memory model, as well as opt for one of the pre-existing ones implemented earlier. The parameters of the adaptation system will also be exposed to allow for customization, with the possibility of turning it off completely, which can be useful for repeated runs of the same binary where the ideal model has already been found.\\
 
 Ultimately, our goal in this stage is to expand the work done by David et al.~\cite{david2016specification}, establishing our definition of memory as a modular set of policies regarding its various aspects, such as concretization strategies or the memory layout itself. The biggest advancement that we propose lies in the hot-swappable nature of these policies, allowing them to be modified during execution. Coupled with the data gathered previously, we can perform educated guesses capable of predicting the ideal model in any context and dynamically switch the execution context to match it, hopefully improving the static nature of current models.
+
+\input{Schemes/avd_solution}

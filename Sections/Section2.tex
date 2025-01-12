@@ -17,7 +17,7 @@ In this section, we review some of the core concepts in symbolic execution, prov
 \begin{algorithm}[H]
 \cprotect\caption{Function \verb|validate_input(x,y,z)| }\label{alg:validate_input}
 \begin{algorithmic}[1]
-    \REQUIRE \verb|x|: Integer array
+    \REQUIRE \verb|x|: Integer array pointer
     \REQUIRE \verb|y|: Integer
     \REQUIRE \verb|z|: Integer
     \STATE \verb|x[y]| $\gets$ \verb|0| \label{alg:w1}
@@ -33,7 +33,7 @@ In this section, we review some of the core concepts in symbolic execution, prov
     \cprotect\IF{\verb|x[z-1] mod 2 = 0|} \label{alg:if2}
         \STATE \verb|r| $\gets$ \verb|2| \label{alg:rt}
     \ENDIF
-    \RETURN \verb|1| \textbf{if} \verb|l and r| $\geq$ \verb|2| \textbf{else} \verb|0|
+    \RETURN \verb|l and r| $\geq$ \verb|2|
 \end{algorithmic}
 \end{algorithm}
 }
@@ -85,11 +85,11 @@ At any given point of the symbolic execution of a path $\rho$, the corresponding
 
 During the computation, whenever an unknown variable $x$ is found and added to $\Sigma$, it is explicitly labeled as $symbolic$: $\hat{x}$. When querying $\sigma$ over $\hat{x}$, the return of $\sigma(\hat{x})$ is non-explicit, meaning that it can correspond to any sequence of bits bounded by its size. Conversely, $\varphi(\hat{x})$ is also not concrete, as the variable could be stored in any part of the allocated memory. Note that $symbolism$ differs from $indefinition$. Although $\hat{x}$ is symbolic, if $\hat{x} \in \Sigma$ it is not undefined: it does not have a fixed value, but exists in the scope of execution and, as such, is valid in memory. Querying $\sigma$ or $\varphi$ with an undefined variable will result in an exception, but these memory functions are clearly defined for symbolic variables, they just happen to not be concrete. Their domains can be defined as follows:
 \begin{align*}
-    \varphi:& \quad \Sigma \mapsto \{0, 1\}^* \cup \{sym\} & \quad \sigma:& \quad \Sigma \mapsto \{0, 1\}^* \cup \{sym\} \\
+    \varphi:& \quad \Sigma \mapsto \{0, 1\}^* \cup \{sym\} & \quad \sigma:& \quad \Sigma \cup addr \mapsto \{0, 1\}^* \cup \{sym\} \\
            & \quad x \mapsto addr(x) & \quad & \quad x \mapsto val(x)
 \end{align*}
 
-Where $val(x)$ denotes the value assigned to $x$ during execution and $addr(x)$ refers to the memory address where $x$ is stored. In some cases, it is possible to have variables that are $partially$ $symbolic$: if the address is defined at compile time then only $\sigma$ is symbolic or, inversely, if the value is fixed during compilation, only $\varphi$ is symbolic. A naive approach to reasoning over these variables would involve forking the execution for each obtainable value when accessing symbolic pointers of $\sigma$ or $\varphi$. It is, however, easy to see that this approach does not scale well to large programs.\\
+Where $val(x)$ denotes the value assigned to $x$ during execution and $addr(x)$ refers to the memory address where $x$ is stored (and $addr$ representing an arbitrary address in scope). In some cases, it is possible to have variables that are $partially$ $symbolic$: if the address is defined at compile time then only $\sigma$ is symbolic or, inversely, if the value is fixed during compilation, only $\varphi$ is symbolic. A naive approach to reasoning over these variables would involve forking the execution for each obtainable value when accessing symbolic pointers of $\sigma$ or $\varphi$. It is, however, easy to see that this approach does not scale well to large programs.\\
 \\
 At its core, symbolic execution can be described as a conjunction of two complementary processes:
 \begin{enumerate}
@@ -97,6 +97,8 @@ At its core, symbolic execution can be described as a conjunction of two complem
     \item Construction and checking of path constraints
 \end{enumerate}
 As we will see later, while the processing of path constraints can borrow from the advances of $SAT$-solving, the management of memory requires more dedicated work in this field.
+
+\input{Schemes/symbolic_execution}
 
 \subsection{The Halting Problem}
 One of the primary concerns regarding the execution of arbitrary programs lies in the analysis time. More specifically: is it possible for $S$, under specific input, to never halt? Since any admissible value of $P$ is, by definition, finite in size, the cardinality of its path space is therefore also trivially limited. It is, however, possible for a path to contain infinite loops or recursions that never terminate under regular execution. Indeed, in such cases, $S$ is in conditions similar to those described in the famously undecidable $halting$ $problem$~\cite{davis1958computability}: \emph{``to determine whether or not (a Turing machine) Z, if placed in a given initial state, will eventually halt''}.\\

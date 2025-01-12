@@ -1,0 +1,38 @@
+\begin{figure}[H]
+\centering
+\resizebox{0.8\textwidth}{!}{%
+\begin{circuitikz}
+\tikzstyle{every node}=[font=\large]
+\draw  (7.5,23) rectangle  node {\large $\Sigma = \{x,y,z\} \;|\; \varphi = \{\&x \mapsto 0, \&y \mapsto 1, \&z \mapsto 2\} \;|\; \sigma = \{^*x \mapsto \hat{\alpha_x}, ^*y \mapsto \hat{\alpha_y}, ^*z \mapsto \hat{\alpha_z}\}\;|\; \pi = true$} (25,22);
+\draw [ rounded corners = 11.3] (14.25,21.25) rectangle  node {\large $I: x[y] \leftarrow 0$} (18.5,20.5);
+\draw  (5.75,19.75) rectangle  node {\large $\Sigma = \{x,y,z\} \;|\; \varphi = \{\&x \mapsto 0, \&y \mapsto 1, \&z \mapsto 2\} \;|\; \sigma = \{^*x \mapsto \hat{\alpha_x}, ^*z \mapsto \hat{\alpha_y}, ^*z \mapsto \hat{\alpha_z}, ^*(\hat{\alpha_x}+\hat{\alpha_y}) \mapsto 0\} \;|\; \pi = true$} (26.5,18.75);
+\draw [->, >=Stealth] (16.25,22) -- (16.25,21.25);
+\draw [->, >=Stealth] (16.25,20.5) -- (16.25,19.75);
+\draw  (4.25,16.5) rectangle  node {\large $\Sigma = \{x,y,z\} \;|\; \varphi = \{\&x \mapsto 0, \&y \mapsto 1, \&z \mapsto 2\} \;|\; \sigma = \{^*x \mapsto \hat{\alpha_x}, ^*y \mapsto \hat{\alpha_y}, ^*z \mapsto \hat{\alpha_z}, ^*(\hat{\alpha_x}+\hat{\alpha_y}) \mapsto 0, ^*(\hat{\alpha_x}+\hat{\alpha_z}) \mapsto 1\} \;|\; \pi = true$} (28,15.5);
+\draw [ rounded corners = 11.3] (14.25,18) rectangle  node {\large $I: x[z] \leftarrow 1$} (18.5,17.25);
+\draw [->, >=Stealth] (16.25,18.75) -- (16.25,18);
+\draw [->, >=Stealth] (16.25,17.25) -- (16.25,16.5);
+\draw [ rounded corners = 11.3] (14.25,14.75) rectangle  node {\large $I: if x[y] = 1$} (18.5,14);
+\draw [->, >=Stealth] (16.25,15.5) -- (16.25,14.75);
+\draw (15,14) to[short] (15,12.75);
+\draw (18,14) to[short] (18,12.75);
+\draw (18,12.75) to[short] (20,12.75);
+\draw [->, >=Stealth] (20,12.75) -- (20,11.5);
+\draw [ rounded corners = 11.3] (18,11.5) rectangle  node {\large $I: assert(false)$} (22.25,10.75);
+\draw (13,12.75) to[short] (15,12.75);
+\draw [ rounded corners = 11.3] (11,11.5) rectangle  node {\large $I: l \leftarrow false$} (15.25,10.75);
+\draw [->, >=Stealth] (13,12.75) -- (13,11.5);
+\draw [->, >=Stealth] (13,10.75) -- (13,10);
+\node [font=\large] at (13,9.5) {$\ldots$};
+\node [font=\large] at (20,13.25) {$load(\hat{\alpha_x}+\hat{\alpha_y}) \rightarrow 1$};
+\draw [->, >=Stealth] (20,10.75) -- (20,10);
+\node [font=\large] at (20,9.5) {$FAIL$};
+\node [font=\large] at (23.5,21) {$load(x) \rightarrow \hat{\alpha_x} \;\; load(y) \rightarrow \hat{\alpha_y} \;\; store(\hat{\alpha_x}+\hat{\alpha_y}, 0) $};
+\node [font=\large] at (23.75,17.75) {$load(x) \rightarrow \hat{\alpha_x} \;\; load(z) \rightarrow \hat{\alpha_z} \;\; store(\hat{\alpha_x}+\hat{\alpha_z}, 1) $};
+\node [font=\large] at (22,14.5) {$load(x) \rightarrow \hat{\alpha_x} \;\; load(y) \rightarrow \hat{\alpha_y}$};
+\node [font=\large] at (13,13.25) {$load(\hat{\alpha_x}+\hat{\alpha_y}) \rightarrow 0$};
+\end{circuitikz}
+}%
+\caption{Symbolic execution applied to the first lines of Example~\ref{alg:validate_input}. The assert statement is triggered if $\hat{\alpha_y} = \hat{\alpha_z}$}
+\label{fig:symbolic_execution}
+\end{figure}
