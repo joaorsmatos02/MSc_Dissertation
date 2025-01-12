@@ -28,13 +28,85 @@ On a lower layer, the memory model exposes an interface with 4 basic, type-agnos
 Our first goal is to implement different memory object representations into AVD~\cite{nuno2019automatic}, which will be used as our test bed. We will test these implementations and analyze the results obtained to better understand which type of model performs best under which circumstances. The models we have chosen to be implemented are the ones described by Mendes~\cite{andre2023efficient}, as well as MemSight~\cite{borzacchiello2019memory}. These models were chosen as each of them tackles a different shortcoming of the current state of the engine, as outlined in Section~\ref{sec:avd}.
 
 \subsubsection{Array Block Model}
-The Array Block model~\cite{andre2023efficient} works by mapping integer offsets to symbolic values, with the objects being represented by the bytes stored on each offset. The Array Block can be described as \emph{``a partial function mapping positive integer offsets to symbolic bytes''}.
+\begin{minipage}{0.55\textwidth}
+    The Array Block model~\cite{andre2023efficient} works by mapping addresses to symbolic array blocks, with the objects being represented by the bytes stored on each offset of the array. The array blocks themselves can be described as \emph{``a partial function mapping positive integer offsets to symbolic bytes''}. In Figure~\ref{fig:array_block} we observe that three arrays of different sizes are allocated, with a block of the respective size being allocated for each of them. When filling each array with values, these are store on the respective offset of the corresponding array. Although this method is simple to understand, it cannot represent arrays with symbolic sizes. 
+\end{minipage}%
+\hspace{0.05\textwidth}
+\begin{minipage}{0.4\textwidth}
+    {
+        \makeatletter
+        \renewcommand{\ALG@name}{Example} % change title to example for this case
+        \makeatother
+        \begin{algorithm}[H]
+        \cprotect\caption{Array Block}
+        \begin{algorithmic}[1]
+            \STATE \verb|a| $\gets$ \verb|malloc(3)|
+            \STATE \verb|b| $\gets$ \verb|malloc(1)|
+            \STATE \verb|c| $\gets$ \verb|malloc(2)|
+            \STATE \verb|*a| $\gets$ $\{$\verb|1, |$\hat{\alpha}$\verb|, 3|$\}$
+            \STATE \verb|*b| $\gets$ $\{$\verb|4|$\}$
+            \STATE \verb|*c| $\gets$ $\{$\verb|5, |$\hat{\beta}\}$
+        \end{algorithmic}
+        \end{algorithm}
+    }
+    \input{Schemes/array_block.tex}
+    \captionof{figure}{Example of the array block model taken from~\cite{andre2023efficient}}
+    \label{fig:array_block}
+\end{minipage}
 
 \subsubsection{Tree Block Model}
+\begin{minipage}{0.55\textwidth}
 The Tree Block model~\cite{andre2023efficient} uses a tree structure to represent objects in memory. The leaves and nodes that compose a tree represent \emph{``ranges of offsets (closed at the start and open at the end) within an object in memory, with the leaves also mapping these ranges to a value''}.
+\end{minipage}%
+\hspace{0.05\textwidth}
+\begin{minipage}{0.4\textwidth}
+    {
+        \makeatletter
+        \renewcommand{\ALG@name}{Example} % change title to example for this case
+        \makeatother
+        \begin{algorithm}[H]
+        \cprotect\caption{Tree Block}
+        \begin{algorithmic}[1]
+            \STATE \verb|assume(j < 3)|
+            \STATE \verb|a| $\gets$ \verb|malloc(5)|
+            \STATE \verb|*a| $\gets$ $\{$\verb|0, 0, 0, 0, 0|$\}$
+            \STATE \verb|a[3]| $\gets$ $\{\hat{\alpha}\}$
+            \STATE \verb|a[|$\hat{\beta}$\verb|]| $\gets$ \verb|23|
+        \end{algorithmic}
+        \end{algorithm}
+    }
+    \input{Schemes/tree_block.tex}
+    \captionof{figure}{Example of the tree block model taken from~\cite{andre2023efficient}}
+    \label{fig:tree_block}
+\end{minipage}
 
 \subsubsection{Operation List Block Model}
+\begin{minipage}{0.55\textwidth}
 The Operation List Block model~\cite{andre2023efficient} works similarly to the method proposed by Sen et al.~\cite{sen2015multise}. Each object is represented as a list of the operations performed in it, in chronological order.
+\end{minipage}%
+\hspace{0.05\textwidth}
+\begin{minipage}{0.4\textwidth}
+    {
+        \makeatletter
+        \renewcommand{\ALG@name}{Example} % change title to example for this case
+        \makeatother
+        \begin{algorithm}[H]
+        \cprotect\caption{Operation List Block, taken from~\cite{andre2023efficient}}
+        \begin{algorithmic}[1]
+            \STATE \verb|x| $\gets$ \verb|malloc(sizeof(char)*10)|
+            \STATE \verb|# x -> (10, [])|
+            \STATE \verb|x[|$\hat{\alpha}$\verb|]| $\gets$\verb|4|
+            \STATE \verb|# x -> (10, [(|$\hat{\alpha}$\verb|, 4, true)])|
+            \STATE \verb|x[2]| $\gets$ \verb|8|
+            \STATE \verb|# x->(10,[(|$\hat{\alpha}$\verb|,4,true),|
+            \STATE \verb|#         (2,8,true)])|
+            \STATE \verb|z| $\gets$ \verb|x[|$\hat{\beta}$\verb|]|
+            \STATE \verb|# z -> ITE(|$\hat{\beta}$\verb| == 2, 8, |
+            \STATE \verb|       ITE(|$\hat{\beta}$\verb| == |$\hat{\alpha}$\verb|, 4, Error))|
+        \end{algorithmic}
+        \end{algorithm}
+    }
+\end{minipage}
 
 \subsubsection{MemSight}
 MemSight~\cite{borzacchiello2019memory} represents memory as a mapping of symbolic addresses to symbolic expressions, as opposed to the concrete addresses seen previously. 

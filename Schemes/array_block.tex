@@ -1,0 +1,15 @@
+\centering
+\resizebox{1\textwidth}{!}{%
+\begin{circuitikz}
+\tikzstyle{every node}=[font=\large]
+\draw  (8.75,14.5) rectangle  node {\large 1} (10,13.25);
+\draw  (10,14.5) rectangle  node {\large $\hat{\alpha}$} (11.25,13.25);
+\draw  (11.25,14.5) rectangle  node {\large 3} (12.5,13.25);
+\draw  (13.75,14.5) rectangle  node {\large 4} (15,13.25);
+\draw  (16.25,14.5) rectangle  node {\large 5} (17.5,13.25);
+\draw  (17.5,14.5) rectangle  node {\large $\hat{\beta}$} (18.75,13.25);
+\node [font=\large] at (10.5,12.5) {$b_a: [0 \mapsto1, 1 \mapsto \hat{\alpha}, 2 \mapsto 3]$};
+\node [font=\large] at (14.5,12.5) {$b_b: [0 \mapsto4]$};
+\node [font=\large] at (17.5,12.5) {$b_c: [0 \mapsto 5, 1 \mapsto \hat{\beta}]$};
+\end{circuitikz}
+}%
