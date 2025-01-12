@@ -128,7 +128,7 @@ Borzacchiello et al.~\cite{borzacchiello2019memory} introduced a new approach fo
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\subsection{AutoVulnDetect}
+\subsection{AutoVulnDetect} \label{sec:avd}
 
 AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, optionally making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a \emph{fuzzer} \footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs that reveal interesting paths. Then, AVD can be used to \emph{``symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior''}. An intermediary language was used to provide a layer of abstraction from the underlying assembly code. BAP was chosen as it is explicit, self-contained, and supports Python bindings. It also facilitates the integration of a \emph{SAT} solver by natively representing everything as a bitvector.\\
  
