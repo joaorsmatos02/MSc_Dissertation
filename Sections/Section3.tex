@@ -141,13 +141,13 @@ Paths are prioritized according to heuristics who decide which paths should be e
 Function summaries are implemented in Python to remove the overhead of executing every function natively (e.g. the \verb|_Exit| function does many steps before exiting, but for our purpose, we just need to terminate the corresponding path). Their behavior is emulated by the engine and they are effectively skipped when encountered in the binary's code. Symbolic variables are often introduced when executing summaries, most notably when emulating functions that receive user input, as the execution must consider every possible value that can be accepted by the program.\\
 
 Vulnerabilities are detected by a set of previously established safety policies. These are functions that are \emph{``triggered on a certain BIL instruction and checks if the current program path is safe according to symbolic restrictions and how tainted are the variables''}. If a vulnerability is found then, in some cases, exploit inputs that trigger it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered. However, there are currently several limitations. Floating point operations are currently not supported and safety policies for some vulnerability patterns have not yet been implemented. Most critically, similarly to WASP~\cite{andre2023efficient}, there are 4 main limitations:
+
 \begin{enumerate}
     \item Symbolic offsets are not supported (e.g. Line~\ref{alg:w1} of Example~\ref{alg:validate_input})
     \item There is no support for state merging\footnote{See Section~\ref{sec:merging} for more information on state merging}
     \item Arrays of symbolic length are not supported (e.g. \verb|x = malloc|$(\hat{\alpha})$)
     \item Some operations over symbolic pointers are not supported (e.g. $\hat{\alpha}[1]$ \verb|= 1|)
 \end{enumerate}
-
 
 \subsection{Memory Models} \label{sec:related_memory}
 

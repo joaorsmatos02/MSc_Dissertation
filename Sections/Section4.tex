@@ -25,7 +25,7 @@ On a lower layer, the memory model exposes an interface with 4 basic, type-agnos
 
 \subsection{Implementation Survey}
 
-Our first goal is to implement different memory object representations into AVD~\cite{nuno2019automatic}, which will be used as our test bed. We will test these implementations and analyze the results obtained to better understand which type of model performs best under which circumstances. The models we have chosen to be implemented are the ones described by Mendes~\cite{andre2023efficient}, as well as MemSight~\cite{borzacchiello2019memory}. These models were chosen as each of them tackles a different shortcoming of the current state of the engine, as outlied in Section~\ref{sec:avd}.
+Our first goal is to implement different memory object representations into AVD~\cite{nuno2019automatic}, which will be used as our test bed. We will test these implementations and analyze the results obtained to better understand which type of model performs best under which circumstances. The models we have chosen to be implemented are the ones described by Mendes~\cite{andre2023efficient}, as well as MemSight~\cite{borzacchiello2019memory}. These models were chosen as each of them tackles a different shortcoming of the current state of the engine, as outlined in Section~\ref{sec:avd}.
 
 \subsubsection{Array Block Model}
 The Array Block model~\cite{andre2023efficient} works by mapping integer offsets to symbolic values, with the objects being represented by the bytes stored on each offset. The Array Block can be described as \emph{``a partial function mapping positive integer offsets to symbolic bytes''}.
