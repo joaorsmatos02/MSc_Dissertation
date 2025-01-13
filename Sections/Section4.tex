@@ -56,7 +56,7 @@ Our first goal is to implement different memory object representations into AVD~
 
 \subsubsection{Tree Block Model}
 \begin{minipage}{0.55\textwidth}
-The Tree Block model~\cite{andre2023efficient} uses a tree structure to represent objects in memory. The leaves and nodes that compose a tree represent \emph{``ranges of offsets (closed at the start and open at the end) within an object in memory, with the leaves also mapping these ranges to a value''}.
+The Tree Block model~\cite{andre2023efficient} uses a tree structure to represent objects in memory. The leaves and nodes that compose a tree represent \emph{``ranges of offsets (closed at the start and open at the end) within an object in memory, with the leaves also mapping these ranges to a value''}. On the representation of Figure~\ref{fig:tree_block}, when the array is allocated it is initially represented as an uninitialized block. Its indexes are initially all set to the same value, which causes the block to be initialized, but the tree itself is only formed when only one of the values differs from the others. When the third index is set to a symbolic value $\hat{\alpha}$, the structure is unfolded, separating the indexes by their value contents. Later, a symbolic index (known to be less than \verb|3|) is given a concrete value, further unfolding the subtree representing the first three indexes of the array.
 \end{minipage}%
 \hspace{0.05\textwidth}
 \begin{minipage}{0.4\textwidth}
@@ -67,7 +67,7 @@ The Tree Block model~\cite{andre2023efficient} uses a tree structure to represen
         \begin{algorithm}[H]
         \cprotect\caption{Tree Block}
         \begin{algorithmic}[1]
-            \STATE \verb|assume(j < 3)|
+            \STATE \verb|assume(|$\hat{\beta}$\verb| < 3)|
             \STATE \verb|a| $\gets$ \verb|malloc(5)|
             \STATE \verb|*a| $\gets$ $\{$\verb|0, 0, 0, 0, 0|$\}$
             \STATE \verb|a[3]| $\gets$ $\{\hat{\alpha}\}$
@@ -82,7 +82,7 @@ The Tree Block model~\cite{andre2023efficient} uses a tree structure to represen
 
 \subsubsection{Operation List Block Model}
 \begin{minipage}{0.55\textwidth}
-The Operation List Block model~\cite{andre2023efficient} works similarly to the method proposed by Sen et al.~\cite{sen2015multise}. Each object is represented as a list of the operations performed in it, in chronological order.
+The Operation List Block model~\cite{andre2023efficient} works similarly to the method proposed by Sen et al.~\cite{sen2015multise}. Each object is represented as a list of the operations performed in it, in chronological order. These operations are represented by a triple $(\hat{x}, \hat{y}, \pi)$, meaning that the offset $\hat{x}$ was updated with value $\hat{y}$ under the path constraint $\pi$. In Example~\ref{fig:operation_list} we see a small program with various comments (denoted by \verb|#|) representing this model. When the memory is allocated, its contents correspond to an empty list of operations, as it has not yet been initialized. As the value \verb|4| is written to index $\hat{\alpha}$, the operation \verb|[(|$\hat{\alpha}$\verb|, 4, true)]| is added, with a similar one being appended when writing \verb|8| to index \verb|2|. Lastly, when accessing a symbolic index, the value read will depend on this symbolic value and in the case it corresponds to an uninitialized portion of the array this operation might result in an error.
 \end{minipage}%
 \hspace{0.05\textwidth}
 \begin{minipage}{0.4\textwidth}
@@ -91,15 +91,15 @@ The Operation List Block model~\cite{andre2023efficient} works similarly to the 
         \renewcommand{\ALG@name}{Example} % change title to example for this case
         \makeatother
         \begin{algorithm}[H]
-        \cprotect\caption{Operation List Block, taken from~\cite{andre2023efficient}}
+        \cprotect\caption{Operation List Block, taken from~\cite{andre2023efficient}} \label{fig:operation_list}
         \begin{algorithmic}[1]
             \STATE \verb|x| $\gets$ \verb|malloc(sizeof(char)*10)|
             \STATE \verb|  # x -> (10, [])|
             \STATE \verb|x[|$\hat{\alpha}$\verb|]| $\gets$\verb|4|
             \STATE \verb|  # x -> (10, [(|$\hat{\alpha}$\verb|, 4, true)])|
             \STATE \verb|x[2]| $\gets$ \verb|8|
-            \STATE \verb|  # x->(10,[(|$\hat{\alpha}$\verb|,4,true),|
-            \STATE \verb|  #         (2,8,true)])|
+            \STATE \verb|  # x -> (10, [(|$\hat{\alpha}$\verb|, 4, true),|
+            \STATE \verb|  #      (2, 8, true)])|
             \STATE \verb|z| $\gets$ \verb|x[|$\hat{\beta}$\verb|]|
             \STATE \verb|  # z -> ITE(|$\hat{\beta}$\verb| == 2, 8, |
             \STATE \verb|         ITE(|$\hat{\beta}$\verb| == |$\hat{\alpha}$\verb|, 4, Error))|
@@ -109,7 +109,7 @@ The Operation List Block model~\cite{andre2023efficient} works similarly to the 
 \end{minipage}
 
 \subsubsection{MemSight}
-MemSight~\cite{borzacchiello2019memory} represents memory as a mapping of symbolic addresses to symbolic expressions, as opposed to the concrete addresses seen previously. 
+MemSight~\cite{borzacchiello2019memory} represents memory as a mapping of symbolic addresses to symbolic expressions, as opposed to the concrete addresses seen previously. In Figure~\ref{fig:symbolic_execution} we can see an example of this fully symbolic reasoning applied to Example~\ref{alg:validate_input}. Upon performing the first set of loads, the symbolic value obtained from \verb|y| is added to the symbolic address read from \verb|x|, resulting in a mapping between $(\hat{\alpha_x} + \hat{\alpha_y})$ and \verb|0|.
 
 \subsection{Policy Management}
 

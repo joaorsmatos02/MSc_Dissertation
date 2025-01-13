@@ -258,9 +258,11 @@ Merging states is a complex process and depends heavily on the chosen memory rep
 \paragraph{Static merging}
 Static merging strategies involve pre-determined or fixed rules that decide when and how states are merged. These decisions are typically based on heuristics derived from the structure of the program or symbolic execution engine configuration.
 \begin{itemize}
-    \item [--] Query count estimation~\cite{kuznetsov2012efficient} is a technique to statically estimate the impact of a merge. It consists of estimating \emph{``the number of times each variable will appear in future solver queries after a potential merge point''},
-    \item [--] Veritesting~\cite{avgerinos2014enhancing} identifies potential merges by searching for sections of the code that are simple (e.g. do not have external calls, indirect jumps, etc.) and merges them using ITE expressions,
+    \item [--] Query count estimation~\cite{kuznetsov2012efficient} is a technique to statically estimate the impact of a merge. It consists of estimating \emph{``the number of times each variable will appear in future solver queries after a potential merge point''}.
+    \item [--] Veritesting~\cite{avgerinos2014enhancing} identifies potential merges by searching for sections of the code that are simple (e.g. do not have external calls, indirect jumps, etc.) and merges them using ITE expressions.
 \end{itemize}
+
+Looking at Example~\ref{alg:validate_input}, the \verb|if| statements on Lines~\ref{alg:if1}~and~\ref{alg:if2}, as well as the \verb|return| statement would be candidates for merging. Following a static approach, all 3 sections could be merged in a single \verb|if| statement: \verb|ITE(x[y-1] mod 2 = 0 and x[z-1] mod 2 = 0, return 1, return 0)|. This would reduce the 5 initial paths to just 3. With dynamic merging, the code affected would depend on the state of the variables. For example, if the guard on the first \verb|if| statement fails, then there is no need to check the second one; the execution could just return \verb|0|.
 
 \paragraph{Dynamic merging}
 Dynamic merging relies on runtime conditions, such as the current execution context, system state, or resource usage, to decide when and how to merge states.
@@ -270,13 +272,8 @@ Dynamic merging relies on runtime conditions, such as the current execution cont
     \item [--] angr~\cite{shoshitaishvili2016state} merges states by comparing their memory contents: if any object differs between them, it is replaced by an ITE expression,
 \end{itemize}
 
-\noindent
-In AVD~\cite{nuno2019automatic} the merging of heap chunks is supported, but memory states themselves are not merged.
-
 \input{Schemes/no_merge}
 \input{Schemes/merge}
-
-Looking at Example~\ref{alg:validate_input}, the \verb|if| statements on Lines~\ref{alg:if1}~and~\ref{alg:if2}, as well as the \verb|return| statement would be candidates for merging. Following a static approach, all 3 sections could be merged in a single \verb|if| statement: \verb|ITE(x[y-1] mod 2 = 0 and x[z-1] mod 2 = 0, return 1, return 0)|. This would reduce the 5 initial paths to just 3. With dynamic merging, the code affected would depend on the state of the variables. For example, if the guard on the first \verb|if| statement fails, then there is no need to check the second one; the execution could just return \verb|0|.
 
 \subsection{Summary}
 

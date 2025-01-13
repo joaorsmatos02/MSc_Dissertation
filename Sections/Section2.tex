@@ -72,10 +72,10 @@ The urgency in this matter stems from the fact that programs with $feasible$ $vu
 To better understand this difficulty, we first need to observe some more components of the symbolic execution. While $\pi$ is built, $S$ manages and reasons over information about $P$, such as the current instruction pointer $I$ and its alphabet of symbols, $\Sigma$. Tied to this, there is also a symbolic stack function $\sigma$ such that $\forall x \in \Sigma: \exists \sigma(x)$ which maps the local variables in scope to their value and a symbolic heap function $\varphi$ such that $\forall x \in \Sigma: \exists\varphi(x)$, which models the program's dynamically allocated memory, mapping symbols to their respective position in memory. These components are sufficient to fully describe a symbolic execution $state$.
 \begin{definition}
     State:\\
-    A symbolic execution $state$ is a  5-tuple $q = (I, \Sigma, \varphi, \sigma, \pi)$ where:
+    A symbolic execution $state$ is a  5-tuple $q = (\Sigma, I, \varphi, \sigma, \pi)$ where:
     \begin{itemize}
-        \item $I$ represents the current instruction pointer
         \item $\Sigma$ is the alphabet
+        \item $I$ represents the current instruction pointer
         \item $\varphi$ represents the symbolic heap
         \item $\sigma$ is the symbolic stack
         \item $\pi$ is the path-constraint
@@ -83,7 +83,7 @@ To better understand this difficulty, we first need to observe some more compone
 \end{definition}
 At any given point of the symbolic execution of a path $\rho$, the corresponding state $q_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory, the restrictions on symbolic input, and the location of the current instruction. This notion of state can be seen as an extension of separation logic~\cite{reynolds2002separation}.\\ 
 
-During the computation, whenever an unknown variable $x$ is found and added to $\Sigma$, it is explicitly labeled as $symbolic$: $\hat{x}$. When querying $\sigma$ over $\hat{x}$, the return of $\sigma(\hat{x})$ is non-explicit, meaning that it can correspond to any sequence of bits bounded by its size. Conversely, $\varphi(\hat{x})$ is also not concrete, as the variable could be stored in any part of the allocated memory. Note that $symbolism$ differs from $indefinition$. Although $\hat{x}$ is symbolic, if $\hat{x} \in \Sigma$ it is not undefined: it does not have a fixed value, but exists in the scope of execution and, as such, is valid in memory. Querying $\sigma$ or $\varphi$ with an undefined variable will result in an exception, but these memory functions are clearly defined for symbolic variables, they just happen to not be concrete. Their domains can be defined as follows:
+During the computation, whenever an unknown variable $x$ is found and added to $\Sigma$, it is explicitly labeled as $symbolic$: $\hat{x}$. When querying $\sigma$ over $\hat{x}$, the return of $\sigma(\hat{x})$ is a symbolic value, meaning that it can correspond to any sequence of bits bounded by its size. Conversely, $\varphi(\hat{x})$ is also not concrete, as the variable could be stored in any part of the allocated memory. Note that $symbolism$ differs from $indefinition$. Although $\hat{x}$ is symbolic, if $\hat{x} \in \Sigma$ it is not undefined: it does not have a fixed value, but exists in the scope of execution and, as such, is valid in memory. Querying $\sigma$ or $\varphi$ with an undefined variable will result in an exception, but these memory functions are clearly defined for symbolic variables, they just happen to not be concrete. Their domains can be defined as follows:
 \begin{align*}
     \varphi:& \quad \Sigma \mapsto \{0, 1\}^* \cup \{sym\} & \quad \sigma:& \quad \Sigma \cup addr \mapsto \{0, 1\}^* \cup \{sym\} \\
            & \quad x \mapsto addr(x) & \quad & \quad x \mapsto val(x)
