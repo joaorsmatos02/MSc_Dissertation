@@ -29,7 +29,7 @@ Our first goal is to implement different memory object representations into AVD~
 
 \subsubsection{Array Block Model}
 \begin{minipage}{0.55\textwidth}
-    The Array Block model~\cite{andre2023efficient} works by mapping addresses to symbolic array blocks, with the objects being represented by the bytes stored on each offset of the array. The array blocks themselves can be described as \emph{``a partial function mapping positive integer offsets to symbolic bytes''}. In Figure~\ref{fig:array_block} we observe that three arrays of different sizes are allocated, with a block of the respective size being allocated for each of them. When filling each array with values, these are store on the respective offset of the corresponding array. Although this method is simple to understand, it cannot represent arrays with symbolic sizes. 
+    The Array Block model~\cite{andre2023efficient} works by mapping addresses to symbolic array blocks, with the objects being represented by the bytes stored on each offset of the array. The array blocks themselves can be described as \emph{``a partial function mapping positive integer offsets to symbolic bytes''}. In Example~\ref{ex:array_block}, represented in Figure~\ref{fig:array_block} we observe that three arrays of different sizes are allocated, with a block of the respective size being allocated for each of them. When filling each array with values, these are stored on the respective offset of the corresponding array, with both symbolic and concrete values being represented in the same way. Although this method is simple to understand and relatively easy to implement, it cannot represent arrays with symbolic sizes.
 \end{minipage}%
 \hspace{0.05\textwidth}
 \begin{minipage}{0.4\textwidth}
@@ -38,7 +38,7 @@ Our first goal is to implement different memory object representations into AVD~
         \renewcommand{\ALG@name}{Example} % change title to example for this case
         \makeatother
         \begin{algorithm}[H]
-        \cprotect\caption{Array Block}
+        \cprotect\caption{Array Block} \label{ex:array_block}
         \begin{algorithmic}[1]
             \STATE \verb|a| $\gets$ \verb|malloc(3)|
             \STATE \verb|b| $\gets$ \verb|malloc(1)|
@@ -56,7 +56,7 @@ Our first goal is to implement different memory object representations into AVD~
 
 \subsubsection{Tree Block Model}
 \begin{minipage}{0.55\textwidth}
-The Tree Block model~\cite{andre2023efficient} uses a tree structure to represent objects in memory. The leaves and nodes that compose a tree represent \emph{``ranges of offsets (closed at the start and open at the end) within an object in memory, with the leaves also mapping these ranges to a value''}. On the representation of Figure~\ref{fig:tree_block}, when the array is allocated it is initially represented as an uninitialized block. Its indexes are initially all set to the same value, which causes the block to be initialized, but the tree itself is only formed when only one of the values differs from the others. When the third index is set to a symbolic value $\hat{\alpha}$, the structure is unfolded, separating the indexes by their value contents. Later, a symbolic index (known to be less than \verb|3|) is given a concrete value, further unfolding the subtree representing the first three indexes of the array.
+The Tree Block model~\cite{andre2023efficient} uses a tree structure to represent objects in memory. The leaves and nodes that compose a tree represent \emph{``ranges of offsets (closed at the start and open at the end) within an object in memory, with the leaves also mapping these ranges to a value''}. In the representation of Example~\ref{ex:tree_block}, in Figure~\ref{fig:tree_block}, when the array is allocated it is initially represented as an uninitialized block. Its indexes are initially all set to the same value, which causes the block to be initialized, but the tree itself is only formed when only one of the values differs from the others. When the third index is set to a symbolic value $\hat{\alpha}$, the structure is unfolded, separating the indexes by their value contents. Later, a symbolic index (known to be less than \verb|3|) is given a concrete value, further unfolding the subtree representing the first three indexes of the array. Representing data in ranges allows this model to more easily reason over symbolic writes, but the tree structure inherently penalizes \verb|read| operations, as the structure must be traveled through to reach the values on each index.
 \end{minipage}%
 \hspace{0.05\textwidth}
 \begin{minipage}{0.4\textwidth}
@@ -65,7 +65,7 @@ The Tree Block model~\cite{andre2023efficient} uses a tree structure to represen
         \renewcommand{\ALG@name}{Example} % change title to example for this case
         \makeatother
         \begin{algorithm}[H]
-        \cprotect\caption{Tree Block}
+        \cprotect\caption{Tree Block} \label{ex:tree_block}
         \begin{algorithmic}[1]
             \STATE \verb|assume(|$\hat{\beta}$\verb| < 3)|
             \STATE \verb|a| $\gets$ \verb|malloc(5)|
@@ -109,10 +109,10 @@ The Operation List Block model~\cite{andre2023efficient} works similarly to the 
 \end{minipage}
 
 \subsubsection{MemSight}
-MemSight~\cite{borzacchiello2019memory} represents memory as a mapping of symbolic addresses to symbolic expressions, as opposed to the concrete addresses seen previously. In Figure~\ref{fig:symbolic_execution} we can see an example of this fully symbolic reasoning applied to Example~\ref{alg:validate_input}. Upon performing the first set of loads, the symbolic value obtained from \verb|y| is added to the symbolic address read from \verb|x|, resulting in a mapping between $(\hat{\alpha_x} + \hat{\alpha_y})$ and \verb|0|.
+MemSight~\cite{borzacchiello2019memory} differs from the previous ones as it represents memory not as a mapping between addresses and object representations, but as a mapping of symbolic addresses to symbolic expressions. In Figure~\ref{fig:symbolic_execution} we can see an example of this fully symbolic reasoning applied to Example~\ref{alg:validate_input}. Upon performing the first set of loads, the symbolic value obtained from \verb|y| is added to the symbolic address read from \verb|x|, resulting in a mapping between $(\hat{\alpha_x} + \hat{\alpha_y})$ and \verb|0| which is later read from memory and determines if an \verb|assert| statement is reached or not. Had this address been concretized, the conditions to reach this statement would have likely been more difficult to determine. This approach reduces the need for concretization by allowing everything to be symbolic, effectively allowing more paths to be considered.
 
 \subsection{Policy Management}
 
-After the implementation survey phase, we have our second ambition with this project: the creation of a system to dynamically adapt the memory model policies to the demands of each test binary. Such a system would allow the merging, concretization, segmentation and addressability policies to be adapted during runtime to match the requirements of the binary, with the system being able to fine-tune its behavior as needed. This capability is particularly valuable in scenarios where the characteristics of the binary are not known \emph{a priori} or where the execution context changes significantly over time. In other cases, we will also provide the option to select the starting components of the memory model and the possibility of turning it off completely, which can be useful for repeated executions of the same binary where the ideal model has already been found. Ultimately, our goal in this stage is to expand the work done by David et al.~\cite{david2016specification}, establishing our definition of memory as a modular set of policies regarding its various aspects. The biggest advancement that we propose lies in the hot-swappable nature of these policies, allowing them to be modified during execution.
+After the implementation survey phase, we have our second ambition with this project: the creation of a policy manager to dynamically adapt the memory model policies to the demands of each test binary. Such a system would allow the merging, concretization, segmentation, and addressability policies to be adapted to match the requirements of the binary, with the model being fine-tuned as needed through the use of predictive heuristics. We will begin by developing several interchangeable policies for each of these aspects and testing binaries with different characteristics with all policies to understand which should be used on their executions. Having gathered this data, we will use it to develop heuristics able to select adequate policies in different scenarios. The policy manager will perform a static analysis of the binary before the execution and use these heuristics to select the appropriate policies per the nature of the program. Such capability is particularly valuable in scenarios where the characteristics of the binary are not known \emph{a priori}. In other cases, we will also provide the option to select the policies manually, which can be useful for repeated executions of the same binary where the ideal model has already been found. Ultimately, our goal in this stage is to expand the work done by David et al.~\cite{david2016specification}, establishing our definition of memory as a modular set of policies regarding its various aspects. Figure~\ref{fig:avd_solution} depicts the proposed architecture for AVD after these changes.
 
 \input{Schemes/avd_solution}

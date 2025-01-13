@@ -262,7 +262,7 @@ Static merging strategies involve pre-determined or fixed rules that decide when
     \item [--] Veritesting~\cite{avgerinos2014enhancing} identifies potential merges by searching for sections of the code that are simple (e.g. do not have external calls, indirect jumps, etc.) and merges them using ITE expressions.
 \end{itemize}
 
-Looking at Example~\ref{alg:validate_input}, the \verb|if| statements on Lines~\ref{alg:if1}~and~\ref{alg:if2}, as well as the \verb|return| statement would be candidates for merging. Following a static approach, all 3 sections could be merged in a single \verb|if| statement: \verb|ITE(x[y-1] mod 2 = 0 and x[z-1] mod 2 = 0, return 1, return 0)|. This would reduce the 5 initial paths to just 3. With dynamic merging, the code affected would depend on the state of the variables. For example, if the guard on the first \verb|if| statement fails, then there is no need to check the second one; the execution could just return \verb|0|.
+Looking at Example~\ref{alg:validate_input}, the \verb|if| statements on Lines~\ref{alg:if1}~and~\ref{alg:if2}, as well as the \verb|return| statement would be candidates for merging. Following a static approach, all 3 sections could be merged in a single \verb|if| statement: \verb|ITE(x[y-1] mod 2 = 0 and x[z-1] mod 2 = 0, return 1, return 0)|. This would reduce the 5 initial paths to just 3.
 
 \paragraph{Dynamic merging}
 Dynamic merging relies on runtime conditions, such as the current execution context, system state, or resource usage, to decide when and how to merge states.

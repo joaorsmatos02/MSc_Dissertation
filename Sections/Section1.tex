@@ -16,7 +16,7 @@ Lastly, state merging plays a significant role in reducing the search space with
 
 \subsection{Our contributions}
 
-In this project we will study symbolic execution, focusing on memory models. We will discuss the evolution and inner workings of the methods used in symbolic execution, with an emphasis on the structure of memory models, using them as the basis for our work. We aim to contribute to this field, first, by performing a survey of how different types of memory models behave when analyzing binaries with different characteristics. Then, we will use these results to implement a general-purpose, dynamic memory model that performs reasonably in most circumstances, along with a novel system to dynamically swap its components during runtime.
+In this project we will study symbolic execution, focusing on memory models. We will discuss the evolution and inner workings of the methods used in symbolic execution, with an emphasis on the structure of memory models. We aim to contribute to this field, first, by surveying different types of modern memory models. Secondly, we will develop several interchangeable sets of policies for segmentation, addressability, concretization, and state merging, which will be tested to better understand how they behave when executing binaries with different characteristics. Then, we will use these results to develop heuristics that will allow us to select the best policies to apply when analyzing different programs.
 
 \subsection{Document Layout}
 
