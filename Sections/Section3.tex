@@ -284,16 +284,16 @@ Table~\ref{tbl:policies} summarizes the memory policies of the tools seen previo
 \begin{tabular}{|c||c|c|c|c|}
 \hline
 \backslashbox{Tool}{Policy} & Segmentation & Addressing & Concretization & Merging \\ \hline \hline
-DART                        &     no       &    byte    & reads \& writes&  no     \\ \hline
+DART                        &     --      &    --    & reads \& writes&  no     \\ \hline
 EXE                         &     yes      &    value   & reads \& writes&  no     \\ \hline
 KLEE                        &     yes      &    value   & reads \& writes&  no     \\ \hline
 FuzzBALL                    &     yes      &    byte    & reads \& writes&  no     \\ \hline
-S$^2$E                      &     yes      &    byte    & reads \& writes&  no     \\ \hline
-MAYHEM                      &     no       &    byte    &    writes      &  no     \\ \hline
-angr                        &     no       &    byte    &    writes      &  yes    \\ \hline
-AVD                         &     no       &    value   &    writes      &  no     \\ \hline
+S$^2$E                      &     --      &    --    & reads \& writes&  no     \\ \hline
+MAYHEM                      &     no       &    byte   &    writes      &  no     \\ \hline
+angr                        &     no       &    byte   &    writes      &  yes    \\ \hline
+AVD                         &     no       &    byte   &    writes      &  no     \\ \hline
 \end{tabular}
-\caption{Policies of selected symbolic execution tools}
+\caption{Policies of selected symbolic execution tools. The values for some of the tools could not be confirmed.}
 \label{tbl:policies}
 \end{table}
 
