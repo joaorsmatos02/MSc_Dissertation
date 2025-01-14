@@ -15,7 +15,7 @@ As previously stated, the purpose of a memory model is to allow for the represen
 \begin{enumerate}
     \item Memory layout: there may be one or more partial functions $\varphi$
     \item Memory contents: $\sigma$ may map to bytes or values
-    \item Concretization strategy: it may support functions $\mathcal{C}: \{sym\} \mapsto \{0, 1\}^*$
+    \item Concretization strategy: it may support functions $\mathcal{C}: \{sym_a \cup sym_v\} \mapsto \{0, 1\}^*$
     \item Support for state merging: it may be possible to derive a state $q_c$ from distinct states $q_a$ and $q_b$ that captures their paths
 \end{enumerate}
 
@@ -26,6 +26,9 @@ On a lower layer, the memory model exposes an interface with 4 basic, type-agnos
 \subsection{Implementation Survey}
 
 Our first goal is to implement different memory object representations into AVD~\cite{nuno2019automatic}, which will be used as our test bed. We will test these implementations and analyze the results obtained to better understand which type of model performs best under which circumstances. The models we have chosen to be implemented are the ones described by Mendes~\cite{andre2023efficient}, as well as MemSight~\cite{borzacchiello2019memory}. These models were chosen as each of them tackles a different shortcoming of the current state of the engine, as outlined in Section~\ref{sec:avd}.
+
+\subsubsection{MemSight}
+MemSight~\cite{borzacchiello2019memory} differs from the remaining ones as it represents memory not as a mapping between addresses and object representations, but as a mapping of symbolic addresses to symbolic expressions. In Figure~\ref{fig:symbolic_execution} we can see an example of this fully symbolic reasoning applied to Example~\ref{alg:validate_input}. Upon performing the first set of loads, the symbolic value obtained from \verb|y| is added to the symbolic address read from \verb|x|, resulting in a mapping between $(\hat{\alpha_x} + \hat{\alpha_y})$ and \verb|0| which is later read from memory and determines if an \verb|assert| statement is reached or not. Had this address been concretized, the conditions to reach this statement would have likely been more difficult to determine. This approach reduces the need for concretization by allowing everything to be symbolic, effectively allowing more paths to be considered.
 
 \subsubsection{Array Block Model}
 \begin{minipage}{0.55\textwidth}
@@ -107,9 +110,6 @@ The Operation List Block model~\cite{andre2023efficient} works similarly to the 
         \end{algorithm}
     }
 \end{minipage}
-
-\subsubsection{MemSight}
-MemSight~\cite{borzacchiello2019memory} differs from the previous ones as it represents memory not as a mapping between addresses and object representations, but as a mapping of symbolic addresses to symbolic expressions. In Figure~\ref{fig:symbolic_execution} we can see an example of this fully symbolic reasoning applied to Example~\ref{alg:validate_input}. Upon performing the first set of loads, the symbolic value obtained from \verb|y| is added to the symbolic address read from \verb|x|, resulting in a mapping between $(\hat{\alpha_x} + \hat{\alpha_y})$ and \verb|0| which is later read from memory and determines if an \verb|assert| statement is reached or not. Had this address been concretized, the conditions to reach this statement would have likely been more difficult to determine. This approach reduces the need for concretization by allowing everything to be symbolic, effectively allowing more paths to be considered.
 
 \subsection{Policy Management}
 
