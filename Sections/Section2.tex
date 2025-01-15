@@ -4,9 +4,9 @@ In this section, we review some of the core concepts in symbolic execution, prov
 
 \subsection{Running Example} \label{sec:example}
 \begin{minipage}{.475\linewidth}
-    Let us take Example~\ref{alg:validate_input}. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The contents and length of \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.\\
-    \\
-    Taking a closer look, we can observe that there are several different paths along the function's body. Although the path taken depends solely on the provided input, when performing automated analysis, the process of tracing it is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can take any value permitted by the language and architecture.
+    Let us take Example~\ref{alg:validate_input}. This function takes as input an integer array \verb|x| and two integers, \verb|y| and \verb|z|. The contents and length of \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.
+    \smallskip
+    Taking a closer look, we can observe that there are several different paths along the function's body. Although the path taken depends solely on the provided input, when performing automated analysis, the process of tracing it is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can take any value permitted by the language and architecture. Through manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if \verb|y = z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the
 \end{minipage}%
 \hspace{0.05\linewidth}
 \begin{minipage}{.475\linewidth}
@@ -38,44 +38,35 @@ In this section, we review some of the core concepts in symbolic execution, prov
 \end{algorithm}
 }
 \end{minipage}
-\\\\\\
-Through manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if \verb|y = z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer is even, meaning that its return value is not entirely defined by \verb|y| and \verb|z|, but also by the previous contents of the symbolic memory. In Section~\ref{sec:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
+\\\\
+analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer is even, meaning that its return value is not entirely defined by \verb|y| and \verb|z|, but also by the previous contents of the symbolic memory. In Section~\ref{sec:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
 
 \subsection{Symbolic Execution}
 Symbolic execution (performed by a symbolic engine $S$) allows for the analysis of a finite program $P$ by exploring its execution paths $\rho$.
 \begin{definition}[Feasibility]
     A path $\rho \in P$ is said to be feasible if it may be concretized as a concrete execution of $P$.
 \end{definition}
-The set of all $feasible$ values of $\rho$ is obtained through the use of symbolic input values by $S$ over $P$, as opposed to the concrete values used in regular executions. For a candidate $\rho$ (following the logic of $P$), $S$ builds a first-order logic formula $\pi$, called \textit{path-condition}, which contains all the restrictions imposed on the hypothetical values of the variables for the path to be executed. 
-Upon reaching a branch instruction $c$, $S$ uses a satisfiable modulo theory solver to verify if $\pi\land c \in SAT$, implying that there is an instantiation of the variables that results in the execution of such branch (similarly for $\pi\land \lnot c$).
-If $\pi\land c \notin SAT$ (similarly for $\pi \land \lnot c$) then there is no instantiation of the variables that leads to such execution and thus the path is not feasible.
-Whenever a branch is taken, the path condition $\pi$ is augmented with the formula that is associated with that branch.
+The set of all $feasible$ values of $\rho$ is obtained through the use of symbolic input values by $S$ over $P$, as opposed to the concrete values used in regular executions. For a candidate $\rho$ (following the logic of $P$), $S$ builds a first-order logic formula $\pi$, called \textit{path-condition}, which contains all the restrictions imposed on the hypothetical values of the variables for the path to be executed. Upon reaching a branch instruction $c$, $S$ uses a satisfiable modulo theory solver to verify if $\pi\land c \in SAT$, implying that there is an instantiation of the variables that results in the execution of such branch (similarly for $\pi\land \lnot c$). If $\pi\land c \notin SAT$ (similarly for $\pi \land \lnot c$) then there is no instantiation of the variables that leads to such execution and thus the path is not feasible. Whenever a branch is taken, the path condition $\pi$ is augmented with the formula that is associated with that branch. The satisfiability of $\pi_\rho$ is therefore used to define if a candidate $\rho$ is $feasible$ in $P$ since an attribution of values that satisfies $\pi_\rho$ can be used to derive an input vector $\vec{i}$ for $P$ that will result in the concrete execution of $\rho$.
 
-The satisfiability of $\pi_\rho$ is therefore used to define if a candidate $\rho$ is $feasible$ in $P$ since an attribution of values that satisfies $\pi_\rho$ can be used to derive an input vector $\vec{i}$ for $P$ that will result in the concrete execution of $\rho$. The behavior of $S$ may be formalized as follows:
-\begin{align*}
-    S(P) &\rightarrow \{\rho_1, \dots, \rho_n\} \text{ such that:}\\
-    &\forall_{x \in \{1..n\}}: \rho_x \in P;\\
-    &\forall \rho_x, \, \exists \vec{i}_x : P(\vec{i}_x) \rightsquigarrow \rho_x.
-\end{align*}
+\medskip
 Following the example of Algorithm~\ref{alg:validate_input}, a symbolic engine would observe 5 different paths, with every \verb|if| statement forking the execution in 2. Suppose that we are interested in inputs that make the function return \verb|true|. In this case, we need to avoid the first \verb|if| statement, while entering the latter two. According to the function's logic, a valid path condition would be:
-\[
-\verb|x[y] = 0| \land \verb|x[z] = 1| \land \verb|x[y] != 1| \land \verb|x[y-1] mod 2 = 0| \land \verb|x[z-1] mod 2 = 0|
-\]
+$$
+x[y] = 0 \land x[z] = 1 \land x[y] \neq 1 \land x[y-1] \mod 2 = 0 \land x[z-1] \mod 2 = 0
+$$
 Besides the immediate application of symbolic execution in identifying $dead$ $code$, it is also useful for finding $bugs$.
-\begin{definition}
-    Bug:\\
-    A $bug$ is defined as the execution of an incorrect path $\rho \in P$ that may occur on every run or only when $P$ executes over unexpected values of $\vec{i}$
+\begin{definition}[Bug]
+    A path $\rho\in P$ is said to be \emph{buggy} if $\pi_{\rho}$ violates some invariant of $P$.
+    A \emph{bug} is defined as the execution of a buggy path $\rho$. Bugs may occur on every run of P, or only when $P$ executes over specific values $\vec{i}$.
 \end{definition}
 The discovery and addressing of $bugs$ is important since they cause the behavior of $P$ over $\vec{i}$ to be $undefined$, meaning it may lead to crashing, memory leaks, etc. Perhaps most important in this subject is the identification of $vulnerabilities$.
-\begin{definition}
-    Vulnerability:\\
-    A $vulnerability$ is a type of $bug$ where the executed path $\rho \in P$ does not correspond to the intended behavior of $P$ in a way that violates its security policy
+\begin{definition}[Vulnerability]
+    A \emph{vulnerability} is a type of $bug$ where the path condition $\pi_{\rho}$, associated with the execution path $\rho \in P$, violates a security policy.
 \end{definition}
-The urgency in this matter stems from the fact that programs with $feasible$ $vulnerabilities$ may be exploited by malicious actors, allowing them to manipulate $P$ in unintended ways, potentially leading to unauthorized access, data theft, or system compromise. As long as the execution patterns associated with a specific $bug$ are known, it is relatively simple to extend $S$ to identify paths in which it occurs and what inputs lead to them. Although symbolic execution has long been established as a viable method for $bug$ finding, its inherent complexity makes it difficult to implement.\\
+The urgency in this matter stems from the fact that programs with $feasible$ $vulnerabilities$ may be exploited by malicious actors, allowing them to manipulate $P$ in unintended ways, potentially leading to unauthorized access, data theft, or system compromise. As long as the execution patterns associated with a specific $bug$ are known, it is relatively simple to extend $S$ to identify paths in which it occurs and what inputs lead to them. Although symbolic execution has long been established as a viable method for $bug$ finding, its inherent complexity makes it difficult to implement.
 
-To better understand this difficulty, we first need to observe some more components of the symbolic execution. While $\pi$ is built, $S$ manages and reasons over information about $P$, such as the current instruction pointer $I$ and its alphabet of symbols, $\Sigma$. Tied to this, there is symbolic heap function $\varphi$ such that $\forall x \in \Sigma: \exists\varphi(x)$, which models the program's dynamically allocated memory, mapping symbols to their respective position in memory. The set of possible addresses is defined as $Addr = \{0,1\}^* \cup \{sym_a\}$, where $sym_a$ represents a symbolic address. There is also a symbolic stack function $\sigma$ such that $\forall x \in \Sigma: \exists \sigma(\varphi(x))$ which maps memory addresses to their contents. We define the set of possible values as $Val = \{0,1\}^* \cup \{sym_v\}$, with $sym_v$ denoting a symbolic value.  These components are sufficient to fully describe a symbolic execution $state$.
-\begin{definition}
-    State:\\
+\smallskip
+To better understand this difficulty, we first need to observe some more components of the symbolic execution. While $\pi$ is built, $S$ manages and reasons over information about $P$, such as the current instruction pointer $I$ and its alphabet of symbols, $\Sigma$. Tied to this, there is a symbolic heap function $\varphi$ that is defined for all $x\in\Sigma$, and models the program's dynamically allocated memory, mapping symbols to their respective positions in memory. The set of possible addresses is defined as $Addr = \{0,1\}^* \cup \{sym_a\}$, where $sym_a$ represents a symbolic address. There is also a symbolic stack function $\sigma$ that is defined for all values in the range of $\varphi$ and maps memory addresses to their contents. We define the set of possible values as $Val = \{0,1\}^* \cup \{sym_v\}$, with $sym_v$ denoting a symbolic value.  These components are sufficient to fully describe a symbolic execution $state$.
+\begin{definition}[State]
     A symbolic execution $state$ is a  5-tuple $q = (\Sigma, I, \varphi, \sigma, \pi)$ where:
     \begin{itemize}
         \item $\Sigma$ is the alphabet
@@ -85,16 +76,18 @@ To better understand this difficulty, we first need to observe some more compone
         \item $\pi$ is the path-constraint
     \end{itemize}
 \end{definition}
-At any given point of the symbolic execution of a path $\rho$, the corresponding state $q_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory, the restrictions on symbolic input, and the location of the current instruction. This notion of state can be seen as an extension of separation logic~\cite{reynolds2002separation}.\\ 
+At any given point of the symbolic execution of a path $\rho$, the corresponding state $q_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory, the restrictions on symbolic input, and the location of the current instruction. This notion of state can be seen as an extension of separation logic~\cite{reynolds2002separation}.
 
-During the computation, whenever an unknown variable $\alpha$ is found and added to $\Sigma$, it is explicitly labeled as $symbolic$: $\hat{\alpha}$. When querying $\varphi$ over $\hat{\alpha}$ the result is a symbolic value, as the variable could be stored in any part of the allocated memory. Conversely, $\sigma(\varphi(\hat{\alpha}))$ is also not concrete, meaning that it can correspond to any sequence of bits bounded by its size.  Note that $symbolism$ differs from $indefinition$. Although $\hat{\alpha}$ is symbolic if $\hat{\alpha} \in \Sigma$ it is not undefined: it does not have a fixed value, but exists in the scope of execution and, as such, is valid in memory. Querying $\sigma$ or $\varphi$ with an undefined variable will result in an exception, but these memory functions are clearly defined for symbolic variables. Their domains can be defined as follows:
+\smallskip
+During the computation, whenever an unknown variable $\alpha$ is found and added to $\Sigma$, it is explicitly labeled as $symbolic$: $\hat{\alpha}$. When querying $\varphi$ over $\hat{\alpha}$ the result is a symbolic value, as the variable could be stored in any part of the allocated memory. Similarly, $\sigma(\varphi(\hat{\alpha}))$ is also not concrete, meaning that it can correspond to any sequence of bits bounded by its size.  Note that $symbolism$ differs from $indefinition$. Although $\hat{\alpha}$ is symbolic if $\alpha \in \Sigma$ then $\alpha$ does not have a fixed value, but exists in the scope of execution and, as such, is valid in memory. Querying $\sigma$ or $\varphi$ with an undefined variable will result in an exception, but these memory functions are clearly defined for symbolic variables. Their domains can be defined as follows:
 \begin{align*}
     \varphi:& \quad \Sigma \mapsto Addr & \quad \sigma:& \quad Addr \mapsto Val \\
            & \quad x \mapsto addr(x) & \quad & \quad x \mapsto val(x)
 \end{align*}
+where $val(x)$ denotes the value assigned to $x$ during execution and $addr(x)$ refers to the memory address where $x$ is stored. In some cases, it is possible to have variables that are $partially$ $symbolic$: if the address is defined at compile time then only $\sigma$ is symbolic or, inversely, if the value is fixed during compilation, only $\varphi$ is symbolic. A naive approach to reasoning over these variables would involve forking the execution for each obtainable value when accessing symbolic pointers of $\sigma$ or $\varphi$. It is, however, easy to see that this approach does not scale well to large programs.
 
-Where $val(x)$ denotes the value assigned to $x$ during execution and $addr(x)$ refers to the memory address where $x$ is stored. In some cases, it is possible to have variables that are $partially$ $symbolic$: if the address is defined at compile time then only $\sigma$ is symbolic or, inversely, if the value is fixed during compilation, only $\varphi$ is symbolic. A naive approach to reasoning over these variables would involve forking the execution for each obtainable value when accessing symbolic pointers of $\sigma$ or $\varphi$. It is, however, easy to see that this approach does not scale well to large programs.\\
-\\
+\medskip
+\noindent
 At its core, symbolic execution can be described as a conjunction of two complementary processes:
 \begin{enumerate}
     \item Management of a program's memory at the user-space level
