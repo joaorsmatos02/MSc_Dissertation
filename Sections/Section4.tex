@@ -13,10 +13,10 @@ We begin by explaining our motivation and proceed to provide more details on the
 As previously stated, the purpose of a memory model is to allow for the representation and manipulation of states $q$ and is defined by 4 main policies:
 
 \begin{enumerate}
-    \item Memory layout: there may be one or more partial functions $\varphi$
-    \item Memory contents: $\sigma$ may map to bytes or values
-    \item Concretization strategy: it may support functions $\mathcal{C}: \{sym_a, sym_v\} \mapsto \{0, 1\}^*$
-    \item Support for state merging: it may be possible to derive a state $q_c$ from distinct states $q_a$ and $q_b$ that captures their paths
+    \item Memory layout: there may be one or more partial symbolic heap functions $\varphi$, mapping objects to different memory regions.
+    \item Memory contents: the symbolic stack $\sigma$ may map addresses to bytes or values.
+    \item Concretization strategy: it may support functions that map symbolic addresses and values to concrete counterparts.
+    \item Support for state merging: it may be possible to derive a state $q_c$ from distinct states $q_a$ and $q_b$ that captures their paths.
 \end{enumerate}
 
 Apart from these points, there is a more subjective characteristic: how the engine models its mapping between addresses and memory blocks. This effectively corresponds to how the symbolic stack $\sigma$ is viewed on a more abstract layer. The naive approach represents this memory relationship as a direct mapping between addresses and contents, however, more sophisticated models such as MemSight~\cite{borzacchiello2019memory} employ more complex strategies, mapping symbolic address expressions to symbolic contents in this case. Note how this does not have any implication on the nature of $\sigma$ nor on the memory contents or layout, it is just a higher-level representation for reasoning over objects, which can be coupled with a concretization strategy.
