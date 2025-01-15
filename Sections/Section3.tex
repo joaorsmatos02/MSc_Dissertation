@@ -191,7 +191,7 @@ The goal of a memory model is to support the access of the analyzed program to m
 \end{itemize}
 
 \subsubsection{Memory Representation}
-Perhaps the most important characteristic of a memory model is the way that the memory space itself is represented~\cite{manuel2023memory,andre2023efficient}. First, we will consider the \emph{segmentation} of memory, which dictates how the symbolic engine will reason over the memory layout (symbolic heap):
+The most important characteristic of a memory model is the way that the memory space itself is represented~\cite{manuel2023memory,andre2023efficient}. First, we will consider the \emph{segmentation} of memory, which dictates how the symbolic engine will reason over the memory layout (symbolic heap):
 \begin{itemize}
     \item \textbf{Segmented}: a memory model is said to be \emph{segmented} if the memory space is subdivided into smaller partitions.
     \item \textbf{Unsegmented}: if a memory model is made up of one contiguous space it is classified as \emph{unsegmented}.
@@ -238,7 +238,7 @@ Going back to Example~\ref{alg:validate_input}, if we consider the attribution o
 
 \subsubsection{Memory Access}
 
-Another key characteristic of a symbolic memory model lies in how it manages the memory contents~\cite{manuel2023memory,andre2023efficient}. When accessing memory, the exact address where a given object will be written to may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to concretize values in their type when reasoning over these variables or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
+Another key characteristic lies in how the memory contents~\cite{manuel2023memory,andre2023efficient} are managed. When accessing memory, the exact address where a given object will be written to may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to concretize values in their type when reasoning over these variables or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
 
 \begin{itemize} 
     \item \textbf{Concretize addresses}: a specific value is selected and used, like \verb|NULL| or a value of the requested type:
