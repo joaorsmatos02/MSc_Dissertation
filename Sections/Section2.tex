@@ -1,6 +1,6 @@
 \section{Background} \label{sec:background}
 
-In this section, we review some of the core concepts in symbolic execution, providing an overview of the process, establishing our own definitions. Additionally, we introduce an example that will serve as a consistent reference point throughout the document, illustrating these concepts.
+In this section, we review some of the core concepts in symbolic execution, providing an overview of the process and establishing our own definitions. Additionally, we introduce an example that will serve as a consistent reference point throughout the document, illustrating these concepts.
 
 \subsection{Running Example} \label{sec:example}
 \begin{minipage}{.475\linewidth}
@@ -25,7 +25,7 @@ In this section, we review some of the core concepts in symbolic execution, prov
     \STATE \verb|x[z]| $\gets$ \verb|1| \label{alg:w2}
     \cprotect\IF{\verb|x[y] = 1|}
         \STATE \verb|assert(false)| \label{alg:assert}
-    \ENDIF
+    \ENDIF \label{alg:eif}
     \STATE \verb|l| $\gets$ \verb|false| \label{alg:l}
     \STATE \verb|r| $\gets$ \verb|0| \label{alg:r}
     \cprotect\IF{\verb|x[y-1] mod 2 = 0|} \label{alg:if1}
@@ -61,12 +61,12 @@ Besides the immediate application of symbolic execution in identifying $dead$ $c
 \end{definition}
 The discovery and addressing of $bugs$ is important since they cause the behavior of $P$ over $\vec{i}$ to be $undefined$, meaning it may lead to crashing, memory leaks, etc. Perhaps most important in this subject is the identification of $vulnerabilities$.
 \begin{definition}[Vulnerability]
-    A \emph{vulnerability} is a type of $bug$ where the path condition $\pi_{\rho}$, associated with the executed path $\rho \in P$, violates a security policy.
+    A \emph{vulnerability} is a type of $bug$ where the path condition $\pi_{\rho}$, associated with the execution path $\rho \in P$, violates a security policy.
 \end{definition}
 The urgency in this matter stems from the fact that programs with $feasible$ $vulnerabilities$ may be exploited by malicious actors, allowing them to manipulate $P$ in unintended ways, potentially leading to unauthorized access, data theft, or system compromise. As long as the execution patterns associated with a specific $bug$ are known, it is relatively simple to extend $S$ to identify paths in which it occurs and what inputs lead to them. Although symbolic execution has long been established as a viable method for $bug$ finding, its inherent complexity makes it difficult to implement.
 
 \smallskip
-To better understand this difficulty, we first need to observe some more components of the symbolic execution. While $\pi$ is built, $S$ manages and reasons over information about $P$, such as the current instruction pointer $I$ and its alphabet of symbols, $\Sigma$. Tied to this, there is a symbolic heap function $\varphi$ that is defined for all $x\in\Sigma$, and models the program's dynamically allocated memory, mapping symbols to their respective positions in memory. The set of possible addresses is defined as $Addr = \{0,1\}^* \cup \{sym_a\}$, where $sym_a$ represents a symbolic address. There is also a symbolic stack function $\sigma$ that is defined for all values in the range of $\varphi$ and maps memory addresses to their contents. We define the set of possible values as $Val = \{0,1\}^* \cup \{sym_v\}$, with $sym_v$ denoting a symbolic value.  These components are sufficient to fully describe a symbolic execution $state$.
+To better understand this difficulty, we first need to observe some more components of the symbolic execution. While $\pi$ is built, $S$ manages and reasons over information about $P$, such as the current instruction pointer $I$ and its alphabet of symbols, $\Sigma$. Tied to this, there is a symbolic heap function $\varphi$ that is defined for all $x\in\Sigma$, and models the program's dynamically allocated memory, mapping symbols to their respective positions. The set of possible addresses is defined as $Addr = \{0,1\}^* \cup \{sym_a\}$, where $sym_a$ represents a symbolic address. There is also a symbolic stack function $\sigma$ that is defined for all values in the range of $\varphi$ and maps memory addresses to their contents. We define the set of possible values as $Val = \{0,1\}^* \cup \{sym_v\}$, with $sym_v$ denoting a symbolic value.  These components are sufficient to fully describe a symbolic execution $state$.
 \begin{definition}[State]
     A symbolic execution $state$ is a  5-tuple $q = (\Sigma, I, \varphi, \sigma, \pi)$ where:
     \begin{itemize}
@@ -80,7 +80,7 @@ To better understand this difficulty, we first need to observe some more compone
 At any given point of the symbolic execution of a path $\rho$, the corresponding state $q_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory, the restrictions on symbolic input, and the location of the current instruction. This notion of state can be seen as an extension of separation logic~\cite{reynolds2002separation}.
 
 \smallskip
-During the computation, whenever an unknown variable $\alpha$ is found and added to $\Sigma$, it is explicitly labeled as $symbolic$: $\hat{\alpha}$. When querying $\varphi$ over $\hat{\alpha}$ the result is a symbolic value, as the variable could be stored in any part of the allocated memory. Similarly, $\sigma(\varphi(\hat{\alpha}))$ is also not concrete, meaning that it can correspond to any sequence of bits bounded by its size.  Note that $symbolism$ differs from $indefinition$. Although $\hat{\alpha}$ is symbolic if $\alpha \in \Sigma$ then $\alpha$ does not have a fixed value, but exists in the scope of execution and, as such, is valid in memory. Querying $\sigma$ or $\varphi$ with an undefined variable will result in an error, but these memory functions are clearly defined for symbolic variables. Their domains can be defined as follows:
+During the computation, whenever an unknown variable $\alpha$ is found and added to $\Sigma$, it is explicitly labeled as $symbolic$: $\hat{\alpha}$. When querying $\varphi$ over $\alpha$ the result is a symbolic value, as the variable could be stored in any part of the allocated memory. Similarly, $\sigma(\varphi(\alpha))$ is also not concrete, meaning that it can correspond to any sequence of bits bounded by its size.  Note that $symbolism$ differs from $indefinition$. Although $\hat{\alpha}$ is symbolic if $\alpha \in \Sigma$ then $\alpha$ does not have a fixed value, but exists in the scope of execution and, as such, is valid in memory. Querying $\sigma$ or $\varphi$ with an undefined variable will result in an error, but these memory functions are clearly defined for symbolic variables. Their domains can be defined as follows:
 \begin{align*}
     \varphi:& \quad \Sigma \mapsto Addr & \quad \sigma:& \quad Addr \mapsto Val \\
            & \quad x \mapsto addr(x) & \quad & \quad x \mapsto val(x)

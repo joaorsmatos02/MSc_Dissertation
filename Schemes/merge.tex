@@ -61,6 +61,6 @@
 \draw  (-13.25,-11) rectangle  node[align=left] {\large $\Sigma = \{x,y,z,l,r\}$ \\ $\varphi = \{x \mapsto 0, y \mapsto 1, z \mapsto 2, l \mapsto 3, r \mapsto 4\}$ \\ $\sigma = \{0 \mapsto \hat{\alpha_x}, 1 \mapsto \hat{\alpha_y}, 2 \mapsto \hat{\alpha_z}, (\hat{\alpha_x}+\hat{\alpha_y}) \mapsto 0, (\hat{\alpha_x}+\hat{\alpha_z}) \mapsto 1, 3 \mapsto false|_{s\mod 2 \neq 0}, 3 \mapsto true|_{s\mod 2 = 0}, 4 \mapsto 0|_{v\mod 2 \neq 0}, 4 \mapsto 2|_{v\mod 2 = 0}\}$ \\ $\pi = \{x[y] \neq 1\}$ \\ $Note: s = load(\hat{\alpha_x}+\hat{\alpha_y}-1); v = load(\hat{\alpha_x}+\hat{\alpha_z}-1)$} (13,-14.25);
 \end{circuitikz}
 }%
-\cprotect\caption{Alternative execution to Figure~\ref{fig:no_merge}, employing a dynamic state merging strategy on the \verb|if| statements. The resulting tree is much simpler, decreasing the risk of path explosion. The concept of path condition is mixed with the symbolic stack when merging states dynamically: the $a \mapsto b |_x$ notation~\cite{borzacchiello2019memory} should be interpreted as $a$ being assigned to value $b$ if $x$ holds.}
+\cprotect\caption{Alternative execution to Figure~\ref{fig:no_merge}, employing a dynamic state merging strategy on the \verb|if| statements. The resulting tree is much simpler, decreasing the risk of path explosion. The concept of path condition is mixed with the symbolic stack when merging states dynamically: the $a \mapsto b |_x$ notation~\cite{borzacchiello2019memory} is be interpreted as $a$ being assigned to value $b$ if $x$ holds.}
 \label{fig:merge}
 \end{figure}

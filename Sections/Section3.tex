@@ -19,13 +19,13 @@ James C. King pioneered the work in this area, introducing symbolic execution as
 
     \smallskip
     \noindent
-    Although the system described was limited to basic arithmetic operations on integers, it raised awareness of some core challenges. In particular, the symbolic execution of \verb|IF| statements was thought to be mechanically impossible and the handling of symbolic pointers was recognized as a core issue. 
+    Although the system described was limited to basic arithmetic operations on integers, it raised awareness of some core challenges. In particular, the handling of symbolic pointers was recognized as a core issue. 
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph{Constraint Logic Programming (CLP)}
-An important advancement from this initial concept was the application of methods from \emph{Constraint Logic Programming} (CLP), first introduced by Jaffar and Lassez~\cite{jaffar1987constraint}, to the modeling of path constraints. So far, the tools for solving path constraints have been rudimentary: early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures to solve these constraints, which resulted in limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. It enabled symbolic execution engines to automatically prune infeasible paths, saving resources by removing the need to execute them.
+An important advancement from this initial concept was the application of methods from \emph{Constraint Logic Programming} (CLP), first introduced by Jaffar and Lassez~\cite{jaffar1987constraint}, to the modeling of path constraints. Early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures to solve these constraints, which resulted in limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. It enabled symbolic execution engines to automatically prune infeasible paths, saving resources by removing the need to execute them.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -46,12 +46,12 @@ Another development was the revision of the symbolic execution algorithm through
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph{Function Summaries}
-Godefroid and Patrice~\cite{godefroid2007compositional} expanded on DART, proposing a compositional approach that enables the generation of \emph{function summaries}. These summaries capture the effects of a function's invocation on a formula, combining the constraints on its inputs with the observed outputs. Summaries help mitigate path explosion by removing the need to step into every function. They can be applied to functions that are called repeatedly or to library functions, which are not in the scope of the analysis. By assuming the correctness of underlying functions, this approach reduces the number of paths and states, minimizing resource usage.
+Godefroid and Patrice~\cite{godefroid2007compositional} expanded on DART, proposing a compositional approach that enables the usage of \emph{function summaries}. These summaries capture the effects of a function's invocation on a formula, combining the constraints on its inputs with the observed outputs. Summaries help mitigate path explosion by removing the need to step into every function. They can be applied to functions that are called repeatedly or are not in the scope of the analysis. By assuming the correctness of underlying functions, this approach reduces the number of paths and states, minimizing resource usage.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph{Under-Constrained Execution}
-A new approach to symbolic execution in the form of \emph{under-constrained execution} was presented by Engler et al.~\cite{engler2007under}. This contribution enables the modularization of the execution since it makes it possible to \emph{``select an arbitrary function and run it without initializing any of its data structures or doing environmental modeling, yet still find quality errors with few false positives''}. This is achieved by explicitly marking symbolic values as \emph{under-constrained}, which announces that their values may not meet all of the defined preconditions. It works in a very similar way to symbolic execution with lazy initialization, with a single key change: \emph{``If an error involves an under-constrained operand u, it only flags the error if it can prove the error must occur for all values of u. Otherwise, it asserts that the constraint needed to prevent the error holds and continues execution''} Such an approach enables us to run only relevant portions of a program and provides flexibility when running code whose data is incomplete. Applying to Example~\ref{alg:validate_input}, where the input variables are now treated as \emph{under-constrained}, if it could be proven that the value of \verb|y| is larger than the length of \verb|x| (for example, due to a prior comparison), then an ``out-of-bounds`` exception will be raised on Line~\ref{alg:w1}, identifying the lack of constraints imposed on these variables.
+A new approach to symbolic execution in the form of \emph{under-constrained execution} was presented by Engler et al.~\cite{engler2007under}. This contribution enables the modularization of the execution since it makes it possible to \emph{``select an arbitrary function and run it without initializing any of its data structures or doing environmental modeling, yet still find quality errors with few false positives''}. This is achieved by explicitly marking symbolic values as \emph{under-constrained}, which announces that their values may not meet all of the defined preconditions. It works in a very similar way to symbolic execution with lazy initialization, with a single key change: \emph{``If an error involves an under-constrained operand u, it only flags the error if it can prove the error must occur for all values of u. Otherwise, it asserts that the constraint needed to prevent the error holds and continues execution''}. Such an approach enables us to run only relevant portions of a program and provides flexibility when running code whose data is incomplete. Applying to Example~\ref{alg:validate_input}, where the input variables are now treated as \emph{under-constrained}, if it could be proven that the value of \verb|y| is larger than the length of the array pointed by \verb|x| (for example, due to a prior comparison), then an ``out-of-bounds'' error will be raised on Line~\ref{alg:w1}, identifying the lack of constraints imposed on these variables.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -66,8 +66,8 @@ A new approach to symbolic execution in the form of \emph{under-constrained exec
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph{Directed Symbolic Execution}
-Anand et al.~\cite{anand2008demand} propose a type of symbolic execution that is classified both as compositional and demand-driven, which aims to produce test inputs to cover specific statements of a program. The compositional nature of this work comes from its principle of searching for \emph{``feasible interprocedural program paths by composing symbolic executions of feasible intraprocedural paths''}. It is also described as demand-driven since it tries to explore as few intraprocedural paths as possible while looking for a statement of interest (e.g. an assertion). This is achieved by allowing interprocedural paths to be composed of intraprocedural paths that end in ``dangling nodes``, which represent paths that have not yet been exercised. Experiments using this method revealed that although the time per execution increases, the number of executions needed to find a bug decreases.
+\paragraph{Demand-Driven Symbolic Execution}
+Anand et al.~\cite{anand2008demand} propose a type of symbolic execution that is classified both as compositional and demand-driven, which aims to produce test inputs to cover specific statements of a program. The compositional nature of this work comes from its principle of searching for \emph{``feasible interprocedural program paths by composing symbolic executions of feasible intraprocedural paths''}. It is also described as demand-driven since it tries to explore as few intraprocedural paths as possible while looking for a statement of interest (e.g. an assertion). This is achieved by allowing interprocedural paths to be composed of intraprocedural paths that end in ``dangling nodes'', which represent paths that have not yet been exercised. Experiments using this method revealed that although the time per execution increases, the number of executions needed to find a bug decreases.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -109,7 +109,7 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 
     \smallskip
     \noindent
-    The engine executes within a virtual machine and can make use of symbolic (emulated) hardware to \emph{``support whole-system symbolic execution''}. This addition allows for the analysis of code related to external devices, such as drivers. A virtual clock is also used in every execution to maintain consistency between all paths.
+    The engine executes within a virtual machine and can make use of symbolic (emulated) hardware to \emph{``support whole-system symbolic execution''}. This addition allows for the analysis of code related to external devices, such as drivers. A virtual clock is also used in every execution to maintain time consistency between all paths.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -134,13 +134,13 @@ Sen et al.~\cite{sen2015multise} presented a new technique for performing state 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph{Modular Policies}
-David et al.~\cite{david2016specification} present an important step regarding the formalization and modularization of concretization and symbolization policies. A mechanism to specify policies of symbolization and concretization, $CS_{ML}$ is proposed and implemented into BINSEC/SE, allowing it to be parameterized by an arbitrary policy. This method allows for a separation of concerns between the main algorithm behind the execution and the policies for the handling of variables, which can be fine-tuned for specific programs. Their results showed that the overhead introduced is very low and that, although some policies are generally better than others, none of them was universally better, which validates the creation of a method to switch between them and adapt to different types of programs.
+David et al.~\cite{david2016specification} presented an important step regarding the formalization and modularization of concretization and symbolization policies. A mechanism to specify policies of symbolization and concretization, $CS_{ML}$ is proposed and implemented into BINSEC/SE, allowing it to be parameterized by an arbitrary policy. This method allows for a separation of concerns between the main algorithm behind the execution and the policies for the handling of variables, which can be fine-tuned for specific programs. The results showed that the overhead introduced is very low and that, although some policies are generally better than others, none of them was universally better, which validates the creation of a method to switch between them and adapt to different types of programs.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
 \begin{custombar}[frametitle=angr]
-    angr~\cite{shoshitaishvili2016state} is perhaps the most complete symbolic engine currently, with support for binaries of several architectures. It implements several strategies seen so far, such as dynamic symbolic execution, based on MAYHEM's model, or under-constrained execution.
+    angr~\cite{shoshitaishvili2016state} is perhaps the most complete symbolic engine currently, with support for binaries of several architectures. It implements several strategies seen so far, such as dynamic symbolic execution, based on MAYHEM's model.
 
     \smallskip
     \noindent
@@ -166,18 +166,18 @@ AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It us
 It models memory as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \emph{``a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory''}.
 
 \smallskip
-Paths are prioritized according to heuristics who decide which paths should be executed first. This is done according to the instruction pointers of their respective states, with the goal of \emph{``executing program paths as close as possible to what the given exploits execute, on a single symbolic execution''}. When choosing between paths, AVD give priority to the one that more closely aligns with the traces it is trying to follow. If both are on the same track, then the decision is based on which state has more relaxed paths relative to the traces showing vulnerabilities. In case both of these metrics tie, the decision is made randomly.
+Paths are prioritized according to heuristics who decide which should be executed first. This is done according to the instruction pointers of their respective states, with the goal of \emph{``executing program paths as close as possible to what the given exploits execute, on a single symbolic execution''}. When choosing between paths, AVD give priority to the one that more closely aligns with the traces it is trying to follow. If both are on the same track, then the decision is based on which state has more relaxed paths relative to the traces showing vulnerabilities. In case both of these metrics tie, the decision is made randomly.
 
 \smallskip
-Function summaries are implemented in Python to remove the overhead of executing every function natively (e.g. the \verb|_Exit| function does many steps before exiting but, for our purpose, we just need to terminate the corresponding path). The engine emulates their behavior and they are effectively skipped when encountered in the binary's code. Symbolic variables are often introduced when executing summaries, most notably when emulating functions that receive user input, as the execution must consider every possible value that can be accepted by the program.
+Function summaries are implemented in Python to remove the overhead of executing every function natively (e.g. the \verb|_Exit| function does many steps before exiting but, for its purpose, the engine just needs to terminate the corresponding path). The engine emulates their behavior and they are effectively skipped when encountered in the binary's code. Symbolic variables are often introduced when executing summaries, most notably when emulating functions that receive user input, as the execution must consider every possible value that can be accepted by the program.
 
 \smallskip
-Vulnerabilities are detected by a set of previously established safety policies. These are functions that are \emph{``triggered on a certain BIL instruction and checks if the current program path is safe according to symbolic restrictions and how tainted are the variables''}. If a vulnerability is found then, in some cases, exploit inputs that trigger it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered. However, there are currently several limitations. Some floating point operations are currently not supported and safety policies for some vulnerability patterns have not yet been implemented. Most critically, similarly to Mendes~\cite{andre2023efficient}, there are 4 main limitations:
+Vulnerabilities are detected by a set of previously established safety policies. These are functions that are \emph{``triggered on a certain BIL instruction and checks if the current program path is safe according to symbolic restrictions and how tainted are the variables''}. If a vulnerability is found then, in some cases, inputs that exploit it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered. However, there are currently several limitations. Some floating point operations are currently not supported and safety policies for some existing vulnerability patterns have not yet been implemented. Most critically, similarly to Mendes~\cite{andre2023efficient}, there are 4 main limitations:
 
 \begin{enumerate}
     \item Symbolic offsets are not fully supported (e.g. Line~\ref{alg:w1} of Example~\ref{alg:validate_input})
     \item There is no support for state merging\footnote{See Section~\ref{sec:merging} for more information on state merging}
-    \item Arrays of symbolic length are not fully supported (e.g. \verb|x = malloc|$(\hat{\alpha})$)
+    \item Arrays of symbolic length are only partially supported (e.g. \verb|x = malloc|$(\hat{\alpha})$)
     \item Some operations over symbolic pointers are not supported (e.g. $\hat{\alpha}$\verb|[1] = 1|)
 \end{enumerate}
 
@@ -190,21 +190,21 @@ The goal of a memory model is to support the access of the analyzed program to m
     \item State merging support: how can the memories of two states be merged?
 \end{itemize}
 
-\subsubsection{Memory Representation}
-The most important characteristic of a memory model is the way that the memory space itself is represented~\cite{manuel2023memory,andre2023efficient}. First, we will consider the \emph{segmentation} of memory, which dictates how the symbolic engine will reason over the memory layout (symbolic heap):
+\subsubsection{Memory Layout}
+The most important characteristic of a memory model is the way that the memory space itself is represented~\cite{manuel2023memory,andre2023efficient}. First, we will consider the \emph{segmentation} of memory:
 \begin{itemize}
     \item \textbf{Segmented}: a memory model is said to be \emph{segmented} if the memory space is subdivided into smaller partitions.
     \item \textbf{Unsegmented}: if a memory model is made up of one contiguous space it is classified as \emph{unsegmented}.
 \end{itemize}
 
-Another way of categorizing a model's representation of memory is regarding its \emph{adressability}, which defines how the engine reasons over memory objects (symbolic stack). Similarly to segmentation, there are also two commonly used patterns of addressability in popular memory models:
+Another way of categorizing a model's representation of memory is regarding its \emph{adressability}. Similarly to segmentation, there are also two commonly used patterns of addressability:
 \begin{itemize}
     \item \textbf{Byte addressability}: Similar to a standard, non-symbolic memory model, individual bytes in memory can be directly accessed and manipulated using their specific addresses.
     \item \textbf{Value addressability}: The memory model stores the logical or symbolic values of the variables in the program as a whole.
 \end{itemize}
 
 \paragraph{Unsegmented, byte-addressable memory}
-This type of architecture treats memory as a single flat array of bits, with its values represented individually and accessible directly through its address. It is relatively simple to implement, given that it consists of just a contiguous block, and works well when attempting to perform bit-precise operations or when trying to identify certain types of vulnerabilities. However, this precision consumes a considerable amount of memory and may result in expensive SMT queries for constraints on individual bytes.
+This type of architecture treats memory as a single flat array of bits. It is relatively simple to implement, given that it consists of just a contiguous block, and works well when attempting to perform bit-precise operations or when trying to identify certain types of vulnerabilities. However, this precision consumes a considerable amount of memory and may result in expensive SMT queries for constraints on individual bytes.
 
 \begin{itemize}
     \item[--] In angr~\cite{shoshitaishvili2016state} and MAYHEM~\cite{cha2012unleashing} each byte is assigned a unique memory address and is stored contiguously in memory.
@@ -226,7 +226,7 @@ Following this architecture, the memory is split into different regions, with ea
 \end{itemize}
 
 \paragraph{Segmented, value addressable memory}
-With this approach, the memory is split into different regions, like the previous one, and the memory is composed of whole values, as also seen before. This combines the organizational benefits of segmentation with the flexibility of value-based access, but in turn, results in the lowest levels of precision over byte-level details.
+With this approach, the memory is split into different regions, like the previous one, and the it is composed of whole values, as also seen before. This combines the organizational benefits of segmentation with the flexibility of value-based access, but in turn, results in the lowest levels of precision over low-level details.
 
 \begin{itemize}
     \item[--] KLEE~\cite{cadar2008klee} and EXE~\cite{cadar2008exe} split memory into segments, one for each allocated object. They map concrete addresses to arrays of bitvectors, meaning the base address of each object is mapped in memory to its value.
@@ -236,7 +236,7 @@ With this approach, the memory is split into different regions, like the previou
 
 Going back to Example~\ref{alg:validate_input}, if we consider the attribution on Line~\ref{alg:rt}, a value-addressable memory model would store the value \verb|2| whole, similar to the representations on the top of Figure~\ref{fig:memory_representations}. If we consider a byte-addressable memory model, the bits will be stored individually, like in the bottom representations. On the other hand, if the memory model is unsegmented, all variables are stored contiguously, forming a memory space like the ones seen on the left quadrants. If a segmented approach is taken, the \verb|l| variable created on Line~\ref{alg:l} might be on a different memory space than \verb|r| defined on the next line, such as seen on the right quadrants. Notice how these variables are of different types and are stored on segments of different sizes, but the addressing of these segments is sequential, making this separation transparent to the rest of the engine.
 
-\subsubsection{Memory Access}
+\subsubsection{Concretization}
 
 Another key characteristic lies in how the memory contents~\cite{manuel2023memory,andre2023efficient} are managed. When accessing memory, the exact address where a given object will be written to may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to concretize values in their type when reasoning over these variables or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
 
@@ -265,7 +265,7 @@ Following this method, concretization is only applied when performing writes on 
 \end{itemize}
 
 \paragraph{No concretization}
-Lastly, this approach avoids concretization entirely, with all memory accesses being purely symbolic, maintaining full flexibility and exploration of potential program behaviors. It provides maximum coverage and precision, although it comes at a high performance cost and with a risk of path explosion, as every possible outcome of an operation is explored. This is usually done by creating a branch for each possible outcome or by encoding the possible outcomes into a single \verb|if-then-else| expression.
+Lastly, this approach avoids concretization entirely, with all memory accesses being purely symbolic, maintaining full flexibility and exploring all potential program behaviors. It provides maximum coverage and precision, although it comes at a high performance cost and with a risk of path explosion, as every possible outcome of an operation is explored. This is usually done by creating a branch for each possible outcome or by encoding the possible outcomes into a single \verb|if-then-else| expression.
 
 \begin{itemize}
     \item[--] MemSight~\cite{borzacchiello2019memory} reduces the need for concretization as it maps symbolic addresses directly to data. On read operations, the second option is used, creating an ITE expression representing all values that can be returned.
@@ -273,18 +273,18 @@ Lastly, this approach avoids concretization entirely, with all memory accesses b
 
 \input{Schemes/memory_concretization}
 
-On Example~\ref{alg:validate_input}, if we choose to concretize on all reads and writes, the values of \verb|y| and \verb|z| are concretized on Lines~\ref{alg:w1}~and~\ref{alg:w2} respectively, as these variables are read from memory, which greatly reduces the number of explorable paths. Upon writing to \verb|x| in these same lines, this pointer is also redirected to a concrete address, making the rest of the execution trivial while further restricting the exploration of paths. If we only concretize on writes, the values of \verb|y| and \verb|z| are kept symbolic, but an address is still attributed to \verb|x|. This allows us to explore more paths than before and is more likely to verify which values may lead to the assertion on Line~\ref{alg:assert}, but may suffer from path explosion when dealing with symbolic offsets on Lines~\ref{alg:if1}~and~\ref{alg:if2}. If no concretization is used, every memory interaction is kept symbolic, trading a severe hit in performance for the ability to explore all possible paths.
+On Example~\ref{alg:validate_input}, if we choose to concretize on all reads and writes, the values of \verb|y| and \verb|z| are concretized on Lines~\ref{alg:w1}~and~\ref{alg:w2} respectively, as these variables are read from memory, which greatly reduces the number of explorable paths. Upon writing to \verb|x| in these same lines, this pointer is also redirected to a concrete address, making the rest of the execution trivial while further restricting the exploration of paths. If we only concretize on writes, the values of \verb|y| and \verb|z| are kept symbolic, but an address is still attributed to \verb|x|. This allows us to explore more paths than before and is more likely to verify which values may lead to the assertion on Line~\ref{alg:assert}, but may suffer from path explosion when dealing with symbolic offsets. If no concretization is used, every memory interaction is kept symbolic, trading a severe hit in performance for the ability to explore all possible paths.
 
 \subsubsection{State Merging} \label{sec:merging}
 
-The final characteristic that we will study is the support for state merging. The merging of states was one of the biggest milestones of the development of symbolic execution, as it is currently the most promising way to avoid path explosion. Merging states is a complex process and depends heavily on the chosen memory representation~\cite{manuel2023memory}. The general process consists of the introduction of a new formula representing all merged individual states (as if they were kept separate), in a disjunction~\cite{SurveySymExec-CSUR18}. Given this, merging different paths may not even be a practical operation, since it might introduce a formula that significantly increases the complexity of the computation. There are two main strategies for state merging:
+The final characteristic that we will study is the support for state merging. The merging of states was one of the biggest milestones of the development of symbolic execution, as it is currently the most promising way to avoid path explosion without excessive concretization of values. Merging states is a complex process and depends heavily on the chosen representation for memory objects. The general process consists of the introduction of a new formula representing all merged individual states (as if they were kept separate), in a disjunction~\cite{SurveySymExec-CSUR18}. In some cases, merging different paths may not be a practical solution, since it might introduce a formula that significantly increases the complexity of the computation. There are two main strategies for state merging:
 \begin{itemize}
     \item \textbf{Static merging}: independent of runtime conditions.
     \item \textbf{Dynamic merging}: adaptive, based on execution paths.
 \end{itemize}
 
 \paragraph{Static merging}
-Static merging strategies involve pre-determined or fixed rules that decide when and how states are merged. These decisions are typically based on heuristics derived from the structure of the program or symbolic execution engine configuration.
+Static merging strategies involve pre-determined or fixed rules that decide when and how states are merged. These decisions are typically based on heuristics derived from the structure of the program.
 \begin{itemize}
     \item [--] Query count estimation~\cite{kuznetsov2012efficient} is a technique to statically estimate the impact of a merge. It consists of estimating \emph{``the number of times each variable will appear in future solver queries after a potential merge point''}.
     \item [--] Veritesting~\cite{avgerinos2014enhancing} identifies potential merges by searching for sections of the code that are simple (e.g. do not have external calls, indirect jumps, etc.) and merges them using ITE expressions.
@@ -297,7 +297,7 @@ Dynamic merging relies on runtime conditions, such as the current execution cont
 \begin{itemize}
     \item [--] With the method described by Kuznetsov et al.~\cite{kuznetsov2012efficient} when selecting the next state, the engine checks if two states are indirectly similar (e.g., a state matches a predecessor of another) and estimates the likelihood of their successors becoming similar after a few execution steps, merging them if adequate.
     \item [--] Sen et al.~\cite{sen2015multise} employ a notion of state that ties various possible values to each variable, facilitating merging when two states show similar values.
-    \item [--] angr~\cite{shoshitaishvili2016state} merges states by comparing their memory contents: if any object differs between them, it is replaced by an ITE expression,
+    \item [--] angr~\cite{shoshitaishvili2016state} merges states by comparing their memory contents: if any object differs between them, it is replaced by an ITE expression.
 \end{itemize}
 
 \input{Schemes/no_merge}
@@ -333,7 +333,7 @@ Symbolic execution is part of a broader set of methodologies in program analysis
 
 \subsubsection{Instrumentation}
 
-Instrumentation involves the insertion of monitoring or analysis code into a program to observe its behavior during execution. It is widely used in debugging, performance profiling, and testing to collect detailed runtime information. There are two types of instrumentation:
+\emph{Instrumentation} involves the insertion of monitoring or analysis code into a program to observe its behavior during execution. It is widely used in debugging, performance profiling, and testing to collect detailed runtime information. There are two types of instrumentation:
 \begin{itemize}
     \item \textbf{Static instrumentation}: modifies the program before execution (e.g., by altering the binary or source code)
     \item \textbf{Dynamic instrumentation}: operates during runtime (e.g., using frameworks like PIN or DynamoRIO)
@@ -342,7 +342,7 @@ Instrumentation is crucial for enabling techniques like symbolic execution and f
 
 \subsubsection{Fuzzing} \label{sec:fuzzing}
 
-Fuzzing is an automated software testing technique that generates and feeds random or semi-random inputs to a program to identify vulnerabilities, such as crashes or memory errors. There are two main types: 
+\emph{Fuzzing} is an automated software testing technique that generates and feeds random or semi-random inputs to a program to identify vulnerabilities, such as crashes or memory errors. There are two main types: 
 \begin{itemize}
     \item \textbf{Black-box fuzzing}: treats the program as a black box and does not require knowledge of its internals
     \item \textbf{White-box fuzzing}: utilizes symbolic or concolic execution to explore paths systematically
@@ -351,7 +351,7 @@ Coverage-guided fuzzing, like AFL~\cite{fioraldi2023dissecting}, combines lightw
 
 \subsubsection{Model Checking}
 
-Model checking is a formal verification technique that systematically explores all possible states of a program or system to verify properties such as correctness or safety. By representing the program as a state-transition system, model checking algorithms exhaustively analyze state spaces to detect violations of specified properties. While powerful, model checking also faces challenges with scalability due to the state explosion problem.
+\emph{Model checking} is a formal verification technique that systematically explores all possible states of a program or system to verify properties such as correctness or safety. By representing the program as a state-transition system, model checking algorithms exhaustively analyze state spaces to detect violations of specified properties. While powerful, model checking also faces challenges with scalability due to the state explosion problem.
 
 \smallskip
 It is closely related to symbolic execution, as both techniques explore execution paths; however, model checking focuses more on exhaustive analysis, while symbolic execution uses constraint solving to scale better in certain scenarios. There has been research on using model checkers to perform symbolic execution, like Khurshid et al.~\cite{khurshid2003generalized} described, defining a \emph{``source to source translation to instrument a program, which enables standard model checkers to perform symbolic execution of the program''}
