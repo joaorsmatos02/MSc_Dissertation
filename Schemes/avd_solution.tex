@@ -3,49 +3,49 @@
 \resizebox{1\textwidth}{!}{%
 \begin{circuitikz}
 \tikzstyle{every node}=[font=\large]
-\draw  (8,16.5) rectangle  node {\large x86 Binary} (11,15);
-\draw  (30.25,16.25) rectangle (38,23.25);
-\draw  (17.75,23.75) rectangle (38.5,14.5);
-\draw  (13,16.5) rectangle  node {\large BAP Lifter} (16,15);
-\draw [->, >=Stealth] (11,15.75) -- (13,15.75);
-\draw  (18.25,22.5) rectangle (25.75,17);
-\draw  (22.25,21) rectangle  node {\large State Queue} (25.25,19.5);
-\draw  (18.75,19.25) rectangle  node[align=center] {\large Small Step \\ Semantics} (22,17.75);
-\draw  (22.25,19.25) rectangle  node {\large Summaries} (25.25,17.75);
-\node [font=\large] at (22,21.75) {Symbolic Interpreter};
-\draw  (26.5,21) rectangle  node {\large Merging Policy} (29.5,19.5);
-\draw  (21.25,14) rectangle  node {\large Z3 solver} (24.25,12.5);
-\draw [->, >=Stealth] (29.5,20) -- (30.25,20);
-\draw [->, >=Stealth] (26.5,20.5) -- (25.75,20.5);
-\node [font=\LARGE] at (28,24.25) {AutoVulnDetect};
-\draw [->, >=Stealth] (28,17.5) -- (28,14);
-\node [font=\large] at (28,13.5) {Output};
-\draw [->, >=Stealth] (23,14) -- (23,17);
-\draw  (26.5,19) rectangle  node[align=center] {\large Exploit \\ Sythesizer} (29.5,17.5);
-\draw  (18.75,21) rectangle  node {\large Path Prioritizer} (22,19.5);
-\draw [->, >=Stealth] (25.75,18.25) -- (26.5,18.25);
-\draw [->, >=Stealth] (22.5,17) -- (22.5,14);
-\draw [ dashed] (13,21) rectangle  node[align=center] {\large Execution \\ Traces}  (16,19.5);
-\node [font=\large] at (34,22.5) {Memory Model};
-\draw  (30.75,18) rectangle  node[align=center] {\large Segmentation \\ Policy} (33.75,16.5);
-\draw  (34.5,18) rectangle  node[align=center] {\large Addressability \\ Policy} (37.5,16.5);
-\draw  (34.5,21) rectangle  node[align=center] {\large Concretization \\ Policy} (37.5,19.5);
-\draw  (30.75,21) rectangle  node[align=center] {\large Object \\ Mapping} (33.75,19.5);
-\node [font=\large] at (34,21.5) {Object Layer};
-\node [font=\large] at (34,18.5) {Memory Layer};
-\draw (30.5,19) to[short] (37.75,19);
-\draw (30.5,22) to[short] (37.75,22);
-\draw (25.75,20) to[short] (26.5,20);
-\draw (29.5,20.5) to[short] (30.25,20.5);
-\draw [->, >=Stealth, dashed] (16,20.25) -- (18.75,20.25);
-\draw [dashed] (9.5,16.5) -- (9.5,20.25);
-\draw [->, >=Stealth, dashed] (9.5,20.25) -- (13,20.25);
-\draw  (18.25,16.5) rectangle  node {\large Policy Manager} (21.25,15);
-\draw [->, >=Stealth] (19.75,16.5) -- (19.75,17);
-\draw (16,15.75) to[short] (18.25,15.75);
+\draw  (8,9) rectangle  node {\large x86 Binary} (11,7.5);
+\draw  (30.25,8.75) rectangle (38,15.75);
+\draw  (17.75,16.25) rectangle (38.5,7);
+\draw  (13,9) rectangle  node {\large BAP Lifter} (16,7.5);
+\draw [->, >=Stealth] (11,8.25) -- (13,8.25);
+\draw  (18.25,15) rectangle (25.75,9.5);
+\draw  (22.25,13.5) rectangle  node {\large State Queue} (25.25,12);
+\draw  (18.75,11.75) rectangle  node[align=center] {\large Small Step \\ Semantics} (22,10.25);
+\draw  (22.25,11.75) rectangle  node {\large Summaries} (25.25,10.25);
+\node [font=\large] at (22,14.25) {Symbolic Interpreter};
+\draw  (26.5,13.5) rectangle  node {\large Merging Policy} (29.5,12);
+\draw  (21.25,6.5) rectangle  node {\large Z3 solver} (24.25,5);
+\draw [->, >=Stealth] (29.5,12.5) -- (30.25,12.5);
+\draw [->, >=Stealth] (26.5,13) -- (25.75,13);
+\node [font=\LARGE] at (28,16.75) {AutoVulnDetect};
+\draw [->, >=Stealth] (28,10) -- (28,6.5);
+\node [font=\large] at (28,6) {Output};
+\draw [->, >=Stealth] (23,6.5) -- (23,9.5);
+\draw  (26.5,11.5) rectangle  node[align=center] {\large Exploit \\ Sythesizer} (29.5,10);
+\draw  (18.75,13.5) rectangle  node {\large Path Prioritizer} (22,12);
+\draw [->, >=Stealth] (25.75,10.75) -- (26.5,10.75);
+\draw [->, >=Stealth] (22.5,9.5) -- (22.5,6.5);
+\draw [ dashed] (13,13.5) rectangle  node[align=center] {\large Execution \\ Traces}  (16,12);
+\node [font=\large] at (34,15) {Memory Model};
+\draw  (30.75,10.5) rectangle  node[align=center] {\large Segmentation \\ Policy} (33.75,9);
+\draw  (34.5,10.5) rectangle  node[align=center] {\large Addressability \\ Policy} (37.5,9);
+\draw  (34.5,13.5) rectangle  node[align=center] {\large Concretization \\ Policy} (37.5,12);
+\draw  (30.75,13.5) rectangle  node[align=center] {\large Object \\ Reasoning} (33.75,12);
+\node [font=\large] at (34,14) {Object Layer};
+\node [font=\large] at (34,11) {Memory Layer};
+\draw (30.5,11.5) to[short] (37.75,11.5);
+\draw (30.5,14.5) to[short] (37.75,14.5);
+\draw (25.75,12.5) to[short] (26.5,12.5);
+\draw (29.5,13) to[short] (30.25,13);
+\draw [->, >=Stealth, dashed] (16,12.75) -- (18.75,12.75);
+\draw [dashed] (9.5,9) -- (9.5,12.75);
+\draw  (18.25,9) rectangle  node {\large Policy Manager} (21.25,7.5);
+\draw [->, >=Stealth] (19.75,9) -- (19.75,9.5);
+\draw (16,8.25) to[short] (18.25,8.25);
+\draw [dashed] (9.5,12.75) -- (13,12.75);
 \end{circuitikz}
 }%
-\caption{Proposed architecture for AVD after changes to the memory model}
+\caption{Proposed architecture for AVD after changes to the memory model. All the policies are selected by the policy manager before starting the symbolic interpreter.}
 \label{fig:avd_solution}
 \end{figure}
 

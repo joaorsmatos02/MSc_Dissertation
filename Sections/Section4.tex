@@ -3,8 +3,8 @@
 
 In this section we present a brief description of the work we propose for this dissertation. We divide our contributions into two different stages:
 \begin{enumerate}
-    \item Surveying contemporary memory models.
-    \item Creating an innovative system to manage memory policies dynamically
+    \item Surveying and implementing contemporary memory models.
+    \item Creating an innovative system to manage merging, concretization, segmentation, and addressability policies
 \end{enumerate}
 We begin by explaining our motivation and proceed to provide more details on these objectives.
 
@@ -15,20 +15,20 @@ As previously stated, the purpose of a memory model is to allow for the represen
 \begin{enumerate}
     \item Memory layout: there may be one or more partial functions $\varphi$
     \item Memory contents: $\sigma$ may map to bytes or values
-    \item Concretization strategy: it may support functions $\mathcal{C}: \{sym_a \cup sym_v\} \mapsto \{0, 1\}^*$
+    \item Concretization strategy: it may support functions $\mathcal{C}: \{sym_a, sym_v\} \mapsto \{0, 1\}^*$
     \item Support for state merging: it may be possible to derive a state $q_c$ from distinct states $q_a$ and $q_b$ that captures their paths
 \end{enumerate}
 
-Apart from these points, there is a more subjective characteristic: how the engine models its mapping between addresses and memory blocks. This effectively corresponds to how the symbolic stack $\sigma$ is modeled on a more abstract layer. The naive approach represents this memory relationship as a direct mapping between addresses and contents, however, more sophisticated models such as MemSight~\cite{borzacchiello2019memory} employ more complex strategies, mapping symbolic address expressions to symbolic contents in this case. Note how this does not have any implication on the nature of $\sigma$ nor on the memory contents or layout, it is just a higher-level representation for object reasoning, which can be coupled with a concretization strategy.\\
+Apart from these points, there is a more subjective characteristic: how the engine models its mapping between addresses and memory blocks. This effectively corresponds to how the symbolic stack $\sigma$ is viewed on a more abstract layer. The naive approach represents this memory relationship as a direct mapping between addresses and contents, however, more sophisticated models such as MemSight~\cite{borzacchiello2019memory} employ more complex strategies, mapping symbolic address expressions to symbolic contents in this case. Note how this does not have any implication on the nature of $\sigma$ nor on the memory contents or layout, it is just a higher-level representation for reasoning over objects, which can be coupled with a concretization strategy.\\
 
-On a lower layer, the memory model exposes an interface with 4 basic, type-agnostic operations: \verb|STORE|, \verb|LOAD|, \verb|MALLOC|, \verb|FREE|~\cite{andre2023efficient}. On an upper layer, the symbolic engine reasons over the objects defined by the program while using this interface to access memory. The way that this reasoning is performed is independent of the policies applied on the memory level, with these two levels being transparent to each other. This proposes a separation of concerns between the management and representation of the memory space, on the lower (memory reasoning) layer, and the reasoning over objects, including how they are reasoned by the engine and the concretization of their values, on the upper (object reasoning) layer. Parallel to this layering concept, we include the support for state merging, as it is not only tied to memory but also to other concepts of state, such as the path condition, as seen in Figure~\ref{fig:merge}. This partitioning can be visualized in Figure~\ref{fig:avd_solution}.
+On a lower layer, the memory model exposes an interface with 4 basic, type-agnostic operations: \verb|STORE|, \verb|LOAD|, \verb|MALLOC|, \verb|FREE|~\cite{andre2023efficient}. On an upper layer, the symbolic engine reasons over the objects defined by the program while using this interface to access memory. The way that these objects are viewed and reasoned over is independent from the policies applied on the memory level, with these two layers being transparent to each other. This proposes a separation of concerns between the segmentation and addressability of the memory space, on the lower (memory reasoning) layer, and the reasoning over objects, including how they are represented by the engine and the concretization of their values, on the upper (object reasoning) layer. Parallel to this layering concept, we include the support for state merging, as it is not only tied to memory but also to other concepts of state, such as the path condition, as seen in Figure~\ref{fig:merge}. This partitioning can be visualized in Figure~\ref{fig:avd_solution}.
 
-\subsection{Implementation Survey}
+\subsection{Object Reasoning}
 
-Our first goal is to implement different memory object representations into AVD~\cite{nuno2019automatic}, which will be used as our test bed. We will test these implementations and analyze the results obtained to better understand which type of model performs best under which circumstances. The models we have chosen to be implemented are the ones described by Mendes~\cite{andre2023efficient}, as well as MemSight~\cite{borzacchiello2019memory}. These models were chosen as each of them tackles a different shortcoming of the current state of the engine, as outlined in Section~\ref{sec:avd}.
+Our first goal is to implement different memory object representations into AVD~\cite{nuno2019automatic}, which will be used as our test bed. We will test these implementations and analyze the results obtained to better understand which type of model performs best under which circumstances. The models we have chosen to be implemented are the ones described by Mendes~\cite{andre2023efficient}, as well as MemSight~\cite{borzacchiello2019memory}, as they address some of the shortcomings of the current state of the engine, as outlined in Section~\ref{sec:avd}.
 
 \subsubsection{MemSight}
-MemSight~\cite{borzacchiello2019memory} differs from the remaining ones as it represents memory not as a mapping between addresses and object representations, but as a mapping of symbolic addresses to symbolic expressions. In Figure~\ref{fig:symbolic_execution} we can see an example of this fully symbolic reasoning applied to Example~\ref{alg:validate_input}. Upon performing the first set of loads, the symbolic value obtained from \verb|y| is added to the symbolic address read from \verb|x|, resulting in a mapping between $(\hat{\alpha_x} + \hat{\alpha_y})$ and \verb|0| which is later read from memory and determines if an \verb|assert| statement is reached or not. Had this address been concretized, the conditions to reach this statement would have likely been more difficult to determine. This approach reduces the need for concretization by allowing everything to be symbolic, effectively allowing more paths to be considered.
+MemSight~\cite{borzacchiello2019memory} is unique, differing from the remaining ones as it represents memory, not as a mapping between addresses and object representations, but as a mapping of symbolic addresses to symbolic expressions. In Figure~\ref{fig:symbolic_execution} we can see an example of this fully symbolic reasoning applied to Example~\ref{alg:validate_input}. Upon performing the first set of loads, the symbolic value obtained from \verb|y| is added to the symbolic address read from \verb|x|, resulting in a mapping between $(\hat{\alpha_x} + \hat{\alpha_y})$ and \verb|0| which is later read from memory and determines if an \verb|assert| statement is reached or not. Had this address been concretized, the conditions to reach this statement would have likely been more difficult to determine. This approach reduces the need for concretization by allowing everything to be symbolic, effectively considering more paths.
 
 \subsubsection{Array Block Model}
 \begin{minipage}{0.55\textwidth}
@@ -113,6 +113,51 @@ The Operation List Block model~\cite{andre2023efficient} works similarly to the 
 
 \subsection{Policy Management}
 
-After the implementation survey phase, we have our second ambition with this project: the creation of a policy manager to dynamically adapt the memory model policies to the demands of each test binary. Such a system would allow the merging, concretization, segmentation, and addressability policies to be adapted to match the requirements of the binary, with the model being fine-tuned as needed through the use of predictive heuristics. We will begin by developing several interchangeable policies for each of these aspects and testing binaries with different characteristics with all policies to understand which should be used on their executions. Having gathered this data, we will use it to develop heuristics able to select adequate policies in different scenarios. The policy manager will perform a static analysis of the binary before the execution and use these heuristics to select the appropriate policies per the nature of the program. Such capability is particularly valuable in scenarios where the characteristics of the binary are not known \emph{a priori}. In other cases, we will also provide the option to select the policies manually, which can be useful for repeated executions of the same binary where the ideal model has already been found. Ultimately, our goal in this stage is to expand the work done by David et al.~\cite{david2016specification}, establishing our definition of memory as a modular set of policies regarding its various aspects. Figure~\ref{fig:avd_solution} depicts the proposed architecture for AVD after these changes.
+After the first phase, we have our second goal of this project: the creation of a policy manager to dynamically adapt the memory model policies to the demands of each test binary. Such a system would allow the merging, concretization, segmentation, and addressability policies to be adapted to match the requirements of the binary, with the model being fine-tuned as needed through the use of predictive heuristics. For example, in some cases it might be beneficial to merge after every \verb|if| statement, or to save every variable on separate memory spaces, while on other contexts a different policy might be better suited. We will begin by developing several interchangeable policies for each of these aspects and testing binaries with different characteristics with all policies to understand which should be used in their executions. Having gathered this data, we will use it to develop heuristics able to select adequate policies in different scenarios. The policy manager will perform a static analysis of the binary before the execution and use these heuristics to select the appropriate policies per the nature of the program. Such capability is particularly valuable in scenarios where the characteristics of the binary are not known \emph{a priori}. In other cases, we will also provide the option to select the policies manually, which can be useful for repeated executions of the same binary where the ideal model has already been established. Ultimately, our goal in this stage is to expand the work done by David et al.~\cite{david2016specification}, where this notion of easily swappable policies was introduced for concretization and symbolization. Our proposal aims to establish our definition of memory as a modular set of policies regarding its various aspects, beyond just concretization. Figure~\ref{fig:avd_solution} depicts the proposed architecture for AVD after these changes.
 
 \input{Schemes/avd_solution}
+
+\subsubsection{Policy Definition}
+
+We define a policy as a function that maps a set of conditions to a decision outcome. These policies will be applied to:
+\begin{itemize}
+    \item \textbf{Concretization}: should the result of a given expression be attributed a concrete or symbolic value?
+    \item \textbf{Segmentation}: how should the memory space be subdivided?
+    \item \textbf{Addressability}: should memory contents be represented as raw bytes or just their values?
+    \item \textbf{Merging}: when should two states be merged?
+\end{itemize}
+To represent these, we plan to modify and extend $CS_{ML}$~\cite{david2016specification}, which was created for concretization policies, adding support for segmentation, addressability, and merging policies. $CS_{ML}$ is a rule-based language, where rules are of the form $guard \implies x$, with the guard determining if the outcome $x$ should be returned, usually through \emph{pattern-matching} and \emph{subterm checks}. Rules are composed of predicates for location, instruction, expression, and concrete memory state, taking the form $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$. Each of these can be omitted through the use of *, which is always matched. Limited communication between these predicates is also supported by \emph{meta-variables} and \emph{placeholders}. Rules are tested in order, with the outcome being dictated by the first match. The syntax of $CS_{ML}$ is defined as:
+
+\begin{alignat*}{2}
+    &policy      \quad &&::= \quad  rules \quad default \quad|\quad default \\
+    &rules       \quad &&::= \quad  rule \quad|\quad rule \quad rules \\
+    &rule        \quad &&::= \quad  guard \implies x \\
+    &default     \quad &&::= \quad  default \implies x \\
+    &guard       \quad &&::= \quad  \pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem} \\
+    &\pi_{loc}   \quad &&::= \quad  loc \quad|\quad [loc..loc] \quad|\quad * \\
+    &\pi_{ins}   \quad &&::= \quad  \langle pinstr \rangle \quad|\quad * \\
+    &\pi_{expr}  \quad &&::= \quad  \langle penstr \rangle \quad|\quad expr^+ \prec term^+ \quad|\quad expr^+ \preceq term^+ \quad|\quad * \\
+    &term^+      \quad &&::= \quad  expr^+ \quad|\quad term^+ \\
+    &\pi_{mem}   \quad &&::= \quad  P(expr)
+\end{alignat*}
+
+\noindent
+Where:
+\begin{itemize}
+    \item $expr^+$ represents an extended expression with placeholders, while $pexpr$ is an expression pattern that includes placeholders and meta-variables.
+    \item Similarly, $instr^+$ and $pinstr$ extend the same principle to instructions.
+    \item The operator $\prec$ specifies that an expression is a strict subterm of another (with $\preceq$ indicating a subterm relationship).
+    \item $P(expr)$ indicates that $\pi_{mem}$ is a predicate over an expression, allowing queries on memory.
+\end{itemize}
+
+\noindent
+For example, consider the following rule from David et al.~\cite{david2016specification}:
+$$
+* :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \implies \mathcal{C}
+$$
+In this example, we can also observe the usage of an anonymous meta-variable, represented by $\star$. The variables prefixed by ``?'' are meta-variables, allowing us to match any term. These variables are related to placeholders, which are identified by the preceding ``!'' and take the value of the corresponding meta-variable when matched. This rule states that when evaluating an unknown expression $e$ in the context of it being added to the variable \verb|esp|, this expression should be concretized, regardless of which variable the result is saved on. Another example presented is:
+$$
+* :: \langle ?i \rangle :: (@ !_\square) \prec \langle !i \rangle :: * \implies \mathcal{C}
+$$
+
+Which should be interpreted as: \emph{``when evaluating an expression (given by the special placeholder $!_\square$) such that the expression @e is a subterm of the current instruction (captured by $?i$) then e should be concretized''}. Although this language was created specifically for concretization policies, we propose its extension to other policies as part of our work.
