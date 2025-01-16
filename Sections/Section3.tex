@@ -175,10 +175,10 @@ Function summaries are implemented in Python to remove the overhead of executing
 Vulnerabilities are detected by a set of previously established safety policies. These are functions that are \emph{``triggered on a certain BIL instruction and checks if the current program path is safe according to symbolic restrictions and how tainted are the variables''}. If a vulnerability is found then, in some cases, inputs that exploit it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered. However, there are currently several limitations. Some floating point operations are currently not supported and safety policies for some existing vulnerability patterns have not yet been implemented. Most critically, similarly to Mendes~\cite{andre2023efficient}, there are 4 main limitations:
 
 \begin{enumerate}
-    \item Symbolic offsets are not fully supported (e.g. Line~\ref{alg:w1} of Example~\ref{alg:validate_input})
-    \item There is no support for state merging\footnote{See Section~\ref{sec:merging} for more information on state merging}
-    \item Arrays of symbolic length are only partially supported (e.g. \verb|x = malloc|$(\hat{\alpha})$)
-    \item Some operations over symbolic pointers are not supported (e.g. $\hat{\alpha}$\verb|[1] = 1|)
+    \item Symbolic offsets are not fully supported (e.g. Line~\ref{alg:w1} of Example~\ref{alg:validate_input}).
+    \item There is no support for state merging\footnote{See Section~\ref{sec:merging} for more information on state merging}.
+    \item Arrays of symbolic length are only partially supported (e.g. \verb|x = malloc|$(\hat{\alpha})$).
+    \item Some operations over symbolic pointers are not supported (e.g. $\hat{\alpha}$\verb|[1] = 1|).
 \end{enumerate}
 
 \subsection{Memory Models} \label{sec:related_memory}
@@ -199,12 +199,12 @@ The most important characteristic of a memory model is the way that the memory s
 
 Another way of categorizing a model's representation of memory is regarding its \emph{adressability}. Similarly to segmentation, there are also two commonly used patterns of addressability:
 \begin{itemize}
-    \item \textbf{Byte addressability}: Similar to a standard, non-symbolic memory model, individual bytes in memory can be directly accessed and manipulated using their specific addresses.
-    \item \textbf{Value addressability}: The memory model stores the logical or symbolic values of the variables in the program as a whole.
+    \item \textbf{Byte addressability}: similar to a standard, non-symbolic memory model, individual bytes in memory can be directly accessed and manipulated using their specific addresses.
+    \item \textbf{Value addressability}: the memory model stores the logical or symbolic values of the variables in the program as a whole.
 \end{itemize}
 
 \paragraph{Unsegmented, byte-addressable memory}
-This type of architecture treats memory as a single flat array of bits. It is relatively simple to implement, given that it consists of just a contiguous block, and works well when attempting to perform bit-precise operations or when trying to identify certain types of vulnerabilities. However, this precision consumes a considerable amount of memory and may result in expensive SMT queries for constraints on individual bytes.
+This type of architecture treats memory as a single flat array of bits. It works well when attempting to perform bit-precise operations or when trying to identify certain types of vulnerabilities. However, this precision consumes a considerable amount of memory and may result in expensive SMT queries for constraints on individual bytes.
 
 \begin{itemize}
     \item[--] In angr~\cite{shoshitaishvili2016state} and MAYHEM~\cite{cha2012unleashing} each byte is assigned a unique memory address and is stored contiguously in memory.
@@ -273,7 +273,7 @@ Lastly, this approach avoids concretization entirely, with all memory accesses b
 
 \input{Schemes/memory_concretization}
 
-On Example~\ref{alg:validate_input}, if we choose to concretize on all reads and writes, the values of \verb|y| and \verb|z| are concretized on Lines~\ref{alg:w1}~and~\ref{alg:w2} respectively, as these variables are read from memory, which greatly reduces the number of explorable paths. Upon writing to \verb|x| in these same lines, this pointer is also redirected to a concrete address, making the rest of the execution trivial while further restricting the exploration of paths. If we only concretize on writes, the values of \verb|y| and \verb|z| are kept symbolic, but an address is still attributed to \verb|x|. This allows us to explore more paths than before and is more likely to verify which values may lead to the assertion on Line~\ref{alg:assert}, but may suffer from path explosion when dealing with symbolic offsets. If no concretization is used, every memory interaction is kept symbolic, trading a severe hit in performance for the ability to explore all possible paths.
+On Example~\ref{alg:validate_input}, if we choose to concretize on all reads and writes, the values of \verb|y| and \verb|z| are concretized on Lines~\ref{alg:w1}~and~\ref{alg:w2} respectively, as these variables are read from memory, which greatly reduces the number of explorable paths. Upon writing to \verb|x| in these same lines, this pointer is also redirected to a concrete address, making the rest of the execution trivial while further restricting the exploration of paths. If we only concretize on writes, the values of \verb|y| and \verb|z| are kept symbolic, but an address is still attributed to~\verb|x|. This allows us to explore more paths than before and is more likely to verify which values may lead to the assertion on Line~\ref{alg:assert}, but may suffer from path explosion when dealing with symbolic offsets. If no concretization is used, every memory interaction is kept symbolic, trading a severe hit in performance for the ability to explore all possible paths.
 
 \subsubsection{State Merging} \label{sec:merging}
 
