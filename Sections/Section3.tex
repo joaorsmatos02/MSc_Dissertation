@@ -226,7 +226,7 @@ Following this architecture, the memory is split into different regions, with ea
 \end{itemize}
 
 \paragraph{Segmented, value addressable memory}
-With this approach, the memory is split into different regions, like the previous one, and the it is composed of whole values, as also seen before. This combines the organizational benefits of segmentation with the flexibility of value-based access, but in turn, results in the lowest levels of precision over low-level details.
+With this approach, the memory is split into different regions, like the previous one, and it is composed of whole values, as also seen before. This combines the organizational benefits of segmentation with the flexibility of value-based access, but in turn, results in the lowest levels of precision over low-level details.
 
 \begin{itemize}
     \item[--] KLEE~\cite{cadar2008klee} and EXE~\cite{cadar2008exe} split memory into segments, one for each allocated object. They map concrete addresses to arrays of bitvectors, meaning the base address of each object is mapped in memory to its value.
@@ -335,8 +335,8 @@ Symbolic execution is part of a broader set of methodologies in program analysis
 
 \emph{Instrumentation} involves the insertion of monitoring or analysis code into a program to observe its behavior during execution. It is widely used in debugging, performance profiling, and testing to collect detailed runtime information. There are two types of instrumentation:
 \begin{itemize}
-    \item \textbf{Static instrumentation}: modifies the program before execution (e.g., by altering the binary or source code)
-    \item \textbf{Dynamic instrumentation}: operates during runtime (e.g., using frameworks like PIN or DynamoRIO)
+    \item \textbf{Static instrumentation}: modifies the program before execution (e.g., by altering the binary or source code).
+    \item \textbf{Dynamic instrumentation}: operates during runtime (e.g., using frameworks like PIN or DynamoRIO).
 \end{itemize}
 Instrumentation is crucial for enabling techniques like symbolic execution and fuzzing, as it helps track coverage, monitor state transitions, or identify critical program points.
 
@@ -344,8 +344,8 @@ Instrumentation is crucial for enabling techniques like symbolic execution and f
 
 \emph{Fuzzing} is an automated software testing technique that generates and feeds random or semi-random inputs to a program to identify vulnerabilities, such as crashes or memory errors. There are two main types: 
 \begin{itemize}
-    \item \textbf{Black-box fuzzing}: treats the program as a black box and does not require knowledge of its internals
-    \item \textbf{White-box fuzzing}: utilizes symbolic or concolic execution to explore paths systematically
+    \item \textbf{Black-box fuzzing}: treats the program as a black box and does not require knowledge of its internals.
+    \item \textbf{White-box fuzzing}: utilizes symbolic or concolic execution to explore paths systematically.
 \end{itemize}
 Coverage-guided fuzzing, like AFL~\cite{fioraldi2023dissecting}, combines lightweight instrumentation with input mutation to maximize code coverage. Fuzzing complements symbolic execution by quickly testing straightforward paths while symbolic execution can focus on deeper, more complex execution paths.
 
