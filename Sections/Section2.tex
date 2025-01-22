@@ -70,11 +70,11 @@ To better understand this difficulty, we first need to observe some more compone
 \begin{definition}[State]
     A symbolic execution $state$ is a  5-tuple $q = (\Sigma, I, \varphi, \sigma, \pi)$ where:
     \begin{itemize}
-        \item $\Sigma$ is the alphabet
-        \item $I$ represents the current instruction pointer
-        \item $\varphi$ represents the symbolic heap
-        \item $\sigma$ is the symbolic stack
-        \item $\pi$ is the path-constraint
+        \item $\Sigma$ is the alphabet;
+        \item $I$ represents the current instruction pointer;
+        \item $\varphi$ represents the symbolic heap;
+        \item $\sigma$ is the symbolic stack;
+        \item $\pi$ is the path-constraint.
     \end{itemize}
 \end{definition}
 At any given point of the symbolic execution of a path $\rho$, the corresponding state $q_\rho$ contains all the information needed to continue the computation, including the state of the symbolic memory, the restrictions on symbolic input, and the location of the current instruction. This notion of state can be seen as an extension of separation logic~\cite{reynolds2002separation}.
