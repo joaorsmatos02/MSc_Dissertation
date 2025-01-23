@@ -78,25 +78,15 @@
 
 \section{Introdução}
 
-\begin{frame}
-  \frametitle{Introdução}
-  In this slide \pause
-  
-  the text will be partially visible \pause
-  
-  And finally everything will be there
-\end{frame}
-
-%---------------------------------------------------------
-
-\section{Contexto}
 
 \begin{frame}
   \frametitle{Execução Simbólica}
   Execução simbólica permite a exploração total de qualquer programa finito.
+  
+  \bigskip
   \begin{itemize}
     \item Caracterizada pelo uso de \emph{inputs} simbólicos.
-    \item Permitem uma exploração exaustiva de todos caminhos de execução.
+    \item Permite uma exploração exaustiva de todos caminhos de execução.
   \end{itemize}
 \end{frame}
 
@@ -104,47 +94,14 @@
 
 \begin{frame}
   \frametitle{Execução Simbólica}
-  Um executor simbólico percorre um qualquer programa finito e coleciona restrições sobre as variáveis simbólicas.
+  Um executor simbólico percorre um qualquer programa finito, bifurcando a execução sempre que seja necessário para percorrer todos os caminhos. O seu comportamento pode ser dividido em dois processos complementares:
+
+  \bigskip
   \begin{itemize}
-    \item Estas restrições são registadas numa fórmula lógica denominada \emph{path-condition}, $\pi$.
-    \item Ao chegar a uma instrução de \emph{branch} $c$:
-    \begin{itemize}
-      \item Se $\pi \land c \in SAT$ ou $\pi \land \lnot c \in SAT$ então o caminho correspondente é seguido e a respetiva cláusula é adicionada a $\pi$ nesse caminho.
-      \item A execução é bifurcada se ambas as fórmulas forem satisfazíveis.
-    \end{itemize}
+    \item  O registo e verificação de restrições sobre as variáveis simbólicas numa fórmula lógica (\emph{path-constraint}), por forma a seguir um dado caminho.
+    \item A gestão da memória do programa a ser analisado, relativa a cada caminho.
   \end{itemize}
 \end{frame}
-
-% se pertence a SAT então há uma atribuição de valores que leva á execução daquele caminho
-% exemplo de path condition?
-
-\begin{frame}
-  \frametitle{Execução Simbólica}
-  
-  \begin{algorithmic}[1] % rever e adaptar
-    \Require a program $P$ with finite set of paths $\text{Paths}(P)$
-    \Ensure $TS$, a set of pairs $(t, \sigma)$ such that $P(t)$ covers $\sigma$
-    \State $TS \gets \emptyset$
-    \State $S_{\text{paths}} \gets \text{Paths}(P)$
-    \While{$S_{\text{paths}} \neq \emptyset$}
-        \State choose $\sigma \in S_{\text{paths}}$; $S_{\text{paths}} \gets S_{\text{paths}} \setminus \{\sigma\}$
-        \State compute path predicate $\phi_{\sigma}$ for $\sigma$
-        \Switch{$\text{solve}(\phi_{\sigma})$}
-            \Case{sat$(t)$}
-                \State $TS \gets TS \cup \{(t, \sigma)\}$
-            \EndCase
-            \Case{unsat}
-                \State skip
-            \EndCase
-        \EndSwitch
-    \EndWhile
-    \State \Return $TS$
-  \end{algorithmic}
-    
-\end{frame}
-
-%Como é que os caminhos são percorridos?
-% Durante a execução de cada caminho, são mantidas várias outras informações que permitem o raciocinio sobre o programa a ser analisado
 
 \begin{frame}
   \frametitle{Execução Simbólica}
@@ -166,8 +123,7 @@
   Endereços cujo conteúdo é desconhecido são mapeados a valores simbólicos por $\varphi$.
 \end{frame}
 
-% exemplo
-% falar dos reads e writes como no proj e ligar com a proxima secção
+% o que acontece ao raciocinar sobre valores simbólicos (exemplificar a seguir)
 
 \section{Trabalho Relacionado}
 % AVD
