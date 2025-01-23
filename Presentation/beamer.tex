@@ -7,12 +7,9 @@
 \usepackage{algpseudocode}
 \usepackage{amsmath}
 
-\algnewcommand\algorithmicswitch{\textbf{switch}}
-\algnewcommand\algorithmiccase{\textbf{case}}
-\algdef{SE}[SWITCH]{Switch}{EndSwitch}[1]{\algorithmicswitch\ #1\ \algorithmicdo}{\algorithmicend\ \algorithmicswitch}%
-\algdef{SE}[CASE]{Case}{EndCase}[1]{\algorithmiccase\ #1}{\algorithmicend\ \algorithmiccase}%
-\algtext*{EndSwitch}%
-\algtext*{EndCase}%
+\makeatletter
+\renewcommand{\ALG@name}{Exemplo}
+\makeatother
 
 \usetheme{default}
 \usecolortheme{seagull}
@@ -107,23 +104,42 @@
   \frametitle{Execução Simbólica}
    O estado de execução simbólica de cada caminho é composto por:
   \begin{itemize}
-    \item $\Sigma$: o alfabeto de símbolos do programa.
-    \item $I$: o \emph{instruction pointer} atual.
-    \item $\varphi$: o mapeamento entre endereços de memória e o seu conteúdo, denominado \emph{symbolic heap}.
-    \item $\sigma$: o mapeamento entre símbolos e as suas posições em memória, denominado \emph{symbolic stack}.
-    \item $\pi$: a \emph{path-condition}.
+    \item O alfabeto de símbolos do programa.
+    \item O \emph{instruction pointer} atual.
+    \item O mapeamento entre endereços de memória e o seu conteúdo, denominado \emph{symbolic heap}.
+    \item O mapeamento entre símbolos e as suas posições em memória, denominado \emph{symbolic stack}.
+    \item A \emph{path-condition}.
   \end{itemize}
 \end{frame}
 
 \begin{frame}
   \frametitle{Execução Simbólica}
-  Variáveis cuja localização é desconhecida são mapeadas a endereços simbólicos por $\sigma$.
+  Variáveis cuja localização é desconhecida são mapeadas a endereços simbólicos pela \emph{symbolic stack}.
 
   \bigskip
-  Endereços cujo conteúdo é desconhecido são mapeados a valores simbólicos por $\varphi$.
+  Endereços cujo conteúdo é desconhecido são mapeados a valores simbólicos pela \emph{symbolic heap}.
 \end{frame}
 
-% o que acontece ao raciocinar sobre valores simbólicos (exemplificar a seguir)
+% o que acontece ao raciocinar sobre valores simbólicos? (exemplificar a seguir)
+
+\begin{frame}
+  \frametitle{Um exemplo}
+  \begin{algorithm}[H]
+    \caption{Escrita e leitura de \emph{pointers} simbólicos}
+    \begin{algorithmic}[1]
+      \Require \texttt{x}: Integer array pointer
+      \Require \texttt{y}: Integer
+      \Require \texttt{z}: Integer
+      \State \texttt{x[y]} $\gets$ \texttt{0}
+      \State \texttt{x[z]} $\gets$ \texttt{1}
+      \If{\texttt{x[y] = 1}}
+          \State \texttt{assert(false)}
+      \EndIf
+    \end{algorithmic}
+  \end{algorithm}
+
+\end{frame}
+
 
 \section{Trabalho Relacionado}
 % AVD
