@@ -6,6 +6,7 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{amsmath}
+\usepackage{circuitikz}
 
 \makeatletter
 \renewcommand{\ALG@name}{Exemplo}
@@ -103,6 +104,8 @@
 \begin{frame}
   \frametitle{Execução Simbólica}
    O estado de execução simbólica de cada caminho é composto por:
+
+   \bigskip
   \begin{itemize}
     \item O alfabeto de símbolos do programa.
     \item O \emph{instruction pointer} atual.
@@ -137,13 +140,37 @@
       \EndIf
     \end{algorithmic}
   \end{algorithm}
-
 \end{frame}
 
+\begin{frame}
+  \frametitle{Concretização}
+  Concretizar valores simbólicos?
+  \input{Schemes/memory_concretization.tex}
+\end{frame}
+%ç
+
+\begin{frame}
+  \frametitle{Espaço de Memória}
+  Como organizar o espaço de memória?\\
+  Como representar o conteúdo da memória?
+  \input{Schemes/memory_representations.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Fusão de Estados}
+  Fundir estados semelhantes?
+
+  \bigskip
+  \begin{itemize}
+    \item Estaticamente, antes da execução?
+    \item Dinâmicamente, durante a execução?
+  \end{itemize}
+\end{frame}
 
 \section{Trabalho Relacionado}
 % AVD
-% Modelos de memória
+% Modelos do andré
+% paper das policies
 
 \section{Solução}
 \section{Avaliação}
