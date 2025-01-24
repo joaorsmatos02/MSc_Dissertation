@@ -7,6 +7,7 @@
 \usepackage{algpseudocode}
 \usepackage{amsmath}
 \usepackage{circuitikz}
+\usepackage{cite}
 
 \makeatletter
 \renewcommand{\ALG@name}{Exemplo}
@@ -180,19 +181,54 @@
 
 \section{Trabalho Relacionado}
 
+% memsight
+\begin{frame}
+  \frametitle{MemSight}
+  \emph{MemSight}~\cite{borzacchiello2019memory} é um modelo de memória inovador, caracterizado pelo mapeamento entre expressões de endereços simbólicos e conteúdos simbólicos.
+\end{frame}
+% reduz a necessidade de concretização
+
+\begin{frame}
+  \frametitle{Especificação de Políticas}
+  David et al.~\cite{david2016specification} criaram um método para especificar e alternar entre diferentes políticas de concretização.
+  
+  \bigskip
+  A linguagem apresentada, $CS_{ML}$ permite declarar quando introduzir variáveis simbólicas e quando concretizar.
+\end{frame}
+
 \begin{frame}
     \frametitle{AutoVulnDetect}
-    
+    AVD~\cite{nuno2019automatic} é um executor simbólico moderno desenvolvido no IST.
+    \input{Presentation/Schemes/avd.tex}
 \end{frame}
-% AVD (imagem)
-% Modelos do andré + memsight
-% paper das policies
+
+\begin{frame}
+  \frametitle{AutoVulnDetect}
+  Alguns tipos de operações não são totalmente suportadas pelo AVD:
+
+  \bigskip
+  \begin{itemize}
+    \item \emph{Offsets} simbólicos
+    \item Fusão de estados
+    \item \emph{Arrays} com tamanho simbólicos
+    \item Operações sobre \emph{pointers} simbólicos
+  \end{itemize}
+\end{frame}
 
 \section{Solução}
 % falar das 2 partes
-% imagem do avd modificado
+%   modelos do andré
+%   imagem do avd modificado
 
 \section{Avaliação}
 \section{Conclusão}
+
+\section{Bibliografia}
+
+\begin{frame}
+  \frametitle{Bibliografia}
+  \bibliography{./Bibliography}
+  \bibliographystyle{IEEEtran}
+\end{frame}
 
 \end{document}
