@@ -185,15 +185,21 @@
 \begin{frame}
   \frametitle{MemSight}
   \emph{MemSight}~\cite{borzacchiello2019memory} é um modelo de memória inovador, caracterizado pelo mapeamento entre expressões de endereços simbólicos e conteúdos simbólicos.
+
+  \bigskip
+  \begin{itemize}
+      \item A sua implementação reduz a necessidade de concretizar variáveis ao permitir mapeamentos totalmente simbólicos, em vez do tradicional mapeamento de endereços concretos.
+  \end{itemize}
 \end{frame}
-% reduz a necessidade de concretização
 
 \begin{frame}
   \frametitle{Especificação de Políticas}
-  David et al.~\cite{david2016specification} criaram um método para especificar e alternar entre diferentes políticas de concretização.
-  
+  David et al.~\cite{david2016specification} criaram um método para especificar e alternar entre diferentes políticas de concretização. A linguagem apresentada, $CS_{ML}$ permite declarar quando introduzir variáveis simbólicas e quando concretizar.
+
   \bigskip
-  A linguagem apresentada, $CS_{ML}$ permite declarar quando introduzir variáveis simbólicas e quando concretizar.
+  \begin{itemize}
+      \item Na implementação de 5 políticas distintas, verificou-se que nenhuma era universalmente superior ás restantes, justificando a alternância entre elas.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}
