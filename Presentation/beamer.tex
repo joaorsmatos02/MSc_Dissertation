@@ -241,6 +241,9 @@
   \end{enumerate}
 \end{frame}
 
+% dizer qual shortcoming do avd é resolvido em cada
+% adicionar memsight aqui?
+
 \begin{frame}
   \frametitle{Modelo Array Block}
   \begin{algorithm}[H]
@@ -282,11 +285,9 @@
       \State \texttt{x[}$\hat{\alpha}$\texttt{]} $\gets$\texttt{4}
       \State \texttt{  \# x -> (10, [(}$\hat{\alpha}$\texttt{, 4, true)])}
       \State \texttt{x[2]} $\gets$ \texttt{8}
-      \State \texttt{  \# x -> (10, [(}$\hat{\alpha}$\texttt{, 4, true),}
-      \State \texttt{  \#      (2, 8, true)])}
+      \State \texttt{  \# x -> (10, [(}$\hat{\alpha}$\texttt{, 4, true), (2, 8, true)])}
       \State \texttt{z} $\gets$ \texttt{x[}$\hat{\beta}$\texttt{]}
-      \State \texttt{  \# z -> ITE(}$\hat{\beta}$\texttt{ == 2, 8, }
-      \State \texttt{         ITE(}$\hat{\beta}$\texttt{ == }$\hat{\alpha}$\texttt{, 4, Error))}
+      \State \texttt{  \# z -> ITE(}$\hat{\beta}$\texttt{ == 2, 8, ITE(}$\hat{\beta}$\texttt{ == }$\hat{\alpha}$\texttt{, 4, Error))}
     \end{algorithmic}
   \end{algorithm}
 \end{frame}
@@ -304,7 +305,10 @@
 
 \begin{frame}
   \frametitle{Políticas Intercambiáveis}
-  Pretendemos desenvolver várias políticas e testá-las em vários contextos. Tendo obtido os dados relativos á performance de cada, vamos desenvolver heuristicas capazes de selecionar automaticamente a melhor combinação de políticas.
+  Pretendemos desenvolver várias políticas e testá-las em vários contextos. 
+  
+  \bigskip
+  Tendo obtido os dados relativos ao desempenho de cada, vamos desenvolver heuristicas capazes de selecionar automaticamente a melhor combinação de políticas.
 \end{frame}
 
 \begin{frame}
@@ -315,6 +319,45 @@
 %---------------------------------------------------------
 
 \section{Avaliação}
+
+\begin{frame}
+  \frametitle{Avaliação}
+  A nossa avaliação desdobra-se em dois tipos de métricas:
+
+  \bigskip
+  \begin{enumerate}
+    \item Métricas de correção;
+    \item Métricas de desempenho.
+  \end{enumerate}
+\end{frame}
+
+% o AVD atualmente tem bugs
+
+\begin{frame}
+  \frametitle{Correção}
+  Vamos avaliar a correção usando binários com vulnerabilidades documentadas, tendo em conta dois aspetos:
+
+  \bigskip
+  \begin{enumerate}
+    \item Validade (falsos positivos);
+    \item Completude (falsos negativos).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Desempenho}
+  O desempenho da nossa solução será avaliado de acordo com vários critérios:
+
+  \bigskip
+  \begin{itemize}
+    \item Tempo de análise;
+    \item Consumo de memória;
+    \item Número de caminhos explorados;
+    \item Chamadas ao \emph{solver}.
+  \end{itemize}
+\end{frame}
+
+% mencionar que vamos usar o numero de caminhos para calcular a complexidade
 
 %---------------------------------------------------------
 
