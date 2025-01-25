@@ -179,9 +179,10 @@
   \end{itemize}
 \end{frame}
 
+%---------------------------------------------------------
+
 \section{Trabalho Relacionado}
 
-% memsight
 \begin{frame}
   \frametitle{MemSight}
   \emph{MemSight}~\cite{borzacchiello2019memory} é um modelo de memória inovador, caracterizado pelo mapeamento entre expressões de endereços simbólicos e conteúdos simbólicos.
@@ -221,13 +222,105 @@
   \end{itemize}
 \end{frame}
 
+%---------------------------------------------------------
+
 \section{Solução}
-% falar das 2 partes
-%   modelos do andré
-%   imagem do avd modificado
+
+\begin{frame}
+  \frametitle{Solução}
+  O nosso trabalho consiste em expandir o AVD. Subdividimos a nossa solução em duas partes:
+
+  \bigskip
+  \begin{enumerate}
+    \item Implementação de diferentes modelos de raciocínio sobre objetos
+    \item Criação de políticas intercambiáveis para concretização, segmentação, endereçamento e fusão de estados.
+    \medskip
+    \begin{itemize}
+      \item Criação de heúristicas para selecionar políticas
+    \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Modelo Array Block}
+  \begin{algorithm}[H]
+    \caption{Array block, retirado de~\cite{andre2023efficient}}
+    \begin{algorithmic}[1]
+      \State \texttt{a} $\gets$ \texttt{malloc(3)}
+      \State \texttt{b} $\gets$ \texttt{malloc(1)}
+      \State \texttt{c} $\gets$ \texttt{malloc(2)}
+      \State \texttt{*a} $\gets$ $\{$\texttt{1, }$\hat{\alpha}$\texttt{, 3}$\}$
+      \State \texttt{*b} $\gets$ $\{$\texttt{4}$\}$
+      \State \texttt{*c} $\gets$ $\{$\texttt{5, }$\hat{\beta}\}$
+    \end{algorithmic}
+  \end{algorithm}
+  \input{Presentation/Schemes/array_block.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Modelo Tree Block}
+  \begin{algorithm}[H]
+    \caption{Tree block, retirado de~\cite{andre2023efficient}}
+    \begin{algorithmic}[1]
+      \State \texttt{assume(}$\hat{\beta}$\texttt{ < 3)}
+      \State \texttt{a} $\gets$ \texttt{malloc(5)}
+      \State \texttt{*a} $\gets$ $\{$\texttt{0, 0, 0, 0, 0}$\}$
+      \State \texttt{a[3]} $\gets$ $\{\hat{\alpha}\}$
+      \State \texttt{a[}$\hat{\beta}$\texttt{]} $\gets$ \texttt{23}
+    \end{algorithmic}
+  \end{algorithm}
+  \input{Presentation/Schemes/tree_block.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Modelo Operation List Block}
+  \begin{algorithm}[H]
+    \caption{Operation list block, retirado de~\cite{andre2023efficient}}
+    \begin{algorithmic}[1]
+      \State \texttt{x} $\gets$ \texttt{malloc(sizeof(char)*10)}
+      \State \texttt{  \# x -> (10, [])}
+      \State \texttt{x[}$\hat{\alpha}$\texttt{]} $\gets$\texttt{4}
+      \State \texttt{  \# x -> (10, [(}$\hat{\alpha}$\texttt{, 4, true)])}
+      \State \texttt{x[2]} $\gets$ \texttt{8}
+      \State \texttt{  \# x -> (10, [(}$\hat{\alpha}$\texttt{, 4, true),}
+      \State \texttt{  \#      (2, 8, true)])}
+      \State \texttt{z} $\gets$ \texttt{x[}$\hat{\beta}$\texttt{]}
+      \State \texttt{  \# z -> ITE(}$\hat{\beta}$\texttt{ == 2, 8, }
+      \State \texttt{         ITE(}$\hat{\beta}$\texttt{ == }$\hat{\alpha}$\texttt{, 4, Error))}
+    \end{algorithmic}
+  \end{algorithm}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Políticas Intercambiáveis}
+  Planeamos extender a linguagem $CS_{ML}$~\cite{david2016specification}, criada para políticas de concretização, adicionando suporte para segmentação, endereçamento e fusão de estados.
+  
+  \bigskip
+  Nesta linguagem, as regras têm a forma $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$, por exemplo:
+  $$
+  * :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \implies \mathcal{C}
+  $$
+\end{frame}
+
+\begin{frame}
+  \frametitle{Políticas Intercambiáveis}
+  Pretendemos desenvolver várias políticas e testá-las em vários contextos. Tendo obtido os dados relativos á performance de cada, vamos desenvolver heuristicas capazes de selecionar automaticamente a melhor combinação de políticas.
+\end{frame}
+
+\begin{frame}
+  \frametitle{Sumário}
+  \input{Presentation/Schemes/avd_solution.tex}
+\end{frame}
+
+%---------------------------------------------------------
 
 \section{Avaliação}
+
+%---------------------------------------------------------
+
 \section{Conclusão}
+
+%---------------------------------------------------------
 
 \section{Bibliografia}
 
