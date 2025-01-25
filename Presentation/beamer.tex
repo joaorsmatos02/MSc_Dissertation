@@ -8,6 +8,7 @@
 \usepackage{amsmath}
 \usepackage{circuitikz}
 \usepackage{cite}
+\usepackage{pgfgantt}
 
 \makeatletter
 \renewcommand{\ALG@name}{Exemplo}
@@ -362,6 +363,80 @@
 %---------------------------------------------------------
 
 \section{Conclusão}
+
+\begin{frame}
+  \frametitle{Conclusão}
+  \begin{itemize}
+    \item Execução simbólica é uma técnica poderosa, mas complexa;
+    \item O modelo de memória é um componente crítico em ferramentas deste tipo;
+    \item Existem várias alternativas no design de modelos de memória, adaptadas a contextos distintos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Conclusão}
+  \begin{itemize}
+    \item A nossa solução tem como objetivo facilitar a alternância entre diferentes políticas:
+    \begin{itemize}
+      \item Propomos a implementação de quatro esquemas de raciocínio sobre objetos;
+      \item A extensão da linguagem $CS_{ML}$, adicionando suporte para políticas de segmentação, endereçamento e fusão de estados (além do atual suporte para concretização);
+      \item O desenvolvimento de heuristicas que consigam selecionar automaticamente as melhores políticas em cada contexto.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Plano de Trabalho}
+  \begin{figure}
+    \centering
+    \tikzset{every picture/.style={xscale=0.45,yscale=0.45,transform shape}}
+    \begin{ganttchart}[ y unit chart = 0.7cm,
+                        vgrid, 
+                        bar top shift=-0.1, 
+                        bar height=0.6, 
+                        title height=0.7]{1}{28}
+      \gantttitle{Feb'25}{4}
+      \gantttitle{Mar'25}{4}
+      \gantttitle{Apr'25}{4}
+      \gantttitle{May'25}{4} 
+      \gantttitle{Jun'25}{4} 
+      \gantttitle{Jul'25}{4}
+      \gantttitle{Aug'25}{4}\\ 
+      %\gantttitle{Sep'25}{4} 
+      %\gantttitle{Oct'25}{4}\\
+      %\gantttitlelist{1,...,4}{1}
+      %\gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1} \\
+      
+    \ganttgroup{Estudar modelos em mais detalhe}{3}{6} \\
+    \ganttbar{Estudar como o AVD pode ser estendido}{3}{4} \\
+    \ganttbar{Estudar como outros modelos podem ser implementados}{5}{6} \\
+    
+    \ganttgroup{Implementação de modelos de raciocínio sobre objetos}{7}{11} \\
+    \ganttbar{Implementar diferentes modelos no AVD}{7}{11} \\
+    
+    \ganttgroup{Implementação do sistema de políticas}{12}{16} \\
+    \ganttbar{Criar várias políticas}{12}{14} \\
+    \ganttbar{Implementar o gestor de políticas}{15}{16} \\
+    
+    \ganttgroup{Avaliação experimental}{7}{18} \\
+    \ganttbar{Correr testes}{7}{16} \\
+    \ganttbar{Avaliar solução}{17}{18} \\
+    
+    \ganttgroup{Escrever dissertação}{4}{24} \\
+    \ganttbar{Versão Alfa}{4}{18} \\
+    \ganttbar{Revisão final pelo Orientador}{19}{20} \\
+    \ganttbar{Versão beta}{21}{24} \\
+    
+    \end{ganttchart}
+    \end{figure}
+\end{frame}
 
 %---------------------------------------------------------
 
