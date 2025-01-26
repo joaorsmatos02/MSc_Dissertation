@@ -28,12 +28,15 @@ On a lower layer, the memory model exposes an interface with 4 basic, type-agnos
 
 Our first goal is to implement different memory object representations into AVD~\cite{nuno2019automatic}, which will be used as our test bed. We will test these implementations and analyze the results obtained to better understand which type of model performs best under which circumstances. The models we have chosen to be implemented are the ones described by Mendes~\cite{andre2023efficient}, as well as MemSight~\cite{borzacchiello2019memory}, as they address some of the shortcomings of the current state of the engine, as outlined in Section~\ref{sec:avd}.
 
+\subsubsection{MemSight}
+MemSight~\cite{borzacchiello2019memory} is unique, differing from others by representing memory, not as a mapping between addresses and object representations, but as a mapping of symbolic addresses to symbolic expressions. In Figure~\ref{fig:symbolic_execution} we can see an example of this fully symbolic reasoning applied to Example~\ref{alg:validate_input}. Upon performing the first set of loads, the symbolic value obtained from \verb|y| is added to the symbolic address read from \verb|x|, resulting in a mapping between $(\hat{\alpha_x} + \hat{\alpha_y})$ and \verb|0| which is later read from memory and determines if an \verb|assert| statement is reached or not. Had this address been concretized, the conditions to reach this statement would have likely been more difficult to determine. This approach reduces the need for concretization by allowing everything to be symbolic, effectively considering more paths.
+
 \subsubsection{Array Block Model}
-\begin{minipage}{0.55\textwidth}
+\begin{minipage}{0.475\textwidth}
     The Array Block model~\cite{andre2023efficient} works by mapping addresses to symbolic array blocks, with the objects being represented by the bytes stored on each offset of the array. The array blocks themselves can be described as \emph{``a partial function mapping positive integer offsets to symbolic bytes''}. In Example~\ref{ex:array_block}, represented in Figure~\ref{fig:array_block} we observe that three arrays of different sizes are allocated, with a block of the respective size being allocated for each of them. When filling each array with values, these are stored on the respective offset of the corresponding array, with both symbolic and concrete values being represented in the same way. Although this method is simple to understand and relatively easy to implement, it cannot represent arrays with symbolic sizes.
 \end{minipage}%
 \hspace{0.05\textwidth}
-\begin{minipage}{0.4\textwidth}
+\begin{minipage}{0.475\textwidth}
     {
         \makeatletter
         \renewcommand{\ALG@name}{Example} % change title to example for this case
@@ -56,11 +59,11 @@ Our first goal is to implement different memory object representations into AVD~
 \end{minipage}
 
 \subsubsection{Tree Block Model}
-\begin{minipage}{0.55\textwidth}
-The Tree Block model~\cite{andre2023efficient} uses a tree structure to represent objects in memory. The leaves and nodes that compose a tree represent \emph{``ranges of offsets (closed at the start and open at the end) within an object in memory, with the leaves also mapping these ranges to a value''}. On the representation of Example~\ref{ex:tree_block}, in Figure~\ref{fig:tree_block}, when the array is allocated it is initially represented as an uninitialized block. Its indexes are initially all set to the same value, which causes the block to be initialized, but the tree itself is only formed when only one of the values differs from the others. When the index \verb|3| is set to a symbolic value $\hat{\alpha}$, the structure is unfolded, separating the indexes by their value contents. Later, a symbolic index (known to be less than \verb|3|) is given a concrete value, further unfolding the subtree representing the first three indexes of the array. Representing data in ranges allows this model to more easily reason over symbolic writes, but the tree structure inherently penalizes \verb|read| operations, as the structure must be traveled through to reach the values on each index.
+\begin{minipage}{0.475\textwidth}
+    The Tree Block model~\cite{andre2023efficient} uses a tree structure to represent objects in memory. The leaves and nodes that compose a tree represent \emph{``ranges of offsets (closed at the start and open at the end) within an object in memory, with the leaves also mapping these ranges to a value''}. On the representation of Example~\ref{ex:tree_block}, in Figure~\ref{fig:tree_block}, when the array is allocated it is initially represented as an uninitialized block. Its indexes are initially all set to the same value, which causes the block to be initialized, but the tree itself is only formed when only one of the values differs from the others. When the index \verb|3| is set to a symbolic value $\hat{\alpha}$, the structure is unfolded, separating the indexes by their value contents. Later, a symbolic index (known to be less than \verb|3|) is given a concrete value, further unfolding the subtree representing the first three indexes of the array. Representing data in ranges allows this model to more easily reason over symbolic writes, but the tree structure inherently penalizes \verb|read| operations, as the structure must be traveled through to reach the values on each index.
 \end{minipage}%
 \hspace{0.05\textwidth}
-\begin{minipage}{0.4\textwidth}
+\begin{minipage}{0.475\textwidth}
     {
         \makeatletter
         \renewcommand{\ALG@name}{Example} % change title to example for this case
@@ -82,11 +85,12 @@ The Tree Block model~\cite{andre2023efficient} uses a tree structure to represen
 \end{minipage}
 
 \subsubsection{Operation List Block Model}
-\begin{minipage}{0.55\textwidth}
-The Operation List Block model~\cite{andre2023efficient} works similarly to the method proposed by Sen et al.~\cite{sen2015multise}. Each object is represented as a list of the operations performed in it, in chronological order. These operations are represented by a triple $(\hat{x}, \hat{y}, \pi)$, meaning that the offset $\hat{x}$ was updated with value $\hat{y}$ under the path-condition $\pi$. In Example~\ref{fig:operation_list} we see a small program with various comments (denoted by \verb|#|) representing this model. When the memory is allocated, its contents correspond to an empty list of operations, as it has not yet been initialized. As the value \verb|4| is written to index $\hat{\alpha}$, the operation \verb|[(|$\hat{\alpha}$\verb|, 4, true)]| is added, with a similar one being appended when writing \verb|8| to index \verb|2|. Lastly, when accessing a symbolic index, the value read will depend on this symbolic variable and, in the case it corresponds to an uninitialized portion of the array, this operation might result in an error.
+The Operation List Block model~\cite{andre2023efficient} works similarly to the method proposed by Sen et al.~\cite{sen2015multise}. Each object is represented as a list of the operations performed in it, in chronological order. These operations are represented by a triple $(\hat{x}, \hat{y}, \pi)$, meaning that the offset $\hat{x}$ was updated with value $\hat{y}$ under the path-condition $\pi$.\\
+\begin{minipage}{0.475\textwidth}
+    In Example~\ref{fig:operation_list} we see a small program with various comments (denoted by \verb|#|) representing this model. When the memory is allocated, its contents correspond to an empty list of operations, as it has not yet been initialized. As the value \verb|4| is written to index $\hat{\alpha}$, the operation \verb|[(|$\hat{\alpha}$\verb|, 4, true)]| is added, with a similar one being appended when writing \verb|8| to index \verb|2|. Lastly, when accessing a symbolic index, the value read will depend on this symbolic variable and, in the case it corresponds to an uninitialized portion of the array, this operation might result in an error.
 \end{minipage}%
 \hspace{0.05\textwidth}
-\begin{minipage}{0.4\textwidth}
+\begin{minipage}{0.475\textwidth}
     {
         \makeatletter
         \renewcommand{\ALG@name}{Example} % change title to example for this case
@@ -108,10 +112,6 @@ The Operation List Block model~\cite{andre2023efficient} works similarly to the 
         \end{algorithm}
     }
 \end{minipage}
-
-\subsubsection{MemSight}
-MemSight~\cite{borzacchiello2019memory} is unique, differing from the previous ones since it represents memory, not as a mapping between addresses and object representations, but as a mapping of symbolic addresses to symbolic expressions. In Figure~\ref{fig:symbolic_execution} we can see an example of this fully symbolic reasoning applied to Example~\ref{alg:validate_input}. Upon performing the first set of loads, the symbolic value obtained from \verb|y| is added to the symbolic address read from \verb|x|, resulting in a mapping between $(\hat{\alpha_x} + \hat{\alpha_y})$ and \verb|0| which is later read from memory and determines if an \verb|assert| statement is reached or not. Had this address been concretized, the conditions to reach this statement would have likely been more difficult to determine. This approach reduces the need for concretization by allowing everything to be symbolic, effectively considering more paths.
-
 
 \subsection{Policy Management}
 
