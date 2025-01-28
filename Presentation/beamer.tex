@@ -174,7 +174,7 @@
   \begin{itemize}
     \item Existem várias formas de interpretar o mapeamento entre endereços e conteúdos.
     \begin{itemize}
-      \item Permitir mapeamentos para endereços simbólicos?
+      \item Permitir mapeamento de endereços simbólicos?
       \item Como são visualizados os conteúdos da memória?
     \end{itemize}
   \end{itemize}
@@ -299,7 +299,7 @@
 
 \begin{frame}
   \frametitle{Políticas Intercambiáveis}
-  Planeamos extender a linguagem $CS_{ML}$~\cite{david2016specification}, criada para políticas de concretização, adicionando suporte para segmentação, endereçamento e fusão de estados.
+  Planeamos estender a linguagem $CS_{ML}$~\cite{david2016specification}, criada para políticas de concretização, adicionando suporte para segmentação, endereçamento e fusão de estados.
   
   \bigskip
   Nesta linguagem, as regras têm a forma $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$, por exemplo:
@@ -317,7 +317,7 @@
 \end{frame}
 
 \begin{frame}
-  \frametitle{Sumário}
+  \frametitle{Arquitetura}
   \input{Presentation/Schemes/avd_solution.tex}
 \end{frame}
 
@@ -340,7 +340,7 @@
 
 \begin{frame}
   \frametitle{Correção}
-  Vamos avaliar a correção usando binários com vulnerabilidades documentadas, tendo em conta dois aspetos:
+  Vamos avaliar a correção usando binários das competições CGC e SV-COMP, com vulnerabilidades documentadas, tendo em conta dois aspetos:
 
   \bigskip
   \begin{enumerate}

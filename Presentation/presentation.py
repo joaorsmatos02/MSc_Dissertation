@@ -103,6 +103,6 @@ def pdf_presentation_timer(pdf_path, total_time_minutes):
     print(f"Average time per slide: {mins:02}:{secs:02}")
 
 if __name__ == "__main__":
-    pdf_path = "/home/joao/Documents/MSc2425-JoaoMatos/Presentation/output/beamer.pdf"
+    pdf_path = "output/beamer.pdf"
     total_time_minutes = 20
     pdf_presentation_timer(pdf_path, total_time_minutes)
