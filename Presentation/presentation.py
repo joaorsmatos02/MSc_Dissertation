@@ -56,12 +56,12 @@ def pdf_presentation_timer(pdf_path, total_time_minutes):
     def on_press(key):
         global current_slide, restart_slide_timer
         nonlocal start_time
-        if start_time == 0:
-            start_time = time.time()
-            total_time.start()
-            slide_time.start()
-            clear_screen()
         try:
+            if start_time == 0 and (key == keyboard.Key.right or key == keyboard.Key.left):
+                clear_screen()
+                start_time = time.time()
+                total_time.start()
+                slide_time.start()
             if key == keyboard.Key.right:
                 if current_slide < total_slides - 1:
                     restart_slide_timer = True
