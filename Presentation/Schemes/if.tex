@@ -1,0 +1,36 @@
+\begin{figure}[!ht]
+    \centering
+    \resizebox{.8\textwidth}{!}{%
+    \begin{circuitikz}
+    \tikzstyle{every node}=[font=\large]
+    \draw [ rounded corners = 11.3] (14.5,7.25) rectangle  node {\large \texttt{if a = b}} (18.5,6.5);
+    \draw (15,6.5) to[short] (15,5.25);
+    \draw (18,6.5) to[short] (18,5.25);
+    \draw (18,5.25) to[short] (20,5.25);
+    \draw [->, >=Stealth] (20,5.25) -- (20,4);
+    \draw [ rounded corners = 11.3] (18,4) rectangle  node {\large \texttt{else} \ldots} (22,3.25);
+    \draw (13,5.25) to[short] (15,5.25);
+    \draw [ rounded corners = 11.3] (11,4) rectangle  node {\large \texttt{then} \ldots} (15.25,3.25);
+    \draw [->, >=Stealth] (13,5.25) -- (13,4);
+    \node [font=\large] at (13.75,5.75) {$pc: a = b$};
+    \node [font=\large] at (19.25,5.75) {$pc: a \neq b$};
+    \node [font=\large] at (16.5,8) {$pc: true$};
+    \draw [->, >=Stealth] (20,2) -- (20,1.5);
+    \draw [ rounded corners = 11.3] (18.25,1.5) rectangle  node {\large \texttt{if a = b}} (22.25,0.75);
+    \draw (16.75,-0.5) to[short] (18.75,-0.5);
+    \node [font=\large] at (16.75,-0.5) {};
+    \draw (18.75,0.75) to[short] (18.75,-0.5);
+    \draw (21.75,0.75) to[short] (21.75,-0.5);
+    \draw (21.75,-0.5) to[short] (23.75,-0.5);
+    \node [font=\large] at (23.75,-0.5) {};
+    \draw [ rounded corners = 11.3] (21.75,-1.75) rectangle  node {\large \texttt{else} \ldots} (25.75,-2.5);
+    \draw [->, >=Stealth] (23.75,-0.5) -- (23.75,-1.75);
+    \node [font=\large] at (17.5,0) {$a = b ?$};
+    \draw [->, >=Stealth] (16.75,-0.5) -- (16.75,-1.75);
+    \draw [ line width=2pt](16.5,-2.5) to[short] (17,-2);
+    \draw [ line width=2pt](17,-2.5) to[short] (16.5,-2);
+    \draw (20,3.25) to[short] (20,2.75);
+    \node [font=\large] at (20,2.25) {$\ldots$};
+    \end{circuitikz}
+    }%
+\end{figure}

@@ -16,6 +16,12 @@
 
 \usetheme{default}
 \usecolortheme{seagull}
+\addtobeamertemplate{navigation symbols}{}{%
+    \usebeamerfont{footline}%
+    \usebeamercolor[fg]{footline}%
+    \hspace{1em}%
+    \insertframenumber/\inserttotalframenumber
+} % add slide numbers
 
 %------------------------------------------------------------
 %Title page
@@ -101,6 +107,11 @@
     \item  O registo e verificação de restrições sobre as variáveis simbólicas numa fórmula lógica (\emph{path-condition}), por forma a seguir um dado caminho.
     \item A gestão da memória do programa a ser analisado, relativa a cada caminho.
   \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Execução Simbólica}
+  \input{Presentation/Schemes/if.tex}
 \end{frame}
 
 \begin{frame}
@@ -200,7 +211,8 @@
 
   \bigskip
   \begin{itemize}
-      \item Na implementação de 5 políticas distintas, verificou-se que nenhuma era universalmente superior ás restantes, justificando a alternância entre elas.
+      \item Na implementação de 5 políticas distintas, verificou-se que nenhuma era universalmente superior às restantes, justificando a alternância entre elas.
+      \item E.g. a concretização apenas nas escritas foi a melhor opção em 7 casos, enquanto que a concretização total foi a melhor em apenas 1.
   \end{itemize}
 \end{frame}
 
@@ -228,8 +240,8 @@
 \section{Solução}
 
 \begin{frame}
-  \frametitle{Solução}
-  O nosso trabalho consiste em expandir o AVD. Subdividimos a nossa solução em duas partes:
+  \frametitle{Contribuições}
+  O nosso trabalho consiste em expandir o AVD. Subdividimos as nossas contribuições em duas partes:
 
   \bigskip
   \begin{enumerate}
