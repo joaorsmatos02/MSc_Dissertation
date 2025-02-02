@@ -122,18 +122,18 @@
   \begin{itemize}
     \item O alfabeto de símbolos do programa.
     \item O \emph{instruction pointer} atual.
-    \item O mapeamento entre endereços de memória e o seu conteúdo, denominado \emph{symbolic heap}.
-    \item O mapeamento entre símbolos e as suas posições em memória, denominado \emph{symbolic stack}.
+    \item O mapeamento entre símbolos e as suas posições em memória, denominado \emph{symbolic heap}.
+    \item O mapeamento entre endereços de memória e o seu conteúdo, denominado \emph{symbolic stack}.
     \item A \emph{path-condition}.
   \end{itemize}
 \end{frame}
 
 \begin{frame}
   \frametitle{Execução Simbólica}
-  Variáveis cuja localização é desconhecida são mapeadas a endereços simbólicos pela \emph{symbolic stack}.
+  Variáveis cuja localização é desconhecida são mapeadas a endereços simbólicos pela \emph{symbolic heap}.
 
   \bigskip
-  Endereços cujo conteúdo é desconhecido são mapeados a valores simbólicos pela \emph{symbolic heap}.
+  Endereços cujo conteúdo é desconhecido são mapeados a valores simbólicos pela \emph{symbolic stack}.
 \end{frame}
 
 % o que acontece ao raciocinar sobre valores simbólicos? exemplificar a seguir
