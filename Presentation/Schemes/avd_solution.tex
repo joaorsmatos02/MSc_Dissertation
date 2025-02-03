@@ -4,7 +4,7 @@
 \begin{circuitikz}
 \tikzstyle{every node}=[font=\large]
 \draw  (8,9) rectangle  node {\large Binário x86} (11,7.5);
-\draw  (30.25,8.75) rectangle (38,15.75);
+\draw  [color={rgb,255:red,237; green,51; blue,59}](30.25,8.75) rectangle (38,15.75);
 \draw  (17.75,16.25) rectangle (38.5,7);
 \draw  (13,9) rectangle  node {\large Lifter de BAP} (16,7.5);
 \draw [->, >=Stealth] (11,8.25) -- (13,8.25);
@@ -13,7 +13,7 @@
 \draw  (18.75,11.75) rectangle  node[align=center] {\large Semântica \\ Small-Step} (22,10.25);
 \draw  (22.25,11.75) rectangle  node {\large Sumários} (25.25,10.25);
 \node [font=\large] at (22,14.25) {Interpretador Simbólico};
-\draw  (26.5,13.5) rectangle  node[align=center] {\large Política \\ de Fusão} (29.5,12);
+\draw [color={rgb,255:red,237; green,51; blue,59}] (26.5,13.5) rectangle  node[align=center] {\large Política \\ de Fusão} (29.5,12);
 \draw  (21.25,6.5) rectangle  node {\large Solver Z3} (24.25,5);
 \draw [->, >=Stealth] (29.5,12.5) -- (30.25,12.5);
 \draw [->, >=Stealth] (26.5,13) -- (25.75,13);
@@ -26,20 +26,20 @@
 \draw [->, >=Stealth] (25.75,10.75) -- (26.5,10.75);
 \draw [->, >=Stealth] (22.5,9.5) -- (22.5,6.5);
 \draw [ dashed] (13,13.5) rectangle  node[align=center] {\large Traços de \\ Execução}  (16,12);
-\node [font=\large] at (34,15) {Modelo de Memória};
-\draw  (30.75,10.5) rectangle  node[align=center] {\large Política de \\ Segmentação} (33.75,9);
-\draw  (34.5,10.5) rectangle  node[align=center] {\large Política de \\ Endereçamento} (37.5,9);
-\draw  (34.5,13.5) rectangle  node[align=center] {\large Política de \\ Concretização} (37.5,12);
-\draw  (30.75,13.5) rectangle  node[align=center] {\large Raciocínio \\ sobre objetos} (33.75,12);
-\node [font=\large] at (34,14) {Camada de Objeto};
-\node [font=\large] at (34,11) {Camada de Memória};
-\draw (30.5,11.5) to[short] (37.75,11.5);
-\draw (30.5,14.5) to[short] (37.75,14.5);
+\node [color={rgb,255:red,237; green,51; blue,59}, font=\large] at (34,15) {Modelo de Memória};
+\draw [color={rgb,255:red,237; green,51; blue,59}] (30.75,10.5) rectangle  node[align=center] {\large Política de \\ Segmentação} (33.75,9);
+\draw [color={rgb,255:red,237; green,51; blue,59}] (34.5,10.5) rectangle  node[align=center] {\large Política de \\ Endereçamento} (37.5,9);
+\draw [color={rgb,255:red,237; green,51; blue,59}] (34.5,13.5) rectangle  node[align=center] {\large Política de \\ Concretização} (37.5,12);
+\draw [color={rgb,255:red,237; green,51; blue,59}] (30.75,13.5) rectangle  node[align=center] {\large Raciocínio \\ sobre objetos} (33.75,12);
+\node [color={rgb,255:red,237; green,51; blue,59}, font=\large] at (34,14) {Camada de Objeto};
+\node [color={rgb,255:red,237; green,51; blue,59}, font=\large] at (34,11) {Camada de Memória};
+\draw [color={rgb,255:red,237; green,51; blue,59}] (30.5,11.5) to[short] (37.75,11.5);
+\draw [color={rgb,255:red,237; green,51; blue,59}] (30.5,14.5) to[short] (37.75,14.5);
 \draw (25.75,12.5) to[short] (26.5,12.5);
 \draw (29.5,13) to[short] (30.25,13);
 \draw [->, >=Stealth, dashed] (16,12.75) -- (18.75,12.75);
 \draw [dashed] (9.5,9) -- (9.5,12.75);
-\draw  (18.25,9) rectangle  node[align=center] {\large Gestor de \\ Políticas} (21.25,7.5);
+\draw [color={rgb,255:red,237; green,51; blue,59}] (18.25,9) rectangle  node[align=center] {\large Gestor de \\ Políticas} (21.25,7.5);
 \draw [->, >=Stealth] (19.75,9) -- (19.75,9.5);
 \draw (16,8.25) to[short] (18.25,8.25);
 \draw [dashed] (9.5,12.75) -- (13,12.75);
