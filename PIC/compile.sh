@@ -2,20 +2,21 @@
 
 # Check the operating system
 if [[ "$(uname)" == "Linux" ]]; then
-    LATEXMK_COMMAND="sudo latexmk -pdf main.tex -f"
+    PREFIX="sudo"
 else
-    LATEXMK_COMMAND="latexmk -pdf main.tex -f"
+    PREFIX=""
 fi
 
-# Compile LaTeX in the current directory
+# Compile LaTeX in the current directory with sudo if needed
+LATEXMK_COMMAND="$PREFIX latexmk -pdf main.tex -f"
 $LATEXMK_COMMAND
 
 # Create output directory if it doesn't exist
-mkdir -p output
+$PREFIX mkdir -p output
 
 # Move all files that start with 'main' to the output directory, except main.tex
 for file in main*; do
     if [ "$file" != "main.tex" ]; then
-        mv "$file" output/
+        $PREFIX mv "$file" output/
     fi
 done
