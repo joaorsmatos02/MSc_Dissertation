@@ -199,10 +199,10 @@
 % Set links for references and citations in document
 \usepackage{hyperref}
 % pre-configuration of hyperref
-\hypersetup{ colorlinks=true,
-             citecolor=cyan,
-             linkcolor=darkgray,
-             urlcolor=teal,
+\hypersetup{ %colorlinks=true,
+             %citecolor=cyan,
+             %linkcolor=darkgray,
+             %urlcolor=teal,
              breaklinks=true,
              bookmarksnumbered=true,
              bookmarksopen=true,
@@ -359,29 +359,30 @@
   \egroup
   \fbox{\box0}% <<<=== change here for centering,...
 }
+% COMMENTED BY ME
 % Now prepare the CHAPTER Number
-\newcommand*{\chapnumfont}{%
-%   \usefont{T1}{\@defaultcnfont}{b}{n}\fontsize{100}{130}\selectfont%
-  \usefont{T1}{pbk}{b}{n}
-  \fontsize{130}{100}
-  \selectfont
-  \color{chaptergrey}
-}
-\makeatletter
-\def\@makechapterhead#1{%
-  \vspace*{50\p@}%
-  {\parindent \z@ \raggedright \normalfont
-    {\chapnumfont\ifnum \c@secnumdepth >\m@ne
-%         \huge\bfseries \@chapapp\space \thechapter
-        \raggedleft\bfseries \thechapter
-        \par\nobreak
-        \vskip 20\p@
-    \fi}
-    \interlinepenalty\@M
-    {\raggedleft\Huge \bfseries #1\par\nobreak}
-    \vskip 40\p@
-  }}
-\makeatother
+%\newcommand*{\chapnumfont}{%
+%%   \usefont{T1}{\@defaultcnfont}{b}{n}\fontsize{100}{130}\selectfont%
+%  \usefont{T1}{pbk}{b}{n}
+%  \fontsize{130}{100}
+%  \selectfont
+%  \color{chaptergrey}
+%}
+%\makeatletter
+%\def\@makechapterhead#1{%
+%  \vspace*{50\p@}%
+%  {\parindent \z@ \raggedright \normalfont
+%    {\chapnumfont\ifnum \c@secnumdepth >\m@ne
+%%         \huge\bfseries \@chapapp\space \thechapter
+%        \raggedleft\bfseries \thechapter
+%        \par\nobreak
+%        \vskip 20\p@
+%    \fi}
+%    \interlinepenalty\@M
+%    {\raggedleft\Huge \bfseries #1\par\nobreak}
+%    \vskip 40\p@
+%  }}
+%\makeatother
 % Now put it all together as a command \fancychapter
 \newcommand{\fancychapter}[1]{\chapter{#1}\minitoc\bigskip}
 %
