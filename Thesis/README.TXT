@@ -111,6 +111,10 @@ Acronyms are defined in the file 'Acronyms.tex' with command \acro{ }{ }.
 In the text you can invoke the Acronym definitions with the command \ac{ }, or \acp{ } for plural.
 There are examples in the template for you to see how it is done.
 
+------------------------------
+
+I changed it to also use the glossary package for acronyms, as it works better locally and keeps the style consistent.
+
 =====================================================================================
 8. Glossary
 =====================================================================================

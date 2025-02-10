@@ -237,9 +237,18 @@
 % Allows creating a list of terms with definitions for those terms
 \usepackage[nopostdot,acronym]{glossaries} % CHANGED BY ME
 
-% Special style to print trailing dots before locations list
 \makeatletter
-\newglossarystyle{mystyle}{%
+\newglossarystyle{acronym}{%
+  \renewcommand*{\glossentry}[2]{%
+    \item \begin{tabular}{@{}p{4cm} p{10cm}@{}} % Adjust column widths as needed
+      \glsentryitem{##1}\glstarget{##1}{\textbf{\glossentryname{##1}}} \space \dotfill & \glossentrydesc{##1}
+    \end{tabular}
+  }%
+}
+\makeatother
+
+\makeatletter
+\newglossarystyle{glossary}{%
   \setglossarystyle{altlist}%
   \renewenvironment{theglossary}{%
   \begin{description}[style=standard,labelindent=0pt,itemsep=5pt]%
@@ -249,16 +258,15 @@
     \item[\glsentryitem{##1}%
       \glstarget{##1}{\glossentryname{##1}}]%
       \mbox{}\par\nobreak\@afterheading
-      \glossentrydesc{##1}\glspostdescription
-      {\def\hfill{\hskip 25pt plus 3fill}\dotfill\mbox{ ##2}}%
+      \glossentrydesc{##1}
   }%
   \renewcommand{\glsgroupskip}{}%
 }
 \makeatother
-\setglossarystyle{mystyle}
 
 \makeglossaries
 
+\input{./Chapters/Acronyms.tex}
 \input{./Chapters/Glossary.tex}
 % #############################################################################
 % GLOBAL FORMATTING OF THE THESIS DOCUMENT before using FANCY stuff

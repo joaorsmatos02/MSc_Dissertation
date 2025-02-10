@@ -145,15 +145,15 @@
 % -----------------------------------------------------------------------------
 % % List of acronyms
 \pdfbookmark[1]{Acronyms}{loac}
-%\chapter*{\tlangAcronyms}
+\setglossarystyle{acronym}
 \printglossary[type=\acronymtype]
-\input{./Chapters/Acronyms.tex}
 % If Printing on DOUBLE SIDED pages, the second page should be white.
 \clearpage
 % -----------------------------------------------------------------------------
 % Glossary
 % Comment if not used
 \pdfbookmark[1]{Glossary}{glo}
+\setglossarystyle{glossary}
 \printglossary[]
 % Otherwise, comment the following command:
 \cleardoublepage
