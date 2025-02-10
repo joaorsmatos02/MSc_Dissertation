@@ -1,4 +1,3 @@
-The Thesis-MSC LaTeX template can be used for Instituto Superior Técnico Master of Science thesis of DEI (or other departments), as it follows the regulations published by the Scientific Council of IST.
 
 To start using, just open and modify your data in the following files:
 
