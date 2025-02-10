@@ -145,7 +145,8 @@
 % -----------------------------------------------------------------------------
 % % List of acronyms
 \pdfbookmark[1]{Acronyms}{loac}
-\chapter*{\tlangAcronyms}
+%\chapter*{\tlangAcronyms}
+\printglossary[type=\acronymtype]
 \input{./Chapters/Acronyms.tex}
 % If Printing on DOUBLE SIDED pages, the second page should be white.
 \clearpage
@@ -165,7 +166,7 @@
 % This a suggestion for the Content of the Document
 % Add more Chapters by duplicating a Chapter Block, pointing to the file
 %Chapter 1
-\acresetall
+%\acresetall
 \input{./Chapters/Thesis-Chapter_1.tex}
 % If Printing on DOUBLE SIDED pages, the second page should be white.
 % Otherwise, comment the following command:
