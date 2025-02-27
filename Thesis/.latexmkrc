@@ -1,5 +1,8 @@
-# compile glossaries automatically when running locally
 add_cus_dep('glo', 'gls', 0, 'makeglossaries');
 sub makeglossaries {
-    system("makeglossaries $_[0]");
+   my ($base_name, $path) = fileparse( $_[0] );
+   pushd $path;
+   my $return = system "makeglossaries $base_name";
+   popd;
+   return $return;
 }
