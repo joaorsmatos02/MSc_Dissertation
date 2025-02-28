@@ -1,0 +1,5 @@
+quotes, nomes de técnicas -> \emph
+expressões e termos matemáticos, variáveis simbólicas -> $$
+expressões e termos programáticos -> \verb | \texttt
+
+itemize -> \textbf antes de :

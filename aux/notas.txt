@@ -1,0 +1,53 @@
+-----------------------------------------------
+Próximos passos
+-----------------------------------------------
+
+acabar testes e corrigir erros de flow do cgc
+
+---
+
+ - Tentar encontrar implentação no BINSEC
+ - Transpor CSml de DBA para BAP 
+    -> ver diferenças entre DBA e BAP
+    -> ver semântica do BAP
+
+-----------------------------------------------
+Notas Tese, referência futura
+-----------------------------------------------
+
+Adicionar exemplos de x86
+A nossa noção de estado é de alto nível, não corresponde ao x86:
+  - alfabeto devem ser registos
+  - symbolic heap mapeia o alfabeto (registos) aos seus conteúdos
+  - symbolic stack mantém-se igual mas o nome deve ser mudado (?)
+
+-----------------------
+
+Políticas de concretização (já documentadas): 
+  - aplicadas em todos os acessos à memória
+  - 4 parâmetros: localização; instrução; expressão; estado da memória
+  - 3 decisões: concretizar; simbolizar; propagar
+
+Políticas de endereçamento: 
+  - bytes/valores (?)
+
+Políticas de segmentação: 
+  - aplicadas ao escrever (variaveis novas)
+
+Políticas de merge:
+  - aplicadas ao escolher estados da fila
+
+-----------------------------------------------
+Notas discussão PIC
+-----------------------------------------------
+
+- Introdução: identificar o gap para ser claro o que queremos fazer
+    - No nosso caso as tools estão fixas a um tipo de políticas, e nós queremos estender o AVD com uma DSL que permite não estar fixa a essas políticas. Para isso vamos estender o AVD com várias políticas
+- Realçar a framework de testes na escrita da tese
+- Demasiado ambicioso. Ver o que é fazível
+    - Transpor as políticas de concretização para o AVD + Framework de teste já era uma grande tese (by José Santos)
+    - Ser rigoroso
+
+- João criou uma framework de testes para o AVD
+    - Explicar os desafios
+    - Falar das comparações com o GDB, e do parser dos outputs
