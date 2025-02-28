@@ -1,4 +1,3 @@
-# Define directories
 THESIS_DIR = Thesis
 PIC_DIR = PIC
 PIC_PRESENTATION_DIR = $(PIC_DIR)/Presentation
