@@ -1,3 +1,4 @@
+push @BIBINPUTS, "..";  # Search for bib file (needed because of -outdir flag)
 add_cus_dep('glo', 'gls', 0, 'makeglossaries');
 sub makeglossaries {
    my ($base_name, $path) = fileparse( $_[0] );
