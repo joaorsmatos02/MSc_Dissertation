@@ -12,7 +12,8 @@ acabar testes e corrigir erros de flow do cgc
     -> ver diferenças entre DBA e BIL
 
  - Criar parser de CSml (usar regras para compilar regexes e dps tentar fazer match quando o callback é feito)
- - Estabelecer semântica do BIL com a implentação do CSml, usar todas as regras? (reunião 4/3)
+ - Estabelecer semântica da execução simbolica sobre BIL (efeito de cada instrução nos nossos simbolos) com e sem a implentação do CSml, como no paper
+    - usar todas as instruções? (reunião 4/3)
 
 -----------------------------------------------
 Notas Tese, referência futura
