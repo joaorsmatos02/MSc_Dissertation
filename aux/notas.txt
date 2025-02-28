@@ -6,10 +6,13 @@ acabar testes e corrigir erros de flow do cgc
 
 ---
 
- - Tentar encontrar implentação no BINSEC
- - Transpor CSml de DBA para BAP 
-    -> ver diferenças entre DBA e BAP
-    -> ver semântica do BAP
+ - Tentar encontrar implentação no BINSEC - Não há nem seria util pq está em OCaml, mas está descrita na seccão 5 do paper
+ - Transpor CSml de DBA para BIL          - BIL é de mais baixo nivel
+    -> ver semântica do BIL
+    -> ver diferenças entre DBA e BIL
+
+ - Criar parser de CSml (usar regras para compilar regexes e dps tentar fazer match quando o callback é feito)
+ - Estabelecer semântica do BIL com a implentação do CSml, usar todas as regras? (reunião 4/3)
 
 -----------------------------------------------
 Notas Tese, referência futura
@@ -28,14 +31,14 @@ Políticas de concretização (já documentadas):
   - 4 parâmetros: localização; instrução; expressão; estado da memória
   - 3 decisões: concretizar; simbolizar; propagar
 
-Políticas de endereçamento: 
-  - bytes/valores (?)
+Políticas de merge:
+  - aplicadas ao escolher estados da fila
 
 Políticas de segmentação: 
   - aplicadas ao escrever (variaveis novas)
 
-Políticas de merge:
-  - aplicadas ao escolher estados da fila
+Políticas de endereçamento: 
+  - bytes/valores (?)
 
 -----------------------------------------------
 Notas discussão PIC
