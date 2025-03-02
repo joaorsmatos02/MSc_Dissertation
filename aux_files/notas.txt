@@ -31,7 +31,9 @@ A nossa noção de estado é de alto nível, não corresponde ao x86:
 -----------------------
 
 Políticas de concretização (já documentadas): 
-  - aplicadas em todos os acessos à memória (sempre que se avalia uma expressão (identificador mais especifico) ?)
+  - aplicadas em todos os acessos à memória.
+      sempre que se avalia uma expressão (identificador mais especifico) ?
+      sempre que se avalia uma instrução (e o campo da expressão identifica tudo o que deve ser concretizado) ?
   - 4 parâmetros: localização; instrução; expressão; estado da memória
   - 3 decisões: concretizar; simbolizar; propagar
 
