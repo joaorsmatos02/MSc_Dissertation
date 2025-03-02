@@ -6,14 +6,17 @@ acabar testes e corrigir erros de flow do cgc
 
 ---
 
- - Tentar encontrar implentação no BINSEC - Não há nem seria util pq está em OCaml, mas está descrita na seccão 5 do paper
+ - Tentar encontrar implentação no BINSEC - Não há nem seria util pq está em OCaml, mas está descrita na seccão 5 do paper das policies
  - Transpor CSml de DBA para BIL          - BIL é de mais baixo nivel
     -> ver semântica do BIL
     -> ver diferenças entre DBA e BIL
 
+reunião 4/3:
+
  - Criar parser de CSml (usar regras para compilar regexes e dps tentar fazer match quando o callback é feito)
  - Estabelecer semântica da execução simbolica sobre BIL (efeito de cada instrução nos nossos simbolos) com e sem a implentação do CSml, como no paper
-    - usar todas as instruções? (reunião 4/3)
+
+IMPORTANTE: isto tudo vai depender da sintaxe usada no AVD, que parece ser ligeiramente diferente do que está na documentação do BIL. Esclarecer o que são instruções, expressões e sub-expressões, estritas e não estritas.
 
 -----------------------------------------------
 Notas Tese, referência futura
