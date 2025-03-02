@@ -19,7 +19,7 @@ acabar testes e corrigir erros de flow do cgc
 Notas Tese, referência futura
 -----------------------------------------------
 
-Adicionar exemplos de x86
+Adicionar exemplos de x86 e BIL
 A nossa noção de estado é de alto nível, não corresponde ao x86:
   - alfabeto devem ser registos
   - symbolic heap mapeia o alfabeto (registos) aos seus conteúdos
@@ -28,7 +28,7 @@ A nossa noção de estado é de alto nível, não corresponde ao x86:
 -----------------------
 
 Políticas de concretização (já documentadas): 
-  - aplicadas em todos os acessos à memória
+  - aplicadas em todos os acessos à memória (sempre que se avalia uma expressão (identificador mais especifico) ?)
   - 4 parâmetros: localização; instrução; expressão; estado da memória
   - 3 decisões: concretizar; simbolizar; propagar
 
