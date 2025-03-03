@@ -3,8 +3,25 @@ Próximos passos
 -----------------------------------------------
 
 acabar testes e corrigir erros de flow do cgc
+ 
+ - AVD salta e GDB não
+   - PCM_Message_decoder
+ - GDB salta e AVD não
+   - greeter
 
----
+ - 2 ultimas instruções iguais no GDB (parece acontecer as vezes qnd ha timeout)
+   - hawaii_sets
+   - CGC_Image_Parser -> no gdb ocorre uma segmentation fault e o programa termina, no avd não
+   - Email_System_2
+   - Movie_Rental_Service
+   - payroll
+   - TFTTP
+   - Gridder
+   - Document_Rendering_Engine
+
+ - different control flow no final (literalmente ultima linha do ficheiro) dps de dar timeout
+   - Rejistar
+----------
 
  - Tentar encontrar implentação no BINSEC - Não há nem seria util pq está em OCaml, mas está descrita na seccão 5 do paper das policies
  - Transpor CSml de DBA para BIL          - BIL é de mais baixo nivel
@@ -16,7 +33,7 @@ reunião 4/3:
  - Criar parser de CSml (usar regras para compilar regexes e dps tentar fazer match quando o callback é feito)
  - Estabelecer semântica da execução simbolica sobre BIL (efeito de cada instrução nos nossos simbolos) com e sem a implentação do CSml, como no paper
 
-IMPORTANTE: isto tudo vai depender da sintaxe usada no AVD, que parece ser ligeiramente diferente do que está na documentação do BIL. Esclarecer o que são instruções, expressões e sub-expressões, estritas e não estritas.
+IMPORTANTE: isto tudo vai depender da sintaxe usada no AVD, que parece ser ligeiramente diferente do que está na documentação do BIL. Esclarecer o que são instruções, expressões (gramática).
 
 -----------------------------------------------
 Notas Tese, referência futura
@@ -31,9 +48,7 @@ A nossa noção de estado é de alto nível, não corresponde ao x86:
 -----------------------
 
 Políticas de concretização (já documentadas): 
-  - aplicadas em todos os acessos à memória.
-      sempre que se avalia uma expressão (identificador mais especifico) ?
-      sempre que se avalia uma instrução (e o campo da expressão identifica tudo o que deve ser concretizado) ?
+  - aplicadas a cada expressão (incluindo expressões dentro de expressões, e.g. a*b é composto por a, b e a*b e cada uma é avaliada individualmente)
   - 4 parâmetros: localização; instrução; expressão; estado da memória
   - 3 decisões: concretizar; simbolizar; propagar
 
@@ -41,7 +56,7 @@ Políticas de merge:
   - aplicadas ao escolher estados da fila
 
 Políticas de segmentação: 
-  - aplicadas ao escrever (variaveis novas)
+  - aplicadas ao escrever variaveis novas
 
 Políticas de endereçamento: 
   - bytes/valores (?)
