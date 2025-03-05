@@ -2,7 +2,10 @@
 Próximos passos
 -----------------------------------------------
 
-acabar testes e corrigir erros de flow do cgc
+adicionar suporte a mais categorias da sv-comp -> tentar fazer novo pull e compilar, sets foram alterados
+corrigir erros de flow do cgc
+  Ver pq é que há coisas simbólicas quando se corre o AVD com POVs (STORE 49 no GDB do CGC_Image_Parser)
+  Ver pq é que os ultimos 2 desafios não foram parados pelo timeout
  
  - AVD salta e GDB não
    - PCM_Message_decoder
@@ -21,10 +24,8 @@ acabar testes e corrigir erros de flow do cgc
 
  - different control flow no final (literalmente ultima linha do ficheiro) dps de dar timeout
    - Rejistar
-----------
 
-Ver pq é que há coisas simbólicas quando se corre o AVD com POVs (STORE 49 no GDB do CGC_Image_Parser)
-Ver pq é que os ultimos 2 desafios não foram parados pelo timeout
+----------
 
 Usar instruções formais do BIL no parser
 
