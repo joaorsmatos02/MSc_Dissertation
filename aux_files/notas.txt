@@ -2,11 +2,11 @@
 Próximos passos
 -----------------------------------------------
 
-adicionar suporte a mais categorias da sv-comp -> ajustar para novos sets e correr
-corrigir erros de flow do cgc
-  Ver pq é que há coisas simbólicas quando se corre o AVD com POVs (STORE 49 no GDB do CGC_Image_Parser)
-  Estudar hipotese de correr AVD e GDB ao mesmo tempo
-  Tentar encontrar forma de saber se o AVD parou cedo demais
+adicionar suporte a mais categorias da sv-comp -> vale a pena? 
+
+Ver pq é que há coisas simbólicas quando se corre o AVD com POVs -> STORE 49 no GDB do CGC_Image_Parser
+Estudar hipotese de correr AVD e GDB ao mesmo tempo -> Quando um POV acaba no AVD corre-se no GDB
+Tentar encontrar forma de saber se o AVD parou cedo demais
  
  - AVD salta e GDB não
    - PCM_Message_decoder
