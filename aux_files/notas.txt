@@ -2,13 +2,20 @@
 Próximos passos
 -----------------------------------------------
 
-adicionar suporte a mais categorias da sv-comp -> vale a pena? 
+SV-COMP
+------------
+adicionar suporte a mais categorias da sv-comp -> vale a pena? as outras categorias n parecem muito relevantes para o avd
 https://sv-comp.sosy-lab.org/2025/rules.php
 
+CGC
+------------
 Ver pq é que há coisas simbólicas quando se corre o AVD com POVs -> STORE 49 no GDB do CGC_Image_Parser
 Estudar hipotese de correr AVD e GDB ao mesmo tempo -> Quando um POV acaba no AVD corre-se no GDB
-Tentar encontrar forma de saber se o AVD parou cedo demais
+Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que na maioria dos casos o GDB executa mais instruções
+Remover timeout de escrita? -> locks não permitem terminar GDB se ele tiver preso (e nunca vai ficar preso se os POVs estiverem bons)
  
+Enslavednode_chat -> POV crasha binario no gdb mas no gdbserver não, investigar
+
  - AVD salta e GDB não
    - PCM_Message_decoder
  - GDB salta e AVD não
@@ -28,7 +35,7 @@ Tentar encontrar forma de saber se o AVD parou cedo demais
  - different control flow no final (literalmente ultima linha do ficheiro) dps de dar timeout
    - Rejistar
 
-----------
+--------------------
 
 Usar instruções formais do BIL no parser
 
