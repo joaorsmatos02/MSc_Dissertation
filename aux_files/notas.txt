@@ -2,19 +2,21 @@
 Próximos passos
 -----------------------------------------------
 
-adicionar suporte a mais categorias da sv-comp -> tentar fazer novo pull e compilar, sets foram alterados
+adicionar suporte a mais categorias da sv-comp -> ajustar para novos sets e correr
 corrigir erros de flow do cgc
   Ver pq é que há coisas simbólicas quando se corre o AVD com POVs (STORE 49 no GDB do CGC_Image_Parser)
-  Ver pq é que os ultimos 2 desafios não foram parados pelo timeout
+  Estudar hipotese de correr AVD e GDB ao mesmo tempo
+  Tentar encontrar forma de saber se o AVD parou cedo demais
  
  - AVD salta e GDB não
    - PCM_Message_decoder
  - GDB salta e AVD não
    - greeter
+ - No GDB ocorre uma segmentation fault e o programa termina, no AVD não
+   - CGC_Image_Parser
 
  - 2 ultimas instruções iguais no GDB (parece acontecer as vezes qnd ha timeout)
    - hawaii_sets
-   - CGC_Image_Parser -> no gdb ocorre uma segmentation fault e o programa termina, no avd não
    - Email_System_2
    - Movie_Rental_Service
    - payroll
