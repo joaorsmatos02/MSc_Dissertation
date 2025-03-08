@@ -1,7 +1,7 @@
 -----------------------------------------------
 Próximos passos
 -----------------------------------------------
-
+0x804af36
 SV-COMP
 ------------
 adicionar suporte a mais categorias da sv-comp -> vale a pena? as outras categorias n parecem muito relevantes para o avd
@@ -9,13 +9,10 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 
 CGC
 ------------
-Ver pq é que há coisas simbólicas quando se corre o AVD com POVs -> STORE 49 no GDB do CGC_Image_Parser
 Estudar hipotese de correr AVD e GDB ao mesmo tempo -> Quando um POV acaba no AVD corre-se no GDB
+Ver pq é que há coisas simbólicas quando se corre o AVD com POVs -> STORE 49 no GDB do CGC_Image_Parser
 Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que na maioria dos casos o GDB executa mais instruções
-Remover timeout de escrita? -> locks não permitem terminar GDB se ele tiver preso (e nunca vai ficar preso se os POVs estiverem bons)
  
-Enslavednode_chat -> POV crasha binario no gdb mas no gdbserver não, investigar
-
  - AVD salta e GDB não
    - PCM_Message_decoder
  - GDB salta e AVD não
@@ -23,24 +20,19 @@ Enslavednode_chat -> POV crasha binario no gdb mas no gdbserver não, investigar
  - No GDB ocorre uma segmentation fault e o programa termina, no AVD não
    - CGC_Image_Parser
 
- - 2 ultimas instruções iguais no GDB (parece acontecer as vezes qnd ha timeout)
-   - hawaii_sets
-   - Email_System_2
-   - Movie_Rental_Service
-   - payroll
-   - TFTTP
-   - Gridder
-   - Document_Rendering_Engine
-
- - different control flow no final (literalmente ultima linha do ficheiro) dps de dar timeout
-   - Rejistar
-
 --------------------
 
 Usar instruções formais do BIL no parser
 
 if x < n 
   concretizar n
+
+--------------------
+prox reunião
+--------------------
+
+mudei sistema de timeout para usar locks
+removi o timeout por tempo sem escritas -> locks não permitem terminar GDB se ele tiver preso (e nunca vai ficar preso se os POVs estiverem bons)
 
 -----------------------------------------------
 Notas Tese, referência futura
