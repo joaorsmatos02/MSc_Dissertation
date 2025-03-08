@@ -1,16 +1,16 @@
 -----------------------------------------------
 Próximos passos
 -----------------------------------------------
-0x804af36
+
 SV-COMP
 ------------
-adicionar suporte a mais categorias da sv-comp -> vale a pena? as outras categorias n parecem muito relevantes para o avd
 https://sv-comp.sosy-lab.org/2025/rules.php
+adicionar suporte a mais categorias da sv-comp -> vale a pena? as outras categorias n parecem muito relevantes para o avd; 
+  nós so estamos interessados em encontrar vuls, não interessa se há problemas de concorrencia / a memoria é toda libertada / é usada de forma correta / há overflows / o programa não termina
 
 CGC
 ------------
-Estudar hipotese de correr AVD e GDB ao mesmo tempo -> Quando um POV acaba no AVD corre-se no GDB
-Ver pq é que há coisas simbólicas quando se corre o AVD com POVs -> STORE 49 no GDB do CGC_Image_Parser
+Estudar hipotese de correr AVD e GDB ao mesmo tempo -> Meter o cgc_analyze_traces a correr numa thread e monitorizar o profile p ver se já acabou um dado pov; se sim ent correr mais um ciclo do for no gogo (guardar conteudo dos prints e fazer só no final)
 Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que na maioria dos casos o GDB executa mais instruções
  
  - AVD salta e GDB não
