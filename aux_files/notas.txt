@@ -2,6 +2,8 @@
 Próximos passos
 -----------------------------------------------
 
+limpar código; uniformizar nomes (camel ou _); mudar timeouts para config dos testes (?)
+
 SV-COMP
 ------------
 https://sv-comp.sosy-lab.org/2025/rules.php
