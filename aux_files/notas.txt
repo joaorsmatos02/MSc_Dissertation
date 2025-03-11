@@ -2,8 +2,6 @@
 Próximos passos
 -----------------------------------------------
 
-ver como é q o avatar é usado no avd, está a deixar ficheiros temporários
-
 SV-COMP
 ------------
 https://sv-comp.sosy-lab.org/2025/rules.php
@@ -27,14 +25,6 @@ Usar instruções formais do BIL no parser
 
 if x < n 
   concretizar n
-
---------------------
-prox reunião
---------------------
-
-mudei sistema de timeout para usar locks
-removi o timeout por tempo sem escritas -> locks não permitem terminar GDB se ele tiver preso (e nunca vai ficar preso se os POVs estiverem bons)
-paralelizei a execução do GDB e AVD -> AVD corre noutra thread e quando acaba um pov o GDB começa logo
 
 -----------------------------------------------
 Notas Tese, referência futura
