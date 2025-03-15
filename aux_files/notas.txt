@@ -2,7 +2,7 @@
 Próximos passos
 -----------------------------------------------
 
-limpar código; uniformizar nomes (camel ou _); mudar timeouts para config dos testes (?)
+limpar código; uniformizar nomes (camel ou _); adicionar flags; mudar timeouts para config especifica para testes (?)
 
 SV-COMP
 ------------
