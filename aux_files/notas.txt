@@ -1,8 +1,12 @@
+prox reunião:
+
+mudar de instruções formais para a implementação do BIL? -> Comparar bil.py com a documentação
+
 -----------------------------------------------
 Próximos passos
 -----------------------------------------------
 
-limpar código; uniformizar nomes (camel ou _); adicionar flags; mudar timeouts para config especifica para testes (?)
+limpar código; uniformizar nomes (camel ou _); adicionar flags; adicionar lock no testAll; mudar timeouts para config especifica para testes (?)
 
 SV-COMP
 ------------
@@ -24,9 +28,6 @@ Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que
 --------------------
 
 Usar instruções formais do BIL no parser
-
-if x < n 
-  concretizar n
 
 -----------------------------------------------
 Notas para escrita, referência futura
@@ -56,9 +57,9 @@ Testes:
 Políticas
 
 Seguir exemplo do policies.pdf:
-  - apresentar BIL como linguagem intermedia do AVD (como linguagem formal e a implementação em python, BIL_1.pdf e bil.py)
-  - explicar a computação de predicados com o BIL
   - apresentar o CSml (mencionar as nossas modificações, ver csml_parser.py)
+  - apresentar BIL como linguagem intermedia do AVD
+  - explicar a computação de predicados com o BIL
   - explicar a computação de predicados com o BIL e CSml
   - mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
 
