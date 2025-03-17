@@ -1,10 +1,20 @@
 prox reunião:
 
-mudar de instruções formais para a implementação do BIL? -> Comparar bil.py com a documentação
+mudar de instruções formais para a implementação do BIL? -> Comparar bil.py com a documentação formal
+                                                            Mostrar e discutir gramatica atual
+
+processamento de regras pode levar algum tempo
+    podemos pegar no BIL e pré-processar os resultados de cada expressão
+    só temos de aplicar as funções de memória ao analisar p obter a decisão
+        essa compilação do CSml poderia resultar num ficheiro python que seria incluido no AVD e onde constam os resultados da analise de todas as expressões (match pelos hashes dos 3 primeiros campos) + as funções de memoria a executar para cada caso
 
 -----------------------------------------------
 Próximos passos
 -----------------------------------------------
+
+------
+testes
+------
 
 limpar código; uniformizar nomes (camel ou _); adicionar flags; adicionar lock no testAll; mudar timeouts para config especifica para testes (?)
 
@@ -25,9 +35,9 @@ Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que
  - No GDB ocorre uma segmentation fault e o programa termina, no AVD não
    - CGC_Image_Parser
 
---------------------
-
-Usar instruções formais do BIL no parser
+---------
+politicas
+---------
 
 -----------------------------------------------
 Notas para escrita, referência futura
