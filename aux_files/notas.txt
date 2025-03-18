@@ -13,9 +13,6 @@ Próximos passos
 testes
 ------
 
-limpar código; uniformizar nomes (camel ou _); adicionar flags para as threads; adicionar lock no testAll; mudar timeouts para config especifica para testes (?)
-investigar excepção
-
 SV-COMP
 ------------
 https://sv-comp.sosy-lab.org/2025/rules.php
@@ -25,7 +22,8 @@ correr para ver tempos
 CGC
 ------------
 Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que na maioria dos casos o GDB executa mais instruções (ver output do sym_exec)
- 
+Perceber porque é que os traces dão sempre timeout
+
  - AVD salta e GDB não
    - PCM_Message_decoder
  - GDB salta e AVD não
@@ -39,7 +37,7 @@ politicas
 
 implementar resto das classes do bil
 fazer mais testes
-perceber como ligar ao avd
+perceber como ligar ao avd (ver notas no bil_exec.py)
 
 -----------------------------------------------
 Notas para escrita, referência futura
