@@ -1,8 +1,5 @@
 prox reunião:
 
-mudar de instruções formais para a implementação do BIL? -> Comparar bil.py com a documentação formal
-                                                            Mostrar e discutir gramatica atual
-
 processamento de regras pode levar algum tempo
     podemos pegar no BIL e pré-processar os resultados de cada expressão
     só temos de aplicar as funções de memória ao analisar p obter a decisão
@@ -16,7 +13,8 @@ Próximos passos
 testes
 ------
 
-limpar código; uniformizar nomes (camel ou _); adicionar flags; adicionar lock no testAll; mudar timeouts para config especifica para testes (?)
+limpar código; uniformizar nomes (camel ou _); adicionar flags para as threads; adicionar lock no testAll; mudar timeouts para config especifica para testes (?)
+investigar excepção
 
 SV-COMP
 ------------
@@ -38,6 +36,10 @@ Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que
 ---------
 politicas
 ---------
+
+implementar resto das classes do bil
+fazer mais testes
+perceber como ligar ao avd
 
 -----------------------------------------------
 Notas para escrita, referência futura
