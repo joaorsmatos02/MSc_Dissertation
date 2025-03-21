@@ -66,11 +66,11 @@ Testes:
 Políticas
 
 Seguir exemplo do policies.pdf:
-  - apresentar o CSml (mencionar as nossas modificações, ver csml_parser.py)
-  - apresentar BIL como linguagem intermedia do AVD
-  - explicar a computação de predicados com o BIL
-  - explicar a computação de predicados com o BIL e CSml
+  - apresentar o CSml (mencionar as nossas modificações, ver csml_parser.py) (permitimos chains de subexpressões estritas e não estritas e com todo o tipo de metavars)
+  - apresentar BIL como linguagem intermedia do AVD - mencionar que é mais baixo nivel que assembly (dar exemplo de codigo equivalente asm e bil)
   - mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
+  - explicar a semantica formal do nosso CSML e o BIL, com base na gramática do parser (mesmo estilo dos papers), explicar q so portamos as partes formais do bil que têm bindings no python
+  - explicar a computação de predicados com o BIL (e CSml)
 
 -----
 
