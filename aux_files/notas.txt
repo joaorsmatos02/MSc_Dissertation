@@ -13,6 +13,8 @@ Próximos passos
 testes
 ------
 
+verificar pq é que há ficheiros perdidos do avatar no tmp -> correr svcomp 1 de cada vez e ver quais é que deixam ficheiros lá
+
 SV-COMP
 ------------
 https://sv-comp.sosy-lab.org/2025/rules.php
