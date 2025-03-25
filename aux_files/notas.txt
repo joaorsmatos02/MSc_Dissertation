@@ -39,7 +39,10 @@ politicas
 ---------
 
 fazer mais testes
-perceber como ligar ao avd (ver notas no bil_exec.py)
+perceber como ligar ao avd:
+  - concretizar implica pedir modelo ao z3 a atribuir um valor possivel á espressão
+  - simbolizar -> computamos a expressão e caso o resultado seja concreto, substituir por simbolico
+  - propagar -> default
 
 -----------------------------------------------
 Notas para escrita, referência futura
