@@ -1,10 +1,3 @@
-prox reunião:
-
-processamento de regras pode levar algum tempo
-    podemos pegar no BIL e pré-processar os resultados de cada expressão
-    só temos de aplicar as funções de memória ao analisar p obter a decisão
-        essa compilação do CSml poderia resultar num ficheiro python que seria incluido no AVD e onde constam os resultados da analise de todas as expressões (match pelos hashes dos 3 primeiros campos) + as funções de memoria a executar para cada caso
-
 -----------------------------------------------
 Próximos passos
 -----------------------------------------------
@@ -43,6 +36,12 @@ perceber como ligar ao avd:
   - concretizar implica pedir modelo ao z3 a atribuir um valor possivel á espressão
   - simbolizar -> computamos a expressão e caso o resultado seja concreto, substituir por simbolico
   - propagar -> default
+
+processamento de regras pode levar algum tempo
+    podemos pegar no BIL e pré-processar os resultados de cada expressão
+    só temos de aplicar as funções de memória ao analisar p obter a decisão
+        essa compilação do CSml poderia resultar num ficheiro python que seria incluido no AVD e onde constam os resultados da analise de todas as expressões (match pelos hashes dos 3 primeiros campos) + as funções de memoria a executar para cada caso
+
 
 -----------------------------------------------
 Notas para escrita, referência futura
