@@ -5,9 +5,7 @@ Próximos passos
 ------
 testes
 ------
-
-atualizar interpret_log
-
+ 
 SV-COMP
 ------------
 https://sv-comp.sosy-lab.org/2025/rules.php
@@ -18,7 +16,6 @@ ver quais testes falham
 CGC
 ------------
 Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que na maioria dos casos o GDB executa mais instruções (ver output do sym_exec)
-Perceber porque é que os traces dão quase sempre timeout
 
  - AVD salta e GDB não
    - PCM_Message_decoder
@@ -41,7 +38,6 @@ processamento de regras pode levar algum tempo
     podemos pegar no BIL e pré-processar os resultados de cada expressão
     só temos de aplicar as funções de memória ao analisar p obter a decisão
         essa compilação do CSml poderia resultar num ficheiro python que seria incluido no AVD e onde constam os resultados da analise de todas as expressões (match pelos hashes dos 3 primeiros campos) + as funções de memoria a executar para cada caso
-
 
 -----------------------------------------------
 Notas para escrita, referência futura
