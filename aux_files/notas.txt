@@ -2,16 +2,20 @@
 Próximos passos
 -----------------------------------------------
 
+adicionei categoria MemorySafety
+
 ------
 testes
 ------
+
+ - Ver BAP com o Nuno
  
 SV-COMP
 ------------
 https://sv-comp.sosy-lab.org/2025/rules.php
-adicionar suporte a mais categorias da sv-comp -> vale a pena? as outras categorias n parecem muito relevantes para o avd; nós so estamos interessados em encontrar vuls, não interessa se há problemas de concorrencia / a memoria é toda libertada / é usada de forma correta / há overflows / o programa não termina
-ver floats nas versões mais recentes do bap
-ver quais testes falham
+fazer lista dos que não conseguimos fazer lift
+
+pastas svcomp perdidas: ./tests/find_fault.py --svcomp=loops/matrix-2-2.test --GDB_PORT 10312 -s
 
 CGC
 ------------
@@ -28,9 +32,8 @@ Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que
 politicas
 ---------
 
-fazer mais testes
 perceber como ligar ao avd:
-  - concretizar implica pedir modelo ao z3 a atribuir um valor possivel á espressão
+  - concretizar -> pedir modelo ao z3 e atribuir um valor possivel á expressão
   - simbolizar -> computamos a expressão e caso o resultado seja concreto, substituir por simbolico
   - propagar -> default
 
@@ -61,6 +64,7 @@ Testes:
   - explicar paralelismo entre povs no AVD e GDB (e pq é que não fizemos mais) + threads, subprocessos e grupos
   - explicar uso do gdb para validar o avd (correspondencia de traços)
   - justificar categorias da sv-comp escolhidas
+  - dar exemplo dos floats (e as politicas, claro) como algo que foi implementado com a ajuda dos testes
 
 -----------------------
 
