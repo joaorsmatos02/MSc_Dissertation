@@ -2,7 +2,8 @@
 Próximos passos
 -----------------------------------------------
 
-adicionei categoria MemorySafety
+correr cgc e svcomp com a alteração no parse do BAP
+acabar de ligar avd ao parser csml
 
 ------
 testes
@@ -31,11 +32,6 @@ Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que
 ---------
 politicas
 ---------
-
-perceber como ligar ao avd:
-  - concretizar -> pedir modelo ao z3 e atribuir um valor possivel á expressão
-  - simbolizar -> computamos a expressão e caso o resultado seja concreto, substituir por simbolico
-  - propagar -> default
 
 processamento de regras pode levar algum tempo
     podemos pegar no BIL e pré-processar os resultados de cada expressão
