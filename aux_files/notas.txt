@@ -33,6 +33,8 @@ Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que
 politicas
 ---------
 
+adicionar simbolização com restrições
+
 processamento de regras pode levar algum tempo
     podemos pegar no BIL e pré-processar os resultados de cada expressão
     só temos de aplicar as funções de memória ao analisar p obter a decisão
