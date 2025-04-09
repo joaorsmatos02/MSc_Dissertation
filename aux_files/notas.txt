@@ -2,9 +2,6 @@
 Próximos passos
 -----------------------------------------------
 
-correr cgc e svcomp com a alteração no parse do BAP
-acabar de ligar avd ao parser csml
-
 ------
 testes
 ------
@@ -34,7 +31,7 @@ politicas
 ---------
 
 adicionar simbolização com restrições
-
+que funções de memória devemos adicionar?
 processamento de regras pode levar algum tempo
     podemos pegar no BIL e pré-processar os resultados de cada expressão
     só temos de aplicar as funções de memória ao analisar p obter a decisão
