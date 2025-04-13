@@ -2,17 +2,23 @@
 Próximos passos
 -----------------------------------------------
 
+COMEÇAR A ESCREVER
+
+esta semana:
+    implementei a cena do BAP que tinhamos falado na semana passada (parse_bil)
+    acabei de ligar o parser (confirmar logica do compute_exp)
+    fiz o compilador
+    
 ------
 testes
 ------
 
  - Ver BAP com o Nuno
  
-SV-COMP
+SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
-https://sv-comp.sosy-lab.org/2025/rules.php
-fazer lista dos que não conseguimos fazer lift
 
+fazer lista dos que não conseguimos fazer lift
 pastas svcomp perdidas: ./tests/find_fault.py --svcomp=loops/matrix-2-2.test --GDB_PORT 10312 -s
 
 CGC
@@ -32,10 +38,7 @@ politicas
 
 adicionar simbolização com restrições
 que funções de memória devemos adicionar?
-processamento de regras pode levar algum tempo
-    podemos pegar no BIL e pré-processar os resultados de cada expressão
-    só temos de aplicar as funções de memória ao analisar p obter a decisão
-        essa compilação do CSml poderia resultar num ficheiro python que seria incluido no AVD e onde constam os resultados da analise de todas as expressões (match pelos hashes dos 3 primeiros campos) + as funções de memoria a executar para cada caso
+remover concretização no memory.py (pelo menos loads)
 
 -----------------------------------------------
 Notas para escrita, referência futura
@@ -73,6 +76,7 @@ Seguir exemplo do policies.pdf:
   - so portamos as partes formais do bil que têm bindings no python; 
       cenas que representem operações imediatas (e.g. substituir uma var por outra numa expressão) não são necessárias, isso pode ser tudo feito manualmente e nunca aparece no código BIL, ptt não precisa de ser matched
   - explicar a computação de predicados com o BIL (e CSml)
+  - explicar o compilador e as funções lambda (o csml é independente da implementação da memória, só tem 2 requisitos para ser implementado: tool ser em python e usar BAP)
 
 -----
 
