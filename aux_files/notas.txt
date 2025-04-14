@@ -5,6 +5,7 @@ Próximos passos
 COMEÇAR A ESCREVER
 
 esta semana:
+    corrigi bugs na TUI do test_all
     implementei a cena do BAP que tinhamos falado na semana passada (parse_bil)
     acabei de ligar o parser (confirmar logica do compute_exp)
     fiz o compilador
