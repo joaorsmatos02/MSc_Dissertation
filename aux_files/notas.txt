@@ -18,6 +18,7 @@ testes
 SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
 
+quando se faz fork (bil_exec.py) as vezes a memoria atual é halted e so se continua com as filhas, isto pode estar a causar alguns falsos positivos no mem_cleanup
 fazer lista dos que não conseguimos fazer lift
 pastas svcomp perdidas: ./tests/find_fault.py --svcomp=loops/matrix-2-2.test --GDB_PORT 10312 -s
 
@@ -36,7 +37,7 @@ Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que
 politicas
 ---------
 
-adicionar simbolização com restrições
+adicionar simbolização com restrições (ideia: concretização mas considerar até x possibilidades)
 que funções de memória devemos adicionar?
 remover concretização no memory.py (pelo menos loads)
 
