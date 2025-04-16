@@ -3,7 +3,7 @@ Próximos passos
 -----------------------------------------------
 
 COMEÇAR A ESCREVER
-remover concretização no memory.py (pelo menos loads)
+remover concretização nos sumários (?)
 
 esta semana:
     corrigi bugs na TUI do test_all
