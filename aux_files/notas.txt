@@ -3,6 +3,7 @@ Próximos passos
 -----------------------------------------------
 
 COMEÇAR A ESCREVER
+remover concretização no memory.py (pelo menos loads)
 
 esta semana:
     corrigi bugs na TUI do test_all
@@ -14,14 +15,14 @@ esta semana:
 testes
 ------
 
- - Ver BAP com o Nuno
+- Ver BAP com o Nuno
  
 SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
 
 quando se faz fork (bil_exec.py) as vezes a memoria atual é halted e so se continua com as filhas, isto pode estar a causar alguns falsos positivos no mem_cleanup
 fazer lista dos que não conseguimos fazer lift
-pastas svcomp perdidas: ./tests/find_fault.py --svcomp=loops/matrix-2-2.test --GDB_PORT 10312 -s
+pastas avatar perdidas: ./tests/find_fault.py --svcomp=loops/matrix-2-2.test --GDB_PORT 10312 -s
 
 CGC
 ------------
@@ -40,7 +41,6 @@ politicas
 
 adicionar simbolização com restrições (ideia: concretização mas considerar até x possibilidades)
 que funções de memória devemos adicionar?
-remover concretização no memory.py (pelo menos loads)
 
 -----------------------------------------------
 Notas para escrita, referência futura
