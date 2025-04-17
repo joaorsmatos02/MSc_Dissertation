@@ -3,13 +3,10 @@ Próximos passos
 -----------------------------------------------
 
 COMEÇAR A ESCREVER
-remover concretização no memory.py (pelo menos loads)
 
-esta semana:
-    corrigi bugs na TUI do test_all
-    implementei a cena do BAP que tinhamos falado na semana passada (parse_bil)
-    acabei de ligar o parser (confirmar logica do compute_exp)
-    fiz o compilador
+1. adicionar simbolização com restrições (ideia: concretização mas considerar até x possibilidades, min e max)
+   2. correr como estava antes
+3. retirar poder da concretização dos sumários (opt)
     
 ------
 testes
@@ -39,8 +36,7 @@ Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que
 politicas
 ---------
 
-adicionar simbolização com restrições (ideia: concretização mas considerar até x possibilidades)
-que funções de memória devemos adicionar?
+que funções de memória devemos adicionar? (example driven)
 
 -----------------------------------------------
 Notas para escrita, referência futura
