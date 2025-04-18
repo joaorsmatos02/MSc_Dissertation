@@ -11,8 +11,6 @@ COMEÇAR A ESCREVER, começar pelas politicas de concretização
 ------
 testes
 ------
-
-- Ver BAP com o Nuno (float-no-simp3 funciona a 64 bits, tem problema do int3 a 32)
  
 SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
