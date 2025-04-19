@@ -9,15 +9,18 @@ COMEÇAR A ESCREVER, começar pelas politicas de concretização
 2. retirar poder da concretização dos sumários
 
 Estes desafios agora demoram muito menos, porque?
-  Filesystem_Command_Shell
-  CGC_Planet_Markup_Language_Parser
-  Simple_Stack_Machine
+  Filesystem_Command_Shell - 0x8049cc9
+  CGC_Planet_Markup_Language_Parser - 0x804ab67
+  Simple_Stack_Machine - 0x8048a06
   Query_Calculator - 0x805425f
+
+adicionar mais um passo nos testes: correr --justLift antes de analizar os povs (para excluir o tempo do lift do bap e compilação do csml)
+tentar usar multithreading na compilação do csml (várias threads a computar árvores de endereços diferentes)
     
 ------
 testes
 ------
- 
+
 SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
 
