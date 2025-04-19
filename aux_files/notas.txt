@@ -7,6 +7,12 @@ COMEÇAR A ESCREVER, começar pelas politicas de concretização
 1. adicionar simbolização com restrições (ideia: concretização mas considerar até x possibilidades, min e max)
    2.1. correr como estava antes
 2. retirar poder da concretização dos sumários
+
+Estes desafios agora demoram muito menos, porque?
+  Filesystem_Command_Shell
+  CGC_Planet_Markup_Language_Parser
+  Simple_Stack_Machine
+  Query_Calculator - 0x805425f
     
 ------
 testes
@@ -23,14 +29,8 @@ pastas avatar perdidas: ./tests/find_fault.py --svcomp=loops/matrix-2-2.test --G
 
 CGC
 ------------
-Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que na maioria dos casos o GDB executa mais instruções (ver output do sym_exec)
 
- - AVD salta e GDB não
-   - PCM_Message_decoder
- - GDB salta e AVD não
-   - greeter
- - No GDB ocorre uma segmentation fault e o programa termina, no AVD não
-   - CGC_Image_Parser
+Tentar encontrar forma de saber se o AVD parou cedo demais -> perceber pq é que na maioria dos casos o GDB executa mais instruções (ver output do sym_exec)
 
 ---------
 politicas
