@@ -2,15 +2,17 @@
 Próximos passos
 -----------------------------------------------
 
+esta semana:
+  corrigi bugs no avd
+  separei os tempos de lift/compilação da execução
+  adicionei multithreading na compilação do csml (várias threads a computar árvores de endereços diferentes)
+
 COMEÇAR A ESCREVER, começar pelas politicas de concretização
 
 1. adicionar simbolização com restrições (ideia: concretização mas considerar até x possibilidades, min e max)
    2.1. correr como estava antes
 2. retirar poder da concretização dos sumários
 
-adicionar mais um passo nos testes: correr --justLift antes de analizar os povs (para excluir o tempo do lift do bap e compilação do csml)
-tentar usar multithreading na compilação do csml (várias threads a computar árvores de endereços diferentes)
-    
 ------
 testes
 ------
