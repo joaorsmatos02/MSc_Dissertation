@@ -6,11 +6,11 @@ esta semana:
   corrigi bugs no avd
   separei os tempos de lift/compilação da execução
   adicionei multithreading na compilação do csml (várias threads a computar árvores de endereços diferentes)
+  adicionei concretização e simbolização c/ restrições (TODO: mudar concretização c/ numero para propagação; testar tudo melhor)
 
 COMEÇAR A ESCREVER, começar pelas politicas de concretização
 
-1. adicionar simbolização com restrições (ideia: concretização mas considerar até x possibilidades, min e max)
-   2.1. correr como estava antes
+1.1. correr como estava antes
 2. retirar poder da concretização dos sumários
 
 ------
