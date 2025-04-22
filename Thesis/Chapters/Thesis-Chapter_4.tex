@@ -7,3 +7,14 @@
 % The following line allows to ref this chapter
 \label{chap:implement}
 
+\section{Concretization Policies}
+
+The implementation of a system that allows for straightforward definitions of concretization/simbolization policies is part of our vision for a more modular and customizable approach for symbolic execution. Such a framework enables the user to easily craft and test different approaches to this aspect of the execution, allowing for a fine balance between completeness and performance. % melhorar isto
+
+\subsection{Concretization}
+
+In symbolic execution, concretization refers to the effective replacement of symbolic values by concrete values. A symbolic executor is said to make use of concretization if at certain points of the execution it makes use of one or more functions $\mathcal{C}: sym \mapsto \{0,1\}^*$ to replace symbolic vectors with concrete values. Let $x$ be a variable in scope, with $x := s$ where $s$ is a symbolic value, and $\mathcal{R}$ the current set of restrictions over $x$. When concretizing $x$, the return of $\mathcal{C}(s)$ must be such that $\mathcal{R}[x := \mathcal{C}(s)] \in SAT$. That is:
+$$
+x = \mathcal{C}(s) \land \bigwedge_{x \in \pi} \in SAT
+$$
+If there is no attribution of $x$ such that $x \land \pi \in SAT$, then the path in question is unfeasible in the current trace, which may have been caused by previous concretizations. As such, concretization represents an over-approximation of values, which limits the number of paths explored in exchange of exponential performance gains. 
