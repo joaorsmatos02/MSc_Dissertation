@@ -7,14 +7,21 @@
 % The following line allows to ref this chapter
 \label{chap:implement}
 
-\section{Concretization Policies}
+\section{Concretization and Symbolization Policies}
 
 The implementation of a system that allows for straightforward definitions of concretization/simbolization policies is part of our vision for a more modular and customizable approach for symbolic execution. Such a framework enables the user to easily craft and test different approaches to this aspect of the execution, allowing for a fine balance between completeness and performance. % melhorar isto
 
 \subsection{Concretization}
 
-In symbolic execution, concretization refers to the effective replacement of symbolic values by concrete values. A symbolic executor is said to make use of concretization if at certain points of the execution it makes use of one or more functions $\mathcal{C}: sym \mapsto \{0,1\}^*$ to replace symbolic vectors with concrete values. Let $x$ be a variable in scope, with $x := s$ where $s$ is a symbolic value, and $\mathcal{R}$ the current set of restrictions over $x$. When concretizing $x$, the return of $\mathcal{C}(s)$ must be such that $\mathcal{R}[x := \mathcal{C}(s)] \in SAT$. That is:
+In symbolic execution, concretization refers to the effective replacement of symbolic values by concrete values. A symbolic executor is said to make use of concretization if, at certain points of the execution, it makes use of one or more functions $\mathcal{C}: sym \mapsto \{0,1\}^*$ to replace symbolic vectors with concrete values. Let $x$ be a variable in scope with $x := s$, where $s$ is a symbolic value, and $\mathcal{R} \subseteq \pi$ the current set of restrictions over $x$ in the path condition. When concretizing $x$, the return of $\mathcal{C}(s)$ must be such that $\mathcal{R}[x := \mathcal{C}(s)] \in SAT$. In broader terms:
 $$
-x = \mathcal{C}(s) \land \bigwedge_{x \in \pi} \in SAT
+\mathcal{C}(s) = v: x = v \land \bigwedge_{f \in \pi} \in SAT
 $$
-If there is no attribution of $x$ such that $x \land \pi \in SAT$, then the path in question is unfeasible in the current trace, which may have been caused by previous concretizations. As such, concretization represents an over-approximation of values, which limits the number of paths explored in exchange of exponential performance gains. 
+If there is no attribution of $x$ such that $x \land \pi \in SAT$, then the path $\rho$ in question is unfeasible in the current trace. This does not necessarily mean that $\rho$ is infeasible for all executions of $P$, but implies that the current attribution of varibles cannot occur in a concrete execution. However, if the engine has made prior use of concretization, the values chosen by $\mathcal{C}$ may have indirectly pruned $\rho$, as past concretized values may limit the future scope of the execution. As such, concretization represents an under-approximation of the path condition by using runtime values, limiting the number of paths explored in exchange of performance gains.
+
+% exemplo de limitar caminhos
+% exemplo do que acontece ao concretizar (como na apresentação do csml)
+
+\subsection{Simbolization}
+
+Simbolization contrasts with concretization by representing the introduction of fresh symbolic variables. Simbolization occurs naturally in this type of execution (e.g. when reading unconstrained input values), however, making further use of it may be beneficial under certain conditions. For example, simbolizing the contents of \texttt{EAX} (or \texttt{XMM1} if a \texttt{float} is expected) is an efficient way of simulating the return of an unknown function.
