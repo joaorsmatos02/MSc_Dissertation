@@ -2,21 +2,17 @@
 Próximos passos
 -----------------------------------------------
 
-esta semana:
-  corrigi bugs no avd
-  separei os tempos de lift/compilação da execução
-  adicionei multithreading na compilação do csml (várias threads a computar árvores de endereços diferentes)
-  adicionei CSP c/ restrições
+ver como declarar chaves do dicionario a priori
 
-COMEÇAR A ESCREVER, começar pelas politicas de concretização -> que coisas do PIC meter?
 testar melhor as restrições (S e P)
-
-1. correr como estava antes
-2. retirar poder da concretização dos sumários
+correr como estava antes
+retirar poder da concretização dos sumários
 
 ------
 testes
 ------
+
+ - adicionar flag no test_all só para correr (sem -v no sym_exe) sem verificar nada só p ver os tempos
 
 SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
