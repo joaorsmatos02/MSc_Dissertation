@@ -8,6 +8,12 @@ testar melhor as restrições (S e P)
 correr como estava antes
 retirar poder da concretização dos sumários
 
+PRU
+Pac_for_Edges
+FileSys
+REMATCH_4--CGCRPC_Server--MS08-067
+FUN
+
 ------
 testes
 ------
