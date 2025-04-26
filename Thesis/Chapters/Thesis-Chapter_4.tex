@@ -20,11 +20,11 @@
 %  - explicar o compilador e as funções lambda (o csml é independente da implementação da memória, só tem 2 requisitos para ser implementado: tool ser em python e usar BAP)
 
 
-The implementation of a system that allows for straightforward definitions of concretization/simbolization policies is part of our vision for a more modular and customizable approach for symbolic execution. Such a framework enables the user to easily craft and test different approaches to this aspect of the execution, allowing for a fine balance between completeness and performance. % melhorar isto
+The complexity of fully simulating the execution of an x86 binary where every possible path is considered is such that designing a tool with this objective in scope would be impossible. Often times, there is a need to limit the simulation when the spectrum of symbolic values is too broad, or to expand it, to cover for unavailable parts of the code, for instance. To this end, simbolization and concretization play a crucial role in symbolic execution, making it viable in practice.
 
 \subsection{Concretization}
 
-In symbolic execution, concretization refers to the effective replacement of symbolic values by concrete values. A symbolic executor is said to make use of concretization if, at certain points of the execution, it makes use of one or more functions $\mathcal{C}: sym \mapsto \{0,1\}^*$ to replace symbolic vectors with concrete values. Let $x$ be a variable in scope with $x := s$, where $s$ is a symbolic value, and $\mathcal{R} \subseteq \pi$ the current set of restrictions over $x$ in the path condition. When concretizing $x$, the return of $\mathcal{C}(s)$ must be such that $\mathcal{R}[x := \mathcal{C}(s)] \in SAT$. In broader terms:
+Concretization refers to the effective replacement of symbolic values by concrete values. A symbolic executor is said to make use of concretization if, at certain points of the execution, it makes use of one or more functions $\mathcal{C}: sym \mapsto \{0,1\}^*$ to replace symbolic vectors with concrete values. Let $x$ be a variable in scope with $x := s$, where $s$ is a symbolic value, and $\mathcal{R} \subseteq \pi$ the current set of restrictions over $x$ in the path condition. When concretizing $x$, the return of $\mathcal{C}(s)$ must be such that $\mathcal{R}[x := \mathcal{C}(s)] \in SAT$. In broader terms:
 $$
 \mathcal{C}(s) = v: x = v \land \bigwedge_{f \in \pi} \in SAT
 $$
@@ -35,7 +35,7 @@ If no such $v$ exists, the current path $\rho$ is deemed infeasible under the cu
 
 \subsection{Simbolization}
 
-Symbolization is the dual process to concretization: it introduces new symbolic variables into the execution state. This often occurs automatically when reading from sources of unconstrained input (e.g., system calls or uninitialized memory). However, deliberate symbolization can also be applied to abstract unknown or irrelevant values, enabling broader generalization. For instance, simbolizing the contents of \texttt{EAX} (or \texttt{XMM1} if a \texttt{float} is expected) can simulate the return value of an external function whose behavior is not modeled, while still allowing the symbolic execution to proceed with meaningful reasoning over its effects.
+Symbolization is the dual process to concretization: it introduces new symbolic variables into the execution state. This often occurs automatically when reading from sources of unconstrained input (e.g. system calls or uninitialized memory). However, deliberate symbolization can also be applied to abstract unknown or irrelevant values, enabling broader generalization. For instance, simbolizing the contents of \texttt{EAX} (or \texttt{XMM1} if a \texttt{float} is expected) can simulate the return value of an external function whose behavior is not modeled, while still allowing the symbolic execution to proceed with meaningful reasoning over its effects.
 
 % exemplo da apresentação
 

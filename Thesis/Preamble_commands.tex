@@ -91,7 +91,7 @@
 % The preference is for using 'algorithm2e'
 %\usepackage{algorithmic}
 %\usepackage[chapter]{algorithm}
-\usepackage[ruled,vlined,algochapter,norelsize,\languagename]{algorithm2e}
+%\usepackage[ruled,vlined,algochapter,norelsize,\languagename]{algorithm2e}
 %
 % -----------------------------------------------------------------------------
 % PACKAGE listings
@@ -605,3 +605,33 @@
 \IfLanguageName{english}
 		{\degree{Computer Science and Engineering}}
 		{\degree{Engenharia Informática e de Computadores}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% adicionados por mim
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{mdframed}
+\newmdenv[
+	leftline=true, % Enables a vertical bar on the left
+	rightline=false,
+	topline=false,
+	bottomline=false,
+	linecolor=black, % Color of the vertical bar
+	linewidth=1pt, % Width of the vertical bar
+	innerleftmargin=10pt, % Space between text and vertical bar
+	innertopmargin=10pt, % Space above the text inside the box
+	innerbottommargin=10pt, % Space below the text inside the box
+	frametitlefont=\bfseries, % Style for the title text
+	frametitlebackgroundcolor=white % Background color for the title
+]{custombar}
+
+\newtheorem{definition}{Definition}[section]
+
+%\setcounter{secnumdepth}{2}
+
+\usepackage{circuitikz}
+\usepackage{algorithm,algorithmic}
+\usepackage{cprotect}
+\usepackage{lmodern} % better font quality
+\usepackage{diagbox}
+\usepackage{caption}
