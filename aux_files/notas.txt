@@ -4,6 +4,7 @@ Próximos passos
 
 esta semana:
     mudei compiler para flat tree para melhorar o pickling
+    melhorei sinais no compiler e no APG
     
 testar melhor as restrições (S e P) -> vou ter que mudar para não usar o csml ao computar as expressões; 
                                        fazer replace dos placeholders
