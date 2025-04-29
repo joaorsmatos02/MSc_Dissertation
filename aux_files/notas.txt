@@ -11,14 +11,13 @@ tentar optimizar compiler (CableGrindLlama)
 testes
 ------
 
- - adicionar flag no test_all só para correr (sem -v no sym_exe) sem verificar nada só p ver os tempos
+fazer lista dos que não conseguimos fazer lift
+adicionar flag no test_all só para correr (sem -v no sym_exe) sem verificar nada só p ver os tempos
 
 SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
 
 quando se faz fork (bil_exec.py) as vezes a memoria atual é halted e so se continua com as filhas, isto pode estar a causar alguns falsos positivos no mem_cleanup
-fazer lista dos que não conseguimos fazer lift
-pastas avatar perdidas: ./tests/find_fault.py --svcomp=loops/matrix-2-2.test --GDB_PORT 10312 -s
 
 CGC
 ------------
