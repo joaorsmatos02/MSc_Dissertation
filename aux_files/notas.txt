@@ -2,14 +2,9 @@
 Próximos passos
 -----------------------------------------------
 
-esta semana:
-    mudei compiler para flat tree para melhorar o pickling
-    melhorei sinais no compiler e no APG
-    
 testar melhor as restrições (S e P) -> vou ter que mudar para não usar o csml ao computar as expressões; 
                                        fazer replace dos placeholders
 retirar poder da concretização dos sumários
-ver melhor os sinais no sym_exec -> alguma coisa está a bloquear o handler de sinais
 tentar optimizar compiler (CableGrindLlama)
 
 ------
