@@ -1,0 +1,80 @@
+\begin{figure}[!ht]
+    \centering
+    \resizebox{1\textwidth}{!}{%
+    \begin{circuitikz}
+    \tikzstyle{every node}=[font=\large]
+    \draw  (10,14) rectangle  node {\large Memory} (16.25,13.25);
+    \node [font=\large] at (15,14.5) {\texttt{y := 7}};
+    \draw [short] (11.25,16.25) -- (11.25,17.75);
+    \draw [short] (15,15) -- (15,16.25);
+    \node [font=\large] at (14,17.75) {\texttt{READ(y)}};
+    \node [font=\large] at (11.75,15) {};
+    \draw [->, >=Stealth] (11.25,11.25) -- (11.25,12.25);
+    \node [font=\large] at (11.75,12.75) {\texttt{x := 0x8047689}};
+    \draw [short] (11.25,11.25) -- (15,11.25);
+    \node [font=\large] at (14.25,16.25) {};
+    \draw [short] (15,11.25) -- (15,9.5);
+    \node [font=\large] at (12,9.5) {\texttt{WRITE(*(x+y))}};
+    \draw [->, >=Stealth] (11.25,17.75) -- (12.75,17.75);
+    \draw  (27.5,14) rectangle  node {\large Memory} (33.75,13.25);
+    \node [font=\large] at (23.75,11.75) {};
+    \node [font=\large] at (30.75,12) {\texttt{x := sym}};
+    \node [font=\large] at (21.25,10.5) {};
+    \node [font=\large] at (13,10.25) {};
+    \node [font=\large] at (11.75,15.25) {};
+    \node [font=\large] at (30.5,15.25) {\texttt{y := sym}};
+    \node [font=\large] at (27.75,15.5) {};
+    \node [font=\large] at (31.5,17.75) {\texttt{READ(y)}};
+    \draw [dashed] (28.75,11.25) -- (28.75,12.25);
+    \draw [dashed] (28.75,11.25) -- (32.5,11.25);
+    \draw [dashed] (32.5,11.25) -- (32.5,9.5);
+    \node [font=\large] at (28.75,12.75) {\texttt{...}};
+    \draw [dashed] (32.5,15) -- (32.5,16.25);
+    \draw [dashed] (28.75,16.25) -- (32.5,16.25);
+    \draw [dashed] (28.75,16.25) -- (28.75,17.75);
+    \node [font=\large] at (32.5,14.75) {\texttt{...}};
+    \node [font=\large] at (14.25,18.25) {\texttt{// y = sym}};
+    \draw (15,16.25) to[short] (11.25,16.25);
+    \draw [short] (15,9.5) -- (13.75,9.5);
+    \node [font=\large] at (12,9) {\texttt{// x = 0x80...}};
+    \draw [dashed] (28.75,17.75) -- (30.25,17.75);
+    \draw [dashed] (32.5,9.5) -- (31,9.5);
+    \draw [dashed] (20,17.75) -- (21.5,17.75);
+    \node [font=\large] at (12.5,17) {};
+    \draw [dashed] (20,16.25) -- (23.75,16.25);
+    \node [font=\large] at (20.25,15.5) {};
+    \node [font=\large] at (21.75,15.25) {\texttt{y := sym}};
+    \node [font=\large] at (16.25,15.75) {};
+    \node [font=\large] at (23.75,14.75) {\texttt{...}};
+    \node [font=\large] at (22.75,17.75) {\texttt{READ(y)}};
+    \draw  (18.75,14) rectangle  node {\large Memory} (25,13.25);
+    \node [font=\large] at (16.25,10.5) {};
+    \draw [dashed] (20,17.75) -- (20,16.25);
+    \draw [dashed] (23.75,16.25) -- (23.75,15);
+    \node [font=\large] at (22.5,10.25) {};
+    \draw [short] (23.75,9.5) -- (22.5,9.5);
+    \draw [short] (20,11.25) -- (23.75,11.25);
+    \node [font=\large] at (18.75,11.75) {};
+    \draw [->, >=Stealth] (20,11.25) -- (20,12.25);
+    \draw [short] (23.75,11.25) -- (23.75,9.5);
+    \node [font=\Large] at (13.25,7.75) {Concretize on reads and writes};
+    \node [font=\Large] at (22,7.75) {Concretize on writes};
+    \node [font=\Large] at (30.75,7.75) {No concretization};
+    \node [font=\large] at (11.5,10) {\texttt{// x = sym}};
+    \node [font=\large] at (28.75,10) {\texttt{// x = sym}};
+    \node [font=\large] at (23,18.25) {\texttt{// y = sym}};
+    \node [font=\large] at (31.75,18.25) {\texttt{// y = sym}};
+    \node [font=\large] at (14,17.25) {\texttt{// y = 7}};
+    \node [font=\large] at (23,17.25) {\texttt{// y = sym}};
+    \node [font=\large] at (31.75,17.25) {\texttt{// y = sym}};
+    \node [font=\large] at (20.25,12.75) {\texttt{x := 0x8047689}};
+    \node [font=\large] at (20.25,10) {\texttt{// x = sym}};
+    \node [font=\large] at (20.75,9) {\texttt{// x = 0x80...}};
+    \node [font=\large] at (20.75,9.5) {\texttt{WRITE(*(x+y))}};
+    \node [font=\large] at (29.25,9.5) {\texttt{WRITE(*(x+y))}};
+    \node [font=\large] at (28.75,9) {\texttt{// x = sym}};
+    \end{circuitikz}
+    }%
+    \caption{Different memory concretization strategies applied to selected variables from Example~\ref{alg:validate_input}.}
+    \label{fig:memory_concretization}
+\end{figure}
