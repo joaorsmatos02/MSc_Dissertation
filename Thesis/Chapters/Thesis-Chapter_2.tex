@@ -11,10 +11,11 @@ In this chapter, we review some of the core concepts in symbolic execution, prov
 
 \section{Running Example} \label{sec:example}
 \begin{minipage}{.475\linewidth}
+    \baselineskip 18pt
     Let us take Example~\ref{alg:validate_input}. This function takes as input an integer array pointer \verb|x| and two integers, \verb|y| and \verb|z|. The contents and \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.
 
     \smallskip
-    Taking a closer look, we can observe that there are several different paths along the function's body. When performing automated analysis, the process of tracing the possible paths is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can take any value permitted by the language and architecture. Through manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if \verb|y| $=$ \verb|z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on.
+    Taking a closer look, we can observe that there are several different paths along the function's body. When performing automated analysis, the process of tracing the possible paths is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can
 \end{minipage}%
 \hspace{0.05\linewidth}
 \begin{minipage}{.475\linewidth}
@@ -47,7 +48,7 @@ In this chapter, we review some of the core concepts in symbolic execution, prov
 }
 \end{minipage}
 \\\\
-Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer are even, meaning that its return value is not entirely defined by the input values, but also by the previous contents of the symbolic memory. In Section~\ref{sec:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
+take any value permitted by the language and architecture. Through manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if \verb|y| $=$ \verb|z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer are even, meaning that its return value is not entirely defined by the input values, but also by the previous contents of the symbolic memory. In Chapter~\ref{chap:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
 
 \section{Symbolic Execution}
 Symbolic execution (performed by a symbolic engine $S$) allows for the analysis of a finite program $P$ by exploring its execution paths $\rho$.
@@ -105,4 +106,11 @@ As we will see later, while the processing of path-conditions can borrow from th
 
 \input{Schemes/symbolic_execution}
 
+\section{The Halting Problem}
+One of the primary concerns regarding the execution of arbitrary programs lies in the analysis time. More specifically: is it possible for $S$, under specific input, to never halt? Since any admissible value of $P$ is, by definition, finite in size, the cardinality of its path space is therefore also trivially limited. It is, however, possible for a path to contain infinite loops or recursions that never terminate under regular execution. Indeed, in such cases, $S$ is in conditions similar to those described in the famously undecidable $halting$ $problem$~\cite{davis1958computability}: \emph{``to determine whether or not (a Turing machine) Z, if placed in a given initial state, will eventually halt''}.\\
 
+The engine may be tasked with executing paths that will never halt, however, there is one key difference from the problem definition: $S$ operates with finite memory. Although the symbolic execution of $P$ occurs within a layer of virtualization provided by $S$, in practice, the memory made available to the engine is limited by the resources of the machine it is executed on, likewise limiting the memory space of $P$. Let $s: \mathbb{N} \mapsto \mathbb{N}$ be a function of the space available to $P$. Under this condition, the number of possible computation states of the symbolic execution of a path is majored by:
+$$
+2^{s(n)} \times \# I \leq 2^{cs(n)} \text{ for some } c \in \mathbb{N}
+$$
+Where $2^{s(n)}$ represents the total number of memory configurations, within the space available to $P$, and $\# I$ represents the number of instruction pointers that compose the program. Since the instruction pointer is altered with the execution of every instruction, the state is also modified, making it possible to infer that the symbolic execution of any path $\rho$ should be completed in no more than $2^{cs(n)}$ steps. If more than $2^{cs(n)}$ instructions are executed, then at least one state has witnessed repeated executions, proving that the path will never halt. This is because the repetition of a state implies that compared to a previous point in the execution: (a) the instruction pointer is unchanged and (b) the memory contents and layout are the same. As such, all the reasoning from this point onwards will be the same as previous executions of this state: all subsequent states will be repeated and in the same order as before, forming an endless loop. This result enables $S$ to detect such paths and interrupt their execution, ensuring it will always halt.
