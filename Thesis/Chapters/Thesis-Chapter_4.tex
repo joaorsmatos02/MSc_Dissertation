@@ -3,11 +3,10 @@
 % !TEX root = ../main.tex
 % #############################################################################
 % Change the Name of the Chapter i the following line
-\fancychapter{Solution}
+\fancychapter{Concretization and Symbolization}
 % The following line allows to ref this chapter
-\label{chap:implement}
+\label{chap:CSP}
 
-\section{Concretization and Symbolization}
 
 %Seguir exemplo do policies.pdf:
 %  - apresentar o CSml (mencionar as nossas modificações, ver csml_parser.py) (permitimos chains de subexpressões estritas e não estritas e com todo o tipo de metavars)
@@ -21,6 +20,8 @@
 
 
 The complexity of fully simulating the execution of an x86 binary where every possible path is considered is such that designing a tool with this objective in scope would be impossible. Often times, there is a need to limit the simulation when the spectrum of symbolic values is too broad, or to expand it, to cover for unavailable parts of the code, for instance. To this end, simbolization and concretization play a crucial role in symbolic execution, making it viable in practice.
+
+\section{Overview}
 
 \subsection{Concretization}
 
@@ -43,4 +44,25 @@ Symbolization is the dual process to concretization: it introduces new symbolic 
 
 Propagation is the default mode in symbolic execution, where operations on symbolic and concrete values produce symbolic expressions without approximation. The symbolic executor maintains expressions in terms of their original variables, only simplifying where concrete values are involved. This preserves the full generality of symbolic analysis, allowing all feasible paths to be explored (resources permitting). However, unlike concretization or symbolization, propagation does not simplify or reduce the search space, it simply defers resolution.
 
-\subsection{C/S Policies}
+\section{C/S Policies}
+
+As previously established, there are many different approaches to concretization and propagation. Some tools opt for a more complete symbolic execution, concretizing less and exploring more paths, at a cost of performance. Others follow a more conservative approach, applying concretization more often to reduce path explosion, but also reducing the chance of finding interesting properties.
+
+\smallskip
+There is a case to be made for both of these approaches, however, in an ideal scenario we would have a tool that concretizes often enough to avoid path explosion, but not so often that interesting paths may be pruned. This is an inherently difficult challenge, as the ideal conditions of when to apply concretization or simbolization are dependent on the characteristics of the binary in analysis. In order to achieve the perfect balance, the engine must adapt to different binaries, which is incompatible with hardcoded policies.
+
+\subsection{\texorpdfstring{$CS_{ML}$}{CSML}}
+
+$CS_{ML}$~\cite{david2016specification} is a rule-based modeling language developed specifically for concretization and symbolization policies, being designed with the goal of allowing for the high-level specification of such policies in a simple and concise way. A C/S policy can be described as a function $pol$: %TODO: quando falar de compilar isto, mostrar a função tb; a compilação leva o loc, instr e expr e dps só fica a faltar o state
+$$
+pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{S}tate \rightarrow D
+$$
+Where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{S}tate$ respectly represent the set of possible locations, instructions, expressions and memory states, and $D = \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ is the set of possible decisions. Whenever an expression is evaluated in the execution, it and its context are evaluated, with a verdict being returned:
+\begin{itemize}
+    \item $\mathcal{C}$: the result should be replaced by a concrete value permitted by $\pi$;
+    \item $\mathcal{S}$: the result should be replaced by a fresh symbolic variable;
+    \item $\mathcal{P}$: the result should keep its value.
+\end{itemize}
+
+
+Rules are of the form $guard \implies d$, with the guard determining if the outcome $d \in D$ is applicable, mostly through \emph{pattern-matching} and \emph{subterm checks}. The guard is composed of predicates for location, instruction, expression, and memory state, taking the form $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$. Each of these can be omitted through the use of the wildcard *, which is always matched, and limited communication between these predicates is also supported by \emph{meta-variables} and \emph{placeholders}. Rules are tested in order, with the outcome being dictated by the first match, or by a final $default$ rule, if there are no matches. For example, the following is a valid $CS_{ML}$ policy:
