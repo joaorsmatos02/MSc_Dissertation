@@ -7,7 +7,10 @@
 % The following line allows to ref this chapter
 \label{chap:related}
 
+% com o novo foco de mostrar que os executores se prendem muito a uma filosofia de design e nós queremos criar algo mais dinâmico até faz mais sentido ter esta visão histórica no inicio. Fazer com que seja mais aparente a natureza estática dos modelos
+
 % falar do avd, mencionar que usa bap, falar da computação de predicados com o bap
+% mudar/reduzir parte dos modelos de memória
 
 In this chapter, we review the work that has shaped this field, focusing on foundational contributions and contemporary advances. The main challenges in this area can be categorized into 4 main sections~\cite{SurveySymExec-CSUR18}:
 \begin{itemize}
@@ -24,6 +27,7 @@ We begin with a general overview of the evolution of symbolic execution, observi
 James C. King pioneered the work in this area, introducing symbolic execution as a technique bridging the gap between program testing, which validates correctness for specific inputs, and formal proofs, which verify correctness for all inputs~\cite{king1976symbolic}. The idea of analyzing a program using arbitrary symbols as input was first presented, as well as several fundamental concepts that remain central to the field today, including computation states, path-conditions, and the symbolic execution tree—a graph where branching corresponds to \verb|IF| statements in the program.
 
 \begin{custombar}[frametitle=EFFIGY]
+    \baselineskip 18pt
     EFFIGY~\cite{king1976symbolic}, an early symbolic execution tool implemented for a simplified programming language, demonstrated the feasibility of symbolic execution for program analysis, even given the computational constraints of its era. 
 
     \smallskip
@@ -45,6 +49,7 @@ Another development was the revision of the symbolic execution algorithm through
 
 \smallskip
 \begin{custombar}[frametitle=DART]
+    \baselineskip 18pt
     DART~\cite{godefroid2005dart} introduces \emph{concolic execution}, a hybrid of concrete and symbolic reasoning. More specifically, \emph{dynamic symbolic execution} is employed, with concrete execution (starting with random inputs) driving the symbolic part, which collects the path-conditions. Its memory model made use of \emph{concretization}, falling back on concrete values when the evaluation of an expression cannot be accurately modeled.
 
     \smallskip
@@ -66,6 +71,7 @@ A new approach to symbolic execution in the form of \emph{under-constrained exec
 
 \smallskip
 \begin{custombar}[frametitle=EXE]
+    \baselineskip 18pt
     EXE~\cite{cadar2008exe} focuses on the generation of inputs that effectively expose bugs, trading false positives for false negatives. It introduced a \emph{constraint independence} optimization that exploits the fact that a set of constraints can frequently be divided into multiple independent subsets of constraints. It also caches previous results to minimize calls to the solver.
 
     \smallskip
@@ -82,6 +88,7 @@ Anand et al.~\cite{anand2008demand} propose a type of symbolic execution that is
 
 \smallskip
 \begin{custombar}[frametitle=KLEE]
+    \baselineskip 18pt
     One of KLEE's~\cite{cadar2008klee} innovations over EXE was its compact state representation. It is achieved by sharing portions of the heap between multiple states (\emph{``similar to sharing portions of page tables across fork()''}), made possible by implementing the heap as an immutable map. This approach also provides the benefit of allowing the heap to be cloned in constant time, as the shared portions don't need to be duplicated.
 
     \smallskip
@@ -107,6 +114,7 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 
 \smallskip
 \begin{custombar}[frametitle=FuzzBALL]
+    \baselineskip 18pt
     FuzzBALL~\cite{martignoni2012path} works directly on x86 binaries, without needing to access the source code. It expanded on KLEE's memory model, maintaining its segmentation and combining it with byte-level precision. Unlike most implementations, it performs a depth-first exploration of the path space, executing each path to completion before returning to the remaining ones. 
 \end{custombar}
 
@@ -114,6 +122,7 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 
 \smallskip
 \begin{custombar}[frametitle=S$^2$E]
+    \baselineskip 18pt
     S$^2$E~\cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \emph{selective symbolic execution} where, unlike the model found in DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. A sophisticated mechanism was created to seamlessly switch between symbolic and concrete executions, which ensures their consistency.
 
     \smallskip
@@ -125,6 +134,7 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 
 \smallskip
 \begin{custombar}[frametitle=MAYHEM]
+    \baselineskip 18pt
     MAYHEM~\cite{cha2012unleashing} uses an innovative symbolic execution system, dubbed \emph{hybrid} symbolic execution to switch between online (purely symbolic) and offline (concolic) execution modes. It makes use of a \emph{checkpointing} system: the analysis is started in online mode, but upon reaching a predefined memory limit, switches to offline to save on memory, and a checkpoint is created and later used to start another online execution. This allows for better memory management without having to re-execute instructions. On top of this, path selection heuristics are put in place, prioritizing paths with unexplored code for maximum coverage.
 \end{custombar}
 
@@ -137,6 +147,7 @@ Sen et al.~\cite{sen2015multise} presented a new technique for performing state 
 
 \smallskip
 \begin{custombar}[frametitle=BINSEC/SE]
+    \baselineskip 18pt
     BINSEC/SE~\cite{david2016binsec} uses execution traces from the binary being analyzed to perform its symbolic execution. These are obtained through a tracer called PINSEC and allow for the retrieval of function parameters and return values from some library functions automatically. They also facilitate the retrieval of the concrete values of any register/memory location, as well as the injection of concrete and symbolic values in these locations.
 \end{custombar}
 
@@ -149,6 +160,7 @@ David et al.~\cite{david2016specification} presented an important step regarding
 
 \smallskip
 \begin{custombar}[frametitle=angr]
+    \baselineskip 18pt
     angr~\cite{shoshitaishvili2016state} is perhaps the most complete symbolic engine currently, with support for binaries of several architectures. It implements several strategies seen so far, such as dynamic symbolic execution, based on MAYHEM's model.
 
     \smallskip
