@@ -57,12 +57,18 @@ $CS_{ML}$~\cite{david2016specification} is a rule-based modeling language develo
 $$
 pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{S}tate \rightarrow D
 $$
-Where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{S}tate$ respectly represent the set of possible locations, instructions, expressions and memory states, and $D = \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ is the set of possible decisions. Whenever an expression is evaluated in the execution, it and its context are evaluated, with a verdict being returned:
+Where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{S}tate$ respectly represent the set of possible locations, instructions, expressions and memory states, and $D = \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ is the set of possible decisions. Whenever an expression is evaluated in the path predicate computation algorithm, it and its context are evaluated, with a verdict being returned:
 \begin{itemize}
     \item $\mathcal{C}$: the result should be replaced by a concrete value permitted by $\pi$;
     \item $\mathcal{S}$: the result should be replaced by a fresh symbolic variable;
     \item $\mathcal{P}$: the result should keep its value.
 \end{itemize}
 
+\subsubsection{Rules}
+Rules are of the form $guard \implies d$, with the guard determining if the outcome $d \in D$ is applicable. The guard is composed of predicates for location, instruction, expression, and memory state, taking the form $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$, with each susceptible to being omitted through the use of the wildcard *, which is always matched. Rules are tested in order, with the outcome being dictated by the first match, or by a final $default$ rule, if there are no matches.
 
-Rules are of the form $guard \implies d$, with the guard determining if the outcome $d \in D$ is applicable, mostly through \emph{pattern-matching} and \emph{subterm checks}. The guard is composed of predicates for location, instruction, expression, and memory state, taking the form $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$. Each of these can be omitted through the use of the wildcard *, which is always matched, and limited communication between these predicates is also supported by \emph{meta-variables} and \emph{placeholders}. Rules are tested in order, with the outcome being dictated by the first match, or by a final $default$ rule, if there are no matches. For example, the following is a valid $CS_{ML}$ policy:
+\smallskip
+$\pi_{loc}$ matches the location of the current instruction, checking if it is equal to some predetermined value $loc$ or is within a range of values $[loc..loc]$. $\pi_{ins}$ matches the current instruction itself, applying \emph{pattern-matching} to check if it is valid for the current rule. $\pi_{expr}$ may act similarly to $\pi_{ins}$, serving as a simple pattern-match to the expression in question, or take the form of a \emph{subterm-check} through the operator $\preceq$ (respectively \emph{strict subterm-check}, $\prec$). This latter form is matched if the rightmost expression is a subterm (respectively strict subterm) of the other one. Lastly $\pi_{mem}$ is a predicate over the current memory contents, allowing the decision to take into account the runtime value of variables and expressions
+
+\smallskip
+Limited communication between predicates and subterms is supported through the use of \emph{meta-variables}, prefixed by $?$, and \emph{placeholders}, prefixed by $!$. Meta-variables allow any term to be matched, subsequently making it availabe in the following predicates through the use of the corresponding placeholder (e.g. $!e$ takes the value previously matched by $?e$). There is also the \emph{anonymous meta-variable}, $?\star$, which does not have a corresponding placeholder, being employed when its value does not need to be reused, and the \emph{distinguished placeholder}, $!_\square$, which corresponds to the current expression under analysis.
