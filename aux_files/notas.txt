@@ -2,10 +2,7 @@
 Próximos passos
 -----------------------------------------------
 
-esta semana:
-    otimizei o compiler
-    corrigi as restrições (S e P)
-
+ver métricas do fuzzing do timeout
 retirar poder da concretização dos sumários
 
 ------
