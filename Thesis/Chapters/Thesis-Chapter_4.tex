@@ -97,4 +97,14 @@ Each of these is susceptible to being omitted through the use of the wildcard *,
 \end{center}
 
 \bigskip
-Limited communication between predicates and subterms is supported through the use of \emph{meta-variables}, prefixed by ``?'', and \emph{placeholders}, prefixed by ``!''. Meta-variables allow any term to be matched, subsequently making it availabe in the following predicates through the use of the corresponding placeholder (e.g. $!e$ takes the value previously matched by $?e$). There is also the \emph{anonymous meta-variable}, $?\star$, which does not have a corresponding placeholder, being employed when its value does not need to be reused, and the \emph{distinguished placeholder}, $!_\square$, which corresponds to the current expression under analysis. 
+Limited communication between predicates and subterms is supported through the use of \emph{meta-variables}, prefixed by ``?'', and \emph{placeholders}, prefixed by ``!''. Meta-variables allow any term to be matched, subsequently making it available in the following predicates through the use of the corresponding placeholder (e.g. $!e$ takes the value previously matched by $?e$). There is also the \emph{anonymous meta-variable}, $?\star$, which does not have a corresponding placeholder, being employed when its value does not need to be reused, and the \emph{distinguished placeholder}, $!_\square$, which corresponds to the current expression under analysis.
+
+\smallskip
+A $CS_{ML}$ rule is said to be \emph{well-defined} if it follows the grammar and uses placeholders and meta-vars correctly. A C/S policy is \emph{well-defined} if it is composed of well-defined rules, is deterministic, and defined on every input (i.e. a total function).
+
+\begin{property}
+    A set of well-deﬁned CSml rules deﬁnes a well-deﬁned C/S policy.
+\end{property}
+
+\subsubsection{Examples}
+\subsubsection{Advanced Features}
