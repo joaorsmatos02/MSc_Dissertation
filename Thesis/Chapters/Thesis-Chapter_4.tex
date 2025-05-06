@@ -18,10 +18,11 @@
 %  - explicar a computação de predicados com o BIL (e CSml)
 %  - explicar o compilador e as funções lambda (o csml é independente da implementação da memória, só tem 2 requisitos para ser implementado: tool ser em python e usar BAP)
 
-
-The complexity of fully simulating the execution of an x86 binary where every possible path is considered is such that designing a tool with this objective in scope would be impossible. Often times, there is a need to limit the simulation when the spectrum of symbolic values is too broad, or to expand it, to cover for unavailable parts of the code, for instance. To this end, simbolization and concretization play a crucial role in symbolic execution, making it viable in practice.
+In this chapter we present a new path-predicate computation algorithm for AVD, which allows for modular concretization and symbolization policies. This is achieved through the adaptation and implementation of an existing rule based language, $CS_{ML}$~\cite{david2016specification,david2016deobfuscation}, allowing for straightforward definitions of different policies.
 
 \section{Overview}
+
+The complexity of fully simulating the execution of an x86 binary where every possible path is considered is such that designing a tool with this objective in scope would be impossible. Often times, there is a need to limit the simulation when the spectrum of symbolic values is too broad, or to expand it, to cover for unavailable parts of the code, for instance. To this end, simbolization and concretization play a crucial role in symbolic execution, making it viable in practice.
 
 \subsection{Concretization}
 
@@ -49,11 +50,11 @@ Propagation is the default mode in symbolic execution, where operations on symbo
 As previously established, there are many different approaches to concretization and propagation. Some tools opt for a more complete symbolic execution, concretizing less and exploring more paths, at a cost of performance. Others follow a more conservative approach, applying concretization more often to reduce path explosion, but also reducing the chance of finding interesting properties.
 
 \smallskip
-There is a case to be made for both of these approaches, however, in an ideal scenario we would have a tool that concretizes often enough to avoid path explosion, but not so often that interesting paths may be pruned. This is an inherently difficult challenge, as the ideal conditions of when to apply concretization or simbolization are dependent on the characteristics of the binary in analysis. In order to achieve the perfect balance, the engine must adapt to different binaries, which is incompatible with hardcoded policies.
+There is a case to be made for both of these approaches, however, in an ideal scenario a tool would concretize often enough to avoid path explosion, but not so often that interesting paths may be pruned. This is an inherently difficult challenge, as the ideal conditions of when to apply concretization or simbolization are dependent on the characteristics of the binary in analysis. In order to achieve the perfect balance, the engine must adapt to different binaries, which is incompatible with hardcoded policies.
 
 \subsection{\texorpdfstring{$CS_{ML}$}{CSML}}
 
-$CS_{ML}$~\cite{david2016specification} is a rule-based modeling language developed specifically for concretization and symbolization policies, being designed with the goal of allowing for the high-level specification of such policies in a simple and concise way. A C/S policy can be described as a function $pol$: %TODO: quando falar de compilar isto, mostrar a função tb; a compilação leva o loc, instr e expr e dps só fica a faltar o state
+$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} is a rule-based modeling language developed specifically for concretization and symbolization policies, being designed with the goal of allowing for the high-level specification of such policies in a simple and concise way. A C/S policy can be described as a function $pol$: %TODO: quando falar de compilar isto, mostrar a função tb; a compilação leva o loc, instr e expr e dps só fica a faltar o state
 $$
 pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{S}tate \rightarrow D
 $$
