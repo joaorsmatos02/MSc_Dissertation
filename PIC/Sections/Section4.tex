@@ -142,7 +142,7 @@ To represent these, we plan to modify and extend $CS_{ML}$~\cite{david2016specif
     &\pi_{loc}   \quad &&::= \quad  loc \quad|\quad [loc..loc] \quad|\quad * \\
     &\pi_{ins}   \quad &&::= \quad  \langle pinstr \rangle \quad|\quad * \\
     &\pi_{expr}  \quad &&::= \quad  \langle penstr \rangle \quad|\quad expr^+ \prec term^+ \quad|\quad expr^+ \preceq term^+ \quad|\quad * \\
-    &term^+      \quad &&::= \quad  expr^+ \quad|\quad term^+ \\
+    &term^+      \quad &&::= \quad  expr^+ \quad|\quad instr^+ \\
     &\pi_{mem}   \quad &&::= \quad  P(expr)
 \end{alignat*}
 

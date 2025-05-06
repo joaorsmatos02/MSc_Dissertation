@@ -67,11 +67,18 @@ $pol$ is queried prior to the analysis of every expression and its result dictat
 $CS_{ML}$~\cite{david2016specification,david2016deobfuscation} is a \emph{rule-based modeling language} developed specifically for encoding concretization and symbolization policies, being designed to allow for the high-level specification of such policies in a simple and concise way. 
 
 \smallskip
-Rules are of the form $guard \implies d$, with the guard determining if the outcome $d \in D$ is applicable. The guard is composed of predicates for location, instruction, expression, and memory state, taking the form $\psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem}$, with each susceptible to being omitted through the use of the wildcard *, which is always matched. Rules are tested in order, with the outcome dictated by the first match, or by a final $default$ rule, if there are no matches. The guard is also tested sequentially, meaning $\psi_{ins}$ is only checked if $\psi_{loc}$ is matched and so on. The grammar of $CS_{ML}$ can be formalized as:
+Rules are of the form $guard \implies d$, with the guard determining if the outcome $d \in D$ is applicable. The guard is composed of predicates for location, instruction, expression, and memory state, taking the form $\psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem}$:
 
+\begin{itemize}
+    \item $\psi_{\text{loc}}$ matches the location of the current instruction, verifying whether it is equal to a predetermined value $loc$ or lies within a range $[loc..loc]$;
+    \item $\psi_{\text{ins}}$ matches the current instruction itself, using \emph{pattern matching} to determine whether it conforms to the rule under consideration;
+    \item $\psi_{\text{expr}}$ functions similarly to $\psi_{\text{ins}}$, either performing a simple pattern match on the expression or applying a \emph{subterm check} via the operator $\preceq$ (or a \emph{strict subterm check} with $\prec$).  In this case, a match occurs if the expression on the right-hand side is a subterm (or strict subterm) of the one on the left;
+    \item $\psi_{\text{mem}}$ is a predicate over the current memory contents, enabling rule application to consider runtime values of variables and expressions.
+\end{itemize}
 
+Each of these is susceptible to being omitted through the use of the wildcard *, which is always matched. Rules are tested in order, with the outcome dictated by the first match, or by a final $default$ rule, if there are no matches. The guard is also tested sequentially, meaning $\psi_{ins}$ is only checked if $\psi_{loc}$ is matched and so on. The grammar of $CS_{ML}$ can be formalized as:
 \begin{center}
-\fbox{%
+%\fbox{%
   \begin{minipage}{0.6\linewidth}
   \begin{align*}
       &policy      \quad &&::= \quad  rules \quad default \quad|\quad default \\
@@ -82,16 +89,12 @@ Rules are of the form $guard \implies d$, with the guard determining if the outc
       &\psi_{loc}  \quad &&::= \quad  loc \quad|\quad [loc..loc] \quad|\quad * \\
       &\psi_{ins}  \quad &&::= \quad  \langle pinstr \rangle \quad|\quad * \\
       &\psi_{expr} \quad &&::= \quad  \langle penstr \rangle \quad|\quad expr^+ \prec term^+ \quad|\quad expr^+ \preceq term^+ \quad|\quad * \\
-      &term^+      \quad &&::= \quad  expr^+ \quad|\quad term^+ \\
+      &term^+      \quad &&::= \quad  expr^+ \quad|\quad instr^+ \\
       &\psi_{mem}  \quad &&::= \quad  P(expr)
   \end{align*}
   \end{minipage}
-}
+%}
 \end{center}
 
-\smallskip
-$\pi_{\text{loc}}$ matches the location of the current instruction, verifying whether it is equal to a predetermined value $loc$ or lies within a range $[loc..loc]$.  $\psi_{\text{ins}}$ matches the current instruction itself, using \emph{pattern matching} to determine whether it conforms to the rule under consideration.  $\psi_{\text{expr}}$ functions similarly to $\psi_{\text{ins}}$, either performing a simple pattern match on the expression or applying a \emph{subterm check} via the operator $\preceq$ (or a \emph{strict subterm check} with $\prec$).  In this case, a match occurs if the expression on the right-hand side is a subterm (or strict subterm) of the one on the left.  Finally, $\psi_{\text{mem}}$ is a predicate over the current memory contents, enabling rule application to consider runtime values of variables and expressions.
-
-
-\smallskip
-Limited communication between predicates and subterms is supported through the use of \emph{meta-variables}, prefixed by $?$, and \emph{placeholders}, prefixed by $!$. Meta-variables allow any term to be matched, subsequently making it availabe in the following predicates through the use of the corresponding placeholder (e.g. $!e$ takes the value previously matched by $?e$). There is also the \emph{anonymous meta-variable}, $?\star$, which does not have a corresponding placeholder, being employed when its value does not need to be reused, and the \emph{distinguished placeholder}, $!_\square$, which corresponds to the current expression under analysis.
+\bigskip
+Limited communication between predicates and subterms is supported through the use of \emph{meta-variables}, prefixed by ``?'', and \emph{placeholders}, prefixed by ``!''. Meta-variables allow any term to be matched, subsequently making it availabe in the following predicates through the use of the corresponding placeholder (e.g. $!e$ takes the value previously matched by $?e$). There is also the \emph{anonymous meta-variable}, $?\star$, which does not have a corresponding placeholder, being employed when its value does not need to be reused, and the \emph{distinguished placeholder}, $!_\square$, which corresponds to the current expression under analysis. 
