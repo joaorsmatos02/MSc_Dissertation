@@ -73,7 +73,7 @@ Rules are of the form $guard \implies d$, with the guard determining if the outc
 \begin{center}
 \fbox{%
   \begin{minipage}{0.6\linewidth}
-  \begin{alignat*}{2}
+  \begin{align*}
       &policy      \quad &&::= \quad  rules \quad default \quad|\quad default \\
       &rules       \quad &&::= \quad  rule \quad|\quad rule \quad rules \\
       &rule        \quad &&::= \quad  guard \implies x \\
@@ -84,7 +84,7 @@ Rules are of the form $guard \implies d$, with the guard determining if the outc
       &\psi_{expr} \quad &&::= \quad  \langle penstr \rangle \quad|\quad expr^+ \prec term^+ \quad|\quad expr^+ \preceq term^+ \quad|\quad * \\
       &term^+      \quad &&::= \quad  expr^+ \quad|\quad term^+ \\
       &\psi_{mem}  \quad &&::= \quad  P(expr)
-  \end{alignat*}
+  \end{align*}
   \end{minipage}
 }
 \end{center}
