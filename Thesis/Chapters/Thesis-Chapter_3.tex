@@ -202,62 +202,10 @@ Vulnerabilities are detected by a set of previously established safety policies.
     \item Some operations over symbolic pointers are not supported (e.g. $\hat{\alpha}$\verb|[1] = 1|).
 \end{enumerate}
 
-\section{Memory Models} \label{sec:related_memory}
+\subsection{Intermediate Language} % secção 3.2 da tese das policies + figura 3.2 (path predicate compuatation)
+\subsection{Path-predicate Computation}
 
-The goal of a memory model is to support the access of the analyzed program to memory: its write and read operations. In general, two types of reasoning should be supported by a memory model~\cite{borzacchiello2019memory}: \emph{memory object reasoning}, which is concerned with loading and storing values from \emph{memory objects}, \emph{``any sequence of bytes that can hold scalar or compound values''}. \emph{Memory layout reasoning} complements this, allowing the engine to \emph{``identify which memory objects could be involved by a load or a store operation''}. This comes with some major challenges, such as manipulating symbolic pointers or storing complex objects, like the ones available in modern languages. We will focus on three key areas of a memory model's architecture:
-\begin{itemize}
-    \item Representation of memory: how is the memory organized?
-    \item Symbolic accesses to memory: how is the memory accessed?
-    \item State merging support: how can the memories of two states be merged?
-\end{itemize}
-
-\subsection{Memory Layout}
-The most important characteristic of a memory model is the way that the memory space itself is represented~\cite{manuel2023memory,andre2023efficient}. First, we will consider the \emph{segmentation} of memory:
-\begin{itemize}
-    \item \textbf{Segmented}: a memory model is said to be \emph{segmented} if the memory space is subdivided into smaller partitions.
-    \item \textbf{Unsegmented}: if a memory model is made up of one contiguous space it is classified as \emph{unsegmented}.
-\end{itemize}
-
-Another way of categorizing a model's representation of memory is regarding its \emph{adressability}. Similarly to segmentation, there are also two commonly used patterns of addressability:
-\begin{itemize}
-    \item \textbf{Byte addressability}: similar to a standard, non-symbolic memory model, individual bytes in memory can be directly accessed and manipulated using their specific addresses.
-    \item \textbf{Value addressability}: the memory model stores the logical or symbolic values of the variables in the program as a whole.
-\end{itemize}
-
-\paragraph*{Unsegmented, byte-addressable memory}
-This type of architecture treats memory as a single flat array of bits. It works well when attempting to perform bit-precise operations or when trying to identify certain types of vulnerabilities. However, this precision consumes a considerable amount of memory and may result in expensive SMT queries for constraints on individual bytes.
-
-\begin{itemize}
-    \item[--] In angr~\cite{shoshitaishvili2016state} and MAYHEM~\cite{cha2012unleashing} each byte is assigned a unique memory address and is stored contiguously in memory.
-    \item[--] AVD~\cite{nuno2019automatic} uses a single, flat memory region, in which bytes are stored directly.
-\end{itemize}
-
-\paragraph*{Unsegmented, value-addressable memory}
-This method still represents memory as a flat space, differing from the previous by storing whole values in memory, as opposed to individual bits. This allows for more readable and compact SMT queries, as equivalent symbolic expressions can be grouped, reducing redundancy and improving query efficiency in some cases. Conversely, this representation makes it harder to reason over low-level details.
-
-\begin{itemize}
-    \item[--] BINSEC/SE~\cite{david2016binsec} uses a single formula to represent the current memory state, consisting of a recursive sequence of operations that were performed.
-\end{itemize}
-
-\paragraph*{Segmented, byte-addressable memory}
-Following this architecture, the memory is split into different regions, with each byte being individually addressable, regardless of its region. This allows SMT queries to be scoped to specific segments, which improves performance. However, modeling separate memory regions with byte-level precision introduces complexity in memory management. Handling overlapping or misaligned segments, as well as ensuring consistency across segment boundaries, can increase the risk of errors and complicate the design of the symbolic execution engine.
-
-\begin{itemize}
-    \item[--] FuzzBALL's~\cite{martignoni2012path} memory model starts with a single segment where bits are stored directly. Symbolic accesses cause new regions to be created.
-\end{itemize}
-
-\paragraph*{Segmented, value addressable memory}
-With this approach, the memory is split into different regions, like the previous one, and it is composed of whole values, as also seen before. This combines the organizational benefits of segmentation with the flexibility of value-based access, but in turn, results in the lowest levels of precision over low-level details.
-
-\begin{itemize}
-    \item[--] KLEE~\cite{cadar2008klee} and EXE~\cite{cadar2008exe} split memory into segments, one for each allocated object. They map concrete addresses to arrays of bitvectors, meaning the base address of each object is mapped in memory to its value.
-\end{itemize}
-
-\input{Schemes/memory_representations}
-
-Going back to Example~\ref{alg:validate_input}, if we consider the attribution on Line~\ref{alg:rt}, a value-addressable memory model would store the value \verb|2| whole, similar to the representations on the top of Figure~\ref{fig:memory_representations}. If we consider a byte-addressable memory model, the bits will be stored individually, like in the bottom representations. On the other hand, if the memory model is unsegmented, all variables are stored contiguously, forming a memory space like the ones seen on the left quadrants. If a segmented approach is taken, the \verb|l| variable created on Line~\ref{alg:l} might be on a different memory space than \verb|r| defined on the next line, such as seen on the right quadrants. Notice how these variables are of different types and are stored on segments of different sizes, but the addressing of these segments is sequential, making this separation transparent to the rest of the engine.
-
-\subsection{Concretization}
+\section{Concretization}
 
 Another key characteristic lies in how the memory contents~\cite{manuel2023memory,andre2023efficient} are managed. When accessing memory, the exact address where a given object will be written to may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to concretize values in their type when reasoning over these variables or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
 
@@ -296,7 +244,7 @@ Lastly, this approach avoids concretization entirely, with all memory accesses b
 
 On Example~\ref{alg:validate_input}, if we choose to concretize on all reads and writes, the values of \verb|y| and \verb|z| are concretized on Lines~\ref{alg:w1}~and~\ref{alg:w2} respectively, as these variables are read from memory, which greatly reduces the number of explorable paths. Upon writing to \verb|x| in these same lines, this pointer is also redirected to a concrete address, making the rest of the execution trivial while further restricting the exploration of paths. If we only concretize on writes, the values of \verb|y| and \verb|z| are kept symbolic, but an address is still attributed to~\verb|x|. This allows us to explore more paths than before and is more likely to verify which values may lead to the assertion on Line~\ref{alg:assert}, but may suffer from path explosion when dealing with symbolic offsets. If no concretization is used, every memory interaction is kept symbolic, trading a severe hit in performance for the ability to explore all possible paths.
 
-\subsection{State Merging} \label{sec:merging}
+\section{State Merging} \label{sec:merging}
 
 The final characteristic that we will study is the support for state merging. The merging of states was one of the biggest milestones of the development of symbolic execution, as it is currently the most promising way to avoid path explosion without excessive concretization of values. Merging states is a complex process and depends heavily on the chosen representation for memory objects. The general process consists of the introduction of a new formula representing all merged individual states (as if they were kept separate), in a disjunction~\cite{SurveySymExec-CSUR18}. In some cases, merging different paths may not be a practical solution, since it might introduce a formula that significantly increases the complexity of the computation. There are two main strategies for state merging:
 \begin{itemize}
@@ -332,16 +280,16 @@ Table~\ref{tbl:policies} summarizes the memory policies of the tools seen previo
 \centering
 \begin{tabular}{|c||c|c|c|c|}
 \hline
-\backslashbox{Tool}{Policy} & Segmentation & Addressing & Concretization & Merging \\ \hline \hline
-%DART                        &     --       &    --     & reads \& writes&  no     \\ \hline
-EXE                         &     yes      &    value  & reads \& writes&  no     \\ \hline
-KLEE                        &     yes      &    value  & reads \& writes&  yes     \\ \hline
-FuzzBALL                    &     yes      &    byte   & reads \& writes&  no     \\ \hline
-%S$^2$E                      &     --       &    --     & reads \& writes&  no     \\ \hline
-MAYHEM                      &     no       &    byte   &    writes      &  no     \\ \hline
-BINSEC/SE                   &     no       &    value  & reads \& writes&  no    \\ \hline
-angr                        &     no       &    byte   &    writes      &  yes    \\ \hline
-AVD                         &     no       &    byte   &    writes      &  no     \\ \hline
+\backslashbox{Tool}{Policy} & Concretization & Merging \\ \hline \hline
+DART                        & reads \& writes&  no     \\ \hline
+EXE                         & reads \& writes&  no     \\ \hline
+KLEE                        & reads \& writes&  yes    \\ \hline
+FuzzBALL                    & reads \& writes&  no     \\ \hline
+S$^2$E                      & reads \& writes&  no     \\ \hline
+MAYHEM                      &    writes      &  no     \\ \hline
+BINSEC/SE                   & reads \& writes&  no     \\ \hline
+angr                        &    writes      &  yes    \\ \hline
+AVD                         &    writes      &  no     \\ \hline
 \end{tabular}
 \caption{Policies of selected symbolic execution tools.}% The values for some of the tools could not be confirmed.
 \label{tbl:policies}

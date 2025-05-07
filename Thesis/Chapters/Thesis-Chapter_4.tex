@@ -76,27 +76,9 @@ Rules are of the form $guard \implies d$, with the guard determining if the outc
     \item $\psi_{\text{mem}}$ is a predicate over the current memory contents, enabling rule application to consider runtime values of variables and expressions.
 \end{itemize}
 
-Each of these is susceptible to being omitted through the use of the wildcard *, which is always matched. Rules are tested in order, with the outcome dictated by the first match, or by a final $default$ rule, if there are no matches. The guard is also tested sequentially, meaning $\psi_{ins}$ is only checked if $\psi_{loc}$ is matched and so on. The grammar of $CS_{ML}$ can be formalized as:
-\begin{center}
-%\fbox{%
-  \begin{minipage}{0.6\linewidth}
-  \begin{align*}
-      &policy      \quad &&::= \quad  rules \quad default \quad|\quad default \\
-      &rules       \quad &&::= \quad  rule \quad|\quad rule \quad rules \\
-      &rule        \quad &&::= \quad  guard \implies x \\
-      &default     \quad &&::= \quad  default \implies x \\
-      &guard       \quad &&::= \quad  \psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem} \\
-      &\psi_{loc}  \quad &&::= \quad  loc \quad|\quad [loc..loc] \quad|\quad * \\
-      &\psi_{ins}  \quad &&::= \quad  \langle pinstr \rangle \quad|\quad * \\
-      &\psi_{expr} \quad &&::= \quad  \langle penstr \rangle \quad|\quad expr^+ \prec term^+ \quad|\quad expr^+ \preceq term^+ \quad|\quad * \\
-      &term^+      \quad &&::= \quad  expr^+ \quad|\quad instr^+ \\
-      &\psi_{mem}  \quad &&::= \quad  P(expr)
-  \end{align*}
-  \end{minipage}
-%}
-\end{center}
+Each of these is susceptible to being omitted through the use of the wildcard *, which is always matched. Rules are tested in order, with the outcome dictated by the first match, or by a final $default$ rule, if there are no matches. The guard is also tested sequentially, meaning $\psi_{ins}$ is only checked if $\psi_{loc}$ is matched and so on.
 
-\bigskip
+\smallskip
 Limited communication between predicates and subterms is supported through the use of \emph{meta-variables}, prefixed by ``?'', and \emph{placeholders}, prefixed by ``!''. Meta-variables allow any term to be matched, subsequently making it available in the following predicates through the use of the corresponding placeholder (e.g. $!e$ takes the value previously matched by $?e$). There is also the \emph{anonymous meta-variable}, $?\star$, which does not have a corresponding placeholder, being employed when its value does not need to be reused, and the \emph{distinguished placeholder}, $!_\square$, which corresponds to the current expression under analysis.
 
 \smallskip
@@ -108,3 +90,17 @@ A $CS_{ML}$ rule is said to be \emph{well-defined} if it follows the grammar and
 
 \subsubsection{Examples}
 \subsubsection{Advanced Features}
+
+\section{\texorpdfstring{$CS_{ML}$}{CSML} for AVD}
+
+
+\subsection{Modified Language Specification}
+The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, AVD uses \texttt{BAP-IL}~\cite{BIL}, which features more complex semantics and a bigger set of instructions, being a lower level language
+
+\smallskip
+$\psi_{exp} \in \mathbb{B}ap_e \cup \mathbb{M} \cup \mathbb{P}$, where $\mathbb{M}$ represents the set of possible meta-variables, $\mathbb{P}$ the set of possible placeholders and $\mathbb{B}ap_e = \texttt{BAP}_e \cup \mathbb{M} \cup \mathbb{P}$ represents the set of possible \texttt{BAP-IL} expressions with possible placeholders and meta-variables.
+
+\subsection{Path Predicate computation}
+
+\section{Implementation}
+AVD itself needed to be adapted as, in its initial state, concretization was applied on both reads and writes, whenever the address in question was evaluated to a symbolic value
