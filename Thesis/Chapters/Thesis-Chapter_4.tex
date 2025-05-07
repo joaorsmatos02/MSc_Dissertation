@@ -67,7 +67,7 @@ $pol$ is queried prior to the analysis of every expression and its result dictat
 $CS_{ML}$~\cite{david2016specification,david2016deobfuscation} is a \emph{rule-based modeling language} developed specifically for encoding concretization and symbolization policies, being designed to allow for the high-level specification of such policies in a simple and concise way. 
 
 \smallskip
-Rules are of the form $guard \implies d$, with the guard determining if the outcome $d \in D$ is applicable. The guard is composed of predicates for location, instruction, expression, and memory state, taking the form $\psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem}$:
+Rules are of the form $guard \Rightarrow d$, with the guard determining if the outcome $d \in D$ is applicable. The guard is composed of predicates for location, instruction, expression, and memory state, taking the form $\psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem}$:
 
 \begin{itemize}
     \item $\psi_{\text{loc}}$ matches the location of the current instruction, verifying whether it is equal to a predetermined value $loc$ or lies within a range $[loc..loc]$;
@@ -92,13 +92,27 @@ A $CS_{ML}$ rule is said to be \emph{well-defined} if it follows the grammar and
 \subsubsection{Advanced Features}
 
 \section{\texorpdfstring{$CS_{ML}$}{CSML} for AVD}
-
+In this section we detail the changes made to both $CS_{ML}$ and AVD to allow for the implementation of support for modular C/S policies.
 
 \subsection{Modified Language Specification}
-The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, AVD uses \texttt{BAP-IL}~\cite{BIL}, which features more complex semantics and a bigger set of instructions, being a lower level language
+The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, AVD uses \texttt{BAP-IL}~\cite{BIL}, which features more complex semantics and a bigger set of instructions, being a lower level language. The general syntax of the language was maintained, with rules still taking the form $guard \Rightarrow d$, but the predicates suffered some changes to accomodate for these differences.
 
-\smallskip
-$\psi_{exp} \in \mathbb{B}ap_e \cup \mathbb{M} \cup \mathbb{P}$, where $\mathbb{M}$ represents the set of possible meta-variables, $\mathbb{P}$ the set of possible placeholders and $\mathbb{B}ap_e = \texttt{BAP}_e \cup \mathbb{M} \cup \mathbb{P}$ represents the set of possible \texttt{BAP-IL} expressions with possible placeholders and meta-variables.
+\paragraph{Location predicate} The location predicate $\psi_{loc}$ was unchanged from its original description. It allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is queried with the instruction pointer value $l \in \mathbb{L}oc$ at the current expression $e$ and is matched iff: $(\psi_{loc} := \gamma \land l == \gamma) \lor (\psi_{loc} := [\gamma_1..\gamma_2] \land \gamma_1 \leq l \leq \gamma_2)$.
+
+\paragraph{Instruction predicate} We define the instruction predicate as $\psi_{ins} \in \mathbb{B}ap_i \cup \mathbb{M}$, where $\mathbb{M}$ represents the set of possible meta-variables and $\mathbb{B}ap_i = \texttt{BAP}_i \cup \mathbb{M}$ the set of possible \texttt{BAP} instructions with possible meta-variables. $\psi_{ins}$ is queried with the full instruction $i \in \mathbb{I}ns$ surrounding $e$ and is said to be matched if there is a function $?: \mathbb{M} \mapsto (\texttt{BAP}_i \cup \texttt{BAP}_e)$ that maps the meta-variables in $\psi_{ins}$ to $i$ or its constituents such that $\psi_{ins}[?] = i$.
+
+\paragraph{Expression predicate} The expression predicate is defined as $\psi_{exp} \in \mathbb{B}ap_e \cup \mathbb{M} \cup \mathbb{P}$, where $\mathbb{M}$ represents the set of possible meta-variables, $\mathbb{P}$ the set of possible placeholders and $\mathbb{B}ap_e = \texttt{BAP}_e \cup \mathbb{M} \cup \mathbb{P}$ represents the set of possible \texttt{BAP-IL} expressions with possible placeholders and meta-variables. This predicate is queried with the expression $e$ currently being reasoned over. It is said to be matched iff 3 conditions are met:
+\begin{itemize}
+    \item There is a function $!: \mathbb{P} \mapsto ?$ that maps the placeholders in $\psi_{exp}$ to the previously encountered meta-variables in the domain of ?;
+    \item ? can be expanded with mappings from the meta-variables in $\psi_{exp}$ to constituents of $e$;
+    \item If both conditions are met, then $\psi_{exp}$ is matched if there is a replacement of variables such that $\psi_{ins}[!,?] = e$.
+\end{itemize}
+Alternatively, $\psi_{exp}$ may take the form of a chain of expressions in a \emph{subterm check}, bounded by $\preceq$ (subterm) or $\prec$ (strict subterm). In this case, all terms are individually defined like $\psi_{exp}$ previously, with the exception of the rightmost term, which cannot contain meta-variables (so the starting context is not ambiguous). To achieve a match, the 2 initial conditions established earlier are verified for each consecutive pair of expressions $(e_1 \prec/\preceq e_2)$. Then, instead of checking for the equality $\psi_{ins}[!,?] = e$, if $\prec$ is used, each subterm $t \in e_1[!,?]$ is checked and the match occurs if there is a value of $t$ such that $t == e_2[!,?]$. If $\preceq$ is used, then the match occurs if $t == e_2[!,?] \lor e_1[!,?] == e_2[!,?]$ for some value of $t$.
+
+\paragraph{Memory predicate} The memory perdicate $\psi_{mem}$ differs from the previous ones as it does not depend uniquely on static conditions, relying on the state of memory during execution. It takes the form $\psi_{mem} = \mathcal{F}(\mathbb{B}ap_{ep})$, where $\mathcal{F}: (\phi, \sigma, \mathbb{E}xp) \mapsto \{True, False\}$ is an arbitrary function over the memory state and $\mathbb{B}ap_{ep} = \texttt{BAP}_e \cup \mathbb{P}$ is the set of \texttt{BAP} expressions with possible placeholders. $\psi_{mem}$ iff $\mathcal{F}$ returns $True$.
+
+\bigskip
+
 
 \subsection{Path Predicate computation}
 
