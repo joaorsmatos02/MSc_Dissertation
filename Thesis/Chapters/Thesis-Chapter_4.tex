@@ -153,6 +153,9 @@ The concretization decision $\mathcal{C}$ dictates that the value of the current
 The simbolization decision $\mathcal{S}$ indicates that a new symbolic variable $s$ should be introduced and bound to the value of $e$. When $\mathcal{S}$ is used on its own, no other restrictions are imposed on $s$, yet two possible domain restrictions can be imposed on its value. These are expressed either in the form $\mathcal{S}[\mathcal{X}]$ with $\mathcal{X} \in \mathbb{B}ap_{ep}$, which constraints $s$ to be equal to the value of $\mathcal{X}$, or $\mathcal{S}[\mathcal{X}, \mathcal{Y}]$ with $\mathcal{X}, \mathcal{Y} \in \mathbb{B}ap_{ep}$, which defines $s$ to be in the interval $[\mathcal{X}, \mathcal{Y}]$.
 
 \paragraph{Propagation}
+The propagation decision $\mathcal{P}$ infers that no further approximation should be done, i.e. no new variables are introduced and no values are replaced. This represents the default mode in symbolic execution, with no loss of generality, but some domain restrictions can also be imposed: $\mathcal{P}[\mathcal{X}]$ with $\mathcal{X} \in \mathbb{B}ap_{ep} \cup \mathbb{N}_1$ implies that, if $e$ is symbolic, only up to $\mathcal{X}$ values of $e$ should be considered, with the choice of distribution of this values being left to the symbolic engine. If we consider $\mathbb{V}$ to be a randomly chosen set of possible values of $e$ with $\mathcal{X}$ elements, then the decision $\mathcal{P}[\mathcal{X}]$ is equivalent to adding the clause $\bigvee_{v \in \mathbb{V}} e = v$ to $\pi$.
+
+%TODO introduzir função eval para representar a avaliação de expressões? ia dar jeito ao falar da restrição da propagacao
 
 \subsection{Path Predicate computation}
 
