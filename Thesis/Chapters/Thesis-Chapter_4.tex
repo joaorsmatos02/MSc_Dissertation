@@ -95,21 +95,28 @@ A $CS_{ML}$ rule is said to be \emph{well-defined} if it is well-typed and uses 
 In this section we detail the changes made to both $CS_{ML}$ and AVD to allow for the implementation of support for modular C/S policies.
 
 \subsection{Modified Language Specification}
-The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, AVD uses \texttt{BAP-IL}~\cite{BIL}, which features more complex semantics and a bigger set of instructions, being a lower level language. The general syntax of the language was maintained, with rules still taking the form $guard \Rightarrow d$, but the predicates suffered some changes to accomodate for these differences. 
+The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, AVD uses \texttt{BAP-IL}~\cite{BIL}, which features more complex semantics and a bigger set of instructions, being a lower level language.
 
-\paragraph{Location predicate} The location predicate $\psi_{loc}$ was unchanged from its original description. It allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is queried with the instruction pointer value $l \in \mathbb{L}oc$ at the current expression $e$ and is matched iff: $(\psi_{loc} := \gamma \land l == \gamma) \lor (\psi_{loc} := [\gamma_1..\gamma_2] \land \gamma_1 \leq l \leq \gamma_2)$. For example:
+\subsubsection{Guard Predicates}
+
+The general syntax of the language was maintained, with rules still taking the form $guard \Rightarrow d$, but the predicates suffered some changes to accomodate for these differences. 
+
+\paragraph{Location predicate} 
+The location predicate $\psi_{loc}$ was unchanged from its original description. It allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is queried with the instruction pointer value $l \in \mathbb{L}oc$ at the current expression $e$ and is matched iff: $(\psi_{loc} := \gamma \land l == \gamma) \lor (\psi_{loc} := [\gamma_1..\gamma_2] \land \gamma_1 \leq l \leq \gamma_2)$. For example:
 $$
 \psi_{loc} = \texttt{0x80342387} \quad\quad \psi_{loc} = [\texttt{0x80342387}..\texttt{0x80382746}]
 $$
 are valid location predicates. The first one is matched if the current instruction pointer is \texttt{0x80342387} and the second one is matched if \texttt{0x80342387} $\leq l \leq$ \texttt{0x80382746}.
 
-\paragraph{Instruction predicate} We define the instruction predicate as $\psi_{ins} \in \mathbb{B}ap_i \cup \mathbb{M}$, where $\mathbb{M}$ represents the set of possible meta-variables and $\mathbb{B}ap_i = \texttt{BAP}_i \cup \mathbb{M}$ the set of possible \texttt{BAP} instructions with meta-variables. $\psi_{ins}$ is queried with the full instruction $i \in \mathbb{I}ns$ surrounding $e$ and is said to be matched if there is a function $?: \mathbb{M} \mapsto (\texttt{BAP}_i \cup \texttt{BAP}_e)$ that maps the meta-variables in $\psi_{ins}$ to $i$ or its constituents such that $\psi_{ins}[\mathbb{M}\mapsto ?] = i$. For instance:
+\paragraph{Instruction predicate} 
+We define the instruction predicate as $\psi_{ins} \in \mathbb{B}ap_i \cup \mathbb{M}$, where $\mathbb{M}$ represents the set of possible meta-variables and $\mathbb{B}ap_i = \texttt{BAP}_i \cup \mathbb{M}$ the set of possible \texttt{BAP} instructions with meta-variables. $\psi_{ins}$ is queried with the full instruction $i \in \mathbb{I}ns$ surrounding $e$ and is said to be matched if there is a function $?: \mathbb{M} \mapsto (\texttt{BAP}_i \cup \texttt{BAP}_e)$ that maps the meta-variables in $\psi_{ins}$ to $i$ or its constituents such that $\psi_{ins}[\mathbb{M}\mapsto ?] = i$. For instance:
 $$
 \psi_{ins} = <?\star := ?a>
 $$
 is a valid instruction predicate and is matched whenever there is an attribution to an arbitrary variable (the use of $<x>$ implies "match $x$"). The name of the variable is discarded (as is is matched by an anonymous meta-variable), but the attributed expression is saved in ? and accesible by later predicates through $!a$.
 
-\paragraph{Expression predicate} The expression predicate is defined as $\psi_{exp} \in \mathbb{B}ap_e \cup \mathbb{M} \cup \mathbb{P}$, where $\mathbb{M}$ represents the set of possible meta-variables, $\mathbb{P}$ the set of possible placeholders and $\mathbb{B}ap_e = \texttt{BAP}_e \cup \mathbb{M} \cup \mathbb{P}$ represents the set of possible \texttt{BAP-IL} expressions with placeholders and meta-variables. This predicate is queried with the expression $e \in \mathbb{E}xp$ currently being reasoned over. It is said to be matched iff 3 conditions are met:
+\paragraph{Expression predicate} 
+The expression predicate is defined as $\psi_{exp} \in \mathbb{B}ap_e \cup \mathbb{M} \cup \mathbb{P}$, where $\mathbb{M}$ represents the set of possible meta-variables, $\mathbb{P}$ the set of possible placeholders and $\mathbb{B}ap_e = \texttt{BAP}_e \cup \mathbb{M} \cup \mathbb{P}$ represents the set of possible \texttt{BAP-IL} expressions with placeholders and meta-variables. This predicate is queried with the expression $e \in \mathbb{E}xp$ currently being reasoned over. It is said to be matched iff 3 conditions are met:
 \begin{itemize}
     \item There is a function $!: \mathbb{P} \mapsto ?$ that maps the placeholders in $\psi_{exp}$ to previously encountered meta-variables in the domain of ?;
     \item ? can be expanded with mappings from the meta-variables in $\psi_{exp}$ to constituents of $e$;
@@ -128,16 +135,24 @@ $$
 $$
 which is matched if the value previously attributed to $?i$ contains a subtraction operation as a subterm and the current expression $e$ (referenced by the distinguished placeholder $!_\square$) is equal to or a subterm of that operation.
 
-\paragraph{Memory predicate} The memory perdicate $\psi_{mem}$ differs from the previous ones as it does not depend uniquely on static conditions, relying on the state of memory during execution. It takes the form $\psi_{mem} = \mathcal{F}(\mathbb{B}ap_{ep})$, where $\mathcal{F}: (S, \mathbb{E}xp) \mapsto \{True, False\}$ is an arbitrary function over the memory state and $\mathbb{B}ap_{ep} = \texttt{BAP}_e \cup \mathbb{P}$ is the set of \texttt{BAP} expressions with placeholders. It is queried with the current memory state $S \in \mathbb{S}tate$ at the time of the evaluation of $e$ and calls $\mathcal{F}(S, \lambda[\mathbb{P}\mapsto !])$, where $\lambda \in \mathbb{B}ap_{ep}$ is the expression defined in the rule, matching iff it returns $True$. For instance:
+\paragraph{Memory predicate} 
+The memory perdicate $\psi_{mem}$ differs from the previous ones as it does not depend uniquely on static conditions, relying on the state of memory during execution. It takes the form $\psi_{mem} = \mathcal{F}(\mathbb{B}ap_{ep})$, where $\mathcal{F}: (S, \mathbb{E}xp) \mapsto \{True, False\}$ is an arbitrary function over the memory state and $\mathbb{B}ap_{ep} = \texttt{BAP}_e \cup \mathbb{P}$ is the set of \texttt{BAP} expressions with placeholders. It is queried with the current memory state $S \in \mathbb{S}tate$ at the time of the evaluation of $e$ and calls $\mathcal{F}(S, \lambda[\mathbb{P}\mapsto !])$, where $\lambda \in \mathbb{B}ap_{ep}$ is the expression defined in the rule, matching iff it returns $True$. For instance:
 $$
 \psi_{mem} = is\_sym(!e)
 $$
 is queries a function $is\_sym$ with the current memory state and some expression previously matched by $?e$, matching if the function returns $True$.
 
-\bigskip
+\subsubsection{Decisions}
 
+Regarding the set of possible decisions $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$, the verdicts and their meanings remain the same, but the optional domain restrictions saw some slight modifications:
 
-\subsubsection{Comparison to the original implementation}
+\paragraph{Concretization}
+The concretization decision $\mathcal{C}$ dictates that the value of the current expression $e$, if symbolic, should be replaced by one of its possible values, i.e. a value that satisfies the path condition $\pi$. Let $\mathbb{V}$ be the ordered set of possible values for $e$. If $\mathcal{C}$ is used on its own, the choice of $v \in \mathbb{V}$ is left up for the symbolic engine and can be done randomly. Optionally, the domain restrictions $\mathcal{C}[min]$, $\mathcal{C}[max]$ can be used, which specify that the minimum, maximum or the median possible value $v \in \mathbb{V}$. The final domain restriction $\mathcal{C}[avg]$ requires that the average $\omega$ of the maximum and minimum possible values is calculated and specifies that the value $v \in \mathbb{V}$ that minimizes $|\omega - v|$ should be chosen.
+
+\paragraph{Simbolization}
+The simbolization decision $\mathcal{S}$ indicates that a new symbolic variable $s$ should be introduced and bound to the value of $e$. When $\mathcal{S}$ is used on its own, no other restrictions are imposed on $s$, yet two possible domain restrictions can be imposed on its value. These are expressed either in the form $\mathcal{S}[\mathcal{X}]$ with $\mathcal{X} \in \mathbb{B}ap_{ep}$, which constraints $s$ to be equal to the value of $\mathcal{X}$, or $\mathcal{S}[\mathcal{X}, \mathcal{Y}]$ with $\mathcal{X}, \mathcal{Y} \in \mathbb{B}ap_{ep}$, which defines $s$ to be in the interval $[\mathcal{X}, \mathcal{Y}]$.
+
+\paragraph{Propagation}
 
 \subsection{Path Predicate computation}
 
