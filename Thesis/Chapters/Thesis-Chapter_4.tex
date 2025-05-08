@@ -107,7 +107,7 @@ are valid location predicates. The first one is matched if the current instructi
 $$
 \psi_{ins} = <?? := ?a>
 $$
-is a valid instruction predicate and is matched whenever there is an attribution to an arbitrary variable (the use of $<x>$ implies match $x$). The name of the variable is discarded (as is is matched by an anonymous meta-variable), but the attributed expression is saved in ? and accesible by later predicates through $!a$.
+is a valid instruction predicate and is matched whenever there is an attribution to an arbitrary variable (the use of $<x>$ implies "match $x$"). The name of the variable is discarded (as is is matched by an anonymous meta-variable), but the attributed expression is saved in ? and accesible by later predicates through $!a$.
 
 \paragraph{Expression predicate} The expression predicate is defined as $\psi_{exp} \in \mathbb{B}ap_e \cup \mathbb{M} \cup \mathbb{P}$, where $\mathbb{M}$ represents the set of possible meta-variables, $\mathbb{P}$ the set of possible placeholders and $\mathbb{B}ap_e = \texttt{BAP}_e \cup \mathbb{M} \cup \mathbb{P}$ represents the set of possible \texttt{BAP-IL} expressions with placeholders and meta-variables. This predicate is queried with the expression $e \in \mathbb{E}xp$ currently being reasoned over. It is said to be matched iff 3 conditions are met:
 \begin{itemize}
@@ -115,9 +115,24 @@ is a valid instruction predicate and is matched whenever there is an attribution
     \item ? can be expanded with mappings from the meta-variables in $\psi_{exp}$ to constituents of $e$;
     \item If both conditions are met, then $\psi_{exp}$ is matched if there is a replacement of variables such that $\psi_{ins}[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?] = e$.
 \end{itemize}
-Alternatively, $\psi_{exp}$ may take the form of a chain of expressions in a \emph{subterm check}, bounded by $\preceq$ (subterm) or $\prec$ (strict subterm). In this case, all terms are individually defined like $\psi_{exp}$ previously, with the exception of the rightmost term, which cannot contain meta-variables (so the starting context is not ambiguous). To achieve a match, the 2 initial conditions established earlier are verified for each consecutive pair of expressions $(e_1, e_2)$. Then, instead of checking for equality, if $\prec$ is used, each subterm $t \in e_1[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?]$ is checked and the match occurs if there is a value of $t$ such that $t == e_2[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?]$. If $\preceq$ is used, then the match occurs if for some value of $t$, $t == e_2[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?] \lor e_1[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?] == e_2[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?]$.
+For example:
+$$
+\psi_{exp} = <\texttt{b:Imm<0x20>} + !a>
+$$
+is a valid expression predicate and will be matched if $e$ corresponds to an addition of an immediate 32 bit variable named \texttt{b} and some expression that was earlier attributed to $?a$.
 
-\paragraph{Memory predicate} The memory perdicate $\psi_{mem}$ differs from the previous ones as it does not depend uniquely on static conditions, relying on the state of memory during execution. It takes the form $\psi_{mem} = \mathcal{F}(\mathbb{B}ap_{ep})$, where $\mathcal{F}: (S, \mathbb{E}xp) \mapsto \{True, False\}$ is an arbitrary function over the memory state and $\mathbb{B}ap_{ep} = \texttt{BAP}_e \cup \mathbb{P}$ is the set of \texttt{BAP} expressions with placeholders. It is queried with the current memory state $S \in \mathbb{S}tate$ at the time of the evaluation of $e$ and calls $\mathcal{F}(S, \lambda[\mathbb{P}\mapsto !])$, where $\lambda \in \mathbb{B}ap_{ep}$ is the expression defined in the rule, matching iff it returns $True$.
+\smallskip
+Alternatively, $\psi_{exp}$ may take the form of a chain of expressions in a \emph{subterm check}, bounded by $\preceq$ (subterm) or $\prec$ (strict subterm). In this case, all terms are individually defined like $\psi_{exp}$ previously, with the exception of the rightmost term, which cannot contain meta-variables (so the starting context is not ambiguous). To achieve a match, the 2 initial conditions established earlier are verified for each consecutive pair of expressions $(e_1, e_2)$. Then, instead of checking for equality, if $\prec$ is used, each subterm $t \in e_1[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?]$ is checked and the match occurs if there is a value of $t$ such that $t == e_2[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?]$. If $\preceq$ is used, then the match occurs if for some value of $t$, $t == e_2[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?] \lor e_1[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?] == e_2[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?]$. Take for example:
+$$
+\psi_{exp} =!! \preceq ?? - ?? \prec !i
+$$
+which is matched if the value previously attributed to $?i$ contains a subtraction operation as a subterm and the current expression $e$ (referenced by the distinguished placeholder !!) is equal to or a subterm of that operation.
+
+\paragraph{Memory predicate} The memory perdicate $\psi_{mem}$ differs from the previous ones as it does not depend uniquely on static conditions, relying on the state of memory during execution. It takes the form $\psi_{mem} = \mathcal{F}(\mathbb{B}ap_{ep})$, where $\mathcal{F}: (S, \mathbb{E}xp) \mapsto \{True, False\}$ is an arbitrary function over the memory state and $\mathbb{B}ap_{ep} = \texttt{BAP}_e \cup \mathbb{P}$ is the set of \texttt{BAP} expressions with placeholders. It is queried with the current memory state $S \in \mathbb{S}tate$ at the time of the evaluation of $e$ and calls $\mathcal{F}(S, \lambda[\mathbb{P}\mapsto !])$, where $\lambda \in \mathbb{B}ap_{ep}$ is the expression defined in the rule, matching iff it returns $True$. For instance:
+$$
+\psi_{mem} = is\_sym(!e)
+$$
+is queries a function $is\_sym$ with the current memory state and some expression previously matched by $?e$, matching if the function returns $True$.
 
 \bigskip
 
