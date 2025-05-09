@@ -95,8 +95,7 @@ Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed express
     \item If $e \in \texttt{BAP}_e$, then $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
     \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
     \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
-    \item If $e_1, e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $e_1 \mathbin{\oplus} e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
-    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $\ominus e, \texttt{mem}[e] \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$.
+    \item If $e_1, e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $e_1$ may appear as part of $e_2$, i.e. be a sub-expression.
 \end{enumerate}
 
 \paragraph{Placeholder Expressions} Let $\texttt{BAP}_e^{\mathbb{P}} \subset \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ be the set allowing placeholders only (no meta-variables).
@@ -155,46 +154,70 @@ $$
 are valid location predicates. The first one matches when the current instruction pointer is \texttt{0x80342387}, and the second one matches if the instruction pointer $l$ is within the range \texttt{0x80342387} $\leq l \leq$ \texttt{0x80382746}.
 
 \paragraph{Instruction Predicate} 
-An instruction predicate is a meta-instruction $\psi_{\mathit{ins}} \in \texttt{BAP}_i^{\mathbb{M}}$, which may contain meta-variables representing parts of the instruction structure. It is evaluated against a concrete instruction $i \in \texttt{BAP}_i$. We say that $i$ \emph{matches} $\psi_{\mathit{ins}}$ if there exists a substitution function
+An instruction predicate is a meta-instruction $\psi_{ins} \in \texttt{BAP}_i^{\mathbb{M}}$, which may contain meta-variables representing parts of the instruction structure. It is evaluated against a concrete instruction $i \in \texttt{BAP}_i$. We say that $i$ \emph{matches} $\psi_{ins}$ if there exists a substitution function
 $$
-? : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{\mathit{ins}} \rfloor_{?,!} = i
+? : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{ins} \rfloor_{?,!} = i
 $$
-and the substitution is well-scoped in the sense that $dom(?) \subseteq FV(\psi_{\mathit{ins}})$, where $FV$ denotes the set of meta-variables occurring in $\psi_{\mathit{ins}}$, and $img(?) \subseteq \mathit{parts}(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{\mathit{ins}}$ are matched to constituents of $i$ in such a way that the full instantiation of $\psi_{\mathit{ins}}$ under $?$ and $!$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
+and the substitution is well-scoped in the sense that $dom(?) \subseteq FV(\psi_{ins})$, where $FV$ denotes the set of meta-variables occurring in $\psi_{ins}$, and $img(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the full instantiation of $\psi_{ins}$ under $?$ and $!$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
 $$
-\psi_{\mathit{ins}} = \langle\; ?\star := ?a\; \rangle
+\psi_{ins} = \langle\; ?\star := ?a\; \rangle
 $$
 This pattern matches any assignment instruction, regardless of the assigned variable name, and binds the right-hand side expression to the meta-variable $a$. The assigned variable is matched by the anonymous meta-variable $?\star$, whose value is ignored. The matched expression is made available to later predicates via the placeholder $!a$, which references the value bound to $a$ by $?$, enabling subsequent predicates to reuse the captured sub-expression.
 
-\paragraph{Expression predicate} 
-The expression predicate is defined as $\psi_{exp} \in \mathbb{B}ap_e \cup \mathbb{M} \cup \mathbb{P}$, where $\mathbb{M}$ represents the set of possible meta-variables, $\mathbb{P}$ the set of possible placeholders and $\mathbb{B}ap_e = \texttt{BAP}_e \cup \mathbb{M} \cup \mathbb{P}$ represents the set of possible \texttt{BAP-IL} expressions with placeholders and meta-variables. This predicate is queried with the expression $e \in \mathbb{E}xp$ currently being reasoned over. It is said to be matched iff 3 conditions are met:
+\paragraph{Expression Predicate} 
+An expression predicate is defined as $\psi_{exp} \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, i.e., a \texttt{BAP-IL} expression that may include meta-variables and placeholders. It is evaluated against the current expression $e \in \texttt{BAP}_e$ under analysis. The predicate is said to match if the following conditions are satisfied:
 \begin{itemize}
-    \item There is a function $!: \mathbb{P} \mapsto ?$ that maps the placeholders in $\psi_{exp}$ to previously encountered meta-variables in the domain of ?;
-    \item ? can be expanded with mappings from the meta-variables in $\psi_{exp}$ to constituents of $e$;
-    \item If both conditions are met, then $\psi_{exp}$ is matched if there is a replacement of variables such that $\psi_{ins}[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?] = e$.
+    \item A substitution $! : \mathbb{P} \to \mathbb{M}$ is in scope, mapping placeholders in $\psi_{exp}$ to previously bound meta-variables (those occurring in $dom(?)$);
+    \item The substitution $?$ can be extended, if necessary, to include bindings from meta-variables in $\psi_{exp}$ to subterms of $e$;
+    \item When both substitutions are applied, the fully instantiated expression matches: $\lfloor \psi_{exp} \rfloor_{?,!} = e$.
 \end{itemize}
+
 For example:
 $$
-\psi_{exp} = <\texttt{b:Imm<0x20>} + !a>
+\psi_{exp} = \langle\; \texttt{b:Imm<0x20>} + {!a} \; \rangle
 $$
-is a valid expression predicate and will be matched if $e$ corresponds to an addition of an immediate 32 bit variable named \texttt{b} and some expression that was earlier attributed to $?a$.
+matches an expression $e$ if it is the sum of the immediate value $\texttt{b:Imm<0x20>}$ and the expression previously bound to the meta-variable $a$ (referenced here via the placeholder $!a$).
 
 \smallskip
-Alternatively, $\psi_{exp}$ may take the form of a chain of expressions in a \emph{subterm check}, bounded by $\preceq$ (subterm) or $\prec$ (strict subterm). In this case, all terms are individually defined like $\psi_{exp}$ previously, with the exception of the rightmost term, which cannot contain meta-variables (so the starting context is not ambiguous). To achieve a match, the 2 initial conditions established earlier are verified for each consecutive pair of expressions $(e_1, e_2)$. Then, instead of checking for equality, if $\prec$ is used, each subterm $t \in e_1[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?]$ is checked and the match occurs if there is a value of $t$ such that $t == e_2[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?]$. If $\preceq$ is used, then the match occurs if for some value of $t$, $t == e_2[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?] \lor e_1[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?] == e_2[\mathbb{P}\mapsto !,\mathbb{M}\mapsto ?]$. Take for example:
+Alternatively, $\psi_{exp}$ may represent a \emph{subterm chain}, using either $\preceq$ (subterm) or $\prec$ (strict subterm) relations. These chains take the form:
 $$
-\psi_{exp} =!_\square \preceq ?\star - ?\star \prec !i
+\psi_1 \preceq \psi_2 \prec \dots \prec \psi_n
 $$
-which is matched if the value previously attributed to $?i$ contains a subtraction operation as a subterm and the current expression $e$ (referenced by the distinguished placeholder $!_\square$) is equal to or a subterm of that operation.
+Each $\psi_i$ is an expression predicate as above, with the restriction that the rightmost term $\psi_n$, must not contain meta-variables to anchor the evaluation. The chain matches if:
+\begin{itemize}
+    \item Substitutions $?$ and $!$ are valid for all expressions in the chain;
+    \item For each adjacent pair $(\psi_i, \psi_{i+1})$, we compute instantiated forms $e_i = \lfloor \psi_i \rfloor_{?,!}$ and $e_{i+1} = \lfloor \psi_{i+1} \rfloor_{?,!}$;
+    \item Then $e_i \prec e_{i+1}$ (strict subterm) or $e_i \preceq e_{i+1}$ (non-strict subterm), as specified.
+\end{itemize}
 
-\paragraph{Memory predicate} 
-The memory perdicate $\psi_{mem}$ differs from the previous ones as it does not depend uniquely on static conditions, relying on the state of memory during execution. It takes the form $\psi_{mem} = \mathcal{F}(\mathbb{B}ap_{ep})$, where $\mathcal{F}: S \times \mathbb{E}xp \mapsto \{True, False\}$ is an arbitrary function over the memory state and $\mathbb{B}ap_{ep} = \texttt{BAP}_e \cup \mathbb{P}$ is the set of \texttt{BAP} expressions with placeholders. It is queried with the current memory state $S \in \mathbb{S}tate$ at the time of the evaluation of $e$ and calls $\mathcal{F}(S, \lambda[\mathbb{P}\mapsto !])$, where $\lambda \in \mathbb{B}ap_{ep}$ is the expression defined in the rule, matching iff it returns $True$. For instance:
+For example:
 $$
-\psi_{mem} = is\_sym(!e)
+\psi_{exp} = {!_\square} \preceq ?\star - ?\star \prec {!i}
 $$
-is queries a function $is\_sym$ with the current memory state and some expression previously matched by $?e$, matching if the function returns $True$.
+matches when the previously bound expression $!i$ contains a subtraction as a strict subterm, and the current expression $e$ (represented by the distinguished placeholder $!_\square$) is itself either equal to or a subterm of that subtraction.
+
+\paragraph{Memory Predicate} 
+The memory predicate $\psi_{mem}$ captures dynamic constraints based on the memory state during symbolic execution. It takes the form:
+$$
+\psi_{mem} = \mathcal{F}(\lambda)
+$$
+where $\lambda \in \texttt{BAP}_e^{\mathbb{P}}$ is an expression with placeholders, and $\mathcal{F} : \mathbb{S}tate \times \texttt{BAP}_e \to \{\texttt{True}, \texttt{False}\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
+\begin{itemize}
+    \item The current memory state $S \in \mathbb{S}tate$ is provided;
+    \item The expression $\lambda$ is instantiated to a concrete BAP expression via placeholder substitution: $e' = \lfloor \lambda \rfloor_{!,?}$;
+    \item The predicate matches iff $\mathcal{F}(S, e') = \texttt{True}$.
+\end{itemize}
+
+For example:
+$$
+\psi_{mem} = \texttt{is\_sym}(!e)
+$$
+matches if the symbolic predicate \texttt{is\_sym}, when applied to the current memory state $S$ and the expression previously bound to meta-variable $e$ (accessed via $!e$), evaluates to \texttt{True}.
+
 
 \subsubsection{Decisions}
 
-Regarding the set of possible decisions $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$, the verdicts and their meanings remain the same, but the optional domain restrictions saw some slight modifications:
+The set of possible decisions $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$, contains the specified outcome for when a rule is matched:
 
 \paragraph{Concretization}
 The concretization decision $\mathcal{C}$ dictates that the value of the current expression $e$, if symbolic, should be replaced by one of its possible values, i.e. a value that satisfies the path condition $\pi$. Let $\mathbb{V}$ be the ordered set of possible values for $e$. If $\mathcal{C}$ is used on its own, the choice of $v \in \mathbb{V}$ is left up for the symbolic engine and can be done randomly. Optionally, the domain restrictions $\mathcal{C}[min]$, $\mathcal{C}[max]$ can be used, which specify that the minimum, maximum or the median possible value $v \in \mathbb{V}$. The final domain restriction $\mathcal{C}[avg]$ requires that the average $\omega$ of the maximum and minimum possible values is calculated and specifies that the value $v \in \mathbb{V}$ that minimizes $|\omega - v|$ should be chosen.
@@ -204,8 +227,6 @@ The simbolization decision $\mathcal{S}$ indicates that a new symbolic variable 
 
 \paragraph{Propagation}
 The propagation decision $\mathcal{P}$ infers that no further approximation should be done, i.e. no new variables are introduced and no values are replaced. This represents the default mode in symbolic execution, with no loss of generality, but some domain restrictions can also be imposed: $\mathcal{P}[\mathcal{X}]$ with $\mathcal{X} \in \mathbb{B}ap_{ep} \cup \mathbb{N}_1$ implies that, if $e$ is symbolic, only up to $\mathcal{X}$ values of $e$ should be considered, with the choice of distribution of this values being left to the symbolic engine. If we consider $\mathbb{V}$ to be a randomly chosen set of possible values of $e$ with $\mathcal{X}$ elements, then the decision $\mathcal{P}[\mathcal{X}]$ is equivalent to adding the clause $\bigvee_{v \in \mathbb{V}} e = v$ to $\pi$.
-
-%TODO introduzir função eval para representar a avaliação de expressões? ia dar jeito ao falar da restrição da propagacao
 
 \subsection{Path Predicate computation}
 
