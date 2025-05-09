@@ -109,22 +109,24 @@ Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed express
     \item If $i_1, i_2 \in \texttt{BAP}_i^{\mathbb{M}}$, then compound forms such as $i_1 ; i_2$ or conditional/loop structures may be formed.
 \end{enumerate}
 
-\paragraph{Substitution Semantics.} Define:
+We define two substitution functions:
 $$
 ? : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad ! : \mathbb{P} \to \mathbb{M}
 $$
-with the interpretation that if $!P = M$ and $?M = v$, then $P \mapsto v$. This allows values matched to meta-variables during pattern matching to be reused via placeholders in later predicates. Let $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ and $i \in \texttt{BAP}_i^{\mathbb{M}}$. We define the ground terms:
-
+with the interpretation that if $!P = M$ and $?M = v$, then the placeholder $P$ evaluates to $v$, i.e., $P \mapsto v$. In practice, we assume that meta-variables and placeholders are drawn from a shared namespace of identifiers. Thus, for any name $a$, we write:
 $$
-\lfloor e \rfloor_{?,!} : \text{expression with all meta-variables and placeholders replaced via } ?,\ !
+?a \in \mathbb{M}, \quad !a \in \mathbb{P}, \quad\text{with } !a = a \text{ and } !a \mapsto ?a
+$$
+This allows values matched to meta-variables during earlier pattern matches to be reused via placeholders in subsequent predicates. Let $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ and $i \in \texttt{BAP}_i^{\mathbb{M}}$. We define the \emph{grounding functions}:
+$$
+\lfloor e \rfloor_{?,!} : \text{ expression with all meta-variables and placeholders replaced via } ?,\ !
 $$
 $$
-\lfloor i \rfloor_{?,!} : \text{instruction with all meta-variables and placeholders replaced via } ?,\ !
+\lfloor i \rfloor_{?,!} : \text{ instruction with all meta-variables and placeholders replaced via } ?,\ !
 $$
-
-These functions are partial, and only defined when all meta-variables and placeholders in $e$ or $i$ are mapped appropriately. The result is an expression or instruction in the base BAP-IL syntax:
+These functions are partial, and are only defined when all meta-variables and placeholders in $e$ or $i$ are mapped by $?$ and $!$ accordingly. When defined, they produce fully instantiated \texttt{BAP-IL} syntax elements:
 $$
-\lfloor e \rfloor_{?,!} \in \texttt{BAP}_e, \quad \lfloor i \rfloor_{?,!} \in \texttt{BAP}_i
+\lfloor e \rfloor_{?,!} \in \texttt{BAP}_e, \qquad \lfloor i \rfloor_{?,!} \in \texttt{BAP}_i
 $$
 
 \paragraph{Expression Evaluation.}
@@ -137,21 +139,33 @@ where $\mathbb{V}$ is the set of values (e.g., bitvectors). Note that the evalua
 
 \subsubsection{Guard Predicates}
 
-The general syntax of the language was maintained, with rules still taking the form $guard \Rightarrow d$, but the predicates suffered some changes to accomodate for these differences. 
+The guard $\psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{mem}$ dictates that the corresponding decision is applicable in the provided context, if all the $\psi$ predicates are matched simultaneously.
 
-\paragraph{Location predicate} 
-The location predicate $\psi_{loc}$ allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is queried with the instruction pointer value $l \in \mathbb{L}oc$ at the current expression $e$ and is matched iff: $(\psi_{loc} := \gamma \land l == \gamma) \lor (\psi_{loc} := [\gamma_1..\gamma_2] \land \gamma_1 \leq l \leq \gamma_2)$. For example:
+\paragraph{Location Predicate.} 
+The location predicate $\psi_{loc}$ allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is evaluated with the instruction pointer value $l \in \mathbb{L}oc$ at the current expression $e$ and is matched if and only if: 
+$$
+(\psi_{loc} = \gamma \land l = \gamma) \quad \lor \quad (\psi_{loc} = [\gamma_1..\gamma_2] \land \gamma_1 \leq l \leq \gamma_2)
+$$
+For example:
 $$
 \psi_{loc} = \texttt{0x80342387} \quad\quad \psi_{loc} = [\texttt{0x80342387}..\texttt{0x80382746}]
 $$
-are valid location predicates. The first one is matched if the current instruction pointer is \texttt{0x80342387} and the second one is matched if \texttt{0x80342387} $\leq l \leq$ \texttt{0x80382746}.
+are valid location predicates. The first one matches when the current instruction pointer is \texttt{0x80342387}, and the second one matches if the instruction pointer $l$ is within the range \texttt{0x80342387} $\leq l \leq$ \texttt{0x80382746}.
 
-\paragraph{Instruction predicate} 
-We define the instruction predicate as $\psi_{ins} \in \mathbb{B}ap_i \cup \mathbb{M}$, where $\mathbb{M}$ represents the set of possible meta-variables and $\mathbb{B}ap_i = \texttt{BAP}_i \cup \mathbb{M}$ the set of possible \texttt{BAP} instructions with meta-variables. $\psi_{ins}$ is queried with the full instruction $i \in \mathbb{I}ns$ surrounding $e$ and is said to be matched if there is a function $?: \mathbb{M} \mapsto (\texttt{BAP}_i \cup \texttt{BAP}_e)$ that maps the meta-variables in $\psi_{ins}$ to $i$ or its constituents such that $\psi_{ins}[\mathbb{M}\mapsto ?] = i$. For instance:
+\paragraph{Instruction Predicate.} 
+An instruction predicate is a meta-instruction $\psi_{\mathit{ins}} \in \texttt{BAP}_i^{\mathbb{M}}$, which may contain meta-variables that represent parts of the instruction structure. It is evaluated against a concrete instruction $i \in \texttt{BAP}_i$. We say that $i$ \emph{matches} $\psi_{\mathit{ins}}$ if there exists a substitution function:
 $$
-\psi_{ins} = <?\star := ?a>
+? : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{\mathit{ins}} \rfloor_{?,!} = i
 $$
-is a valid instruction predicate and is matched whenever there is an attribution to an arbitrary variable (the use of $<x>$ implies "match $x$"). The name of the variable is discarded (as is is matched by an anonymous meta-variable), but the attributed expression is saved in ? and accesible by later predicates through $!a$.
+This means that the full instantiation of $\psi_{\mathit{ins}}$ under $?$ and $!$ produces the concrete instruction $i$. The function $! : \mathbb{P} \to \mathbb{M}$ maps each placeholder to a corresponding meta-variable name. The interpretation of a placeholder is derived from the meta-variable to which it is bound during the match:
+$$
+\forall P \in \mathbb{P},\quad P \mapsto ?(!P)
+$$
+This mechanism allows values captured by meta-variables during the matching of a predicate to be reused in subsequent predicates through their corresponding placeholders. For example, consider the instruction predicate:
+$$
+\psi_{\mathit{ins}} = \langle\; ?\star := ?a\; \rangle
+$$
+This pattern matches any assignment instruction, regardless of the assigned variable name, and binds the right-hand side expression to the meta-variable $a$. The assigned variable is matched by the anonymous meta-variable $?\star$, and its value is discarded. The matched right-hand expression can be referenced in later predicates via the placeholder $!a$, which refers to the value of $a$ as matched earlier, enabling predicates to reuse the value of the right-hand side expression in later stages of evaluation.
 
 \paragraph{Expression predicate} 
 The expression predicate is defined as $\psi_{exp} \in \mathbb{B}ap_e \cup \mathbb{M} \cup \mathbb{P}$, where $\mathbb{M}$ represents the set of possible meta-variables, $\mathbb{P}$ the set of possible placeholders and $\mathbb{B}ap_e = \texttt{BAP}_e \cup \mathbb{M} \cup \mathbb{P}$ represents the set of possible \texttt{BAP-IL} expressions with placeholders and meta-variables. This predicate is queried with the expression $e \in \mathbb{E}xp$ currently being reasoned over. It is said to be matched iff 3 conditions are met:
@@ -174,7 +188,7 @@ $$
 which is matched if the value previously attributed to $?i$ contains a subtraction operation as a subterm and the current expression $e$ (referenced by the distinguished placeholder $!_\square$) is equal to or a subterm of that operation.
 
 \paragraph{Memory predicate} 
-The memory perdicate $\psi_{mem}$ differs from the previous ones as it does not depend uniquely on static conditions, relying on the state of memory during execution. It takes the form $\psi_{mem} = \mathcal{F}(\mathbb{B}ap_{ep})$, where $\mathcal{F}: (S, \mathbb{E}xp) \mapsto \{True, False\}$ is an arbitrary function over the memory state and $\mathbb{B}ap_{ep} = \texttt{BAP}_e \cup \mathbb{P}$ is the set of \texttt{BAP} expressions with placeholders. It is queried with the current memory state $S \in \mathbb{S}tate$ at the time of the evaluation of $e$ and calls $\mathcal{F}(S, \lambda[\mathbb{P}\mapsto !])$, where $\lambda \in \mathbb{B}ap_{ep}$ is the expression defined in the rule, matching iff it returns $True$. For instance:
+The memory perdicate $\psi_{mem}$ differs from the previous ones as it does not depend uniquely on static conditions, relying on the state of memory during execution. It takes the form $\psi_{mem} = \mathcal{F}(\mathbb{B}ap_{ep})$, where $\mathcal{F}: S \times \mathbb{E}xp \mapsto \{True, False\}$ is an arbitrary function over the memory state and $\mathbb{B}ap_{ep} = \texttt{BAP}_e \cup \mathbb{P}$ is the set of \texttt{BAP} expressions with placeholders. It is queried with the current memory state $S \in \mathbb{S}tate$ at the time of the evaluation of $e$ and calls $\mathcal{F}(S, \lambda[\mathbb{P}\mapsto !])$, where $\lambda \in \mathbb{B}ap_{ep}$ is the expression defined in the rule, matching iff it returns $True$. For instance:
 $$
 \psi_{mem} = is\_sym(!e)
 $$
