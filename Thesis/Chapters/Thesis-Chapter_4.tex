@@ -7,17 +7,6 @@
 % The following line allows to ref this chapter
 \label{chap:CSP}
 
-
-%Seguir exemplo do policies.pdf:
-%  - apresentar o CSml (mencionar as nossas modificações, ver csml_parser.py) (permitimos chains de subexpressões estritas e não estritas e com todo o tipo de metavars)
-%  - apresentar BIL como linguagem intermedia do AVD - mencionar que é mais baixo nivel que assembly (dar exemplo de codigo equivalente asm e bil)
-%  - mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
-%  - explicar a semantica formal do nosso CSML e do BIL, com base na gramática do parser (mesmo estilo dos papers)
-%  - so portamos as partes formais do bil que têm bindings no python; 
-%      cenas que representem operações imediatas (e.g. substituir uma var por outra numa expressão) não são necessárias, isso pode ser tudo feito manualmente e nunca aparece no código BIL, ptt não precisa de ser matched
-%  - explicar a computação de predicados com o BIL (e CSml)
-%  - explicar o compilador e as funções lambda (o csml é independente da implementação da memória, só tem 2 requisitos para ser implementado: tool ser em python e usar BAP)
-
 In this chapter we present a new path-predicate computation algorithm for AVD, which allows for modular concretization and symbolization policies. This is achieved through the adaptation and implementation of an existing rule based language, $CS_{ML}$~\cite{david2016specification,david2016deobfuscation}, allowing for straightforward definitions of different policies.
 
 \section{Overview}
@@ -97,12 +86,61 @@ In this section we detail the changes made to both $CS_{ML}$ and AVD to allow fo
 \subsection{Modified Language Specification}
 The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, AVD uses \texttt{BAP-IL}~\cite{BIL}, which features more complex semantics and a bigger set of instructions, being a lower level language.
 
+\subsubsection{Formal Syntax for BAP-IL with Meta-Variables and Placeholders}
+
+Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed expressions and instructions, respectively, defined inductively by the \texttt{BAP-IL} grammar.
+
+\paragraph{Meta-Expressions.} Define the set $\texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
+\begin{enumerate}[label=(\roman*), noitemsep]
+    \item If $e \in \texttt{BAP}_e$, then $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
+    \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
+    \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
+    \item If $e_1, e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $e_1 \mathbin{\oplus} e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
+    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $\ominus e, \texttt{mem}[e] \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$.
+\end{enumerate}
+
+\paragraph{Placeholder Expressions.} Let $\texttt{BAP}_e^{\mathbb{P}} \subset \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ be the set allowing placeholders only (no meta-variables).
+
+\paragraph{Meta-Instructions.} Define $\texttt{BAP}_i^{\mathbb{M}}$ as the smallest set such that:
+\begin{enumerate}[label=(\roman*), noitemsep]
+    \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^{\mathbb{M}}$;
+    \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_i^{\mathbb{M}}$;
+    \item If $e \in \texttt{BAP}_e^{\mathbb{M}}$, then $e$ may appear in expression positions in $\texttt{BAP}_i^{\mathbb{M}}$;
+    \item If $i_1, i_2 \in \texttt{BAP}_i^{\mathbb{M}}$, then compound forms such as $i_1 ; i_2$ or conditional/loop structures may be formed.
+\end{enumerate}
+
+\paragraph{Substitution Semantics.} Define:
+$$
+? : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad ! : \mathbb{P} \to \mathbb{M}
+$$
+with the interpretation that if $!P = M$ and $?M = v$, then $P \mapsto v$. This allows values matched to meta-variables during pattern matching to be reused via placeholders in later predicates. Let $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ and $i \in \texttt{BAP}_i^{\mathbb{M}}$. We define the ground terms:
+
+$$
+\lfloor e \rfloor_{?,!} : \text{expression with all meta-variables and placeholders replaced via } ?,\ !
+$$
+$$
+\lfloor i \rfloor_{?,!} : \text{instruction with all meta-variables and placeholders replaced via } ?,\ !
+$$
+
+These functions are partial, and only defined when all meta-variables and placeholders in $e$ or $i$ are mapped appropriately. The result is an expression or instruction in the base BAP-IL syntax:
+$$
+\lfloor e \rfloor_{?,!} \in \texttt{BAP}_e, \quad \lfloor i \rfloor_{?,!} \in \texttt{BAP}_i
+$$
+
+\paragraph{Expression Evaluation.}
+
+Let $\mathcal{S}$ denote the set of memory states, and $e \in \texttt{BAP}_e$ be a fully instantiated expression. We define the evaluation function:
+$$
+\llbracket e \rrbracket_m : \texttt{BAP}_e \times \mathcal{S} \to \mathbb{V}
+$$
+where $\mathbb{V}$ is the set of values (e.g., bitvectors). Note that the evaluation function is only defined when $e$ is fully grounded by $?,!$. That is $\llbracket e \rrbracket_m \equiv \llbracket \lfloor e \rfloor_{?,!} \rrbracket_m$, but we omit this part of the notation for brevity.
+
 \subsubsection{Guard Predicates}
 
 The general syntax of the language was maintained, with rules still taking the form $guard \Rightarrow d$, but the predicates suffered some changes to accomodate for these differences. 
 
 \paragraph{Location predicate} 
-The location predicate $\psi_{loc}$ was unchanged from its original description. It allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is queried with the instruction pointer value $l \in \mathbb{L}oc$ at the current expression $e$ and is matched iff: $(\psi_{loc} := \gamma \land l == \gamma) \lor (\psi_{loc} := [\gamma_1..\gamma_2] \land \gamma_1 \leq l \leq \gamma_2)$. For example:
+The location predicate $\psi_{loc}$ allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is queried with the instruction pointer value $l \in \mathbb{L}oc$ at the current expression $e$ and is matched iff: $(\psi_{loc} := \gamma \land l == \gamma) \lor (\psi_{loc} := [\gamma_1..\gamma_2] \land \gamma_1 \leq l \leq \gamma_2)$. For example:
 $$
 \psi_{loc} = \texttt{0x80342387} \quad\quad \psi_{loc} = [\texttt{0x80342387}..\texttt{0x80382746}]
 $$
@@ -161,3 +199,7 @@ The propagation decision $\mathcal{P}$ infers that no further approximation shou
 
 \section{Implementation}
 AVD itself needed to be adapted as, in its initial state, concretization was applied on both reads and writes, whenever the address in question was evaluated to a symbolic value
+%  - explicar o compilador e as funções lambda (o csml é independente da implementação da memória, só tem 2 requisitos para ser implementado: tool ser em python e usar BAP)
+%  - so portamos as partes formais do bil que têm bindings no python; 
+%      cenas que representem operações imediatas (e.g. substituir uma var por outra numa expressão) não são necessárias, isso pode ser tudo feito manualmente e nunca aparece no código BIL, ptt não precisa de ser matched
+%  - mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
