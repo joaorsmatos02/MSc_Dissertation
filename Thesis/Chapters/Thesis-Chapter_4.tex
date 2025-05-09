@@ -132,9 +132,9 @@ $$
 
 \paragraph{Expression Evaluation}
 
-Let $\mathcal{S}$ denote the set of memory states, and $e \in \texttt{BAP}_e$ be a fully instantiated expression. We define the evaluation function:
+Let $\mathcal{M}$ denote the set of memory states, and $e \in \texttt{BAP}_e$ be a fully instantiated expression. We define the evaluation function:
 $$
-\llbracket e \rrbracket_m : \texttt{BAP}_e \times \mathcal{S} \to \mathbb{V}
+\llbracket e \rrbracket_m : \texttt{BAP}_e \times \mathcal{M} \to \mathbb{V}
 $$
 where $\mathbb{V}$ is the set of values (e.g., bitvectors). Note that the evaluation function is only defined when $e$ is fully grounded by $?,!$. That is $\llbracket e \rrbracket_m \equiv \llbracket \lfloor e \rfloor_{?,!} \rrbracket_m$, but we omit this part of the notation for brevity.
 
@@ -158,7 +158,7 @@ An instruction predicate is a meta-instruction $\psi_{ins} \in \texttt{BAP}_i^{\
 $$
 ? : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{ins} \rfloor_{?,!} = i
 $$
-and the substitution is well-scoped in the sense that $dom(?) \subseteq FV(\psi_{ins})$, where $FV$ denotes the set of meta-variables occurring in $\psi_{ins}$, and $img(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the full instantiation of $\psi_{ins}$ under $?$ and $!$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
+and the substitution is well-scoped in the sense that $dom(?) \subseteq FV(\psi_{ins})$, where $FV$ denotes the set of meta-variables occurring in $\psi_{ins}$, and $codom(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the full instantiation of $\psi_{ins}$ under $?$ and $!$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
 $$
 \psi_{ins} = \langle\; ?\star := ?a\; \rangle
 $$
@@ -217,16 +217,39 @@ matches if the symbolic predicate \texttt{is\_sym}, when applied to the current 
 
 \subsubsection{Decisions}
 
-The set of possible decisions $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$, contains the specified outcome for when a rule is matched:
+The set of possible decisions is defined as $ D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\} $, where each decision specifies an outcome when a rule is matched.
 
-\paragraph{Concretization}
-The concretization decision $\mathcal{C}$ dictates that the value of the current expression $e$, if symbolic, should be replaced by one of its possible values, i.e. a value that satisfies the path condition $\pi$. Let $\mathbb{V}$ be the ordered set of possible values for $e$. If $\mathcal{C}$ is used on its own, the choice of $v \in \mathbb{V}$ is left up for the symbolic engine and can be done randomly. Optionally, the domain restrictions $\mathcal{C}[min]$, $\mathcal{C}[max]$ can be used, which specify that the minimum, maximum or the median possible value $v \in \mathbb{V}$. The final domain restriction $\mathcal{C}[avg]$ requires that the average $\omega$ of the maximum and minimum possible values is calculated and specifies that the value $v \in \mathbb{V}$ that minimizes $|\omega - v|$ should be chosen.
+\paragraph{Concretization}  
+The concretization decision $\mathcal{C}$ indicates that the current expression $ e $, if symbolic, should be replaced by a concrete value $v \in \mathbb{V}$, where $\mathbb{V}$ is the ordered set of values satisfying the current path condition $\pi$.  
 
-\paragraph{Simbolization}
-The simbolization decision $\mathcal{S}$ indicates that a new symbolic variable $s$ should be introduced and bound to the value of $e$. When $\mathcal{S}$ is used on its own, no other restrictions are imposed on $s$, yet two possible domain restrictions can be imposed on its value. These are expressed either in the form $\mathcal{S}[\mathcal{X}]$ with $\mathcal{X} \in \mathbb{B}ap_{ep}$, which constraints $s$ to be equal to the value of $\mathcal{X}$, or $\mathcal{S}[\mathcal{X}, \mathcal{Y}]$ with $\mathcal{X}, \mathcal{Y} \in \mathbb{B}ap_{ep}$, which defines $s$ to be in the interval $[\mathcal{X}, \mathcal{Y}]$.
+By default, if $\mathcal{C}$ is used without modifiers, the symbolic engine may choose $v \in \mathbb{V}$ non-deterministically. Optional domain modifiers refine the selection strategy:
+\begin{itemize}
+    \item $\mathcal{C}[\text{min}]$: select the minimum value in $\mathbb{V}$,
+    \item $\mathcal{C}[\text{max}]$: select the maximum value,
+    \item $\mathcal{C}[\text{med}]$: select the median value (tie-breaking is unspecified),
+    \item $\mathcal{C}[\text{avg}]$: let $ omega = \lfloor (\min \mathbb{V} + \max \mathbb{V}) / 2 \rfloor$, and choose the $v \in \mathbb{V} $ minimizing $ |\omega - v|$.
+\end{itemize}
 
-\paragraph{Propagation}
-The propagation decision $\mathcal{P}$ infers that no further approximation should be done, i.e. no new variables are introduced and no values are replaced. This represents the default mode in symbolic execution, with no loss of generality, but some domain restrictions can also be imposed: $\mathcal{P}[\mathcal{X}]$ with $\mathcal{X} \in \mathbb{B}ap_{ep} \cup \mathbb{N}_1$ implies that, if $e$ is symbolic, only up to $\mathcal{X}$ values of $e$ should be considered, with the choice of distribution of this values being left to the symbolic engine. If we consider $\mathbb{V}$ to be a randomly chosen set of possible values of $e$ with $\mathcal{X}$ elements, then the decision $\mathcal{P}[\mathcal{X}]$ is equivalent to adding the clause $\bigvee_{v \in \mathbb{V}} e = v$ to $\pi$.
+\paragraph{Symbolization}  
+The symbolization decision $\mathcal{S}$ introduces a new symbolic variable $s$ and binds it to the value of the current expression $e$. Without modifiers, no further restrictions are imposed on $s$. However, domain constraints may be applied in two forms:
+\begin{itemize}
+    \item $\mathcal{S}[\zeta]$: restrict $s = \llbracket \zeta \rrbracket_m$, where $\zeta \in \texttt{BAP}_e^{\mathbb{P}}$,
+    \item $\mathcal{S}[\zeta_1, \zeta_2]$: restrict $s \in [\llbracket \zeta_1 \rrbracket_m, \llbracket \zeta_2 \rrbracket_m]$, where $\zeta_1, \zeta_2 \in \texttt{BAP}_e^{\mathbb{P}}$.
+\end{itemize}
+These expressions are evaluated using the current placeholder mapping $m$.
+
+\paragraph{Propagation}  
+The propagation decision $\mathcal{P}$ specifies that the value of the current expression $e$ should be preserved in its symbolic form. No new variables are introduced, and no values are concretized. This is the default behavior in symbolic execution.  
+
+A domain restriction may be specified:
+\begin{itemize}
+    \item $\mathcal{P}[\zeta]$, where $\zeta \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \zeta \rrbracket_m$.
+\end{itemize}
+In this case, let $\mathbb{V} \subseteq dom(e)$ be a randomly chosen subset of size $\llbracket \zeta \rrbracket_m $. Then $ \mathcal{P}[\zeta]$ corresponds to augmenting the path condition $\pi$ with:
+$$
+\pi \leftarrow \pi \land \bigvee_{v \in \mathbb{V}} (e = v)
+$$
+This restricts the symbolic domain of $e$ without concretization. Note that $\mathcal{P}[1] \equiv \mathcal{C}$.
 
 \subsection{Path Predicate computation}
 
