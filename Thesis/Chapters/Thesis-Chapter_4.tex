@@ -36,49 +36,64 @@ Propagation is the default mode in symbolic execution, where operations on symbo
 
 \section{C/S Policies}
 
-Concretization and simbolization are necessary and make symbolic execution feasible for real programs. Although deviate from the conditions of a real execution, a complete simlation of real world programs is simply not realistic. In an ideal scenario a tool would concretize often enough to avoid path explosion, but not so often that interesting paths may be pruned. The decision of when to intervene in the execution, attributing new values to variables or expressions, is an inherently difficult one and is prone to be the source of shortcomings in the tool's analysis. In AVD, as with most symbolic engines, these decisions are \emph{hard-coded} in the path predicate computation algorithm which makes it impractical to test different policies against a given test binary. To address this limitation, we propose a modular approach to concretization and symbolization policies.
+Concretization and simbolization are necessary and make symbolic execution feasible for real programs. Although these introduce deviations from the conditions of a real execution, a complete simlation of real world programs is simply not realistic. In an ideal scenario a tool would concretize often enough to avoid path explosion, but not so often that interesting paths may be pruned. The decision of when to intervene in the execution, attributing new values to variables or expressions, is an inherently difficult one and is prone to be the source of shortcomings in the tool's analysis.  In AVD, as in most symbolic engines, these decisions are \emph{hard-coded} into the path predicate computation logic, making it difficult to experiment with alternative strategies for a given binary. To overcome this limitation, we introduce a modular framework for specifying and evaluating concretization and symbolization policies.
 
 \subsection{Modularization of C/S policies}
-A C/S policy serves the purpose of deciding if a certain expression $e$ should be replaced by a runtime value (concretized), replaced by a \emph{fresh} symbolic value (simbolized) or to be computed with no extra approximation (propagated). This decision is made taking into account both the static and runtime contexts surrounding $e$, such as the current location $l$, instruction $i$ and memory state $S = (\phi, \sigma)$. Such a policy can be described as a function $pol$: %TODO: quando falar de compilar isto, mostrar a função tb; a compilação leva o loc, instr e expr e dps só fica a faltar o state
+A C/S policy determines how a given expression $e$ should be treated during symbolic execution: whether it should be replaced by a concrete runtime value (\emph{concretized}), replaced by a \emph{fresh} symbolic variable (\emph{symbolized}), or evaluated without any approximation (\emph{propagated}). This decision takes into account both static and dynamic context, including the current program location $l$, the instruction $i$ being executed, and the current memory state $S = (\phi, \sigma)$. Formally, a policy can be described as a function: %TODO: quando falar de compilar isto, mostrar a função tb; a compilação leva o loc, instr e expr e dps só fica a faltar o state
 $$
 pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{S}tate \rightarrow D
 $$
-Where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{S}tate$ respectly represent the set of possible locations, instructions, expressions and memory states, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Naturally, $pol(l,i,e,S)$ yields the decision with respect to the expression $e$:
+where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{S}tate$ respectly represent the set of possible locations, instructions, expressions and memory states, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Naturally, $pol(l,i,e,S)$ yields the decision with respect to the expression $e$:
 \begin{itemize}
-    \item $\mathcal{C}$: $e$ is evaluated and, if the resulting value is a symbolic bitvector $b$, it is constrained such that $b$ can only take exactly one of its possible values $x$: $\pi := \pi \land (b = x)$;
-    \item $\mathcal{S}$: $e$ is replaced by a new symbolic variable;
-    \item $\mathcal{P}$: $e$ is evaluated, with the policy being applied to its sub-terms.
+    \item $\mathcal{C}$: \emph{Concretization}. The expression $e$ is evaluated; if it yields a symbolic bitvector $b$, then a single value $x$ is selected and enforced via the constraint $\pi := \pi \land (b = x)$.
+    \item $\mathcal{S}$: \emph{Symbolization}. The expression $e$ is replaced with a fresh symbolic variable.
+    \item $\mathcal{P}$: \emph{Propagation}. The expression $e$ is evaluated normally, and the policy is recursively applied to its subterms.
 \end{itemize}
-$pol$ is queried prior to the analysis of every expression and its result dictates how it should be handled.
+The policy function $pol$ is queried prior to each expression's analysis, and its output dictates how that expression should be processed. This modular design decouples symbolic reasoning from policy specification, making it easier to test, refine, and adapt decision strategies to different program behaviors.
 
 \subsection{\texorpdfstring{$CS_{ML}$}{CSML}}
 
-$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} is a \emph{rule-based modeling language} developed specifically for encoding concretization and symbolization policies, being designed to allow for the high-level specification of such policies in a simple and concise way. 
+$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} is a \emph{rule-based modeling language} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It allows users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
 
 \smallskip
-Rules are of the form $guard \Rightarrow d$, with the guard determining if the outcome $d \in D$ is applicable. The guard is composed of predicates for location, instruction, expression, and memory state, taking the form $\psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem}$:
+A $CS_{ML}$ rule has the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:
+\[
+\psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}}
+\]
+Each predicate can either match its target or be a wildcard \texttt{*}, which always matches. Predicates are evaluated left-to-right: later predicates are only checked if all previous ones match.
 
 \begin{itemize}
-    \item $\psi_{\text{loc}}$ matches the location of the current instruction, verifying whether it is equal to a predetermined value $loc$ or lies within a range $[loc..loc]$;
-    \item $\psi_{\text{ins}}$ matches the current instruction itself, using \emph{pattern matching} to determine whether it conforms to the rule under consideration;
-    \item $\psi_{\text{expr}}$ functions similarly to $\psi_{\text{ins}}$, either performing a simple pattern match on the expression or applying a \emph{subterm check} via the operator $\preceq$ (or a \emph{strict subterm check} with $\prec$).  In this case, a match occurs if the expression on the right-hand side is a subterm (or strict subterm) of the one on the left;
-    \item $\psi_{\text{mem}}$ is a predicate over the current memory contents, enabling rule application to consider runtime values of variables and expressions.
+    \item $\psi_{\text{loc}}$ checks the program location, matching either an exact address or a range $[loc..loc]$;
+    \item $\psi_{\text{ins}}$ matches the current instruction using structural pattern matching;
+    \item $\psi_{\text{expr}}$ matches the expression, either exactly or by checking subterm relationships (using $\preceq$ for subterm, or $\prec$ for strict subterm);
+    \item $\psi_{\text{mem}}$ inspects the runtime memory state, enabling guards to react to current values.
 \end{itemize}
 
-Each of these is susceptible to being omitted through the use of the wildcard *, which is always matched. Rules are tested in order, with the outcome dictated by the first match, or by a final $default$ rule, if there are no matches. The guard is also tested sequentially, meaning $\psi_{ins}$ is only checked if $\psi_{loc}$ is matched and so on.
+\smallskip
+$CS_{ML}$ supports limited information flow between predicates through \emph{meta-variables} (e.g., $?e$) and \emph{placeholders} (e.g., $!e$). A meta-variable matches any term and binds it, making it accessible in subsequent predicates via its corresponding placeholder. The anonymous meta-variable $?\star$ discards the match result, and the distinguished placeholder $!_\square$ always refers to the expression currently under evaluation.
 
 \smallskip
-Limited communication between predicates and subterms is supported through the use of \emph{meta-variables}, prefixed by ``?'', and \emph{placeholders}, prefixed by ``!''. Meta-variables allow any term to be matched, subsequently making it available in the following predicates through the use of the corresponding placeholder (e.g. $!e$ takes the value previously matched by $?e$). There is also the \emph{anonymous meta-variable}, $?\star$, which does not have a corresponding placeholder, being employed when its value does not need to be reused, and the \emph{distinguished placeholder}, $!_\square$, which corresponds to the current expression under analysis.
+Rules are evaluated in order, and the first matching rule is applied. If no rule matches, a final $default$ rule provides fallback behavior.
 
 \smallskip
-A $CS_{ML}$ rule is said to be \emph{well-defined} if it is well-typed and uses placeholders and meta-vars correctly. A C/S policy is \emph{well-defined} if it is composed of well-defined rules, is deterministic, and defined on every input (i.e. a total function).
+A $CS_{ML}$ rule is considered \emph{well-defined} if it is well-typed and uses meta-variables and placeholders consistently. A C/S policy is well-defined if all its rules are well-defined, it is deterministic (no ambiguous overlaps), and total (it produces a decision for any input).
 
 \begin{property}
-    A set of well-deﬁned CSml rules deﬁnes a well-deﬁned C/S policy.
+    A set of well-defined $CS_{ML}$ rules defines a well-defined C/S policy.
 \end{property}
 
 \subsubsection{Examples}
-\subsubsection{Advanced Features}
+To better understand the expressiveness of $CS_{ML}$, consider the following rule from David et al.~\cite{david2016specification}:
+$$
+* :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
+$$
+This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. The expression matches any instruction of the form \verb|esp + e|, storing the result into some location. If a subexpression $e$ is matched in this pattern, the rule dictates that $e$ should be concretized, regardless of the assignment target. This allows targeting stack offsets in indirect memory accesses. Another example from the same work is:
+$$
+* :: \langle ?i \rangle :: (@ !_\square) \prec \langle !i \rangle :: * \Rightarrow \mathcal{C}
+$$
+This rule should be read as: "When evaluating an expression (denoted by the special placeholder $!_\square$) such that the expression \texttt{@e} appears as a subterm of the current instruction (captured by the meta-variable $?i$), then $e$ should be concretized."
+
+The use of the special placeholder $!_\square$ allows referring directly to the expression currently under analysis, making it easier to describe rules involving surrounding syntactic context.
 
 \section{\texorpdfstring{$CS_{ML}$}{CSML} for AVD}
 In this section we detail the changes made to both $CS_{ML}$ and AVD to allow for the implementation of support for modular C/S policies.
@@ -248,11 +263,23 @@ $$
 $$
 This restricts the symbolic domain of $e$ without concretization. Note how $\mathcal{P}[1] \equiv \mathcal{C}$.
 
+\subsubsection{Example}
+
+The language specified above allows us to express the original policy implemented in AVD:
+\begin{align}
+    &* \;::\; \langle ?a \rangle \;::\; (?\star \ \texttt{with} \ [!_\square, ?\star] : ?\star \leftarrow ?\star) \prec !a \;::\; * \;\Rightarrow\; \mathcal{C} \label{rule:store} \\
+    &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \prec !a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
+    &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default}
+\end{align}
+here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
+
 \subsection{Path Predicate computation}
 
 \section{Implementation}
 AVD itself needed to be adapted as, in its initial state, concretization was applied on both reads and writes, whenever the address in question was evaluated to a symbolic value
+
 %  - explicar o compilador e as funções lambda (o csml é independente da implementação da memória, só tem 2 requisitos para ser implementado: tool ser em python e usar BAP)
 %  - so portamos as partes formais do bil que têm bindings no python; 
 %      cenas que representem operações imediatas (e.g. substituir uma var por outra numa expressão) não são necessárias, isso pode ser tudo feito manualmente e nunca aparece no código BIL, ptt não precisa de ser matched
 %  - mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
+% explicar o typing em ascii vs. notação formal
