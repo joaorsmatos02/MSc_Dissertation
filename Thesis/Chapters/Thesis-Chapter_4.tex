@@ -224,10 +224,9 @@ The concretization decision $\mathcal{C}$ indicates that the current expression 
 
 By default, if $\mathcal{C}$ is used without modifiers, the symbolic engine may choose $v \in \mathbb{V}$ non-deterministically. Optional domain modifiers refine the selection strategy:
 \begin{itemize}
-    \item $\mathcal{C}[\text{min}]$: select the minimum value in $\mathbb{V}$,
-    \item $\mathcal{C}[\text{max}]$: select the maximum value,
-    \item $\mathcal{C}[\text{med}]$: select the median value (tie-breaking is unspecified),
-    \item $\mathcal{C}[\text{avg}]$: let $ omega = \lfloor (\min \mathbb{V} + \max \mathbb{V}) / 2 \rfloor$, and choose the $v \in \mathbb{V} $ minimizing $ |\omega - v|$.
+    \item $\mathcal{C}[\text{min}]$: select $\min \mathbb{V}$,
+    \item $\mathcal{C}[\text{max}]$: select $\max \mathbb{V}$,
+    \item $\mathcal{C}[\text{avg}]$: let $\omega = \lfloor (\min \mathbb{V} + \max \mathbb{V}) / 2 \rfloor$, and choose the $v \in \mathbb{V} $ minimizing $ |\omega - v|$.
 \end{itemize}
 
 \paragraph{Symbolization}  
@@ -236,12 +235,10 @@ The symbolization decision $\mathcal{S}$ introduces a new symbolic variable $s$ 
     \item $\mathcal{S}[\zeta]$: restrict $s = \llbracket \zeta \rrbracket_m$, where $\zeta \in \texttt{BAP}_e^{\mathbb{P}}$,
     \item $\mathcal{S}[\zeta_1, \zeta_2]$: restrict $s \in [\llbracket \zeta_1 \rrbracket_m, \llbracket \zeta_2 \rrbracket_m]$, where $\zeta_1, \zeta_2 \in \texttt{BAP}_e^{\mathbb{P}}$.
 \end{itemize}
-These expressions are evaluated using the current placeholder mapping $m$.
+With these expressions being evaluated using the current placeholder mapping.
 
 \paragraph{Propagation}  
-The propagation decision $\mathcal{P}$ specifies that the value of the current expression $e$ should be preserved in its symbolic form. No new variables are introduced, and no values are concretized. This is the default behavior in symbolic execution.  
-
-A domain restriction may be specified:
+The propagation decision $\mathcal{P}$ specifies that the value of the current expression $e$ should be preserved in its symbolic form. No new variables are introduced, and no values are concretized. This is the default behavior in symbolic execution. A domain restriction may be specified:
 \begin{itemize}
     \item $\mathcal{P}[\zeta]$, where $\zeta \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \zeta \rrbracket_m$.
 \end{itemize}
@@ -249,7 +246,7 @@ In this case, let $\mathbb{V} \subseteq dom(e)$ be a randomly chosen subset of s
 $$
 \pi \leftarrow \pi \land \bigvee_{v \in \mathbb{V}} (e = v)
 $$
-This restricts the symbolic domain of $e$ without concretization. Note that $\mathcal{P}[1] \equiv \mathcal{C}$.
+This restricts the symbolic domain of $e$ without concretization. Note how $\mathcal{P}[1] \equiv \mathcal{C}$.
 
 \subsection{Path Predicate computation}
 
