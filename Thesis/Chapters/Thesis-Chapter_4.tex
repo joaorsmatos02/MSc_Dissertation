@@ -93,8 +93,8 @@ $$
 $$
 This rule should be read as: ``When evaluating an expression (denoted by the special placeholder $!_\square$) such that the expression \texttt{@e} appears as a subterm of the current instruction (captured by the meta-variable $?i$), then $e$ should be concretized.'' The use of the special placeholder $!_\square$ allows referring directly to the expression currently under analysis, making it easier to describe rules involving surrounding syntactic context.
 
-\section{\texorpdfstring{$CS_{ML}$}{CSML} for AVD}
-In this section we detail the changes made to both $CS_{ML}$ and AVD to allow for the implementation of support for modular C/S policies.
+\section{\texorpdfstring{Revised $CS_{ML}$}{CSML} Design}
+In this section, we present a set of extensions and modifications to $CS_{ML}$ aimed at supporting modular concretization and symbolization (C/S) policies within the AVD framework. We present a formal description of the intermediate language used for predicates, as well as our modifications to the proposed advanced features. We finish by presenting the revised path-predicate computation scheme, as well as a brief comparison between our modified $CS_{ML}$ language and the original interpretation.
 
 \subsection{Modified Language Specification}
 The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, AVD uses \texttt{BAP-IL}~\cite{BIL}, which features more complex semantics and a bigger set of instructions, being a lower level language.
@@ -273,6 +273,8 @@ here, rule~\ref{rule:store} specifies that the target address in \texttt{store} 
 
 \subsection{Path Predicate computation}
 
+\subsection{Comparison to Original Description}
+
 \section{Implementation}
 AVD itself needed to be adapted as, in its initial state, concretization was applied on both reads and writes, whenever the address in question was evaluated to a symbolic value
 
@@ -281,3 +283,4 @@ AVD itself needed to be adapted as, in its initial state, concretization was app
 %      cenas que representem operações imediatas (e.g. substituir uma var por outra numa expressão) não são necessárias, isso pode ser tudo feito manualmente e nunca aparece no código BIL, ptt não precisa de ser matched
 %  - mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
 % explicar o typing em ascii vs. notação formal
+% falar da compilação formalmente (ver o TODO mais acima)
