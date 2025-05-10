@@ -87,13 +87,11 @@ To better understand the expressiveness of $CS_{ML}$, consider the following rul
 $$
 * :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
 $$
-This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. The expression matches any instruction of the form \verb|esp + e|, storing the result into some location. If a subexpression $e$ is matched in this pattern, the rule dictates that $e$ should be concretized, regardless of the assignment target. This allows targeting stack offsets in indirect memory accesses. Another example from the same work is:
+This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. The expression matches any instruction of the form \verb|esp +| $e$, storing the result into some location. The rule dictates that the sub-expression $e$ should be concretized, regardless of the assignment target. This allows targeting stack offsets in indirect memory accesses. Another example from the same work is:
 $$
 * :: \langle ?i \rangle :: (@ !_\square) \prec \langle !i \rangle :: * \Rightarrow \mathcal{C}
 $$
-This rule should be read as: "When evaluating an expression (denoted by the special placeholder $!_\square$) such that the expression \texttt{@e} appears as a subterm of the current instruction (captured by the meta-variable $?i$), then $e$ should be concretized."
-
-The use of the special placeholder $!_\square$ allows referring directly to the expression currently under analysis, making it easier to describe rules involving surrounding syntactic context.
+This rule should be read as: ``When evaluating an expression (denoted by the special placeholder $!_\square$) such that the expression \texttt{@e} appears as a subterm of the current instruction (captured by the meta-variable $?i$), then $e$ should be concretized.'' The use of the special placeholder $!_\square$ allows referring directly to the expression currently under analysis, making it easier to describe rules involving surrounding syntactic context.
 
 \section{\texorpdfstring{$CS_{ML}$}{CSML} for AVD}
 In this section we detail the changes made to both $CS_{ML}$ and AVD to allow for the implementation of support for modular C/S policies.
