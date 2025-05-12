@@ -251,15 +251,15 @@ The symbolization decision $\mathcal{S}$ introduces a new symbolic variable $s$ 
 With these expressions being evaluated using the current placeholder mapping.
 
 \paragraph{Propagation}  
-The propagation decision $\mathcal{P}$ specifies that the value of the current expression $e$ should be preserved in its symbolic form. No new variables are introduced, and no values are concretized. This is the default behavior in symbolic execution. A domain restriction may be specified:
+The propagation decision $\mathcal{P}$ specifies that the value of the current expression $e$ should be preserved in its symbolic form. No new variables are introduced, and no values are concretized. This is the default behavior in symbolic execution. A two-part domain restriction may be specified:
 \begin{itemize}
-    \item $\mathcal{P}[\zeta]$, where $\zeta \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \zeta \rrbracket_m$.
+    \item $\mathcal{P}[\xi, \zeta]$, where $\xi \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \xi \rrbracket_m$ and $\zeta$ works as specified for $\mathcal{S}$. Each of these restrictions can be ommited individually.
 \end{itemize}
-In this case, let $\mathbb{V} \subseteq dom(e)$ be a randomly chosen subset of size $\llbracket \zeta \rrbracket_m $. Then $ \mathcal{P}[\zeta]$ corresponds to augmenting the path condition $\pi$ with:
+If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq dom(e)$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $ \mathcal{P}[\xi]$ corresponds to augmenting the path condition $\pi$ with:
 $$
 \pi \leftarrow \pi \land \bigvee_{v \in \mathbb{V}} (e = v)
 $$
-This restricts the symbolic domain of $e$ without concretization. Note how $\mathcal{P}[1] \equiv \mathcal{C}$.
+This restricts the symbolic domain of $e$ without concretization. Note how $\mathcal{P}[\xi = 1] \equiv \mathcal{C}$.
 
 \subsubsection{Example}
 
@@ -290,13 +290,13 @@ here, rule~\ref{rule:store} specifies that the target address in \texttt{store} 
 \subsection{Comparison to Original Description}
 % # we allow mixed chains of subterms and strict subterms which can contain both metavars (both types) and placeholders (both types)
 % temos as restrições de domínio para a concretização (e as de propagação são diferentes)
-The original specification of $CS_{ML}$, as introduced by David et al.~\cite{david2016specification}, defines a domain-specific meta-language for symbolic analysis over intermediate representations such as DBA. While expressive, the original design enforces a strict separation between subterm and strict subterm relations, and limits the interplay between metavariables and placeholders in expression predicates. These constraints, while ensuring simplicity, can inhibit flexibility in specifying nuanced symbolic patterns or transformations.
+The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms.
 
-The revised $CS_{ML}$ variant developed in this work introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables and placeholders, allowing both types to be freely combined in predicates, increasing the language's descriptive power.
+Additionally, the concretization decision is refined by introducing domain-sensitive modifiers \texttt{[min]}, \texttt{[max]}, and \texttt{[avg]}, which constrain the nondeterministic selection of values from the candidate domain $\mathbb{V}$. This enables more predictable and goal-directed symbolic reasoning, particularly useful in optimization or cost-sensitive symbolic tasks.
 
-Additionally, the concretization decision is refined by introducing domain-sensitive modifiers [min], [max], and [avg], that constrain the nondeterministic selection of values from the candidate domain $\mathbb{V}$. This enables more predictable and goal-directed symbolic reasoning, particularly useful in optimization or cost-sensitive symbolic tasks.
+A further refinement is introduced in the propagation operator, which now supports a bounded form \texttt{P[$n$;$x$..$y$]} that limits the number of propagated values to at most $n$, optionally within a specified value range $[x, y]$. This unifies the quantitative bounding (e.g., \texttt{P[100]}) and semantic filtering previously handled separately or inconsistently, offering precise control over symbolic explosion during analysis.
 
-Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} in favor of \texttt{BAP-IL} as its underlying intermediate representation, a shift was made to ensure compatibility with AVD. BAP-IL provides a richer and more modern IR ecosystem, including better support for instruction-level analysis and integration with existing static analysis tools.
+Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} in favor of \texttt{BAP-IL} as its underlying intermediate representation—a shift made to ensure compatibility with AVD. \texttt{BAP-IL} provides a richer and more modern IR ecosystem, including better support for instruction-level analysis and integration with existing static analysis tools.
 
 \section{Implementation}
 
