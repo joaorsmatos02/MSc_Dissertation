@@ -288,13 +288,42 @@ here, rule~\ref{rule:store} specifies that the target address in \texttt{store} 
 \end{center}
 
 \subsection{Comparison to Original Description}
+% # we allow mixed chains of subterms and strict subterms which can contain both metavars (both types) and placeholders (both types)
+% temos as restrições de domínio para a concretização (e as de propagação são diferentes)
+The original specification of $CS_{ML}$, as introduced by David et al.~\cite{david2016specification}, defines a domain-specific meta-language for symbolic analysis over intermediate representations such as DBA. While expressive, the original design enforces a strict separation between subterm and strict subterm relations, and limits the interplay between metavariables and placeholders in expression predicates. These constraints, while ensuring simplicity, can inhibit flexibility in specifying nuanced symbolic patterns or transformations.
+
+The revised $CS_{ML}$ variant developed in this work introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables and placeholders, allowing both types to be freely combined in predicates, increasing the language's descriptive power.
+
+Additionally, the concretization decision is refined by introducing domain-sensitive modifiers [min], [max], and [avg], that constrain the nondeterministic selection of values from the candidate domain $\mathbb{V}$. This enables more predictable and goal-directed symbolic reasoning, particularly useful in optimization or cost-sensitive symbolic tasks.
+
+Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} in favor of \texttt{BAP-IL} as its underlying intermediate representation, a shift was made to ensure compatibility with AVD. BAP-IL provides a richer and more modern IR ecosystem, including better support for instruction-level analysis and integration with existing static analysis tools.
 
 \section{Implementation}
-AVD itself needed to be adapted as, in its initial state, concretization was applied on both reads and writes, whenever the address in question was evaluated to a symbolic value
 
-%  - explicar o compilador e as funções lambda (o csml é independente da implementação da memória, só tem 2 requisitos para ser implementado: tool ser em python e usar BAP)
+In this section, we describe the implementation of the revised $CS_{ML}$ language. We first present the rule parsing and compilation algorithms and then discuss the integration of the new path predicate computation algorithm into AVD.
+
+\subsection{Rule Parsing}
+% mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
+% mostrar sintaxe em ascii (!! e ??)
+
 %  - so portamos as partes formais do bil que têm bindings no python; 
 %      cenas que representem operações imediatas (e.g. substituir uma var por outra numa expressão) não são necessárias, isso pode ser tudo feito manualmente e nunca aparece no código BIL, ptt não precisa de ser matched
-%  - mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
-% explicar o typing em ascii vs. notação formal
+% cenas de bap que não implementamos:
+%   // mem_val represents the memory, our "mem" variable, only used internally in bil
+%   // sub is not needed, we can always do the substitution manually
+%   // the type function is unnecessary, if we dont know a type we can use metavars or check the BIL code for any var's type
+%   // is extend necessary? cant we just do it manually
+%   // MISSING parentheses and 1:nat (not necessary, same as the first one) (isto tá nas words, l.224)
+
+\subsection{Policy Compilation}
 % falar da compilação formalmente (ver o TODO mais acima)
+%  - explicar o compilador e as funções lambda (o csml é independente da implementação da memória, só tem 2 requisitos para ser implementado: tool ser em python e usar BAP)
+
+\subsection{Integration into AVD}
+
+AVD itself needed to be adapted as, in its initial state, concretization was applied on both reads and writes, whenever the address in question was evaluated to a symbolic value
+% esquema da arquitetura
+
+
+
+
