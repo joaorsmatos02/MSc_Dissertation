@@ -288,15 +288,13 @@ here, rule~\ref{rule:store} specifies that the target address in \texttt{store} 
 \end{center}
 
 \subsection{Comparison to Original Description}
-% # we allow mixed chains of subterms and strict subterms which can contain both metavars (both types) and placeholders (both types)
-% temos as restrições de domínio para a concretização (e as de propagação são diferentes)
 The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms.
 
-Additionally, the concretization decision is refined by introducing domain-sensitive modifiers \texttt{[min]}, \texttt{[max]}, and \texttt{[avg]}, which constrain the nondeterministic selection of values from the candidate domain $\mathbb{V}$. This enables more predictable and goal-directed symbolic reasoning, particularly useful in optimization or cost-sensitive symbolic tasks.
+\smallskip
+Additionally, the concretization decision is refined by introducing domain-sensitive modifiers [min], [max], and [avg], which constrain the nondeterministic selection of values from the candidate domain $\mathbb{V}$. This enables more predictable and goal-directed symbolic reasoning, particularly useful in optimization or cost-sensitive symbolic tasks. A further refinement is introduced in the propagation operator, which now supports a bounded form $\mathcal{P}[n;x..y]$ that limits the number of propagated values to at most $n$, optionally within a specified value range $[x, y]$, or equal to some value. This unifies the quantitative bounding (e.g., $\mathcal{P}$[100]) and semantic filtering previously handled separately or inconsistently, offering precise control over symbolic explosion during analysis.
 
-A further refinement is introduced in the propagation operator, which now supports a bounded form \texttt{P[$n$;$x$..$y$]} that limits the number of propagated values to at most $n$, optionally within a specified value range $[x, y]$. This unifies the quantitative bounding (e.g., \texttt{P[100]}) and semantic filtering previously handled separately or inconsistently, offering precise control over symbolic explosion during analysis.
-
-Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} in favor of \texttt{BAP-IL} as its underlying intermediate representation—a shift made to ensure compatibility with AVD. \texttt{BAP-IL} provides a richer and more modern IR ecosystem, including better support for instruction-level analysis and integration with existing static analysis tools.
+\smallskip
+Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} in favor of \texttt{BAP-IL} as its underlying intermediate representation, a shift made to ensure compatibility with AVD. \texttt{BAP-IL} provides a richer representation, including better support for instruction-level analysis by providing a side-effect free set of instructions.
 
 \section{Implementation}
 
