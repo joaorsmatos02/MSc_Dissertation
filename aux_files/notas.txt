@@ -2,8 +2,12 @@
 Próximos passos
 -----------------------------------------------
 
-ver métricas do fuzzing do timeout
-retirar poder da concretização dos sumários
+esta semana:
+  implementei a propagação bounded
+  escrevi
+
+ver métricas do fuzzing do timeout -> mostrar paper https://ieeexplore.ieee.org/document/9787974
+retirar poder da concretização dos sumários? -> ver na reunião
 
 ------
 testes
