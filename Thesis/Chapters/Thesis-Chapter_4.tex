@@ -299,10 +299,37 @@ Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} i
 In this section, we describe the implementation of the revised $CS_{ML}$ language. We first present the rule parsing and compilation algorithms and then discuss the integration of the new path predicate computation algorithm into AVD.
 
 \subsection{Rule Parsing}
-The implementation of $CS_{ML}$ first started in the form of a parser, corresponding to the $pol(l, i, e, S)$~\ref{eq:policy_function} function presented previously. This was achieved through the use of the \texttt{Lark} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. 
-% gramática com simbolos formais
-The parser was designed to accept a set of rules, where the \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax.
+The implementation of $CS_{ML}$ first started in the form of a parser, corresponding to the $pol(l, i, e, S)$~\ref{eq:policy_function} function presented previously. This was achieved through the use of the \texttt{Lark} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. The following is an abbreviated version of the grammar used in the parser:
 
+$$
+\begin{array}{rl}
+    \text{policy}        & ::= \text{rules} \;? \; \text{default} \\
+    \text{rules}         & ::= \text{rule}^+ \\
+    \text{rule}          & ::= \psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}} \Rightarrow \text{dec} \\
+    \text{default}       & ::= \text{default} \Rightarrow \text{dec} \\
+    \text{dec}           & ::= \text{concretize} \;|\; \text{simbolize} \;|\; \text{propagate} \\
+    \\
+    \text{concretize}    & ::= \mathcal{C} \;|\; \mathcal{C} [\text{val}] \\
+    \text{symbolize}     & ::= \mathcal{S} \;|\; \mathcal{S} [\text{range}] \\
+    \text{propagate}     & ::= \mathcal{P} \;|\; \mathcal{P}[\text{range}] \;|\; \mathcal{P}[\text{num}] \;|\; \mathcal{P}[\text{num} \, ; \, \text{range}] \\
+    \\
+    \text{val}           & ::= \text{min} \;|\; \text{max} \;|\; \text{avg} \\
+    \text{range}         & ::= \texttt{BAP}_e^\mathbb{P} \;|\; \texttt{BAP}_e^\mathbb{P} \ldots \texttt{BAP}_e^\mathbb{P} \\
+    \\
+    \psi_{\text{loc}}    & ::= \text{num} \;|\; [\text{num} \ldots \text{num}] \;|\; * \\
+    \psi_{\text{ins}}    & ::= \langle \texttt{BAP}_i^\mathbb{M} \rangle \;|\; * \\
+    \psi_{\text{expr}}   & ::= \langle \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \rangle \;|\; \text{subterm} \;|\; \text{strict\_subterm} \;|\; * \\
+    \psi_{\text{mem}}    & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
+    \\
+    \text{subterm}       & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \prec \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
+    \text{strict\_subterm} & ::= (\text{strict\_subterm} \;|\; \text{subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \preceq \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
+\end{array}
+$$
+
+\bigskip
+The parser was designed to accept a set of rules, where the \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
+
+\bigskip\bigskip
 \begin{minipage}[t]{0.48\textwidth}
     \centering
     \renewcommand{\arraystretch}{1.5}
@@ -321,6 +348,7 @@ The parser was designed to accept a set of rules, where the \texttt{BAP-IL} code
         Bitvector Operations      & $\overset{bv}{op}$       & \texttt{op}    \\ \hline
     \end{tabular}
     \captionof{table}{\texttt{BAP-IL ascii} conversion table. In ``bitvector operations'', ``op'' represents any operation.}
+    \label{tab:bap_ascii}
 \end{minipage}%
 \hfill
 \begin{minipage}[t]{0.48\textwidth}
@@ -337,9 +365,10 @@ The parser was designed to accept a set of rules, where the \texttt{BAP-IL} code
         Strict Subterm            & $\prec$           & \texttt{-<}    \\ \hline
     \end{tabular}
     \captionof{table}{$CS_{ML}$ \texttt{ascii} conversion table.}
+    \label{tab:csml_ascii}
 \end{minipage}
 
-\smallskip
+\bigskip\bigskip
 \noindent
 For example, in practice, the original AVD policy presented in \ref{policy:avd_formal} is typed as:
 \begin{verbatim}
