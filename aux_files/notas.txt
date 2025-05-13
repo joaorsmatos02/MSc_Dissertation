@@ -2,12 +2,11 @@
 Próximos passos
 -----------------------------------------------
 
-esta semana:
-  implementei a propagação bounded
-  escrevi
-
-ver métricas do fuzzing do timeout -> mostrar paper https://ieeexplore.ieee.org/document/9787974
-retirar poder da concretização dos sumários? -> ver na reunião
+definir semantica para o avd (baseada no bap)
+  extender para incluir csml
+fazer lista da concretização nos sumários e enviar ao prof
+começar a pensar no merge
+acabar capitulo do csml
 
 ------
 testes

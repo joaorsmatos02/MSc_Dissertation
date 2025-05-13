@@ -40,9 +40,9 @@ Concretization and simbolization are necessary and make symbolic execution feasi
 
 \subsection{Modularization of C/S policies}
 A C/S policy determines how a given expression $e$ should be treated during symbolic execution: whether it should be replaced by a concrete runtime value (\emph{concretized}), replaced by a \emph{fresh} symbolic variable (\emph{symbolized}), or evaluated without any approximation (\emph{propagated}). This decision takes into account both static and dynamic context, including the current program location $l$, the instruction $i$ being executed, and the current memory state $S = (\phi, \sigma)$. Formally, a policy can be described as a function: %TODO: quando falar de compilar isto, mostrar a função tb; a compilação leva o loc, instr e expr e dps só fica a faltar o state
-$$
-pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{S}tate \rightarrow D
-$$
+\begin{equation}
+    pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{S}tate \rightarrow D \label{eq:policy_function}
+\end{equation}
 where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{S}tate$ respectly represent the set of possible locations, instructions, expressions and memory states, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Naturally, $pol(l,i,e,S)$ yields the decision with respect to the expression $e$:
 \begin{itemize}
     \item $\mathcal{C}$: \emph{Concretization}. The expression $e$ is evaluated; if it yields a symbolic bitvector $b$, then a single value $x$ is selected and enforced via the constraint $\pi := \pi \land (b = x)$.
@@ -233,9 +233,7 @@ matches if the symbolic predicate \texttt{is\_sym}, when applied to the current 
 The set of possible decisions is defined as $ D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\} $, where each decision specifies an outcome when a rule is matched.
 
 \paragraph{Concretization}  
-The concretization decision $\mathcal{C}$ indicates that the current expression $ e $, if symbolic, should be replaced by a concrete value $v \in \mathbb{V}$, where $\mathbb{V}$ is the ordered set of values satisfying the current path condition $\pi$.  
-
-By default, if $\mathcal{C}$ is used without modifiers, the symbolic engine may choose $v \in \mathbb{V}$ non-deterministically. Optional domain modifiers refine the selection strategy:
+The concretization decision $\mathcal{C}$ indicates that the current expression $ e $, if symbolic, should be replaced by a concrete value $v \in \mathbb{V}$, where $\mathbb{V}$ is the ordered set of values of $e$ satisfying the current path condition $\pi$. By default, if $\mathcal{C}$ is used without modifiers, the symbolic engine may choose $v \in \mathbb{V}$ non-deterministically. Optional domain modifiers refine the selection strategy:
 \begin{itemize}
     \item $\mathcal{C}[\text{min}]$: select $\min \mathbb{V}$,
     \item $\mathcal{C}[\text{max}]$: select $\max \mathbb{V}$,
@@ -255,18 +253,18 @@ The propagation decision $\mathcal{P}$ specifies that the value of the current e
 \begin{itemize}
     \item $\mathcal{P}[\xi, \zeta]$, where $\xi \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \xi \rrbracket_m$ and $\zeta$ works as specified for $\mathcal{S}$. Each of these restrictions can be ommited individually.
 \end{itemize}
-If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq dom(e)$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $ \mathcal{P}[\xi]$ corresponds to augmenting the path condition $\pi$ with:
+If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq dom(\lfloor e \rfloor_{!,?})$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $\mathcal{P}[\xi]$ corresponds to augmenting the path condition $\pi$ with:
 $$
 \pi \leftarrow \pi \land \bigvee_{v \in \mathbb{V}} (e = v)
 $$
 This restricts the symbolic domain of $e$ without concretization. Note how $\mathcal{P}[\xi = 1] \equiv \mathcal{C}$.
 
-\subsubsection{Example}
+\subsubsection{Example} \label{policy:avd_formal}
 
 The language specified above allows us to express the original policy implemented in AVD:
 \begin{align}
-    &* \;::\; \langle ?a \rangle \;::\; (?\star \ \texttt{with} \ [!_\square, ?\star] : ?\star \leftarrow ?\star) \prec !a \;::\; * \;\Rightarrow\; \mathcal{C} \label{rule:store} \\
-    &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \prec !a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
+    &* \;::\; \langle ?a \rangle \;::\; (?\star \ \texttt{with} \ [!_\square, ?\star] : ?\star \leftarrow ?\star) \preceq !a \;::\; * \;\Rightarrow\; \mathcal{C} \label{rule:store} \\
+    &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \preceq !a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
     &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default}
 \end{align}
 here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
@@ -301,8 +299,67 @@ Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} i
 In this section, we describe the implementation of the revised $CS_{ML}$ language. We first present the rule parsing and compilation algorithms and then discuss the integration of the new path predicate computation algorithm into AVD.
 
 \subsection{Rule Parsing}
+The implementation of $CS_{ML}$ first started in the form of a parser, corresponding to the $pol(l, i, e, S)$~\ref{eq:policy_function} function presented previously. This was achieved through the use of the \texttt{Lark} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. 
+% gramática com simbolos formais
+The parser was designed to accept a set of rules, where the \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax.
+
+\begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c||c|c|}
+        \hline
+        Name                      & Formal                   & \texttt{ascii} \\ \hline \hline
+        Left Arrow                & $\leftarrow$             & \texttt{<-}    \\ \hline
+        Signed Divide             & $\overset{signed}{/}$    & \texttt{s/}    \\ \hline
+        Signed Modulo             & $\overset{signed}{\%}$   & \texttt{s\%}   \\ \hline
+        Non-equality              & $\neq$                   & \texttt{/=}    \\ \hline
+        Less Than or Equal        & $\leq$                   & \texttt{<=}    \\ \hline
+        Signed Less Than          & $\overset{signed}{<}$    & \texttt{s<}    \\ \hline
+        Signed Less Than or Equal & $\overset{signed}{\leq}$ & \texttt{s<=}   \\ \hline
+        Unary Negation            & $-$                      & \texttt{--}    \\ \hline
+        Bitwise Complement        & $\lnot$ & \texttt{\raisebox{0.3ex}{\scalebox{1.5}{\texttildelow}}} \\ \hline
+        Bitvector Operations      & $\overset{bv}{op}$       & \texttt{op}    \\ \hline
+    \end{tabular}
+    \captionof{table}{\texttt{BAP-IL ascii} conversion table. In ``bitvector operations'', ``op'' represents any operation.}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c||c|c|}
+        \hline
+        Name                      & Formal            & \texttt{ascii} \\ \hline \hline
+        Verdict                   & $\Rightarrow$     & \texttt{->}    \\ \hline
+        Anonymous Meta-variable   & $?\star$          & \texttt{??}    \\ \hline
+        Distinguished Placeholder & $!_\square$       & \texttt{!!}    \\ \hline
+        Match                     & $\langle \rangle$ & \texttt{<>}    \\ \hline
+        Subterm                   & $\preceq$         & \texttt{=<}    \\ \hline
+        Strict Subterm            & $\prec$           & \texttt{-<}    \\ \hline
+    \end{tabular}
+    \captionof{table}{$CS_{ML}$ \texttt{ascii} conversion table.}
+\end{minipage}
+For example, in practice, the original AVD policy presented in \ref{policy:avd_formal} is typed as:
+\begin{verbatim}
+    // concretize store address
+    * :: <?a> :: (?? with [!!, ??] : ?? <- ??) =< !a :: * -> C
+    // consider up to 100 address possibilities when loading
+    * :: <?a> :: (?? [!!, ??] : ??) =< !a :: * -> P[100]
+    default -> P // propagate all else
+\end{verbatim}
+where the text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select snippets of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary, being specifiable through composition of other operations. These are:
+% lista de operações que não implementamos
+
+\subsubsection{Memory Functions}
+One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of operations over memory is inherently dependent of the chosen representation and implementation of the underlying engine and, as such, we decided to delegate the implementation of such functions to the symbolic engine itself.
+
+\smallskip
+To this end, upon initialization, the parser receives a \texttt{class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the memory state provided for evaluation, with its return value dictating if the rule is matched or not. This allows for the use of any symbolic engine, regardless of its memory model, and eases the creation of custom functions to use in policies.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 % mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
 % mostrar sintaxe em ascii (!! e ??)
+% explicar como funcionam as funções da memória
 
 %  - so portamos as partes formais do bil que têm bindings no python; 
 %      cenas que representem operações imediatas (e.g. substituir uma var por outra numa expressão) não são necessárias, isso pode ser tudo feito manualmente e nunca aparece no código BIL, ptt não precisa de ser matched
@@ -315,13 +372,16 @@ In this section, we describe the implementation of the revised $CS_{ML}$ languag
 
 \subsection{Policy Compilation}
 % falar da compilação formalmente (ver o TODO mais acima)
-%  - explicar o compilador e as funções lambda (o csml é independente da implementação da memória, só tem 2 requisitos para ser implementado: tool ser em python e usar BAP)
+%  - explicar o compilador e as funções lambda
+% mencionar q nem tudo aparece no ficheiro .bap por isso é preciso usar o parser na mesma em alguns binários
+% explicar que o parser é usado por trás mas foi modificado para não ter de receber logo a memória
+% falar do formato .ccsml e fazer esquema do ficheiro
 
 \subsection{Integration into AVD}
 
 AVD itself needed to be adapted as, in its initial state, concretization was applied on both reads and writes, whenever the address in question was evaluated to a symbolic value
 % esquema da arquitetura
-
+% mencionar que o csml é independente do executor simbólico; só tem 2 requisitos para ser implementado: tool ser em python e usar BAP
 
 
 
