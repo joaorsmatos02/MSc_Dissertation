@@ -4,9 +4,11 @@ Próximos passos
 
 definir semantica para o avd (baseada no bap)
   extender para incluir csml
-fazer lista da concretização nos sumários e enviar ao prof
 começar a pensar no merge
 acabar capitulo do csml
+corrigir MemoryError
+
+concretização nos sumários (prof vai ver)
 
 ------
 testes
