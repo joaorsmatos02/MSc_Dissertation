@@ -420,10 +420,18 @@ The compilation process uses the parser logic to calculate $\lambda$ for each ex
 \subsubsection{The \texttt{.ccsml} Format}
 The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective $\lambda$. Each tree is then stored in a \texttt{Dict} structure, mapping each address with the respective result tree.
 
+\begin{wrapfigure}{r}{.5\textwidth}
+    \centering
+    \input{Schemes/ccsml.tex}
+    \caption{\texttt{.ccsml} file structure}
+    \label{fig:ccsml}
+\end{wrapfigure}  
+
+For large programs, this collection of results may take up a considerable memory space. To reduce memory consumption, the results are split into chunks and written to the output file separately. After all chunks have been computed, an object is created and given information about each chunk, including its offset in the file and the range of
+results contained within. This object is then serialized and written to the same file. Finally, the last 8 bytes contain the offset of this object in the file, allowing for its deserialization. The resulting file is a \texttt{.ccsml} file, which contains all the information needed to reconstruct the results.
+
 \smallskip
-For large programs, this collection of results may take up a considerable memory space. To reduce memory consumption, the results are split into chunks and written to the output file separately. After all chunks have been computed, an object is created and given information about each chunk, including its offset in the file and the range of results contained within. This object is then serialized and written to the same file. Finally, the last 8 bytes contain the offset of this object in the file, allowing for its deserialization. The resulting file is a \texttt{.ccsml} file, which contains all the information needed to reconstruct the results.
-% fazer esquema do ficheiro
-To load the \texttt{.ccsml} file, the last 8 bytes are read and used to locate the object in the file. This object is then deserialized and used to access the results, as it contains methods for traversing the tree and perform the final match. It is also possible to interpret the results contained in a \texttt{.ccsml} file:
+To load the \texttt{.ccsml} file, the last 8 bytes are read and used to locate the object in the file. This object is then deserialized and used to access the results, as it contains methods for traversing the tree and perform the final match. This object seamlessly loads chunks, using a cache to decrease memory consumption and improve performance. It is also possible to interpret the results contained in a \texttt{.ccsml} file:
 %\begin{lstlisting}
 %$ csml_compiler.py --interpret-result test.ccsml -a 134513686
 %    134513686
@@ -440,8 +448,9 @@ To load the \texttt{.ccsml} file, the last 8 bytes are read and used to locate t
 \begin{figure}[H]
     \centering
     \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/imagePB.png}
-    \caption{Example interpretation of a compiled \texttt{.ccsml} file, at address 134513686.}
+    \caption{Interpretation of a compiled \texttt{.ccsml} file, at address 134513686.}
 \end{figure}
+
 Although the use of compiled policies greatly reduces the overhead of the symbolic engine, it is still necessary to use the parser in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the parser must still be used to calculate the decisions.
 
 \subsection{Integration into AVD}

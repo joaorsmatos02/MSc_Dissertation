@@ -10,45 +10,44 @@
 In this chapter, we review some of the core concepts in symbolic execution, providing an overview of the process and establishing our own definitions. Additionally, we introduce an example that will serve as a consistent reference point throughout the document, illustrating these concepts.
 
 \section{Running Example} \label{sec:example}
-\begin{minipage}{.475\linewidth}
-    \baselineskip 18pt
-    Let us take Example~\ref{alg:validate_input}. This function takes as input an integer array pointer \verb|x| and two integers, \verb|y| and \verb|z|. The contents and \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.
 
-    \smallskip
-    Taking a closer look, we can observe that there are several different paths along the function's body. When performing automated analysis, the process of tracing the possible paths is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can
-\end{minipage}%
-\hspace{0.05\linewidth}
-\begin{minipage}{.475\linewidth}
-{
-\makeatletter
-\renewcommand{\ALG@name}{Example} % change title to example for this case
-\makeatother
-\begin{algorithm}[H]
-\cprotect\caption{Function \verb|validate_input(x,y,z)| }\label{alg:validate_input}
-\begin{algorithmic}[1]
-    \REQUIRE \verb|x|: Integer array pointer
-    \REQUIRE \verb|y|: Integer
-    \REQUIRE \verb|z|: Integer
-    \STATE \verb|x[y]| $\gets$ \verb|0| \label{alg:w1}
-    \STATE \verb|x[z]| $\gets$ \verb|1| \label{alg:w2}
-    \cprotect\IF{\verb|x[y] = 1|}
-        \STATE \verb|assert(false)| \label{alg:assert}
-    \ENDIF \label{alg:eif}
-    \STATE \verb|l| $\gets$ \verb|false| \label{alg:l}
-    \STATE \verb|r| $\gets$ \verb|0| \label{alg:r}
-    \cprotect\IF{\verb|x[y-1] mod 2 = 0|} \label{alg:if1}
-        \STATE \verb|l| $\gets$ \verb|not l| \label{alg:lt}
-    \ENDIF
-    \cprotect\IF{\verb|x[z-1] mod 2 = 0|} \label{alg:if2}
-        \STATE \verb|r| $\gets$ \verb|2| \label{alg:rt}
-    \ENDIF
-    \RETURN \verb|l and r| $\geq$ \verb|2|
-\end{algorithmic}
-\end{algorithm}
-}
-\end{minipage}
-\\\\
-take any value permitted by the language and architecture. Through manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if \verb|y| $=$ \verb|z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer are even, meaning that its return value is not entirely defined by the input values, but also by the previous contents of the symbolic memory. In Chapter~\ref{chap:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
+\clearpage
+\begin{wrapfigure}{r}{.5\textwidth}
+    \begin{minipage}{\linewidth}
+        {
+        \makeatletter
+        \renewcommand{\ALG@name}{Example} % change title to example for this case
+        \makeatother
+        \begin{algorithm}[H]
+        \cprotect\caption{Function \verb|validate_input(x,y,z)| }\label{alg:validate_input}
+        \begin{algorithmic}[1]
+            \REQUIRE \verb|x|: Integer array pointer
+            \REQUIRE \verb|y|: Integer
+            \REQUIRE \verb|z|: Integer
+            \STATE \verb|x[y]| $\gets$ \verb|0| \label{alg:w1}
+            \STATE \verb|x[z]| $\gets$ \verb|1| \label{alg:w2}
+            \cprotect\IF{\verb|x[y] = 1|}
+                \STATE \verb|assert(false)| \label{alg:assert}
+            \ENDIF \label{alg:eif}
+            \STATE \verb|l| $\gets$ \verb|false| \label{alg:l}
+            \STATE \verb|r| $\gets$ \verb|0| \label{alg:r}
+            \cprotect\IF{\verb|x[y-1] mod 2 = 0|} \label{alg:if1}
+                \STATE \verb|l| $\gets$ \verb|not l| \label{alg:lt}
+            \ENDIF
+            \cprotect\IF{\verb|x[z-1] mod 2 = 0|} \label{alg:if2}
+                \STATE \verb|r| $\gets$ \verb|2| \label{alg:rt}
+            \ENDIF
+            \RETURN \verb|l and r| $\geq$ \verb|2|
+        \end{algorithmic}
+        \end{algorithm}
+        }
+    \end{minipage}
+\end{wrapfigure}  
+    
+Let us take Example~\ref{alg:validate_input}. This function takes as input an integer array pointer \verb|x| and two integers, \verb|y| and \verb|z|. The contents and \verb|x| are unconstrained, as well as the values of \verb|y| and \verb|z|. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see however that this is not the case.
+
+\smallskip
+Taking a closer look, we can observe that there are several different paths along the function's body. When performing automated analysis, the process of tracing the possible paths is not trivial. \verb|x| can point to any memory region of any size (and potentially the whole memory), while \verb|y| and \verb|z| can take any value permitted by the language and architecture. Through manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if \verb|y| $=$ \verb|z|, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer are even, meaning that its return value is not entirely defined by the input values, but also by the previous contents of the symbolic memory. In Chapter~\ref{chap:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
 
 \section{Symbolic Execution}
 Symbolic execution (performed by a symbolic engine $S$) allows for the analysis of a finite program $P$ by exploring its execution paths $\rho$.
