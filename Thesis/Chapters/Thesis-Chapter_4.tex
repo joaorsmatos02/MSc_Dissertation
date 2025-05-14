@@ -439,7 +439,8 @@ To load the \texttt{.ccsml} file, the last 8 bytes are read and used to locate t
 %\end{lstlisting}
 \begin{figure}[H]
     \centering
-    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/image.png}
+    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/imagePB.png}
+    \caption{Example interpretation of a compiled \texttt{.ccsml} file, at address 134513686.}
 \end{figure}
 Although the use of compiled policies greatly reduces the overhead of the symbolic engine, it is still necessary to use the parser in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the parser must still be used to calculate the decisions.
 
