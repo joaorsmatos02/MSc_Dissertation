@@ -39,7 +39,7 @@ Propagation is the default mode in symbolic execution, where operations on symbo
 Concretization and simbolization are necessary and make symbolic execution feasible for real programs. Although these introduce deviations from the conditions of a real execution, a complete simlation of real world programs is simply not realistic. In an ideal scenario a tool would concretize often enough to avoid path explosion, but not so often that interesting paths may be pruned. The decision of when to intervene in the execution, attributing new values to variables or expressions, is an inherently difficult one and is prone to be the source of shortcomings in the tool's analysis.  In AVD, as in most symbolic engines, these decisions are \emph{hard-coded} into the path predicate computation logic, making it difficult to experiment with alternative strategies for a given binary. To overcome this limitation, we introduce a modular framework for specifying and evaluating concretization and symbolization policies.
 
 \subsection{Modularization of C/S policies}
-A C/S policy determines how a given expression $e$ should be treated during symbolic execution: whether it should be replaced by a concrete runtime value (\emph{concretized}), replaced by a \emph{fresh} symbolic variable (\emph{symbolized}), or evaluated without any approximation (\emph{propagated}). This decision takes into account both static and dynamic context, including the current program location $l$, the instruction $i$ being executed, and the current memory state $S = (\phi, \sigma)$. Formally, a policy can be described as a function: %TODO: quando falar de compilar isto, mostrar a função tb; a compilação leva o loc, instr e expr e dps só fica a faltar o state
+A C/S policy determines how a given expression $e$ should be treated during symbolic execution: whether it should be replaced by a concrete runtime value (\emph{concretized}), replaced by a \emph{fresh} symbolic variable (\emph{symbolized}), or evaluated without any approximation (\emph{propagated}). This decision takes into account both static and dynamic context, including the current program location $l$, the instruction $i$ being executed, and the current memory state $S = (\phi, \sigma)$. Formally, a policy can be described as a function:
 \begin{equation}
     pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{S}tate \mapsto D \label{eq:policy_function}
 \end{equation}
@@ -345,7 +345,7 @@ The parser was designed to accept a set of rules, where the \texttt{BAP-IL} code
         Less Than or Equal        & $\leq$                   & \texttt{<=}    \\ \hline
         Signed Less Than          & $\overset{signed}{<}$    & \texttt{s<}    \\ \hline
         Signed Less Than or Equal & $\overset{signed}{\leq}$ & \texttt{s<=}   \\ \hline
-        Unary Negation            & $-$                      & \texttt{--}    \\ \hline
+        Unary Negation            & $-$                      & \texttt{-}\texttt{-}    \\ \hline
         Bitwise Complement        & $\lnot$ & \texttt{\raisebox{0.3ex}{\scalebox{1.5}{\texttildelow}}} \\ \hline
         Bitvector Operations      & $\overset{bv}{op}$       & \texttt{op}    \\ \hline
     \end{tabular}
@@ -418,15 +418,36 @@ The function calls in the chain correspond to the memory predicates $\psi_{mem}$
 The compilation process uses the parser logic to calculate $\lambda$ for each expression. For this, the parser underwent small modifications to optionally delay the reception of the memory state and, in this case, to return a \emph{lambda} function instead of a decision.
 
 \subsubsection{The \texttt{.ccsml} Format}
-% falar da compilação formalmente (ver o TODO mais acima)
-%  - explicar o compilador e as funções lambda
-% mencionar q nem tudo aparece no ficheiro .bap por isso é preciso usar o parser na mesma em alguns binários
-% falar do formato .ccsml e fazer esquema do ficheiro
+The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective $\lambda$. Each tree is then stored in a \texttt{Dict} structure, mapping each address with the respective result tree.
+
+\smallskip
+For large programs, this collection of results may take up a considerable memory space. To reduce memory consumption, the results are split into chunks and written to the output file separately. After all chunks have been computed, an object is created and given information about each chunk, including its offset in the file and the range of results contained within. This object is then serialized and written to the same file. Finally, the last 8 bytes contain the offset of this object in the file, allowing for its deserialization. The resulting file is a \texttt{.ccsml} file, which contains all the information needed to reconstruct the results.
+% fazer esquema do ficheiro
+To load the \texttt{.ccsml} file, the last 8 bytes are read and used to locate the object in the file. This object is then deserialized and used to access the results, as it contains methods for traversing the tree and perform the final match. It is also possible to interpret the results contained in a \texttt{.ccsml} file:
+%\begin{lstlisting}
+%    $ csml_compiler.py --interpret-result test.ccsml -a 134513686
+%    134513686
+%    ├── Move(Var("#12582755", Imm(0x20)), Load(Var("mem", Mem(0x20, 0x8)), Var("ESP", Imm(0x20)), LittleEndian(), 0x20))
+%    │   └── Load(Var("mem", Mem(0x20, 0x8)), Var("ESP", Imm(0x20)), LittleEndian(), 0x20) -> C
+%    │       └── Var("ESP", Imm(0x20)) -> P
+%    ├── Move(Var("ESP", Imm(0x20)), PLUS(Var("ESP", Imm(0x20)), Int(0x4, 0x20)))
+%    │   └── PLUS(Var("ESP", Imm(0x20)), Int(0x4, 0x20)) -> C
+%    │       └── Var("ESP", Imm(0x20)) -> S if is_sym(Int(0x4, 0x20)) else P
+%    │       └── Int(0x4, 0x20) -> P
+%    └── Jmp(Var("#12582755", Imm(0x20)))
+%        └── Var("#12582755", Imm(0x20)) -> P[100, None]
+%\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/image.png}
+\end{figure}
+Although the use of compiled policies greatly reduces the overhead of the symbolic engine, it is still necessary to use the parser in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the parser must still be used to calculate the decisions.
 
 \subsection{Integration into AVD}
 
 AVD itself needed to be adapted as, in its initial state, concretization was applied on both reads and writes, whenever the address in question was evaluated to a symbolic value
 % esquema da arquitetura
+% mencionar que a arvore do csml é navegada ao executar instruções
 % mencionar que o csml é independente do executor simbólico; só tem 2 requisitos para ser implementado: tool ser em python e usar BAP
 
 
