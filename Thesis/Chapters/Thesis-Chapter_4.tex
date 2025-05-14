@@ -301,30 +301,32 @@ In this section, we describe the implementation of the revised $CS_{ML}$ languag
 \subsection{Rule Parsing}
 The implementation of $CS_{ML}$ first started in the form of a parser, corresponding to the $pol(l, i, e, S)$~\ref{eq:policy_function} function presented previously. This was achieved through the use of the \texttt{Lark} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. The following is an abbreviated version of the grammar used in the parser:
 
-$$
-\begin{array}{rl}
-    \text{policy}        & ::= \text{rules} \;? \; \text{default} \\
-    \text{rules}         & ::= \text{rule}^+ \\
-    \text{rule}          & ::= \psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}} \Rightarrow \text{dec} \\
-    \text{default}       & ::= \text{default} \Rightarrow \text{dec} \\
-    \text{dec}           & ::= \text{concretize} \;|\; \text{simbolize} \;|\; \text{propagate} \\
-    \\
-    \text{concretize}    & ::= \mathcal{C} \;|\; \mathcal{C} [\text{val}] \\
-    \text{symbolize}     & ::= \mathcal{S} \;|\; \mathcal{S} [\text{range}] \\
-    \text{propagate}     & ::= \mathcal{P} \;|\; \mathcal{P}[\text{range}] \;|\; \mathcal{P}[\text{num}] \;|\; \mathcal{P}[\text{num} \, ; \, \text{range}] \\
-    \\
-    \text{val}           & ::= \text{min} \;|\; \text{max} \;|\; \text{avg} \\
-    \text{range}         & ::= \texttt{BAP}_e^\mathbb{P} \;|\; \texttt{BAP}_e^\mathbb{P} \ldots \texttt{BAP}_e^\mathbb{P} \\
-    \\
-    \psi_{\text{loc}}    & ::= \text{num} \;|\; [\text{num} \ldots \text{num}] \;|\; * \\
-    \psi_{\text{ins}}    & ::= \langle \texttt{BAP}_i^\mathbb{M} \rangle \;|\; * \\
-    \psi_{\text{expr}}   & ::= \langle \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \rangle \;|\; \text{subterm} \;|\; \text{strict\_subterm} \;|\; * \\
-    \psi_{\text{mem}}    & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
-    \\
-    \text{subterm}       & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \prec \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
-    \text{strict\_subterm} & ::= (\text{strict\_subterm} \;|\; \text{subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \preceq \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
-\end{array}
-$$
+\[
+\fbox{%
+  $\begin{array}{rl}
+      \text{policy}        & ::= \text{rules} \;? \; \text{default} \\
+      \text{rules}         & ::= \text{rule}^+ \\
+      \text{rule}          & ::= \psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}} \Rightarrow \text{dec} \\
+      \text{default}       & ::= \text{default} \Rightarrow \text{dec} \\
+      \text{dec}           & ::= \text{concretize} \;|\; \text{simbolize} \;|\; \text{propagate} \\
+      \\
+      \text{concretize}    & ::= \mathcal{C} \;|\; \mathcal{C} [\text{val}] \\
+      \text{symbolize}     & ::= \mathcal{S} \;|\; \mathcal{S} [\text{range}] \\
+      \text{propagate}     & ::= \mathcal{P} \;|\; \mathcal{P}[\text{range}] \;|\; \mathcal{P}[\text{num}] \;|\; \mathcal{P}[\text{num} \, ; \, \text{range}] \\
+      \\
+      \text{val}           & ::= \text{min} \;|\; \text{max} \;|\; \text{avg} \\
+      \text{range}         & ::= \texttt{BAP}_e^\mathbb{P} \;|\; \texttt{BAP}_e^\mathbb{P} \ldots \texttt{BAP}_e^\mathbb{P} \\
+      \\
+      \psi_{\text{loc}}    & ::= \text{loc} \;|\; [\text{loc} \ldots \text{loc}] \;|\; * \\
+      \psi_{\text{ins}}    & ::= \langle \texttt{BAP}_i^\mathbb{M} \rangle \;|\; * \\
+      \psi_{\text{expr}}   & ::= \langle \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \rangle \;|\; \text{subterm} \;|\; \text{strict\_subterm} \;|\; * \\
+      \psi_{\text{mem}}    & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
+      \\
+      \text{subterm}       & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \prec \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
+      \text{strict\_subterm} & ::= (\text{strict\_subterm} \;|\; \text{subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \preceq \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
+  \end{array}$%
+}
+\]
 
 \bigskip
 The parser was designed to accept a set of rules, where the \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
@@ -378,8 +380,14 @@ For example, in practice, the original AVD policy presented in \ref{policy:avd_f
     * :: <?a> :: (?? [!!, ??] : ??) =< !a :: * -> P[100]
     default -> P // propagate all else
 \end{verbatim}
-where the text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select snippets of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary, being specifiable through composition of other operations. These are:
-% lista de operações que não implementamos
+where the text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select snippets of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary. These are:
+\begin{itemize}
+    \item The memory value $v[w \leftarrow v' : sz]$ which is represented internally by the ``Mem'' variable;
+    \item The capture avoiding substitution $[e_1 / var] e_2$;
+    \item The type function $type(v)$, whose behaviour can be modeled through the use of meta-variables and placeholders;
+    \item The bitvector extensions $\textbf{ext } w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2$ and $\textbf{exts } w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2$.
+\end{itemize}
+Besides these exceptions, the full \texttt{BIL}, bitvector and value syntaxes~\cite{BIL} were ported and are usable.
 
 \subsubsection{Memory Functions}
 One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of operations over memory is inherently dependent of the chosen representation and implementation of the underlying engine and, as such, we decided to delegate the implementation of such functions to the symbolic engine itself.
@@ -389,18 +397,7 @@ To this end, upon initialization, the parser receives a \texttt{class} containin
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% mencionar que o nosso parser de CSml recebe as instruções formais do BIL e converte para a implementação em python (dar enfase á divisão entre representação formal e implmentação: escrito -> formal; executado -> implementação)
-% mostrar sintaxe em ascii (!! e ??)
-% explicar como funcionam as funções da memória
-
-%  - so portamos as partes formais do bil que têm bindings no python; 
 %      cenas que representem operações imediatas (e.g. substituir uma var por outra numa expressão) não são necessárias, isso pode ser tudo feito manualmente e nunca aparece no código BIL, ptt não precisa de ser matched
-% cenas de bap que não implementamos:
-%   // mem_val represents the memory, our "mem" variable, only used internally in bil
-%   // sub is not needed, we can always do the substitution manually
-%   // the type function is unnecessary, if we dont know a type we can use metavars or check the BIL code for any var's type
-%   // is extend necessary? cant we just do it manually
-%   // MISSING parentheses and 1:nat (not necessary, same as the first one) (isto tá nas words, l.224)
 
 \subsection{Policy Compilation}
 % falar da compilação formalmente (ver o TODO mais acima)
