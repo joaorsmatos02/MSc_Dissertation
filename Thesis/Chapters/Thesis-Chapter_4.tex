@@ -196,13 +196,12 @@ Alternatively, $\psi_{exp}$ may represent a \emph{subterm chain}, using either $
 $$
 \psi_1 \preceq \psi_2 \prec \dots \prec \psi_n
 $$
-Each $\psi_i$ is an expression predicate as above, with the restriction that the rightmost term $\psi_n$, must not contain meta-variables to anchor the evaluation. The chain matches if:
+Each $\psi_i$ is an expression predicate as above, with the restriction that the rightmost term $\psi_n$, must not contain meta-variables to anchor the evaluation. In this context, as an exception, is may be useful to save the expression last matched by $?\star$, as it may be used in future elements of the chain. The chain is evaluated from right to left and matches if:
 \begin{itemize}
     \item Substitutions $?$ and $!$ are valid for all expressions in the chain;
     \item For each adjacent pair $(\psi_i, \psi_{i+1})$, we compute instantiated forms $e_i = \lfloor \psi_i \rfloor_{?,!}$ and $e_{i+1} = \lfloor \psi_{i+1} \rfloor_{?,!}$;
     \item Then $e_i \prec e_{i+1}$ (strict subterm) or $e_i \preceq e_{i+1}$ (non-strict subterm), as specified.
 \end{itemize}
-
 For example:
 $$
 \psi_{exp} = {!_\square} \preceq ?\star - ?\star \prec {!i}
@@ -273,14 +272,19 @@ here, rule~\ref{rule:store} specifies that the target address in \texttt{store} 
 
 \begin{center}
   \fbox{%
-  \begin{minipage}{0.95\textwidth}
+  \begin{minipage}{\textwidth}
       \begin{align*}
-          \text{Expr} \quad \Sigma = \text{bla} \quad \text{(expression)}
+            \mathbb{E}\text{xpr}
       \end{align*}
       \hrulefill
       \begin{align*}
-          \text{Expr} \quad \Sigma = \text{bla} \quad \text{(expression)}
+            \mathbb{I}\text{nstr}
       \end{align*}
+      \hrulefill
+      \begin{align*}
+          CS_{ML}
+      \end{align*}
+
   \end{minipage}%
   }
 \end{center}
@@ -296,10 +300,10 @@ Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} i
 
 \section{Implementation}
 
-In this section, we describe the implementation of the revised $CS_{ML}$ language. We first present the rule parsing and compilation algorithms and then discuss the integration of the new path predicate computation algorithm into AVD.
+In this section, we describe the implementation of the revised $CS_{ML}$. We first describe the parser and compiler created for the language and then discuss the integration of the new path predicate computation algorithm into AVD.
 
 \subsection{Rule Parsing}
-The implementation of $CS_{ML}$ first started in the form of a parser, corresponding to the $pol(l, i, e, S)$~\ref{eq:policy_function} function presented previously. This was achieved through the use of the \texttt{Lark} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. The following is an abbreviated version of the grammar used in the parser:
+A $CS_{ML}$ parser corresponds to the computation of $pol(l, i, e, S)$~\ref{eq:policy_function} function. This parser was implemented through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. The policy is split into tokens, creating an \gls{ast} which is parsed bottom-up, being converted into usable objects in the process. The following is an abbreviated version of the grammar used in the parser:
 
 \[
 \fbox{%
@@ -328,8 +332,7 @@ The implementation of $CS_{ML}$ first started in the form of a parser, correspon
 }
 \]
 
-\bigskip
-The parser was designed to accept a set of rules, where the \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
+It was designed to accept a set of $CS_{ML}$ rules, where the embedded \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL} and is subsequently recursively converted to its \texttt{python} bindings~\cite{bil_python} for matching. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
 
 \bigskip\bigskip
 \begin{minipage}[t]{0.48\textwidth}
@@ -380,7 +383,7 @@ For example, in practice, the original AVD policy presented in \ref{policy:avd_f
     * :: <?a> :: (?? [!!, ??] : ??) =< !a :: * -> P[100]
     default -> P // propagate all else
 \end{verbatim}
-where the text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select snippets of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary. These are:
+where the text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select segments of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary. These are:
 \begin{itemize}
     \item The memory value $v[w \leftarrow v' : sz]$ which is represented internally by the ``Mem'' variable;
     \item The capture avoiding substitution $[e_1 / var] e_2$;
@@ -393,32 +396,32 @@ Besides these exceptions, the full \texttt{BIL}, bitvector and value syntaxes~\c
 One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of operations over memory is inherently dependent of the chosen representation and implementation of the underlying engine and, as such, we decided to delegate the implementation of such functions to the symbolic engine itself.
 
 \smallskip
-To this end, upon initialization, the parser receives a \texttt{class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the memory state provided for evaluation, with its return value dictating if the rule is matched or not. This allows for the use of any symbolic engine, regardless of its memory model, and eases the creation of custom functions to use in policies.
+To this end, upon initialization, the parser receives a \texttt{python class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the memory state provided for evaluation, with its return value dictating if the rule is matched or not. This allows for the use of any symbolic engine, regardless of its memory model, and eases the creation of custom functions to use in policies.
 
 \subsection{Policy Compilation}
 Altough the parser is able to correctly interpret the rules and return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation.
 
 \smallskip
-For this reason, we decided making use of the parser during symbolic execution was not feasible. As such, we created a \emph{compiler} for $CS_{ML}$ that takes as input a valid policy, a \texttt{BAP-IL} file, as well as a memory functions \texttt{class}, and is able to pre-compute the decisions for every expression.
+For this reason, we decided that making use of the parser during symbolic execution was not feasible. As such, we created a \emph{compiler} for $CS_{ML}$ that takes as input a valid policy, a \texttt{BAP-IL} file, as well as a \texttt{class} of memory functions, and is able to pre-compute the decisions for every expression.
 
 \subsubsection{Compilation}
-As previously established, the decision process in $CS_{ML}$ takes into account static context, in the form of a location $l \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file and usable for compilation, the decision process may also take into account the current memory state $S \in \mathbb{S}tate$, which is undefined before the execution and, as such, cannot be used in compilation. As such, the compilation function $cmpl\_pol$ differs from $pol$~\ref{eq:policy_function}:
+As previously established, the decision process in $CS_{ML}$ takes into account static context, in the form of a location $l \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file and usable for compilation, the decision process may also take into account the current memory state $S \in \mathbb{S}tate$, which is undefined before the execution and cannot be used in compilation. As such, the $CS_{ML}$ compilation function $cmpl\_pol$ is defined as:
 \begin{equation}
     cmpl\_pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \mapsto (\mathbb{S}tate \mapsto D) \label{eq:compilation_function}
 \end{equation}
-where $cmpl\_pol(l,i,e)$ receives the static context and returns a \emph{lambda function} $\lambda: \mathbb{S}tate \mapsto D$ that receives the dynamic context and uses it to calculate the decision. Much like in $pol$, the static context is used to match $\psi_{loc}$, $\psi_{ins}$ and $\psi_{exp}$, but because the value to match with $\psi_{mem}$ is not available, the decision cannot be instantly declared in some cases. For this reason, $\lambda$ is returned and is used to compute the decision during execution, with access to the memory state. This function works as follows:
+where $cmpl\_pol(l,i,e)$ receives the static context and returns a \emph{lambda function} $\lambda: \mathbb{S}tate \mapsto D$ that receives the dynamic context and uses it to calculate the decision. Much like in $pol$, the static context is used to match $\psi_{loc}$, $\psi_{ins}$ and $\psi_{exp}$, but because the value to match with $\psi_{mem}$ is not available, the decision cannot be instantly declared. For this reason, $\lambda$ is returned and is used to compute the decision during execution, with access to the memory state. This function works as follows:
 \begin{itemize}
     \item If the decision does not depend on the memory state, then it is returned;
-    \item If the decision depends on the memory state, then a chain of memory functions (or a single function) is called, with the current memory state as input. When the first function in the chain returns \emph{True}, the corresponding decision is returned;
+    \item If the decision depends on the memory state, then a chain of memory functions is called, with the current memory state as input. When the first function in the chain returns \emph{True}, the corresponding decision is returned;
     \item If all calls return \emph{False}, a predetermined decision is returned.
 \end{itemize}
-The function calls in the chain correspond to the memory predicates $\psi_{mem}$ of all the rules where all other predicates matched, with the order of the calls being determined by the order of the rules in the policy. If a rule can be matched regardless of the memory state (e.g. if $\psi_{mem} = *$, or the \emph{default} rule), then the chain is terminated and the corresponding decision is placed in the end. As such, chains can be composed of several function calls, a single one, or none at all.
+Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of all the rules where all other predicates matched, with the order of the calls being determined by the order of the rules in the policy. If a rule can be matched regardless of the memory state (e.g. if $\psi_{mem} = *$, or the \emph{default} rule), then the chain is terminated and the corresponding decision is placed in the end. As such, chains can be composed of several function calls, a single one, or none at all.
 
 \smallskip
-The compilation process uses the parser logic to calculate $\lambda$ for each expression. For this, the parser underwent small modifications to optionally delay the reception of the memory state and, in this case, to return a \emph{lambda} function instead of a decision.
+The compilation process uses the parser logic to define $\lambda$ for each expression. For this, the parser underwent small modifications to optionally delay the reception of the memory state and, in this case, to return a \emph{lambda} function instead of a decision.
 
 \subsubsection{The \texttt{.ccsml} Format}
-The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective $\lambda$. Each tree is then stored in a \texttt{Dict} structure, mapping each address with the respective result tree.
+The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective $\lambda$. Each tree is then stored in a \texttt{Dict} structure that maps each address to the respective result tree.
 
 \begin{wrapfigure}{r}{.5\textwidth}
     \centering
@@ -427,10 +430,10 @@ The compilation process produces results for all expressions present in the \tex
     \label{fig:ccsml}
 \end{wrapfigure}  
 
-For large programs, this collection of results may take up a considerable memory space. To reduce memory consumption, the results are split into chunks and written to the output file separately. After all chunks have been computed, an object is created and given information about each chunk, including its offset in the file and the range of
-results contained within. This object is then serialized and written to the same file. Finally, the last 8 bytes contain the offset of this object in the file, allowing for its deserialization. The resulting file is a \texttt{.ccsml} file, which contains all the information needed to reconstruct the results.
+For large programs, the complete collection of results may occupy a substantial amount of memory. To mitigate memory usage, the results are partitioned into chunks of predetermined size and written to the output file individually. Once all chunks have been computed, a \texttt{CompiledCSml} object is instantiated. This object stores metadata for each chunk, including its byte offset within the file and the range of results it encompasses. The object is then serialized and appended to the same file. The final eight bytes of the file contain the starting offset of the serialized object, enabling its retrieval and deserialization. The resulting file, with a \texttt{.ccsml} extension, encapsulates all necessary information to reconstruct the results in a structured and efficient manner.
 
-To load the \texttt{.ccsml} file, the last 8 bytes are read and used to locate the object in the file. This object is then deserialized and used to access the results, as it contains methods for traversing the tree and perform the final match. This object seamlessly loads chunks, using a cache to decrease memory consumption and improve performance. It is also possible to interpret the results contained in a \texttt{.ccsml} file:
+\smallskip
+To load a \texttt{.ccsml} file, the last eight bytes are read to determine the position of the serialized object within the file. After deserialization, the CompiledCSml object provides interfaces for traversing the result tree and executing the final match. It also manages dynamic chunk loading through a cache of configurable size, thereby optimizing both memory consumption and runtime performance. The cache maintains several chunks in memory, employing a \gls{lru} replacement strategy when capacity is exceeded. On a cache hit, a standby subprocess preloads the next adjacent chunk in parallel. On a cache miss, the required chunk is loaded immediately, while the adjacent chunk is concurrently preloaded. Additionally, the contents of a \texttt{.ccsml} file may be interpreted independently as needed:
 
 \begin{figure}[H]
     \centering
@@ -453,8 +456,4 @@ All of these instances of concretization were removed, in favour of forking memo
 
 \input{Schemes/avd_csml.tex}
 
-Our implementation of $CS_{ML}$ is generally independent of the symbolic engine, only requiring that the tool uses \texttt{BAP-IL} as an intermediate language and be implemented in \texttt{python} (or have a compatibility layer able to load and query a \texttt{python class}). This greatly facilitates the integration of $CS_{ML}$ into other symbolic engines, as it is possible to use the same parser and compiler, only needing to implement the desired memory functions (if any). Besides, this independence also facilitates future changes, as it works in parallel with the small-step semantics and is completely independent from the memory model. 
-% mencionar que o csml é independente do executor simbólico; só tem 2 requisitos para ser implementado: tool ser em python e usar BAP
-
-
-
+The described implementation of $CS_{ML}$ is generally independent of the symbolic engine, only requiring that the tool uses \texttt{BAP-IL} as an intermediate language and be implemented in \texttt{python} (or have a compatibility layer able to load and query a \texttt{python class}). This greatly facilitates the integration of $CS_{ML}$ into other symbolic engines, as it is possible to use the same parser and compiler, only needing to implement the desired memory functions (if any). Besides, this independence also facilitates future changes, as it works in parallel with the small-step semantics and is completely independent from the memory model. 
