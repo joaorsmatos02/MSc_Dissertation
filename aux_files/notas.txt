@@ -9,6 +9,7 @@ acabar capitulo do csml
 corrigir MemoryError
 
 concretização nos sumários (prof vai ver)
+ver nomenclatura symbolic stack e heap
 
 ------
 testes

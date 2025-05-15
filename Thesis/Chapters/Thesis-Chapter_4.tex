@@ -430,7 +430,6 @@ The compilation process produces results for all expressions present in the \tex
 For large programs, this collection of results may take up a considerable memory space. To reduce memory consumption, the results are split into chunks and written to the output file separately. After all chunks have been computed, an object is created and given information about each chunk, including its offset in the file and the range of
 results contained within. This object is then serialized and written to the same file. Finally, the last 8 bytes contain the offset of this object in the file, allowing for its deserialization. The resulting file is a \texttt{.ccsml} file, which contains all the information needed to reconstruct the results.
 
-\smallskip
 To load the \texttt{.ccsml} file, the last 8 bytes are read and used to locate the object in the file. This object is then deserialized and used to access the results, as it contains methods for traversing the tree and perform the final match. This object seamlessly loads chunks, using a cache to decrease memory consumption and improve performance. It is also possible to interpret the results contained in a \texttt{.ccsml} file:
 %\begin{lstlisting}
 %$ csml_compiler.py --interpret-result test.ccsml -a 134513686
@@ -455,9 +454,18 @@ Although the use of compiled policies greatly reduces the overhead of the symbol
 
 \subsection{Integration into AVD}
 
-AVD itself needed to be adapted as, in its initial state, concretization was applied on both reads and writes, whenever the address in question was evaluated to a symbolic value
-% esquema da arquitetura
-% mencionar que a arvore do csml é navegada ao executar instruções
+AVD initially applied concretization on both reads and writes, whenever the address in question was evaluated to a symbolic value. When storing a value, the destination address was concretized to a single, randomly chosen, value that satisfied $\pi$. In the case of loads, a set of up to 100 address possibilities $\mathbb{A}$ were considered, augmenting the path condition with:
+$$
+\pi \leftarrow \bigvee_{a \in \mathbb{A}} (addr = a \land x = \sigma(a))
+$$
+where $addr$ represents the symbolic expression of the address, $x$ represents the value obtained from the load and $\sigma$ is the symbolic stack.
+
+\smallskip
+All of these instances of concretization were removed, in favour of forking memories for each possible address in \texttt{store} operations, and considering every address on \texttt{load} operations. The default mode of propagation was adopted on every instance, ensuring no extra approximation was instroduced in the symbolic execution. These approximations were then delegated to a specificed $CS_{ML}$ policy, which is queried upon evaluation of every expression. By default, AVD will compile the given policy (or just load it, if it is already compiled) and navigate the tree of results while executing the \texttt{BAP-IL} instructions. The results are then used to determine the decision to be taken, which is then applied to the current expression. As a fallback, if the current location was not compiled, which may happen as the \texttt{BAP-IL} may not contain all instructions, the parser is used to calculate the decision.
+
+\input{Schemes/avd_csml.tex}
+
+Our implementation of $CS_{ML}$ is generally independent of the symbolic engine, only requiring that the tool uses \texttt{BAP-IL} as an intermediate language and be implemented in \texttt{python} (or have a compatibility layer able to load and query a \texttt{python class}). This greatly facilitates the integration of $CS_{ML}$ into other symbolic engines, as it is possible to use the same parser and compiler, only needing to implement the desired memory functions (if any). Besides, this independence also facilitates future changes, as it works in parallel with the small-step semantics and is completely independent from the memory model. 
 % mencionar que o csml é independente do executor simbólico; só tem 2 requisitos para ser implementado: tool ser em python e usar BAP
 
 
