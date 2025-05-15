@@ -1,25 +1,21 @@
-%\begin{figure}[!ht]
-    \centering
-    \resizebox{\linewidth}{!}{%
-    \begin{circuitikz}
-    \tikzstyle{every node}=[font=\Large]
-    \draw  (5,10.75) rectangle  node {\Large chunk 1} (7.5,8.25);
-    \draw  (7.5,10.75) rectangle  node {\Large chunk 2} (10,8.25);
-    \draw  (10,10.75) rectangle  node {\Large ...} (12.5,8.25);
-    \draw  (12.5,10.75) rectangle  node {\Large chunk x} (15,8.25);
-    \draw  (5,8.25) rectangle  node {\Large CompiledCSml} (15,5.75);
-    \draw (12.5,8.25) to[short] (15,8.25);
-    \draw  (5,5.75) rectangle  node {\Large offset = $n$} (15,4.5);
-    \draw (4.5,8.25) to[short] (4,8.25);
-    \draw (4.5,5.75) to[short] (4,5.75);
-    \node [font=\Large] at (2.5,5) {$8$ bytes};
-    \node [font=\Large] at (2.5,9.5) {$n$ bytes};
-    \node [font=\Large] at (2.5,7) {$m$ bytes};
-    \draw (4.5,4.5) to[short] (4,4.5);
-    \draw (4.5,10.75) to[short] (4,10.75);
-    \draw (4,10.75) to[short] (4,4.5);
-    \end{circuitikz}
-    }%
-    %\caption{\texttt{.ccsml} file structure}
-    %\label{fig:ccsml}
-%\end{figure}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{circuitikz}
+\tikzstyle{every node}=[font=\Large]
+\draw  (5,10.75) rectangle  node {\Large chunk 1} (7.5,8.25);
+\draw  (7.5,10.75) rectangle  node {\Large chunk 2} (10,8.25);
+\draw  (10,10.75) rectangle  node {\Large ...} (12.5,8.25);
+\draw  (12.5,10.75) rectangle  node {\Large chunk x} (15,8.25);
+\draw  (5,8.25) rectangle  node {\Large \texttt{CompiledCSml object}} (15,5.75);
+\draw (12.5,8.25) to[short] (15,8.25);
+\draw  (5,5.75) rectangle  node {\Large offset = n} (15,4.5);
+\draw (4.5,8.25) to[short] (4,8.25);
+\draw (4.5,5.75) to[short] (4,5.75);
+\node [font=\Large] at (2.5,5) {8 bytes};
+\node [font=\Large] at (2.5,9.5) {n bytes};
+\node [font=\Large] at (2.5,7) {m bytes};
+\draw (4.5,4.5) to[short] (4,4.5);
+\draw (4.5,10.75) to[short] (4,10.75);
+\draw (4,10.75) to[short] (4,4.5);
+\end{circuitikz}
+}%
