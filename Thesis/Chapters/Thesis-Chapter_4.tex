@@ -7,11 +7,11 @@
 % The following line allows to ref this chapter
 \label{chap:CSP}
 
-In this chapter we present a new path-predicate computation algorithm for AVD, which allows for modular concretization and symbolization policies. This is achieved through the adaptation and implementation of an existing rule based language, $CS_{ML}$~\cite{david2016specification,david2016deobfuscation}, allowing for straightforward definitions of different policies.
+In this chapter, we present a new path-predicate computation algorithm for AVD, which allows for modular concretization and symbolization policies. This is achieved through the adaptation and implementation of an existing rule-based language, $CS_{ML}$~\cite{david2016specification,david2016deobfuscation}, allowing for straightforward definitions of different policies.
 
 \section{Overview}
 
-The complexity of fully simulating the execution of an x86 binary where every possible path is considered is such that designing a tool with this objective in scope would be impossible. Often times, there is a need to limit the simulation when the spectrum of symbolic values is too broad, or to expand it, to cover for unavailable parts of the code, for instance. To this end, simbolization and concretization play a crucial role in symbolic execution, making it viable in practice.
+The complexity of fully simulating the execution of an x86 binary where every possible path is considered is such that designing a tool with this objective in scope would be impossible. Oftentimes, there is a need to limit the simulation when the spectrum of symbolic values is too broad, or to expand it, to cover unavailable parts of the code, for instance. To this end, symbolization and concretization play a crucial role in symbolic execution, making it viable in practice.
 
 \subsection{Concretization}
 
@@ -23,22 +23,22 @@ If no such $v$ exists, the current path $\rho$ is deemed infeasible under the cu
 
 \subsection{Simbolization}
 
-Symbolization is the dual process to concretization: it introduces new symbolic variables into the execution state, \emph{over-approximating} the path predicate. This often occurs automatically when reading from sources of unconstrained input (e.g. system calls or uninitialized memory). However, deliberate symbolization can also be applied to unknown or irrelevant values, enabling broader generalization. For instance, simbolizing the contents of \texttt{EAX} (or \texttt{XMM1} if a \texttt{float} is expected) can simulate the return value of an external function whose behavior is not modeled, while still allowing the symbolic execution to proceed with meaningful reasoning over its effects.
+Symbolization is the dual process to concretization: it introduces new symbolic variables into the execution state, \emph{over-approximating} the path predicate. This often occurs automatically when reading from sources of unconstrained input (e.g., system calls or uninitialized memory). However, deliberate symbolization can also be applied to unknown or irrelevant values, enabling broader generalization. For instance, simbolizing the contents of \texttt{EAX} (or \texttt{XMM1} if a \texttt{float} is expected) can simulate the return value of an external function whose behavior is not modeled, while still allowing the symbolic execution to proceed with meaningful reasoning over its effects.
 
 \subsection{Propagation}
 
-Propagation is the default mode in symbolic execution, where operations on symbolic and concrete values produce symbolic expressions without approximation. The symbolic executor maintains expressions in terms of their original variables, only simplifying where concrete values are involved. This preserves the full generality of symbolic analysis, allowing all feasible paths to be explored (resources permitting). However, unlike concretization or symbolization, propagation does not simplify or reduce the search space, it simply defers resolution.
+Propagation is the default mode in symbolic execution, where operations on symbolic and concrete values produce symbolic expressions without approximation. The symbolic executor maintains expressions in terms of their original variables, only simplifying where concrete values are involved. This preserves the full generality of symbolic analysis, allowing all feasible paths to be explored (resources permitting). However, unlike concretization or symbolization, propagation does not simplify or reduce the search space; it simply defers resolution.
 
 \section{C/S Policies}
 
-Concretization and simbolization are necessary and make symbolic execution feasible for real programs. Although these introduce deviations from the conditions of a real execution, a complete simlation of real world programs is simply not realistic. In an ideal scenario a tool would concretize often enough to avoid path explosion, but not so often that interesting paths may be pruned. The decision of when to intervene in the execution, attributing new values to variables or expressions, is an inherently difficult one and is prone to be the source of shortcomings in the tool's analysis.  In AVD, as in most symbolic engines, these decisions are \emph{hard-coded} into the path predicate computation logic, making it difficult to experiment with alternative strategies for a given binary. To overcome this limitation, we introduce a modular framework for specifying and evaluating concretization and symbolization policies.
+Concretization and symbolization are necessary and make symbolic execution feasible for real programs. Although these introduce deviations from the conditions of a real execution, a complete simulation of real-world programs is simply not realistic. In an ideal scenario, a tool would concretize often enough to avoid path explosion, but not so often that interesting paths may be pruned. The decision of when to intervene in the execution, attributing new values to variables or expressions, is an inherently difficult one and is prone to be the source of shortcomings in the tool's analysis.  In AVD, as in most symbolic engines, these decisions are \emph{hard-coded} into the path predicate computation logic, making it difficult to experiment with alternative strategies for a given binary. To overcome this limitation, we introduce a modular framework for specifying and evaluating concretization and symbolization policies.
 
 \subsection{Modularization of C/S policies}
 A C/S policy determines how a given expression $e$ should be treated during symbolic execution: whether it should be replaced by a concrete runtime value (\emph{concretized}), replaced by a \emph{fresh} symbolic variable (\emph{symbolized}), or evaluated without any approximation (\emph{propagated}). This decision takes into account both static and dynamic context, including the current program location $l$, the instruction $i$ being executed, and the current memory state $M = (\phi, \sigma)$. Formally, a policy can be described as a function:
 \begin{equation}
     pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{M}em \mapsto D \label{eq:policy_function}
 \end{equation}
-where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{M}em$ respectly represent the set of possible locations, instructions, expressions and memory states, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Naturally, $pol(l,i,e,M)$ yields the decision with respect to the expression $e$:
+where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{M}em$ respectly represent the set of possible locations, instructions, expressions, and memory states, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Naturally, $pol(l,i,e,M)$ yields the decision with respect to the expression $e$:
 \begin{itemize}
     \item $\mathcal{C}$: \emph{Concretization}. The expression $e$ is evaluated; if it yields a symbolic bitvector $b$, then a single value $x$ is selected and enforced via the constraint $\pi := \pi \land (b = x)$.
     \item $\mathcal{S}$: \emph{Symbolization}. The expression $e$ is replaced with a fresh symbolic variable.
@@ -52,9 +52,9 @@ $CS_{ML}$~\cite{david2016specification,david2016deobfuscation} is a \emph{rule-b
 
 \smallskip
 A $CS_{ML}$ rule has the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:
-\[
+$$
 \psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}}
-\]
+$$
 Each predicate can either match its target or be a wildcard $*$, which always matches. Predicates are evaluated left-to-right: later predicates are only checked if all previous ones match.
 
 \begin{itemize}
@@ -88,10 +88,10 @@ $$
 This rule should be read as: ``When evaluating an expression (denoted by the special placeholder $!_\square$) such that the expression \texttt{@e} appears as a subterm of the current instruction (captured by the meta-variable $?i$), then $e$ should be concretized.'' The use of the special placeholder $!_\square$ allows referring directly to the expression currently under analysis, making it easier to describe rules involving surrounding syntactic context.
 
 \section{\texorpdfstring{Revised $CS_{ML}$}{CSML} Design}
-In this section, we present a set of extensions and modifications to $CS_{ML}$ aimed at supporting modular concretization and symbolization (C/S) policies within the AVD framework. We present a formal description of the intermediate language used for predicates, as well as our modifications to the proposed advanced features. We finish by presenting the revised path-predicate computation scheme, as well as a brief comparison between our modified $CS_{ML}$ language and the original interpretation.
+In this section, we present a set of extensions and modifications to $CS_{ML}$ aimed at supporting modular concretization and symbolization (C/S) policies within the AVD framework. We present a formal description of the intermediate language used for predicates and our modifications to the proposed advanced features. We finish by presenting the revised path-predicate computation scheme, as well as a brief comparison between our modified $CS_{ML}$ language and the original interpretation.
 
 \subsection{Modified Language Specification}
-The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, AVD uses \texttt{BAP-IL}~\cite{BIL}, which features more complex semantics and a bigger set of instructions, being a lower level language.
+The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, AVD uses \texttt{BAP-IL}~\cite{BIL}, which was created for the \gls{bap} and features more complex semantics and a bigger set of instructions, being a lower level language.
 
 \subsubsection{Formal Syntax for BAP-IL with Meta-Variables and Placeholders}
 
@@ -190,7 +190,7 @@ Alternatively, $\psi_{exp}$ may represent a \emph{subterm chain}, using either $
 $$
 \psi_1 \preceq \psi_2 \prec \dots \prec \psi_n
 $$
-Each $\psi_i$ is an expression predicate as above, with the restriction that the rightmost term $\psi_n$, must not contain meta-variables to anchor the evaluation. In this context, as an exception, is may be useful to save the expression last matched by $?\star$, as it may be used in future elements of the chain. The chain is evaluated from right to left and matches if:
+Each $\psi_i$ is an expression predicate as above, with the restriction that the rightmost term $\psi_n$ must not contain meta-variables to anchor the evaluation. In this context, as an exception, it may be useful to save the expression last matched by $?\star$, as it may be used in future elements of the chain. The chain is evaluated from right to left and matches if:
 \begin{itemize}
     \item Substitutions $?$ and $!$ are valid for all expressions in the chain;
     \item For each adjacent pair $(\psi_i, \psi_{i+1})$, we compute instantiated forms $e_i = \lfloor \psi_i \rfloor_{?,!}$ and $e_{i+1} = \lfloor \psi_{i+1} \rfloor_{?,!}$;
@@ -244,9 +244,9 @@ With these expressions being evaluated using the current placeholder mapping.
 \paragraph{Propagation}  
 The propagation decision $\mathcal{P}$ specifies that the value of the current expression $e$ should be preserved in its symbolic form. No new variables are introduced, and no values are concretized. This is the default behavior in symbolic execution. A two-part domain restriction may be specified:
 \begin{itemize}
-    \item $\mathcal{P}[\xi, \zeta]$, where $\xi \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \xi \rrbracket_m$ and $\zeta$ works as specified for $\mathcal{S}$. Each of these restrictions can be ommited individually.
+    \item $\mathcal{P}[\xi, \zeta]$, where $\xi \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \xi \rrbracket_m$ and $\zeta$ works as specified for $\mathcal{S}$. Each of these restrictions can be omitted individually.
 \end{itemize}
-If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq dom(\lfloor e \rfloor_{!,?})$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $\mathcal{P}[\xi]$ corresponds to augmenting the path condition $\pi$ with:
+If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value of a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq dom(\lfloor e \rfloor_{!,?})$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $\mathcal{P}[\xi]$ corresponds to augmenting the path condition $\pi$ with:
 $$
 \pi \leftarrow \pi \land \bigvee_{v \in \mathbb{V}} (e = v)
 $$
@@ -262,7 +262,7 @@ The language specified above allows us to express the original policy implemente
 \end{align}
 here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
 
-\subsection{Path Predicate computation}
+\subsection{Path Predicate computation} % ver secção 4.2 da tese
 
 \begin{center}
   \fbox{%
@@ -387,13 +387,13 @@ where the text after \verb|//| is considered a \emph{comment} and is ignored by 
 Besides these exceptions, the full \texttt{BIL}, bitvector and value syntaxes~\cite{BIL} were ported and are usable.
 
 \subsubsection{Memory Functions}
-One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of operations over memory is inherently dependent of the chosen representation and implementation of the underlying engine and, as such, we decided to delegate the implementation of such functions to the symbolic engine itself.
+One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of operations over memory is inherently dependent on the chosen representation and implementation of the underlying engine and, as such, we decided to delegate the implementation of such functions to the symbolic engine itself.
 
 \smallskip
 To this end, upon initialization, the parser receives a \texttt{python class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the memory state provided for evaluation, with its return value dictating if the rule is matched or not. This allows for the use of any symbolic engine, regardless of its memory model, and eases the creation of custom functions to use in policies.
 
 \subsection{Policy Compilation}
-Altough the parser is able to correctly interpret the rules and return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation.
+Although the parser is able to correctly interpret the rules and return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation.
 
 \smallskip
 For this reason, we decided that making use of the parser during symbolic execution was not feasible. As such, we created a \emph{compiler} for $CS_{ML}$ that takes as input a valid policy, a \texttt{BAP-IL} file, as well as a \texttt{class} of memory functions, and is able to pre-compute the decisions for every expression.
@@ -409,7 +409,7 @@ where $cmpl\_pol(l,i,e)$ receives the static context and returns a \emph{lambda 
     \item If the decision depends on the memory state, then a chain of memory functions is called, with the current memory state as input. When the first function in the chain returns \emph{True}, the corresponding decision is returned;
     \item If all calls return \emph{False}, a predetermined decision is returned.
 \end{itemize}
-Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of all the rules where all other predicates matched, with the order of the calls being determined by the order of the rules in the policy. If a rule can be matched regardless of the memory state (e.g. if $\psi_{mem} = *$, or the \emph{default} rule), then the chain is terminated and the corresponding decision is placed in the end. As such, chains can be composed of several function calls, a single one, or none at all.
+Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of all the rules where all other predicates matched, with the order of the calls being determined by the order of the rules in the policy. If a rule can be matched regardless of the memory state (e.g., if $\psi_{mem} = *$, or the \emph{default} rule), then the chain is terminated and the corresponding decision is placed in the end. As such, chains can be composed of several function calls, a single one, or none at all.
 
 \smallskip
 The compilation process uses the parser logic to define $\lambda$ for each expression. For this, the parser underwent small modifications to optionally delay the reception of the memory state and, in this case, to return a \emph{lambda} function instead of a decision.
@@ -424,7 +424,7 @@ The compilation process produces results for all expressions present in the \tex
     \label{fig:ccsml}
 \end{wrapfigure}  
 
-For large programs, the complete collection of results may occupy a substantial amount of memory. To mitigate memory usage, the results are partitioned into chunks of predetermined size and written to the output file individually. Once all chunks have been computed, a \texttt{CompiledCSml} object is instantiated. This object stores metadata for each chunk, including its byte offset within the file and the range of results it encompasses. The object is then serialized and appended to the same file. The final eight bytes of the file contain the starting offset of the serialized object, enabling its retrieval and deserialization. The resulting file, with a \texttt{.ccsml} extension, encapsulates all necessary information to reconstruct the results in a structured and efficient manner.
+For large programs, the complete collection of results may occupy a substantial amount of memory. To mitigate memory usage, the results are partitioned into chunks of a predetermined size and written to the output file individually. Once all chunks have been computed, a \texttt{CompiledCSml} object is instantiated. This object stores metadata for each chunk, including its byte offset within the file and the range of results it encompasses. The object is then serialized and appended to the same file. The final eight bytes of the file contain the starting offset of the serialized object, enabling its retrieval and deserialization. The resulting file, with a \texttt{.ccsml} extension, encapsulates all necessary information to reconstruct the results in a structured and efficient manner.
 
 \smallskip
 To load a \texttt{.ccsml} file, the last eight bytes are read to determine the position of the serialized object within the file. After deserialization, the CompiledCSml object provides interfaces for traversing the result tree and executing the final match. It also manages dynamic chunk loading through a cache of configurable size, thereby optimizing both memory consumption and runtime performance. The cache maintains several chunks in memory, employing a \gls{lru} replacement strategy when capacity is exceeded. On a cache hit, a standby subprocess preloads the next adjacent chunk in parallel. On a cache miss, the required chunk is loaded immediately, while the adjacent chunk is concurrently preloaded. Additionally, the contents of a \texttt{.ccsml} file may be interpreted independently as shown in figure~\ref{fig:interpret}.
@@ -440,14 +440,14 @@ Although the use of compiled policies greatly reduces the overhead of the symbol
 
 \subsection{Integration into AVD}
 
-AVD initially applied concretization on both reads and writes, whenever the address in question was evaluated to a symbolic value. When storing a value, the destination address was concretized to a single, randomly chosen, value that satisfied $\pi$. In the case of loads, a set of up to 100 address possibilities $\mathbb{A}$ were considered, augmenting the path condition with:
+AVD initially applied concretization on both reads and writes whenever the address in question was evaluated to a symbolic value. When storing a value, the destination address was concretized to a single, randomly chosen value that satisfied $\pi$. In the case of loads, a set of up to 100 address possibilities $\mathbb{A}$ was considered, augmenting the path condition with:
 $$
 \pi \leftarrow \bigvee_{a \in \mathbb{A}} (addr = a \land x = \sigma(a))
 $$
 where $addr$ represents the symbolic expression of the address, $x$ represents the value obtained from the load and $\sigma$ is the symbolic stack.
 
 \smallskip
-All of these instances of concretization were removed, in favour of forking memories for each possible address in \texttt{store} operations, and considering every address on \texttt{load} operations. The default mode of propagation was adopted on every instance, ensuring no extra approximation was instroduced in the symbolic execution. These approximations were then delegated to a specificed $CS_{ML}$ policy, which is queried upon evaluation of every expression. By default, AVD will compile the given policy (or just load it, if it is already compiled) and navigate the tree of results while executing the \texttt{BAP-IL} instructions. The results are then used to determine the decision to be taken, which is then applied to the current expression. As a fallback, if the current location was not compiled, which may happen as the \texttt{BAP-IL} may not contain all instructions, the parser is used to calculate the decision.
+All of these instances of concretization were removed, in favour of forking memories for each possible address in \texttt{store} operations, and considering every address on \texttt{load} operations. The default mode of propagation was adopted on every instance, ensuring no extra approximation was introduced in the symbolic execution. These approximations were then delegated to a specified $CS_{ML}$ policy, which is queried upon evaluation of every expression. By default, AVD will compile the given policy (or just load it, if it is already compiled) and navigate the tree of results while executing the \texttt{BAP-IL} instructions. The results are then used to determine the decision to be taken, which is then applied to the current expression. As a fallback, if the current location was not compiled, which may happen as the \texttt{BAP-IL} may not contain all instructions, the parser is used to calculate the decision.
 
 \input{Schemes/avd_csml.tex}
 
