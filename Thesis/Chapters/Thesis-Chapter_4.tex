@@ -431,19 +431,21 @@ For large programs, this collection of results may take up a considerable memory
 results contained within. This object is then serialized and written to the same file. Finally, the last 8 bytes contain the offset of this object in the file, allowing for its deserialization. The resulting file is a \texttt{.ccsml} file, which contains all the information needed to reconstruct the results.
 
 To load the \texttt{.ccsml} file, the last 8 bytes are read and used to locate the object in the file. This object is then deserialized and used to access the results, as it contains methods for traversing the tree and perform the final match. This object seamlessly loads chunks, using a cache to decrease memory consumption and improve performance. It is also possible to interpret the results contained in a \texttt{.ccsml} file:
-%\begin{lstlisting}
-%$ csml_compiler.py --interpret-result test.ccsml -a 134513686
-%    134513686
-%    ├── Move(Var("#12582755", Imm(0x20)), Load(Var("mem", Mem(0x20, 0x8)), Var("ESP", Imm(0x20)), LittleEndian(), 0x20))
-%    │   └── Load(Var("mem", Mem(0x20, 0x8)), Var("ESP", Imm(0x20)), LittleEndian(), 0x20) -> C
-%    │       └── Var("ESP", Imm(0x20)) -> P
-%    ├── Move(Var("ESP", Imm(0x20)), PLUS(Var("ESP", Imm(0x20)), Int(0x4, 0x20)))
-%    │   └── PLUS(Var("ESP", Imm(0x20)), Int(0x4, 0x20)) -> C
-%    │       └── Var("ESP", Imm(0x20)) -> S if is_sym(Int(0x4, 0x20)) else P
-%    │       └── Int(0x4, 0x20) -> P
-%    └── Jmp(Var("#12582755", Imm(0x20)))
-%        └── Var("#12582755", Imm(0x20)) -> P[100, None]
-%\end{lstlisting}
+
+\begin{lstlisting}
+$ csml_compiler.py --interpret-result test.ccsml -a 134513686
+    134513686
+    ├── Move(Var("#12582755", Imm(0x20)), Load(Var("mem", Mem(0x20, 0x8)), Var("ESP", Imm(0x20)), LittleEndian(), 0x20))
+    │   └── Load(Var("mem", Mem(0x20, 0x8)), Var("ESP", Imm(0x20)), LittleEndian(), 0x20) -> C
+    │       └── Var("ESP", Imm(0x20)) -> P
+    ├── Move(Var("ESP", Imm(0x20)), PLUS(Var("ESP", Imm(0x20)), Int(0x4, 0x20)))
+    │   └── PLUS(Var("ESP", Imm(0x20)), Int(0x4, 0x20)) -> C
+    │       └── Var("ESP", Imm(0x20)) -> S if is_sym(Int(0x4, 0x20)) else P
+    │       └── Int(0x4, 0x20) -> P
+    └── Jmp(Var("#12582755", Imm(0x20)))
+        └── Var("#12582755", Imm(0x20)) -> P[100, None]
+\end{lstlisting}
+
 \begin{figure}[H]
     \centering
     \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/imagePB.png}
