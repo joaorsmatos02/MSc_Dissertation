@@ -219,7 +219,8 @@ $$
     \fbox{%
     \begin{minipage}{\textwidth}
         \begin{align*}
-          \mathbb{I}\text{nstr}: \quad Move\; \frac{varphi, \sigma \vdash e \rightsquigarrow v \quad \Sigma' := \Sigma \cup \{var\} \quad \varphi' := \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' := \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var := e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1}
+          \mathbb{I}\text{nstr}: \quad &Move\; \frac{\varphi, \sigma \vdash e \rightsquigarrow v \quad \Sigma' := \Sigma \cup \{var\} \quad \varphi' := \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' := \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var := e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1} \\
+          &Jmp\; \frac{\varphi, \sigma \vdash e \rightsquigarrow I'}{\varphi, \sigma, I \vdash Jmp \; e \rightsquigarrow \varphi, \sigma, I'}
         \end{align*}
         \hrulefill
         \begin{align*}
