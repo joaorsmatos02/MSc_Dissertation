@@ -202,8 +202,37 @@ Vulnerabilities are detected by a set of previously established safety policies.
     \item Some operations over symbolic pointers are not supported (e.g. $\hat{\alpha}$\verb|[1] = 1|).
 \end{enumerate}
 
-\subsection{Intermediate Language} % secção 3.2 da tese das policies + figura 3.2 (path predicate compuatation) + secção 2.3 e 2.4 do paper
+\subsection{Intermediate Language} % secção 3.2 da tese das policies + secção 2.3
+% apresentar gramática, falar do lift, dizer que é mais baixo que assembly, etc.
 \subsection{Path-predicate Computation}
+% explicar o que é cada simbolo (como na 2.3 do paper das policies)
+The \emph{alloc} function is defined as follows:
+$$
+\text{alloc}(var) =
+\begin{cases}
+    \varphi(var) & \text{if } var \in \mathrm{dom}(\varphi) \\
+    \max(\mathrm{dom}(\sigma)) + 1 & \text{otherwise}
+\end{cases}
+$$
+
+\begin{center}
+    \fbox{%
+    \begin{minipage}{\textwidth}
+        \begin{align*}
+          \mathbb{I}\text{nstr}: \quad Move\; \frac{varphi, \sigma \vdash e \rightsquigarrow v \quad \Sigma' := \Sigma \cup \{var\} \quad \varphi' := \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' := \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var := e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1}
+        \end{align*}
+        \hrulefill
+        \begin{align*}
+          \mathbb{E}\text{xpr}
+        \end{align*}
+        \hrulefill
+        \begin{align*}
+            CS_{ML}
+        \end{align*}
+  
+    \end{minipage}%
+    }
+  \end{center}
 
 \section{Concretization}
 
