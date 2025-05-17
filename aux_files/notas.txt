@@ -15,7 +15,6 @@ testes
 ------
 
 fazer lista dos que não conseguimos fazer lift
-adicionar flag no test_all só para correr (sem -v no sym_exe) sem verificar nada só p ver os tempos
 
 SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
