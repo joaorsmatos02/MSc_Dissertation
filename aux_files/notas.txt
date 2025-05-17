@@ -2,6 +2,10 @@
 Próximos passos
 -----------------------------------------------
 
+esta semana:
+    acabei versão inicial do capitulo 4
+    adicionei a opção de correr sem -v nos testes
+
 definir semantica para o avd (baseada no bap)
   extender para incluir csml
 ver nomenclatura symbolic stack e heap
