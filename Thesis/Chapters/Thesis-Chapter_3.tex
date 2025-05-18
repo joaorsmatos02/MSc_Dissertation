@@ -220,24 +220,19 @@ $$
     \begin{minipage}{\textwidth}
         \begin{align*}
             \mathbb{I}\text{nstr}: \quad 
-            &Move\; \frac{\varphi, \sigma \vdash e \rightsquigarrow v \quad \Sigma' := \Sigma \cup \{var\} \quad \varphi' := \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' := \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I, \pi \vdash var := e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1, \pi} \\
-            &Jmp\; \frac{\varphi, \sigma \vdash e \rightsquigarrow I'}{\Sigma, \varphi, \sigma, I, \pi \vdash jmp \; e \rightsquigarrow \varphi, \sigma, I', \pi} \quad
-                Special\; \frac{}{\Sigma, \varphi, \sigma, I, \pi \vdash special(str) \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi}\\
-            &CpuExn\; \frac{}{\Sigma, \varphi, \sigma, I, \pi \vdash cpuexn(num) \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi}\\
-            &If\_True\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq_1 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash if(e) seq_1\; else\; seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &If\_False\; \frac{\varphi, \sigma \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash if(e) seq_1\; else\; seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &While\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash while(e) seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &While\_False\; \frac{\varphi, \sigma \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \varphi, \sigma, I, \pi \vdash while(e) seq \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi'}
+            &Move\; \frac{\varphi, \sigma \vdash e \rightsquigarrow v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I, \pi \vdash var \texttt{:= } e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1, \pi} \\
+            &Jmp\; \frac{\varphi, \sigma \vdash e \rightsquigarrow I'}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{jmp} \; e \rightsquigarrow \varphi, \sigma, I', \pi} \quad
+                Special\; \frac{}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{special}(str) \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi}\\
+            &CpuExn\; \frac{}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{cpuexn}(num) \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi}\\
+            &If\_True\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq_1 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{if}(e) seq_1\; \texttt{else}\; seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
+            &If\_False\; \frac{\varphi, \sigma \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{if}(e) seq_1\; \texttt{else}\; seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
+            &While\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{while}(e) seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
+            &While\_False\; \frac{\varphi, \sigma \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{while}(e) seq \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi'}
         \end{align*}
         \hrulefill
         \begin{align*}
           \mathbb{E}\text{xpr}
         \end{align*}
-        \hrulefill
-        \begin{align*}
-            CS_{ML}
-        \end{align*}
-  
     \end{minipage}%
     }
   \end{center}
