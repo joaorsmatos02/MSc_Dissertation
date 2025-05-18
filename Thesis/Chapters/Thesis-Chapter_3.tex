@@ -220,18 +220,21 @@ $$
     \begin{minipage}{\textwidth}
         \begin{align*}
             \mathbb{I}\text{nstr}: \quad 
-            &Move\; \frac{\varphi, \sigma \vdash e \rightsquigarrow v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I, \pi \vdash var \texttt{:= } e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1, \pi} \\
-            &Jmp\; \frac{\varphi, \sigma \vdash e \rightsquigarrow I'}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{jmp} \; e \rightsquigarrow \varphi, \sigma, I', \pi} \quad
-                Special\; \frac{}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{special}(str) \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi}\\
-            &CpuExn\; \frac{}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{cpuexn}(num) \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi}\\
+            &Move\; \frac{\varphi, \sigma \vdash e \rightsquigarrow v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \texttt{:= } e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1} \\
+            &CpuExn\; \frac{}{I \vdash \texttt{cpuexn}(num) \rightsquigarrow I+1} \quad
+                Special\; \frac{}{I \vdash \texttt{special}(str) \rightsquigarrow I+1}\\
+            &Jmp\; \frac{\varphi, \sigma \vdash e \rightsquigarrow I'}{\varphi, \sigma, I \vdash \texttt{jmp} \; e \rightsquigarrow \varphi, \sigma, I'}\\
+            %&IfThen\_True\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{if}(e) seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
             &If\_True\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq_1 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{if}(e) seq_1\; \texttt{else}\; seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
             &If\_False\; \frac{\varphi, \sigma \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{if}(e) seq_1\; \texttt{else}\; seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &While\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{while}(e) seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &While\_False\; \frac{\varphi, \sigma \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{while}(e) seq \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi'}
+            &While\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{while}(e) seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}
+            %&While\_False\; \frac{\varphi, \sigma \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{while}(e) seq \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi'}
         \end{align*}
         \hrulefill
         \begin{align*}
-          \mathbb{E}\text{xpr}
+            \mathbb{E}\text{xpr}: \quad
+                &Var\_In\; \frac{var \in \text{dom}(\varphi) \quad \varphi, \sigma \vdash var \rightsquigarrow v}{\varphi, \sigma \vdash var \rightsquigarrow v}
+                &Var\_Unknown\; \frac{id:type \notin \Sigma}{\Sigma \vdash id:type \rightsquigarrow \texttt{unknown}[str] : type}\\
         \end{align*}
     \end{minipage}%
     }
