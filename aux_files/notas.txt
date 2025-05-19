@@ -5,6 +5,7 @@ Próximos passos
 esta semana:
     acabei versão inicial do capitulo 4
     adicionei a opção de correr sem -v nos testes
+    fiz umas correções para o mem cleanup nos svcomp
 
 definir semantica para o avd (baseada no bap)
   extender para incluir csml
@@ -22,8 +23,6 @@ fazer lista dos que não conseguimos fazer lift
 
 SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
-
-quando se faz fork (bil_exec.py) as vezes a memoria atual é halted e so se continua com as filhas, isto pode estar a causar alguns falsos positivos no mem_cleanup
 
 CGC
 ------------
