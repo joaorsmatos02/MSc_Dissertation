@@ -2,18 +2,15 @@
 Próximos passos
 -----------------------------------------------
 
-esta semana:
-    acabei versão inicial do capitulo 4
-    adicionei a opção de correr sem -v nos testes
-    fiz umas correções para o mem cleanup nos svcomp
-
-definir semantica para o avd (baseada no bap)
-  extender para incluir csml
-ver nomenclatura symbolic stack e heap
 começar a pensar no merge
-
 corrigir MemoryError (PKK)
 concretização nos sumários (prof vai ver)
+
+trocar symbolic stack e heap por delta
+implementar valid-free e valid-dref e correr nos desafios de mem safety
+
+ver os testes da svcomp com -v e validar que nao temos erros de execução
+usar timeout grande para saber quantos TP, quantos falhamos, e qts fazem timeout
 
 ------
 testes
