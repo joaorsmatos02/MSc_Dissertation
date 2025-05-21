@@ -165,7 +165,7 @@ An instruction predicate is a meta-instruction $\psi_{ins} \in \texttt{BAP}_i^{\
 $$
 ? : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{ins} \rfloor_{?,!} = i
 $$
-and the substitution is well-scoped in the sense that $dom(?) \subseteq FV(\psi_{ins})$, where $FV$ denotes the set of meta-variables occurring in $\psi_{ins}$, and $codom(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the full instantiation of $\psi_{ins}$ under $?$ and $!$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
+and the substitution is well-scoped in the sense that $\text{dom}(?) \subseteq FV(\psi_{ins})$, where $FV$ denotes the set of meta-variables occurring in $\psi_{ins}$, and $\text{codom}(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the full instantiation of $\psi_{ins}$ under $?$ and $!$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
 $$
 \psi_{ins} = \langle\; ?\star := ?a\; \rangle
 $$
@@ -174,7 +174,7 @@ This pattern matches any assignment instruction, regardless of the assigned vari
 \paragraph{Expression Predicate} 
 An expression predicate is defined as $\psi_{exp} \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, i.e., a \texttt{BAP-IL} expression that may include meta-variables and placeholders. It is evaluated against the current expression $e \in \texttt{BAP}_e$ under analysis. The predicate is said to match if the following conditions are satisfied:
 \begin{itemize}
-    \item A substitution $! : \mathbb{P} \to \mathbb{M}$ is in scope, mapping placeholders in $\psi_{exp}$ to previously bound meta-variables (those occurring in $dom(?)$);
+    \item A substitution $! : \mathbb{P} \to \mathbb{M}$ is in scope, mapping placeholders in $\psi_{exp}$ to previously bound meta-variables (those occurring in $\text{dom}(?)$);
     \item The substitution $?$ can be extended, if necessary, to include bindings from meta-variables in $\psi_{exp}$ to subterms of $e$;
     \item When both substitutions are applied, the fully instantiated expression matches: $\lfloor \psi_{exp} \rfloor_{?,!} = e$.
 \end{itemize}
@@ -246,7 +246,7 @@ The propagation decision $\mathcal{P}$ specifies that the value of the current e
 \begin{itemize}
     \item $\mathcal{P}[\xi, \zeta]$, where $\xi \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \xi \rrbracket_m$ and $\zeta$ works as specified for $\mathcal{S}$. Each of these restrictions can be omitted individually.
 \end{itemize}
-If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value of a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq dom(\lfloor e \rfloor_{!,?})$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $\mathcal{P}[\xi]$ corresponds to augmenting the path condition $\pi$ with:
+If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value of a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq \text{dom}(\lfloor e \rfloor_{!,?})$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $\mathcal{P}[\xi]$ corresponds to augmenting the path condition $\pi$ with:
 $$
 \pi \leftarrow \pi \land \bigvee_{v \in \mathbb{V}} (e = v)
 $$
@@ -362,7 +362,7 @@ For example, in practice, the original AVD policy presented in \ref{policy:avd_f
     * :: <ESP:imm<0x20> := ?a> :: <!a> :: * -> P[2]
     default -> P // propagate all else
 \end{verbatim}
-for 32 bit programs (\texttt{ESO} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select segments of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary. These are:
+for 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select segments of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary. These are:
 \begin{itemize}
     \item The memory value $v[w \leftarrow v' : sz]$ which is represented internally by the ``Mem'' variable;
     \item The capture avoiding substitution $[e_1 / var] e_2$;
