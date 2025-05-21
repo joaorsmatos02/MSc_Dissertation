@@ -256,11 +256,12 @@ This restricts the symbolic domain of $e$ without concretization. Note how $\mat
 
 The language specified above allows us to express the original policy implemented in AVD:
 \begin{align}
-    &* \;::\; \langle ?a \rangle \;::\; (?\star \ \texttt{with} \ [!_\square, ?\star] : ?\star \leftarrow ?\star) \preceq !a \;::\; * \;\Rightarrow\; \mathcal{C} \label{rule:store} \\
-    &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \preceq !a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
+    &* \;::\; \langle ?a \rangle \;::\; (?\star \ \text{with} \ [!_\square, ?\star] : ?\star \leftarrow ?\star) \preceq \;!a \;::\; * \;\Rightarrow\; \mathcal{C} \label{rule:store} \\
+    &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \preceq \;!a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
+    &* \;::\; \langle \text{ESP:imm} \langle \text{0x20} \rangle :=\; ?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \label{rule:esp} \\
     &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default}
 \end{align}
-here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
+here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Rule~\ref{rule:esp} denotes that only up to 2 values of \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) should be considered when it is symbolic (AVD considers the minimum and maximum values, if they are different). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
 
 \subsection{Path Predicate computation} % ver secção 4.2 da tese
 
@@ -357,9 +358,11 @@ For example, in practice, the original AVD policy presented in \ref{policy:avd_f
     * :: <?a> :: (?? with [!!, ??] : ?? <- ??) =< !a :: * -> C
     // consider up to 100 address possibilities when loading
     * :: <?a> :: (?? [!!, ??] : ??) =< !a :: * -> P[100]
+    // consider up to 2 (min and max) values for symbolic ESP 
+    * :: <ESP:imm<0x20> := ?a> :: <!a> :: * -> P[2]
     default -> P // propagate all else
 \end{verbatim}
-where the text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select segments of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary. These are:
+for 32 bit programs (\texttt{ESO} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select segments of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary. These are:
 \begin{itemize}
     \item The memory value $v[w \leftarrow v' : sz]$ which is represented internally by the ``Mem'' variable;
     \item The capture avoiding substitution $[e_1 / var] e_2$;

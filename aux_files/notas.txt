@@ -8,7 +8,7 @@ concretização nos sumários (prof vai ver)
 
 trocar symbolic stack e heap por delta (e acabar tabela com tudo)
 
-implementar valid-free e valid-dref e correr nos desafios de mem safety -> trocar politica do avd na tese
+correr os desafios de mem safety e atualizar interpret_log
 ver os testes da svcomp com -v e validar que nao temos erros de execução
 usar timeout grande para saber quantos TP, quantos falhamos, e qts fazem timeout
 
