@@ -261,7 +261,7 @@ The language specified above allows us to express the original policy implemente
     &* \;::\; \langle \text{ESP:imm} \langle \text{0x20} \rangle :=\; ?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \label{rule:esp} \\
     &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default}
 \end{align}
-here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Rule~\ref{rule:esp} denotes that only up to 2 values of \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) should be considered when it is symbolic (AVD considers the minimum and maximum values, if they are different). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
+here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Rule~\ref{rule:esp} denotes that only up to 2 values of \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) should be considered when it is symbolic (AVD considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
 
 \subsection{Path Predicate computation} % ver secção 4.2 da tese
 

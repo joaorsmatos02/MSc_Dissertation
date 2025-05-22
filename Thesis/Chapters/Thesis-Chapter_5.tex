@@ -16,15 +16,11 @@
 %  - justificar categorias da sv-comp escolhidas
 %  - dar exemplo dos floats (e as politicas, claro) como algo que foi implementado com a ajuda dos testes
 
-% https://en.wikipedia.org/wiki/Survival_analysis
-% https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator
-
-
 In this chapter, we present a testing framework for symbolic execution engines, which was implemented for use with AVD. The framework is designed to measure both the soundness and completeness of the results, providing a comprehensive evaluation of the engine's capabilities and limitations. Additionally, it takes into account execution time and memory consumption, for a more complete analysis. We also present test results for AVD, comparing its original state with the new, more modular version.
 
 \section{Overview}
 
-Testing a symbolic execution engine is not a straightforward process. For one, the range of different scenarios that it may be exposed to is immense. Such engines are, in theory, Turing complete and, as such, should be able to handle any possible input program. The manufacturing a significant amount of test cases is in itself a harduous task. Then, verifying the output of the execution is similarly difficult. We need to make sure that the execution is well simulated (i.e. the paths explored correspond to feasible executions), but also that the correct vulnerabilities are flagged and that everything is done in a reasonable amout of time.
+Testing a symbolic execution engine is not a straightforward process. For one, the range of different scenarios that it may be exposed to is immense. Such engines are typically \gls{turing-complete} and, as such, should be able to handle any possible input program. The manufacturing a significant amount of test cases is in itself a harduous task. Then, verifying the output of the execution is similarly difficult. We need to make sure that the execution is well simulated (i.e. the paths explored correspond to feasible executions), but also that the correct vulnerabilities are flagged and that everything is done in a reasonable amout of time.
 
 \subsection{Test Binaries}
 
@@ -33,3 +29,6 @@ Testing a symbolic execution engine is not a straightforward process. For one, t
 \section{Test Framework}
 
 \section{Results}
+
+% https://en.wikipedia.org/wiki/Survival_analysis
+% https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator

@@ -2,14 +2,17 @@
 Próximos passos
 -----------------------------------------------
 
+esta semana:
+  adicionei mem-safety (free funciona sempre, deref ás vezes falha)
+  compilei svcomp a 64 bits
+
 começar a pensar no merge
 corrigir MemoryError (PKK)
 concretização nos sumários (prof vai ver)
 
 trocar symbolic stack e heap por delta (e acabar tabela com tudo)
 
-correr os desafios de mem safety e atualizar interpret_log
-ver os testes da svcomp com -v com timeout grande
+parar avd quando requisitos da svcomp foram cumpridos(?)
 
 ------
 testes
@@ -34,21 +37,6 @@ que funções de memória devemos adicionar? (example driven)
 -----------------------------------------------
 Notas para escrita, referência futura
 -----------------------------------------------
-
-Conteúdo do PIC:
-
-Adicionar exemplos de x86 e BIL
-A nossa noção de estado é de alto nível, não corresponde ao x86:
-  - alfabeto devem ser registos
-  - symbolic heap mapeia o alfabeto (registos) aos seus conteúdos
-  - symbolic stack mantém-se igual mas o nome deve ser mudado (?)
-
------------------------
-
-Políticas de concretização (já documentadas): 
-  - aplicadas a cada expressão (incluindo expressões dentro de expressões, e.g. a*b é composto por a, b e a*b e cada uma é avaliada individualmente)
-  - 4 parâmetros: localização; instrução; expressão; estado da memória
-  - 3 decisões: concretizar; simbolizar; propagar
 
 Políticas de merge:
   - aplicadas ao escolher estados da fila
