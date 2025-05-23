@@ -5,9 +5,9 @@ Próximos passos
 esta semana:
   adicionei mem-safety (free funciona praticamente sempre, deref ás vezes falha)
   compilei svcomp a 64 bits
+  meti trace a ir logo para o ficheiro com nome certo (traceAPG + povs se houver)
 
 amanhã:
-  meter trace a ir logo para o ficheiro com nome certo (traceAPG + pov se houver)
   trocar symbolic stack e heap por delta (?) (e acabar tabela com tudo)
   parar avd quando requisitos da svcomp foram cumpridos(?)
 
