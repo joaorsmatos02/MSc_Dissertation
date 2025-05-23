@@ -3,22 +3,21 @@ Próximos passos
 -----------------------------------------------
 
 esta semana:
-  adicionei mem-safety (free funciona sempre, deref ás vezes falha)
+  adicionei mem-safety (free funciona praticamente sempre, deref ás vezes falha)
   compilei svcomp a 64 bits
+
+amanhã:
+  meter trace a ir logo para o ficheiro com nome certo (traceAPG + pov se houver)
+  trocar symbolic stack e heap por delta (?) (e acabar tabela com tudo)
+  parar avd quando requisitos da svcomp foram cumpridos(?)
 
 começar a pensar no merge
 corrigir MemoryError (PKK)
 concretização nos sumários (prof vai ver)
 
-trocar symbolic stack e heap por delta (e acabar tabela com tudo)
-
-parar avd quando requisitos da svcomp foram cumpridos(?)
-
 ------
 testes
 ------
-
-fazer lista dos que não conseguimos fazer lift
 
 SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 ------------
