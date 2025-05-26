@@ -10,7 +10,8 @@ esta semana:
 
 proxima semana(?):
     correr versão antiga e nova com os testes atuais para medir tempos (--time)
-    escrever sobre a framework de testes
+    devemos medir memória tb?
+    escrever sobre a framework de testes 
     (basicamente acabar testes + csml)
     começar a pensar no merge
 

@@ -16,15 +16,20 @@
 %  - justificar categorias da sv-comp escolhidas
 %  - dar exemplo dos floats (e as politicas, claro) como algo que foi implementado com a ajuda dos testes
 
-In this chapter, we present a testing framework for symbolic execution engines, which was implemented for use with AVD. The framework is designed to measure both the soundness and completeness of the results, providing a comprehensive evaluation of the engine's capabilities and limitations. Additionally, it takes into account execution time and memory consumption, for a more complete analysis. We also present test results for AVD, comparing its original state with the new, more modular version.
+In this chapter, we present a testing framework for symbolic execution engines, which was implemented for use with AVD. The framework is designed to measure both the soundness, completeness and performance of the engine, providing a comprehensive evaluation of its capabilities and limitations. We also present test results for AVD, comparing its original state with the new, more modular version.
 
 \section{Overview}
 
-Testing a symbolic execution engine is not a straightforward process. For one, the range of different scenarios that it may be exposed to is immense. Such engines are typically \gls{turing-complete} and, as such, should be able to handle any possible input program. The manufacturing a significant amount of test cases is in itself a harduous task. Then, verifying the output of the execution is similarly difficult. We need to make sure that the execution is well simulated (i.e. the paths explored correspond to feasible executions), but also that the correct vulnerabilities are flagged and that everything is done in a reasonable amout of time.
-
-\subsection{Test Binaries}
+Testing a symbolic execution engine is not a straightforward process. For one, the range of different scenarios that it may be exposed to is immense. Such engines are typically \gls{turing-complete} and, as such, should be able to handle any possible input program. The manufacturing a significant amount of test cases is in itself a harduous task. Then, verifying the output of the execution is similarly difficult. We need to verify that the execution is well simulated (i.e. the paths explored correspond to feasible executions), but also that the correct vulnerabilities are flagged and that everything is done in a reasonable amout of time.
 
 \subsection{Methodology}
+Our testing framework is designed to support two modes of testing:
+\begin{enumerate}
+    \item \textbf{Correctness Testing:} This mode verifies if the symbolic execution engine correctly simulates the execution of a program. It checks whether the paths explored by the engine correspond to feasible executions;
+    \item \textbf{Performance Testing:} This mode measures the performance of the symbolic execution engine in a regular, non-instrumented run. It evaluates how long it takes to execute a program, how much memory is needed and how many paths are explored.
+\end{enumerate}
+
+\subsection{Test Binaries}
 
 \section{Test Framework}
 
