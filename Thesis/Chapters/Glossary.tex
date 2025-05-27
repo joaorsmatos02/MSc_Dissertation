@@ -1,11 +1,24 @@
+\newglossaryentry{completeness}
+{    
+    name=Completeness,
+    description={A property of a testing or verification method indicating its ability to detect all relevant behaviors or violations specified by the system's formal specification. A complete method does not produce false negatives; it is guaranteed to detect all possible errors or prove all valid properties, assuming they exist.}
+}
+
+
 \newglossaryentry{sat}
 {
-    name=SAT,
-    description={Boolean Satisfiability Problem: A fundamental problem in computer science that asks whether there exists an assignment of truth values to variables such that a given Boolean formula evaluates to true.}
+    name=$SAT$,
+    description={The boolean satisfiability problem, a fundamental problem in computer science that asks whether there exists an assignment of truth values to variables such that a given boolean formula evaluates to true.}
+}
+    
+\newglossaryentry{soundness}
+{
+    name=Soundness,
+    description={A property of a testing or verification method ensuring that all reported results (e.g., errors, bugs, or proofs) are correct with respect to the system's specification. A sound method does not produce false positives; if the method claims that a property holds (or a bug exists), this claim is guaranteed to be valid in the actual system.}
 }
 
 \newglossaryentry{turing-complete}
 {
     name=Turing Complete,
-    description={Turing completeness refers to the ability to simulate any Turing Machine. This implies that the system in question is able to recognize and execute instructions in a set that can be used to express any possible program.}
+    description={Ability to simulate any Turing Machine. This implies that the system in question is able to recognize and execute instructions in a set that can be used to express any possible program.}
 }
