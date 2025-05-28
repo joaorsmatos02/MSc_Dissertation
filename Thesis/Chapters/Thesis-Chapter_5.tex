@@ -32,7 +32,23 @@ The conjunction of whose should provide a good overview of the capabilities of t
 The binaries selected for testing are a collection of programs originally developed for the \gls{cgc} and \gls{svcomp}. These programs are designed to test various aspects of symbolic execution engines, including their ability to handle complex control flow, data structures, and various types of vulnerabilities. \gls{cgc} binaries have \gls{pov} files associated with them, which can be used to generate inputs and traces for AVD to follow, testing this aspect of the engine. Complementarily, \gls{svcomp} binaries are shorter and simpler, being more indicated for a fully symbolic analysis.
 
 \section{Test Specification}
-% especificação formal de cada teste/categoria
+\subsection{Cyber Grand Challenge}
+\gls{cgc} binaries are programs purposefully created to contain various types of vulnerabilities. They were originally created for a custom linux-based operating system, \texttt{DECREE}, but were later adapted to run on regular linux distributions~\cite{cb-multios}. These programs are relatively complex,  approximating real software capable of stressing verification tools.
+
+\smallskip
+\noindent
+A \gls{cgc} test is defined as a triple $(b, \varrho, \varsigma)$, where $b$ represents the test binary and:
+\begin{itemize}
+    \item $\varrho$ represents a set of POLLs: tests that verify if $b$ is functional in the current environment;
+    \item $\varsigma$ represents a set of \glspl{pov}: tests that exploit the vulnerabilities present in $b$.
+\end{itemize}
+Interestingly, $\varsigma$ can be used to generate inputs $i$ and execution traces $t$ for $b$ where vulnerabilities are exploited. Given that these correspond to concrete executions of $b$, they are trivially feasible. Let $S$ be a symbolic engine, then we expect that:
+$$
+S(b,i) \rightsquigarrow t
+$$
+meaning $S$ performing symbolic execution of $b$ with concrete input $i$ analyzes the path with trace $t$, where $i$ and $t$ are an input and a trace obtained from a \gls{pov} $p \in \varsigma$, respectively. If $t$ is not produced, then there is a fault in $S$.
+
+\subsection{Software Verification Competition}
 
 \section{Test Framework}
 
