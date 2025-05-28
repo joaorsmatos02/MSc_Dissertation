@@ -7,12 +7,12 @@ esta semana:
     compilei svcomp a 64 bits
     fiz correções na svcomp, agora passam 237 no unreach call (64 bits)
     meti trace a ir logo para o ficheiro com nome certo (traceAPG + povs se houver)
+    adicionei numero de paths explorados e memoria usada aos testes
+    criei branch da versão antiga com os testes novos
 
 proxima semana(?):
-    correr versão antiga e nova com os testes atuais para medir tempos (--time)
-    devemos medir memória tb?
+    obter resultados (antigo vs. novo)
     escrever sobre a framework de testes 
-    (basicamente acabar testes + csml)
     começar a pensar no merge
 
 trocar symbolic stack e heap por delta (?) (e acabar tabela com tudo)
