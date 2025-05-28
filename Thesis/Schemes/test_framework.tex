@@ -1,0 +1,37 @@
+\begin{figure}[!ht]
+    \centering
+    \resizebox{.7\textwidth}{!}{%
+    \begin{circuitikz}
+    \tikzstyle{every node}=[font=\large]
+    \node [font=\large] at (16.75,-0.5) {};
+    \node [font=\large] at (23.75,-0.5) {};
+    \draw  (16.25,5) rectangle  node {\large test\_all.py} (20,3.25);
+    \draw (10,2.5) to[short] (26.25,2.5);
+    \draw  (12.5,1.75) rectangle  node {\large time\_execution.py} (16.25,0);
+    \draw  (20,1.75) rectangle  node {\large find\_fault.py} (23.75,0);
+    \draw (10,-0.75) to[short] (26.25,-0.75);
+    \draw  (16.25,-1.5) rectangle  node {\large APG.py} (20,-3.25);
+    \draw (10,-4) to[short] (26.25,-4);
+    \draw  (16.25,-4.75) rectangle  node {\large symbolic engine} (20,-6.5);
+    \draw [->, >=Stealth] (15,4) -- (15,1.75);
+    \draw [->, >=Stealth] (21.25,4) -- (21.25,1.75);
+    \draw (15,4) to[short] (16.25,4);
+    \draw (20,4) to[short] (21.25,4);
+    \draw (21.25,0) to[short] (21.25,-2.25);
+    \draw (15,0) to[short] (15,-2.25);
+    \draw [->, >=Stealth] (15,-2.25) -- (16.25,-2.25);
+    \draw [->, >=Stealth] (21.25,-2.25) -- (20,-2.25);
+    \draw [->, >=Stealth] (18.25,-3.25) -- (18.25,-4.75);
+    \draw (13.75,0) to[short] (13.75,-5.5);
+    \draw (22.5,0) to[short] (22.5,-5.5);
+    \draw [->, >=Stealth] (13.75,-5.5) -- (16.25,-5.5);
+    \draw [->, >=Stealth] (22.5,-5.5) -- (20,-5.5);
+    \node [font=\large] at (11,4) {Layer 1};
+    \node [font=\large] at (11,1) {Layer 2};
+    \node [font=\large] at (11,-2.25) {Layer 3};
+    \node [font=\large] at (11,-5.5) {Layer 4};
+    \end{circuitikz}
+    }%
+    \caption{Architecture of the testing framework}
+    \label{fig:framework}
+    \end{figure}
