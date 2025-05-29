@@ -64,7 +64,7 @@ meaning $S$ performing symbolic execution of $b$ with concrete input $i$ analyze
     \texttt{no-data-race}     & \texttt{CHECK(init(main()), LTL(G ! data-race))}                                                                                                                                        \\ \hline
     \texttt{termination}      & \texttt{CHECK(init(main()), LTL(F end))}                                                                                                                                                             \\ \hline
     \end{tabular}
-    \caption{Definitions of the properties checked in \gls{svcomp}. \texttt{init(f)} denotes that the initial state is a call to the function \texttt{f}. \texttt{LTL} refers to a \gls{ltl} function, where \texttt{G f} denotes that \texttt{f} holds globally and \texttt{F f} means \texttt{f} eventually holds, with \texttt{!} denoting logical negation and \texttt{call(f)} meaning \texttt{f} is called at least once.}
+    \caption{Formal specifications of verification properties defined by \gls{svcomp}. \texttt{init(f)} denotes that the initial state is a call to the function \texttt{f}. \texttt{LTL} refers to a \gls{ltl} function, where \texttt{G f} denotes that \texttt{f} holds globally and \texttt{F f} means \texttt{f} eventually holds, with \texttt{!} denoting logical negation and \texttt{call(f)} meaning \texttt{f} is called at least once.}
     \label{table:properties}
 \end{table}
 
@@ -76,11 +76,25 @@ The \texttt{valid-memsafety} property is a conjunction of 3 formulae, having ver
 \begin{itemize}
     \item \texttt{valid-free}: every memory deallocation is valid. It is verified if for every path $\rho \in b$ each explicit deallocation (e.g. through \texttt{free}) of a range $r \subseteq \text{dom}(\sigma)$ is only performed if: (1) $r$ was previously explicitly allocated (e.g. through \texttt{malloc}) and (2) has not yet been deallocated since its last allocation.
     \item \texttt{valid-deref}: all pointer dereferences are valid. It is verified if for every $\rho \in b$, every memory location $l$ accessed is in scope, i.e. $l \in \text{dom}(\sigma)$, and has been previously initialized through a write operation.
-    \item \texttt{valid-memtrack}: every allocated memory block is tracked. It is verified if, for all paths $\rho \in b$, at every step of the execution there is at least one pointer $p \in \text{codom}(\sigma)$ to an address of every allocated range $r \subseteq \text{dom}(\sigma)$, or to the address after. That is: 
-    $$\forall r \exists i \exists p: (i \in r \lor i = \text{max}(r) + 1) \land p = i \land \sigma^{-1}(p) \notin r$$
+    \item \texttt{valid-memtrack}: every allocated memory block is always tracked. It is verified if, for all paths $\rho \in b$, at every step of the execution there is at least one pointer $p \in \text{codom}(\sigma)$ to an address of every allocated range $r \subseteq \text{dom}(\sigma)$, or to the address after. That is: 
+    $$
+    \forall r \exists i \exists p: (i \in r \lor i = \text{max}(r) + 1) \land p = i \land \sigma^{-1}(p) \notin r
+    $$
     where $\sigma^{-1}(p)$ denotes the address where $p$ is stored.
 \end{itemize}
 If the expected verdict is \texttt{false}, then at least one of these conditions should fail (with the indication of which one it is in $\vartheta$), otherwise all should pass.
+
+\subsubsection{Valid-Memcleanup}
+The \texttt{valid-memcleanup} property is verified if $b$ does not have \emph{memory leaks}. If the expected verdict is \texttt{true}, then for every $\rho \in b$, every explicitly allocated range of $\sigma$ is eventually deallocated, otherwise, there is at least one value of $\rho$ that terminates with allocated segments.
+
+\subsubsection{No-Overflow}
+The \texttt{no-overflow} property is expected to be \texttt{true} if, for each $\rho \in b$, there is no \texttt{signed integer} \emph{overflow}. That is, operations resulting in the \texttt{signed integer} type must never yield a value that cannot be represented by that type, i.e., a value that violates the \texttt{sign bit}. If such an operation occurs, then \texttt{no-overflow} is deemed \texttt{false}.
+
+\subsubsection{No-Data-Race}
+The \texttt{no-data-race} property states that, given a \emph{multi-threaded} program, write operations must not overlap with other accesses to the same location unless synchronization is in place. For all $\rho \in b$, whenever a write to and address $a \in \text{dom}(\sigma)$ is performed, no other thread must access $a$ until the write has terminated. Concurrent read operations to $a$ are allowed, as long as no write operation is in progress. If $a$ is accessed while being written on, then the property is considered \texttt{false}.
+
+\subsubsection{Termination}
+The \texttt{termination} property denotes that every execution of $b$ eventually terminates. Every $\rho \in b$ must be finite for it to be verified, meaning that $b$ will always eventually halt. If there is a value of $\rho$ that is infinite in size (for example, due to an infinite loop) and never halts, then the property is not verified and is considered \texttt{false}.
 
 \section{Test Framework}
 
@@ -100,6 +114,12 @@ This approach offers provides loose coupling, as changes in higher layers do not
 % estrutura e funcionamento de cada layer
 
 \section{Results}
+
+% (tudo já com os floats implementados)
+% cgc antes e depois do csml com a mesma politica (ligeiramente mais lento)
+% svcomp antes e depois do csml com a mesma politica (ligeiramente mais lento)
+% cgc com outras politicas (igual pq só segue o trace)
+% svcomp com outras politicas (melhor)
 
 % https://en.wikipedia.org/wiki/Survival_analysis
 % https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator
