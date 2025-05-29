@@ -45,7 +45,7 @@ A \gls{cgc} test is defined as a triple $(b, \varrho, \varsigma)$, where $b$ rep
 Interestingly, $\varsigma$ can be used to generate inputs $i$ and execution traces $t$ for $b$ where vulnerabilities are exploited. Given that these correspond to concrete executions of $b$, they are trivially feasible. Let $S$ be a symbolic engine, then we expect that:
 $$
 S(b,i) \rightsquigarrow t
-$$
+$$ % TODO talvez não seja bem assim, o avd tb recebe o t
 meaning $S$ performing symbolic execution of $b$ with concrete input $i$ analyzes the path with trace $t$, where $i$ and $t$ are an input and a trace obtained from a \gls{pov} $p \in \varsigma$, respectively. If $t$ is not produced, then there is a fault in $S$.
 
 \subsection{Software Verification Competition}
@@ -64,12 +64,23 @@ meaning $S$ performing symbolic execution of $b$ with concrete input $i$ analyze
     \texttt{no-data-race}     & \texttt{CHECK(init(main()), LTL(G ! data-race))}                                                                                                                                        \\ \hline
     \texttt{termination}      & \texttt{CHECK(init(main()), LTL(F end))}                                                                                                                                                             \\ \hline
     \end{tabular}
-    \caption{Definitions of the properties checked in \gls{svcomp}. \texttt{init(f)} denotes that the initial state is a call to the function \texttt{f}. \texttt{LTL} refers to a \gls{ltl} function, where \texttt{G f} denotes that \texttt{f} holds globally and \texttt{F f} means \texttt{f} eventually holds, with \texttt{!} denoting logical negation.}
+    \caption{Definitions of the properties checked in \gls{svcomp}. \texttt{init(f)} denotes that the initial state is a call to the function \texttt{f}. \texttt{LTL} refers to a \gls{ltl} function, where \texttt{G f} denotes that \texttt{f} holds globally and \texttt{F f} means \texttt{f} eventually holds, with \texttt{!} denoting logical negation and \texttt{call(f)} meaning \texttt{f} is called at least once.}
     \label{table:properties}
 \end{table}
 
 \subsubsection{Unreach-Call}
-% explicar formalmente o que é pedido
+The \texttt{unreach-call} property has verdict \texttt{true} if the function \texttt{reach\_error} is never called in any execution of $b$. That is, if the expected verdict is \texttt{true}, then $\forall \rho \in b : \texttt{reach\_error} \notin \rho$, otherwise, if the expected verdict is \texttt{false}, then $\exists \rho \in b: \texttt{reach\_error} \in \rho$.
+
+\subsubsection{Valid-Memsafety}
+The \texttt{valid-memsafety} property is a conjunction of 3 formulae, having verdict \texttt{true} iff all 3 are verified. These are:
+\begin{itemize}
+    \item \texttt{valid-free}: every memory deallocation is valid. It is verified if for every path $\rho \in b$ each explicit deallocation (e.g. through \texttt{free}) of a range $r \subseteq \text{dom}(\sigma)$ is only performed if: (1) $r$ was previously explicitly allocated (e.g. through \texttt{malloc}) and (2) has not yet been deallocated since its last allocation.
+    \item \texttt{valid-deref}: all pointer dereferences are valid. It is verified if for every $\rho \in b$, every memory location $l$ accessed is in scope, i.e. $l \in \text{dom}(\sigma)$, and has been previously initialized through a write operation.
+    \item \texttt{valid-memtrack}: every allocated memory block is tracked. It is verified if, for all paths $\rho \in b$, at every step of the execution there is at least one pointer $p \in \text{codom}(\sigma)$ to an address of every allocated range $r \subseteq \text{dom}(\sigma)$, or to the address after. That is: 
+    $$\forall r \exists i \exists p: (i \in r \lor i = \text{max}(r) + 1) \land p = i \land \sigma^{-1}(p) \notin r$$
+    where $\sigma^{-1}(p)$ denotes the address where $p$ is stored.
+\end{itemize}
+If the expected verdict is \texttt{false}, then at least one of these conditions should fail (with the indication of which one it is in $\vartheta$), otherwise all should pass.
 
 \section{Test Framework}
 
