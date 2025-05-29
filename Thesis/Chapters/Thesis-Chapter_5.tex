@@ -33,11 +33,11 @@ The binaries selected for testing are a collection of programs originally develo
 
 \section{Test Specification}
 \subsection{Cyber Grand Challenge}
-\gls{cgc} binaries are programs purposefully created to contain various types of vulnerabilities. They were originally created for a custom linux-based operating system, \texttt{DECREE}, but were later adapted to run on regular linux distributions~\cite{cb-multios}. These programs are relatively complex,  approximating real software capable of stressing verification tools.
+\gls{cgc} binaries are programs purposefully created to contain various types of vulnerabilities. They were originally created for a custom linux-based operating system, \texttt{DECREE}, but were later adapted to run on regular linux distributions~\cite{cb-multios}, and can be built on either 32 or 64 bits. These programs are relatively complex, approximating real software capable of stressing verification tools.
 
 \smallskip
 \noindent
-A \gls{cgc} test is defined as a triple $(b, \varrho, \varsigma)$, where $b$ represents the test binary and:
+A \gls{cgc} test is defined as a triple $(b, \varrho, \varsigma)$, where $b$ represents the test program and:
 \begin{itemize}
     \item $\varrho$ represents a set of POLLs: tests that verify if $b$ is functional in the current environment;
     \item $\varsigma$ represents a set of \glspl{pov}: tests that exploit the vulnerabilities present in $b$.
@@ -49,6 +49,27 @@ $$
 meaning $S$ performing symbolic execution of $b$ with concrete input $i$ analyzes the path with trace $t$, where $i$ and $t$ are an input and a trace obtained from a \gls{pov} $p \in \varsigma$, respectively. If $t$ is not produced, then there is a fault in $S$.
 
 \subsection{Software Verification Competition}
+\gls{svcomp} binaries~\cite{svcomp-repo} are simpler, more akin to individual test cases for different scenarios, such as infinite loops, handling of floating point operations, memory allocation, etc. An \gls{svcomp} test is a pair $(b, \vartheta)$, where $b$ is the test program and $\vartheta$ is a \texttt{.yml} file containing information about $b$. This includes whether the program should be compiled in 32 or 64 bits, and the relevant properties to verify, as well as the respective expected verdicts, among other information. As of the latest edition of the competition, there are 6 different properties that can be verified~\cite{svcomp-rules}, as seen in table~\ref{table:properties}.
+
+\begin{table}[h!]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c||c|}
+    \hline
+    Property                  & Definition                                                                                                                                                                                             \\ \hline \hline
+    \texttt{unreach-call}     & \texttt{CHECK(init(main()), LTL(G ! call(reach\_error())))}                                                                                                                            \\ \hline
+    \texttt{valid-memsafety}  & \begin{tabular}[c]{@{}c@{}}\texttt{CHECK(init(main()), LTL(G valid-free))}\\ \texttt{CHECK(init(main()), LTL(G valid-deref))}\\ \texttt{CHECK(init(main()), LTL(G valid-memtrack))}\end{tabular} \\ \hline
+    \texttt{valid-memcleanup} & \texttt{CHECK(init(main()), LTL(G valid-memcleanup))}                                                                                                                                                \\ \hline
+    \texttt{no-overflow}      & \texttt{CHECK(init(main()), LTL(G ! overflow))}                                                                                                                                         \\ \hline
+    \texttt{no-data-race}     & \texttt{CHECK(init(main()), LTL(G ! data-race))}                                                                                                                                        \\ \hline
+    \texttt{termination}      & \texttt{CHECK(init(main()), LTL(F end))}                                                                                                                                                             \\ \hline
+    \end{tabular}
+    \caption{Definitions of the properties checked in \gls{svcomp}. \texttt{init(f)} denotes that the initial state is a call to the function \texttt{f}. \texttt{LTL} refers to a \gls{ltl} function, where \texttt{G f} denotes that \texttt{f} holds globally and \texttt{F f} means \texttt{f} eventually holds, with \texttt{!} denoting logical negation.}
+    \label{table:properties}
+\end{table}
+
+\subsubsection{Unreach-Call}
+% explicar formalmente o que é pedido
 
 \section{Test Framework}
 
