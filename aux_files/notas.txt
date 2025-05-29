@@ -7,9 +7,10 @@ esta semana:
 
 obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
 escrever sobre a framework de testes 
+trocar symbolic stack e heap por delta (para a tabela?) (e acabar tabela com tudo)
 começar a pensar no merge
-trocar symbolic stack e heap por delta (?) (e acabar tabela com tudo)
 
+tentar melhorar testes (adicionar entrada programática que retorna informação estruturada, em vez de fazer prints)
 corrigir MemoryError (PKK)
 concretização nos sumários (prof vai ver)
 
