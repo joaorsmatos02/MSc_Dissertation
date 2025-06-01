@@ -327,9 +327,8 @@ It was designed to accept a set of $CS_{ML}$ rules, where the embedded \texttt{B
         Signed Less Than or Equal & $\overset{signed}{\leq}$ & \texttt{s<=}   \\ \hline
         Unary Negation            & $-$                      & \texttt{-}\texttt{-}    \\ \hline
         Bitwise Complement        & $\lnot$ & \texttt{\raisebox{0.3ex}{\scalebox{1.5}{\texttildelow}}} \\ \hline
-        Bitvector Operations      & $\overset{bv}{op}$       & \texttt{op}    \\ \hline
     \end{tabular}
-    \captionof{table}{\texttt{BAP-IL ascii} conversion table. In ``bitvector operations'', ``op'' represents any operation.}
+    \captionof{table}{\texttt{BAP-IL ascii} conversion table.}
     \label{tab:bap_ascii}
 \end{minipage}%
 \hfill
@@ -362,14 +361,7 @@ For example, in practice, the original AVD policy presented in \ref{policy:avd_f
     * :: <ESP:imm<0x20> := ?a> :: <!a> :: * -> P[2]
     default -> P // propagate all else
 \end{verbatim}
-for 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. Select segments of the formal \texttt{BAP-IL} grammar were not implemented, as these do not have a directly corresponding binding and are generally unnecessary. These are:
-\begin{itemize}
-    \item The memory value $v[w \leftarrow v' : sz]$ which is represented internally by the ``Mem'' variable;
-    \item The capture avoiding substitution $[e_1 / var] e_2$;
-    \item The type function $type(v)$, whose behaviour can be modeled through the use of meta-variables and placeholders;
-    \item The bitvector extensions $\textbf{ext } w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2$ and $\textbf{exts } w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2$.
-\end{itemize}
-Besides these exceptions, the full \texttt{BIL}, bitvector and value syntaxes~\cite{BIL} were ported and are usable.
+for 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. The full core \texttt{BAP-IL} grammar was implemented, as well as some \emph{syntactic sugar} to facilitate typing and usability, such as the \textbf{if} statement without an \textbf{else} block, for instance. The only exception is the memory value syntax $v[w \leftarrow v' : sz]$, since it deviates from the \texttt{python} implementation of \texttt{BAP-IL}, in which memory is internally represented by a variable called ``Mem''. Aside from this exception, the full \texttt{BIL} syntax~\cite{BIL} was ported and is usable for matching.
 
 \subsubsection{Memory Functions}
 One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of operations over memory is inherently dependent on the chosen representation and implementation of the underlying engine and, as such, we decided to delegate the implementation of such functions to the symbolic engine itself.

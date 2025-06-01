@@ -221,21 +221,21 @@ To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that re
     \begin{minipage}{\textwidth}
         \begin{align*}
             \mathbb{I}\text{nstr}: \quad 
-            &Move\; \frac{\varphi, \sigma \vdash e \rightsquigarrow v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \texttt{:= } e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1} \\
-            &CpuExn\; \frac{}{I \vdash \texttt{cpuexn}(num) \rightsquigarrow I+1} \quad
-                Special\; \frac{}{I \vdash \texttt{special}(str) \rightsquigarrow I+1}\\
-            &Jmp\; \frac{\varphi, \sigma \vdash e \rightsquigarrow I'}{\varphi, \sigma, I \vdash \texttt{jmp} \; e \rightsquigarrow \varphi, \sigma, I'}\\
-            %&IfThen\_True\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{if}(e) seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &If\_True\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq_1 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{if}(e) seq_1\; \texttt{else}\; seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &If\_False\; \frac{\varphi, \sigma \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{if}(e) seq_1\; \texttt{else}\; seq_2 \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &While\; \frac{\varphi, \sigma \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{while}(e) seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &While\_False\; \frac{\varphi, \sigma \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \varphi, \sigma, I, \pi \vdash \texttt{while}(e) seq \rightsquigarrow \Sigma, \varphi, \sigma, I+1, \pi'}
+                &\text{Move}\; \frac{\Delta \vdash e \rightsquigarrow v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \text{:= } e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1} \\
+            &\text{CpuExn}\; \frac{}{I \vdash \textbf{cpuexn}(num) \rightsquigarrow I+1} \quad
+                \text{Special}\; \frac{}{I \vdash \textbf{special}(str) \rightsquigarrow I+1}\\
+            &\text{Jmp}\; \frac{\Delta \vdash e \rightsquigarrow I'}{\Delta, I \vdash \textbf{jmp} \; e \rightsquigarrow \Delta, I'} \quad
+                \text{While\_False}\; \frac{\Delta \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \rightsquigarrow \Sigma, \Delta, I+1, \pi'}\\
+            &\qquad\ \text{While}\; \frac{\Delta \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq \rightsquigarrow \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \rightsquigarrow \Sigma', \Delta', I', \pi''}\\
+            &\text{IfThen\_True}\; \frac{\Delta \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \textbf{if}(e) seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
+            &\qquad \text{If\_True}\; \frac{\Delta \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq_1 \rightsquigarrow \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \rightsquigarrow \Sigma', \Delta', I', \pi''}\\
+            &\quad\ \  \text{If\_False}\; \frac{\Delta \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \Delta, I, \pi' \vdash seq_2 \rightsquigarrow \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \rightsquigarrow \Sigma', \Delta', I', \pi''}
         \end{align*}
         \hrulefill
         \begin{align*}
             \mathbb{E}\text{xpr}: \quad
-                &Var\_In\; \frac{var \in \text{dom}(\varphi) \quad \varphi, \sigma \vdash var \rightsquigarrow v}{\varphi, \sigma \vdash var \rightsquigarrow v}
-                &Var\_Unknown\; \frac{id:type \notin \Sigma}{\Sigma \vdash id:type \rightsquigarrow \texttt{unknown}[str] : type}\\
+            &\text{Var\_In} \; \frac{var \in \Sigma \quad \Delta \vdash var \rightsquigarrow v}{\Sigma, \Delta \vdash var \rightsquigarrow v} \quad
+                \text{Var\_Unknown} \; \frac{id{:}type \notin \Sigma}{\Sigma \vdash id{:}type \rightsquigarrow \textbf{unknown}[str] : type}\\
         \end{align*}
     \end{minipage}%
     }
