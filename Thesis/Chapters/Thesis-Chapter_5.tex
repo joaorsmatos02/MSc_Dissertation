@@ -104,15 +104,30 @@ The testing framework was designed to support both \gls{cgc} and \gls{svcomp} te
     \item \textbf{Is independently usable}: users can use a set of layers without requiring the entire stack, making the framework adaptable to a range of use cases and integration levels;
     \item \textbf{Composes functionality upward}: higher layers extend or orchestrate lower-layer components to provide more complex behavior.
 \end{itemize}
-This layered design can be visualized in figure~\ref{fig:framework}. Importantly, layer 3 is only used when performing tests with \gls{cgc} challenges due to their increased complexity, being ommited otherwise.
+This layered design can be visualized in figure~\ref{fig:framework}.
 
 \input{Schemes/test_framework.tex}
 
-This approach offers provides loose coupling, as changes in higher layers do not affect lower ones, simplifying maintenance. Another benefit is the separation of concerns: each layer addresses a distinct aspect of the testing process.
-
 \subsection{Layer Structure}
-% estrutura e funcionamento de cada layer
+
+As established, each layer in the stack fulfills a different function in the framework and can be executed manually or implicitly, being called when executing an upper layer. To facilitate this automated execution, all programs in layers 2 and 3 (i.e., not on the top layer) include a \texttt{--json} flag, which formats the standard output stream in the \emph{json} format, to facilitate automated interpretation. Every program also includes a \texttt{--GDB\_PORT} flag, which defines the port to be used by \emph{gdbserver} (or base port, in case more than one is needed).
+
+\subsubsection{Layer 3: Execution Backend}
+
+This layer is dedicated to \gls{cgc} challenges due to their increased complexity, being ommited otherwise. It is composed of a single program, \texttt{APG.py}, that contains utilities for running these tests. Its flag specification is as follows:
+
+\begin{verbatim}
+    APG.py [-h] --chall CHALL [-i] [-p] [-t] [-l] [-a] [-v] [-e]
+              [-H {1,2,3,4,5}] [--GDB_PORT GDB_PORT] [--json]
+\end{verbatim}
+
+It requires the specification of a \gls{cgc} challenge and provides several options of actions to perform over it. The flags \texttt{-i} and \texttt{-p} make use of the \texttt{tester.py} utility included in the challenge repository~\cite{cb-multios}. The latter verifies if the challenge is working as intended, through the use of the aforementioned POLLs. The former takes advantage of the included \glspl{pov} to generate inputs capable of triggering the vulnerabilities present in the challenge.
+
+\subsubsection{Layer 2: Analysis}
+% dizer comandos usados para executar os outros layers
 % dizer como são feitos os testes (cgc compara-se com gdb; svcomp verifica-se traces/output/etc.)
+
+\subsubsection{Layer 1: Orchestration}
 
 \section{Results}
 
