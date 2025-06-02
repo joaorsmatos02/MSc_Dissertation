@@ -20,16 +20,16 @@ In this chapter, we present a testing framework for symbolic execution engines, 
 
 \section{Overview}
 
-Testing a symbolic execution engine is not a straightforward process. For one, the range of different scenarios that it may be exposed to is immense. Such engines are typically \gls{turing-complete} and, as such, should be able to handle any possible input program. The manufacturing a significant amount of test cases is in itself a harduous task. Then, verifying the output of the execution is similarly difficult. We need to verify that the execution is well simulated (i.e. the paths explored correspond to feasible executions), but also that the correct vulnerabilities are flagged and that everything is done in a reasonable amout of time. Our testing framework is designed to support two modes of testing:
+Testing a symbolic execution engine is not a straightforward process. For one, the range of different scenarios that it may be exposed to is immense. Such engines are typically \gls{turing-complete} and, as such, should be able to handle any possible input program. The manufacturing a significant amount of test cases is in itself a harduous task. Then, verifying the output of the execution is similarly difficult. We need to verify that the execution is well simulated (i.e. the paths explored correspond to feasible executions), but also that the correct vulnerabilities are flagged and that everything is done with reasonable resource consumption. Our testing framework is designed to support two modes of testing:
 \begin{enumerate}
-    \item \textbf{Correctness Testing:} This mode verifies if the symbolic execution engine correctly simulates the execution of a program, by checking whether the paths explored by the engine correspond to feasible executions;
-    \item \textbf{Performance Testing:} This mode measures the performance of the symbolic execution engine in a regular, non-instrumented run. It evaluates how long it takes to execute a program, how much memory is needed and how many paths are explored.
+    \item \textbf{Correctness Testing}: Verifies if the symbolic execution engine correctly simulates the execution of a program, by checking whether the paths explored by the engine correspond to feasible executions;
+    \item \textbf{Performance Testing}: Measures the performance of the symbolic execution engine in a regular, non-instrumented run. It evaluates how long it takes to execute a program, how much memory is needed and how many paths are explored.
 \end{enumerate}
-The conjunction of whose should provide a good overview of the capabilities of the symbolic execution engine. In both instances, \gls{completeness} is reported, with the flagged vulnerabilities being exhibited in the results. In the case of AVD, \gls{soundness} is implicitly verified, as the engine tests inputs that trigger the flagged vulnerabilities prior to reporting them.
+The conjunction of whose should provide a good overview of the capabilities of the symbolic execution engine. In both instances, \gls{completeness} is reported, with the flagged vulnerabilities being exhibited in the results. In the case of AVD, \gls{soundness} is implicitly verified, as the engine tests inputs that trigger the flagged vulnerabilities through concrete executions, prior to reporting them.
 
 \subsection{Test Binaries}
 
-The binaries selected for testing are a collection of programs originally developed for the \gls{cgc} and \gls{svcomp}. These programs are designed to test various aspects of symbolic execution engines, including their ability to handle complex control flow, data structures, and various types of vulnerabilities. \gls{cgc} binaries have \gls{pov} files associated with them, which can be used to generate inputs and traces for AVD to follow, testing this aspect of the engine. Complementarily, \gls{svcomp} binaries are shorter and simpler, being more indicated for a fully symbolic analysis.
+Since the manufacturing of test cases is beyond our scope, the binaries selected for testing are a collection of programs originally developed for the \gls{cgc} and \gls{svcomp}. These programs are designed to test various aspects of symbolic execution engines, including their ability to handle complex control flow, data structures, and various types of vulnerabilities. \gls{cgc} binaries have \gls{pov} files associated with them, which can be used to generate inputs and traces for AVD to follow, testing this aspect of the engine. Complementarily, \gls{svcomp} binaries are shorter and simpler, being more indicated for a fully symbolic analysis.
 
 \section{Test Specification}
 \subsection{Cyber Grand Challenge}
@@ -44,12 +44,12 @@ A \gls{cgc} test is defined as a triple $(b, \varrho, \varsigma)$, where $b$ rep
 \end{itemize}
 Interestingly, $\varsigma$ can be used to generate inputs $i$ and execution traces $t$ for $b$ where vulnerabilities are exploited. Given that these correspond to concrete executions of $b$, they are trivially feasible. Let $S$ be a symbolic engine, then we expect that:
 $$
-S(b,i) \rightsquigarrow t
+S(b,i) \leadsto t
 $$ % TODO talvez não seja bem assim, o avd tb recebe o t
 meaning $S$ performing symbolic execution of $b$ with concrete input $i$ analyzes the path with trace $t$, where $i$ and $t$ are an input and a trace obtained from a \gls{pov} $p \in \varsigma$, respectively. If $t$ is not produced, then there is a fault in $S$.
 
 \subsection{Software Verification Competition}
-\gls{svcomp} binaries~\cite{svcomp-repo} are simpler, more akin to individual test cases for different scenarios, such as infinite loops, handling of floating point operations, memory allocation, etc. An \gls{svcomp} test is a pair $(b, \vartheta)$, where $b$ is the test program and $\vartheta$ is a \texttt{.yml} file containing information about $b$. This includes whether the program should be compiled in 32 or 64 bits, and the relevant properties to verify, as well as the respective expected verdicts, among other information. As of the latest edition of the competition, there are 6 different properties that can be verified~\cite{svcomp-rules}, as seen in table~\ref{table:properties}.
+\gls{svcomp} binaries~\cite{svcomp-repo} are simpler, more akin to individual test cases for different scenarios, such as infinite loops, handling of floating point operations, memory allocations, etc. An \gls{svcomp} test is a pair $(b, \vartheta)$, where $b$ is the test program and $\vartheta$ is a \texttt{.yml} file containing information about $b$. This includes whether the program should be compiled in 32 or 64 bits, and the relevant properties to verify, as well as the respective expected verdicts, among other information. As of the latest edition of the competition, there are 6 different properties that are eligible for verification~\cite{svcomp-rules} (although most tests only contain expected verdicts for a subset of them), as seen in table~\ref{table:properties}.
 
 \begin{table}[h!]
     \centering
@@ -82,19 +82,19 @@ The \texttt{valid-memsafety} property is a conjunction of 3 formulae, having ver
     $$
     where $\sigma^{-1}(p)$ denotes the address where $p$ is stored.
 \end{itemize}
-If the expected verdict is \texttt{false}, then at least one of these conditions should fail (with the indication of which one it is in $\vartheta$), otherwise all should pass.
+If the expected verdict is \texttt{false}, then at least one of these conditions should fail (with $\vartheta$ indicating which one it is), otherwise all should pass.
 
 \subsubsection{Valid-Memcleanup}
-The \texttt{valid-memcleanup} property is verified if $b$ does not have \emph{memory leaks}. If the expected verdict is \texttt{true}, then for every $\rho \in b$, every explicitly allocated range of $\sigma$ is eventually deallocated, otherwise, there is at least one value of $\rho$ that terminates with allocated segments.
+The \texttt{valid-memcleanup} property is verified if $b$ does not have \emph{memory leaks}. If the expected verdict is \texttt{true}, then for every $\rho \in b$, every explicitly allocated range of $\sigma$ is eventually deallocated, otherwise, there is at least one value of $\rho$ that terminates with explicitly allocated segments.
 
 \subsubsection{No-Overflow}
-The \texttt{no-overflow} property is expected to be \texttt{true} if, for each $\rho \in b$, there is no \texttt{signed integer} \emph{overflow}. That is, operations resulting in the \texttt{signed integer} type must never yield a value that cannot be represented by that type, i.e., a value that violates the \texttt{sign bit}. If such an operation occurs, then \texttt{no-overflow} is deemed \texttt{false}.
+The \texttt{no-overflow} property is expected to be \texttt{true} if, for each $\rho \in b$, there is no \texttt{signed integer} \emph{overflow}. That is, operations resulting in the \texttt{signed integer} type must never yield a value that cannot be represented by that type (e.g., a value that violates the \emph{sign bit}). If such an operation occurs, then \texttt{no-overflow} is deemed \texttt{false}.
 
 \subsubsection{No-Data-Race}
-The \texttt{no-data-race} property states that, given a \emph{multi-threaded} program, write operations must not overlap with other accesses to the same location unless synchronization is in place. For all $\rho \in b$, whenever a write to and address $a \in \text{dom}(\sigma)$ is performed, no other thread must access $a$ until the write has terminated. Concurrent read operations to $a$ are allowed, as long as no write operation is in progress. If $a$ is accessed while being written on, then the property is considered \texttt{false}.
+The \texttt{no-data-race} property states that, given a \emph{multi-threaded} program, write operations must not overlap with other accesses to the same location unless synchronization is in place. For all $\rho \in b$, whenever a write to and address $a \in \text{dom}(\sigma)$ is performed, no other thread must access $a$ until the write has terminated. Concurrent read operations to $a$ are allowed, as long as no write operation is in progress. If $a$ is accessed while being written on, then the property is considered \texttt{false}, otherwise it is \texttt{true}.
 
 \subsubsection{Termination}
-The \texttt{termination} property denotes that every execution of $b$ eventually terminates. Every $\rho \in b$ must be finite for it to be verified, meaning that $b$ will always eventually halt. If there is a value of $\rho$ that is infinite in size (for example, due to an infinite loop) and never halts, then the property is not verified and is considered \texttt{false}.
+The \texttt{termination} property denotes that every execution of $b$ eventually terminates. Every $\rho \in b$ must be finite for it to be \texttt{true}, meaning that $b$ will always eventually halt. If there is a value of $\rho$ that is infinite in size (e.g., due to an infinite loop) and never halts, then the property is considered \texttt{false}.
 
 \section{Test Framework}
 
