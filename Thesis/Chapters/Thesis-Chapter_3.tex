@@ -219,27 +219,43 @@ To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that re
 \begin{center}
     \fbox{%
     \begin{minipage}{\textwidth}
-        \begin{align*}
-            \mathbb{I}\text{nstr}: \quad 
-                &\text{Move}\; \frac{\Delta \vdash e \rightsquigarrow v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \text{:= } e \rightsquigarrow \Sigma', \varphi', \sigma', I + 1} \\
-            &\text{CpuExn}\; \frac{}{I \vdash \textbf{cpuexn}(num) \rightsquigarrow I+1} \quad
-                \text{Special}\; \frac{}{I \vdash \textbf{special}(str) \rightsquigarrow I+1}\\
-            &\text{Jmp}\; \frac{\Delta \vdash e \rightsquigarrow I'}{\Delta, I \vdash \textbf{jmp} \; e \rightsquigarrow \Delta, I'} \quad
-                \text{While\_False}\; \frac{\Delta \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \rightsquigarrow \Sigma, \Delta, I+1, \pi'}\\
-            &\qquad\ \text{While}\; \frac{\Delta \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq \rightsquigarrow \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \rightsquigarrow \Sigma', \Delta', I', \pi''}\\
-            &\text{IfThen\_True}\; \frac{\Delta \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \textbf{if}(e) seq \rightsquigarrow \Sigma', \varphi', \sigma', I', \pi''}\\
-            &\qquad \text{If\_True}\; \frac{\Delta \vdash e \rightsquigarrow true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq_1 \rightsquigarrow \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \rightsquigarrow \Sigma', \Delta', I', \pi''}\\
-            &\quad\ \  \text{If\_False}\; \frac{\Delta \vdash e \rightsquigarrow false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \Delta, I, \pi' \vdash seq_2 \rightsquigarrow \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \rightsquigarrow \Sigma', \Delta', I', \pi''}
-        \end{align*}
+        \begin{mathpar}
+            \mathbb{I}\text{nstr}: \quad
+                \inferrule*[left=Move]{\Delta \vdash e \leadsto v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \text{:= } e \leadsto \Sigma', \varphi', \sigma', I + 1} \\
+            \inferrule*[left=CpuExn]{ }{I \vdash \textbf{cpuexn}(num) \leadsto I+1} \quad
+                \inferrule*[left=Special]{ }{I \vdash \textbf{special}(str) \leadsto I+1}\\
+            \inferrule*[left=Jmp]{\Delta \vdash e \leadsto I'}{\Delta, I \vdash \textbf{jmp} \; e \leadsto \Delta, I'} \quad
+                \inferrule*[left=While\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma, \Delta, I+1, \pi'}\\
+            \inferrule*[left=While]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma', \Delta', I', \pi''}\\
+            \inferrule*[left=IfThen\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \textbf{if}(e) seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}\\
+            \inferrule*[left=If\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq_1 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}\\
+            \inferrule*[left=If\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \Delta, I, \pi' \vdash seq_2 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}
+        \end{mathpar}
         \hrulefill
-        \begin{align*}
-            \mathbb{E}\text{xpr}: \quad
-            &\text{Var\_In} \; \frac{var \in \Sigma \quad \Delta \vdash var \rightsquigarrow v}{\Sigma, \Delta \vdash var \rightsquigarrow v} \quad
-                \text{Var\_Unknown} \; \frac{id{:}type \notin \Sigma}{\Sigma \vdash id{:}type \rightsquigarrow \textbf{unknown}[str] : type}\\
-        \end{align*}
+        \begin{mathpar}
+            \mathbb{E}\text{xpr}: \quad 
+            \inferrule*[left=Var\_In]{var \in \Sigma \quad \Delta \vdash var \leadsto v}{\Sigma, \Delta \vdash var \leadsto v} \quad
+                \inferrule*[left=Var\_Unknown]{id{:}type \notin \Sigma}{\Sigma \vdash id{:}type \leadsto \textbf{unknown}[str] : type}\\
+            %load, store
+            \inferrule*[left=Let\_Step]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash \textbf{let } var = e_1 \textbf{ in } e_2 \leadsto \textbf{let } var = e_1' \textbf{ in } e_2} \quad
+                \inferrule*[left=Let]{ }{\Delta \vdash \textbf{let } var = v \textbf{ in } e \leadsto [v/var]e}\\
+            \inferrule*[left=Ite\_Step\_Cond]{ \Delta \vdash e_1 \leadsto e_1' }{ \Delta \vdash \textbf{ite } e_1~e_2~e_3 \leadsto \textbf{ite } e_1'~e_2~e_3 }\\
+            \inferrule*[left=Ite\_Step\_Then]{ \Delta \vdash e_2 \leadsto e_2' }{ \Delta \vdash \textbf{ite } \textbf{true }~e_2~e_3 \leadsto \textbf{ite } \textbf{true }~e_2'~e_3 } \\
+            \inferrule*[left=Ite\_Step\_Else]{ \Delta \vdash e_3 \leadsto e_3' }{ \Delta \vdash \textbf{ite } \textbf{false }~e_2~e_3 \leadsto \textbf{ite } \textbf{false }~e_2~e_3' } \\
+            \inferrule*[left=Ite\_True]{ }{ \Delta \vdash \textbf{ite true }~v_2~v_3 \leadsto v_2 } \quad
+                \inferrule*[left=Ite\_False]{ }{ \Delta \vdash \textbf{ite false }~v_2~v_3 \leadsto v_3 } \\
+            \inferrule*[left=Ite\_Unk]{ \textbf{type}(v_2) = t' }{ \Delta \vdash \textbf{ite unknown}[str] : t~v_2~v_3 \leadsto \textbf{unknown}[str] : t' } \\
+            \inferrule*[left=Bop\_Rhs]{\Delta \vdash e_2 \leadsto e_2'}{\Delta \vdash v_1~bop~e_2 \leadsto v_1~bop~e_2'} \quad
+                \inferrule*[left=Bop\_Lhs]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash e_1~bop~e_2 \leadsto e_1'~bop~e_2}\\
+            \inferrule*[left=Aop\_Unk\_Rhs]{ } {\Delta \vdash e~aop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : t}\\
+            \inferrule*[left=Aop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~aop~e \leadsto \textbf{unknown}[str] : t}\\
+            \inferrule*[left=Lop\_Unk\_Rhs]{ } {\Delta \vdash e~lop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
+            \inferrule*[left=Lop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~lop~e \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
+            %operações, até signed less eq
+        \end{mathpar}
     \end{minipage}%
     }
-  \end{center}
+\end{center}
 
 \section{Concretization}
 

@@ -5,9 +5,9 @@ Próximos passos
 esta semana:
   adicionei coverage aos traces
   adicionei opção --json aos testes
+  continuei tabela do path predicate (ver com o prof., há coisas que estão repetidas)
 
 obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
-acabar tabela do path predicate
 escrever sobre a framework de testes 
 começar a pensar no merge
 
