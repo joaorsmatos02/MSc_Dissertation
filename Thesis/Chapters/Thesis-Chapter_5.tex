@@ -98,13 +98,13 @@ The \texttt{termination} property denotes that every execution of $b$ eventually
 
 \section{Test Framework}
 
-The testing framework should support various use cases, being designed for modularity and flexibility. As such, it was created using a layered architecture, where each layer provides specific functionality and builds upon the capabilities of the layers below it. Each layer in the framework:
+The testing framework was designed to support both \gls{cgc} and \gls{svcomp} tests. It is a composed of a set of individually usable programs following a layered architecture, where each layer in the framework:
 \begin{itemize}
     \item \textbf{Depends only on the layers beneath it}: it can call or use functionalities from lower layers but is completely agnostic to any layers above it;
     \item \textbf{Is independently usable}: users can use a set of layers without requiring the entire stack, making the framework adaptable to a range of use cases and integration levels;
     \item \textbf{Composes functionality upward}: higher layers extend or orchestrate lower-layer components to provide more complex behavior.
 \end{itemize}
-This layered design can be visualized in figure~\ref{fig:framework}. Importantly, layer 3 is only used when performing tests with \gls{cgc} challenges (due to their increased complexity), being ommited otherwise, and layer 4 simply represents the underlying symbolic engine being tested.
+This layered design can be visualized in figure~\ref{fig:framework}. Importantly, layer 3 is only used when performing tests with \gls{cgc} challenges due to their increased complexity, being ommited otherwise, and layer 4 simply represents the underlying symbolic engine being tested.
 
 \input{Schemes/test_framework.tex}
 
