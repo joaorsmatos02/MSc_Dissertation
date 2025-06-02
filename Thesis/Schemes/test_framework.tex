@@ -1,46 +1,52 @@
 \begin{figure}[!ht]
     \centering
-    \resizebox{.65\textwidth}{!}{%
+    \resizebox{1\textwidth}{!}{%
     \begin{circuitikz}
     \tikzstyle{every node}=[font=\large]
-    \draw  (15.75,13.25) rectangle  node[align=left] {\large \texttt{--test}} (19.75,12.5);
+    \draw  (21.75,16.5) rectangle (26.75,8.5);
+    \draw  (15.75,13.25) rectangle  node {\large \texttt{--test}} (19.75,12.5);
     \node [font=\large] at (16.75,7) {};
     \node [font=\large] at (23.75,7) {};
     \draw  (15.75,14.75) rectangle  node {\large \texttt{run\_all.py}} (19.75,13.25);
-    \draw (10,9.75) to[short] (26.25,9.75);
-    \draw  (12.5,9.25) rectangle  node {\large \texttt{time\_execution.py}} (16.5,7.75);
-    \draw  (19,9.25) rectangle  node {\large \texttt{find\_fault.py}} (23,7.75);
-    \draw (10,5.75) to[short] (26.25,5.75);
-    \draw  (15.75,5.25) rectangle  node {\large \texttt{APG.py}} (19.75,3.75);
-    \draw (10,0.25) to[short] (26.25,0.25);
-    \draw  (15.75,-0.25) rectangle  node {\large symbolic engine} (19.75,-1.75);
-    \draw [->, >=Stealth] (14.5,11) -- (14.5,9.25);
-    \draw [->, >=Stealth] (21,11) -- (21,9.25);
-    \draw (14.5,11) to[short] (15.75,11);
-    \draw (19.75,11) to[short] (21,11);
-    \draw (21,6.25) to[short] (21,4.5);
-    \draw (14.5,6.25) to[short] (14.5,4.5);
-    \draw [->, >=Stealth] (14.5,4.5) -- (15.75,4.5);
-    \draw [->, >=Stealth] (21,4.5) -- (19.75,4.5);
-    \draw [->, >=Stealth] (17.75,0.75) -- (17.75,-0.25);
-    \draw (13.5,6.25) to[short] (13.5,-1);
-    \draw (22,6.25) to[short] (22,-1);
-    \draw [->, >=Stealth] (13.5,-1) -- (15.75,-1);
-    \draw [->, >=Stealth] (22,-1) -- (19.75,-1);
-    \node [font=\large] at (11,12.25) {Layer 1};
-    \node [font=\large] at (11,7.75) {Layer 2};
-    \node [font=\large] at (11,3) {Layer 3};
-    \node [font=\large] at (11.25,-1) {Layer 4};
-    \draw  (15.75,12.5) rectangle  node[align=left] {\large \texttt{--time}} (19.75,11.75);
+    \draw  (22.25,12) rectangle  node {\large \texttt{time\_execution.py}} (26.25,10.5);
+    \draw  (22.25,16) rectangle  node {\large \texttt{find\_fault.py}} (26.25,14.5);
+    \draw  (28.75,14.75) rectangle  node {\large \texttt{APG.py}} (32.75,13.25);
+    \draw [->, >=Stealth] (21,15.25) -- (22.25,15.25);
+    \node [font=\large] at (17.75,17) {Layer 1};
+    \node [font=\large] at (24.25,17.25) {Layer 2};
+    \node [font=\large] at (30.75,17) {Layer 3};
+    \draw  (15.75,12.5) rectangle  node {\large \texttt{--time}} (19.75,11.75);
     \draw  (15.75,11.75) rectangle  node[align=left] {\large \texttt{--svcomp=\{u,c,m\}}\\\texttt{--cgc}} (19.75,10.25);
-    \draw  (12.5,7.75) rectangle  node[align=left] {\large \texttt{--svcomp=\{*\}}\\\texttt{--cgc=\{*\}}} (16.5,6.25);
-    \draw  (19,7.75) rectangle  node[align=left] {\large \texttt{--svcomp=\{*\}}\\\texttt{--cgc=\{*\}}} (23,6.25);
-    \draw  (15.75,3.75) rectangle  node[align=left] {\large \texttt{--getPovInputs}} (19.75,3);
-    \draw  (15.75,3) rectangle  node[align=left] {\large \texttt{--getPovTraces}} (19.75,2.25);
-    \draw  (15.75,2.25) rectangle  node[align=left] {\large \texttt{--analyzeChall}} (19.75,1.5);
-    \draw  (15.75,1.5) rectangle  node[align=left] {\large \texttt{--chall=\{*\}}} (19.75,0.75);
+    \draw  (22.25,10.5) rectangle  node[align=left] {\large \texttt{--svcomp=\{*\}}\\\texttt{--cgc=\{*\}}} (26.25,9);
+    \draw  (22.25,14.5) rectangle  node[align=left] {\large \texttt{--svcomp=\{*\}}\\\texttt{--cgc=\{*\}}} (26.25,13);
+    \draw  (28.75,13.25) rectangle  node {\large \texttt{--getPovInputs}} (32.75,12.5);
+    \draw  (28.75,12.5) rectangle  node {\large \texttt{--getPovTraces}} (32.75,11.75);
+    \draw  (28.75,11.75) rectangle  node {\large \texttt{--analyzeChall}} (32.75,11);
+    \draw  (28.75,11) rectangle  node {\large \texttt{--chall=\{*\}}} (32.75,10.25);
+    \draw (19.75,13) to[short] (21,13);
+    \draw (21,13) to[short] (21,15.25);
+    \draw (19.75,12) to[short] (21,12);
+    \draw (21,12) to[short] (21,11.25);
+    \draw [->, >=Stealth] (21,11.25) -- (22.25,11.25);
+    \draw [->, >=Stealth] (26.75,14) -- (28.75,14);
+    \draw [ dashed] (26.25,7.25) rectangle  node {\large symbolic engine}  (30.25,5.75);
+    \node [font=\large] at (25,6) {\texttt{--svcomp}};
+    \node [font=\large] at (27.75,14.25) {\texttt{--cgc}};
+    \draw [ dashed] (34.5,16.25) rectangle  node {\large \texttt{GDB}}  (38.5,14.75);
+    \draw [ dashed] (34.5,13.5) rectangle  node {\large \texttt{PIN}}  (38.5,12);
+    \draw [ dashed] (34.5,10.75) rectangle  node {\large \texttt{BAP}}  (38.5,9.25);
+    \draw [->, >=Stealth, dashed] (32.75,12.75) -- (34.5,12.75);
+    \draw [->, >=Stealth, dashed] (33.5,10) -- (34.5,10);
+    \draw [dashed] (32.75,12) -- (33.5,12);
+    \draw [dashed] (33.5,12) -- (33.5,10);
+    \draw [->, >=Stealth, dashed] (26.25,15.5) -- (34.5,15.5);
+    \draw [dashed] (24.25,8.5) -- (24.25,6.5);
+    \draw [dashed] (28.75,11.25) -- (28.25,11.25);
+    \draw [->, >=Stealth, dashed] (24.25,6.5) -- (26.25,6.5);
+    \draw [->, >=Stealth, dashed] (28.25,11.25) -- (28.25,7.25);
+    \node [font=\large] at (30.25,15.75) {\texttt{--cgc}};
     \end{circuitikz}
     }%
-    \caption{Architecture of the testing framework}
+    \caption{Architecture of the testing framework. The dashed components represent accesses to external tools, separate from the testing framework. Labeled arrows or arrows spawning from a particular flag represent interactions bound to that option. Flags in separate boxes may be used in conjunction.}
     \label{fig:framework}
-    \end{figure}
+\end{figure}
