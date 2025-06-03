@@ -7,18 +7,9 @@
 % The following line allows to ref this chapter
 \label{chap:evaluation}
 
-%Testes:
-%  - explicar flags de cada ficheiro (--json é usado em execuções por camadas)
-%  - explicar timeouts e handling dos errors (resultados fluem pelo stdin, erros pelo stdout)
-%  - explicar paralelismo entre povs no AVD e GDB (e pq é que não fizemos mais) + threads, subprocessos e grupos
-%  - explicar uso do gdb para validar o avd (correspondencia de traços)
-%  - justificar categorias da sv-comp escolhidas
-%  - dar exemplo dos floats (e as politicas, claro) como algo que foi implementado com a ajuda dos testes
-% mostrar interfaces (especialmente a do test_all)
-
 In this chapter, we present a testing framework for symbolic execution engines, which was implemented for use with AVD. The framework is designed to measure both the soundness, completeness and performance of the engine, providing a comprehensive evaluation of its capabilities and limitations. We also present test results for AVD, comparing its original state with the new, more modular version.
 
-\section{Overview}
+\section{Overview} \label{sec:eval_overview}
 
 Testing a symbolic execution engine is not a straightforward process. For one, the range of different scenarios that it may be exposed to is immense. Such engines are typically \gls{turing-complete} and, as such, should be able to handle any possible input program. The manufacturing a significant amount of test cases is in itself a harduous task. Then, verifying the output of the execution is similarly difficult. We need to verify that the execution is well simulated (i.e. the paths explored correspond to feasible executions), but also that the correct vulnerabilities are flagged and that everything is done with reasonable resource consumption. Our testing framework is designed to support two modes of testing:
 \begin{enumerate}
@@ -110,7 +101,14 @@ This layered design can be visualized in figure~\ref{fig:framework}.
 
 \subsection{Layer Structure}
 
-As established, each layer in the stack fulfills a different function in the framework and can be executed manually or implicitly, being called when executing an upper layer. To facilitate this automated execution, all programs in layers 2 and 3 (i.e., not on the top layer) include a \texttt{--json} flag, which formats the standard output stream in the \emph{json} format, to facilitate automated interpretation. Every program also includes a \texttt{--GDB\_PORT} flag, which defines the port to be used by \emph{gdbserver} (or base port, in case more than one is needed).
+As established, each layer in the stack fulfills a different function in the framework and can be executed manually or implicitly, being called when executing an upper layer. To facilitate this automated execution, all programs in layers 2 and 3 (i.e., not on the top layer) include a \texttt{--json} flag, which formats the standard output stream to the \emph{json} format, to facilitate automated interpretation. Every program also includes a \texttt{--GDB\_PORT} flag, which defines the port to be used by \gls{gdb} (in the form of \emph{gdbserver}) where needed (or base port, in case more than one is needed); if not specified port 9999 is used as default. Although only \texttt{find\_fault.py} in layer 2 uses \gls{gdb} explicitly, AVD uses it as well, justifying the need to pass it along the layers. Additionally, all include the \texttt{--help} (or \texttt{-h}) flag, for help in usage.
+
+\smallskip
+Within the layer stucture, errors flow upwards through \texttt{stdout}. Whenever an error occurs, it is passed upwards and logged the highest executed level, along with information regarding which level it occurred in. Upon detection and logging of an error, layers 2 and 3 will shudown, while layer 1 will document it and move on to the next task.
+
+\subsubsection{Shared Resources}
+
+All layers share a \emph{config} file that, for instance, specifies the timeouts for various tasks, among other variables. The timeout mechanism is also shared between layers. It consists of a \texttt{class} capable of monitoring and safely terminating subprocesses as needed. Besides, it also provides utilities to safely interact with the subprocess, achieved through the use of \emph{locks}.
 
 \subsubsection{Layer 3: Execution Backend}
 
@@ -121,15 +119,78 @@ This layer is dedicated to \gls{cgc} challenges due to their increased complexit
               [-H {1,2,3,4,5}] [--GDB_PORT GDB_PORT] [--json]
 \end{verbatim}
 
-It requires the specification of a \gls{cgc} challenge and provides several options of actions to perform over it. The flags \texttt{-i} and \texttt{-p} make use of the \texttt{tester.py} utility included in the challenge repository~\cite{cb-multios}. The latter verifies if the challenge is working as intended, through the use of the aforementioned POLLs. The former takes advantage of the included \glspl{pov} to generate inputs capable of triggering the vulnerabilities present in the challenge.
+It requires the input of a \gls{cgc} challenge and provides several options of actions to perform over it. The flags \texttt{-i} and \texttt{-p} make use of the \texttt{tester.py} utility, included in the challenge repository~\cite{cb-multios}. The latter verifies if the challenge is working as intended, through the use of the aforementioned POLLs. The former takes advantage of the included \glspl{pov} to generate inputs capable of triggering the vulnerabilities present in the challenge. \texttt{-t} uses Intel's PIN~\cite{reddi2004pin} instrumention tool to trace the binary executing over the inputs generated previously. This process is subject to a timeout of 2 minutes. The final pre-execution flag, \texttt{-l} communicates with the symbolic engine itself, allowing it to prepare the upcoming execution. In AVD, this includes lifting the binary to \texttt{BAP-IL} using \gls{bap}~\cite{brumley2011bap} and to compiling the \texttt{csml} rules specified in the engine's configuration into a usable \texttt{.ccsml} file.
+
+\smallskip
+The \texttt{-a} flag dictates the analysis of the challenge using the underlying symbolic engine. If \texttt{-e} is specified, the analysis is terminated when it is able to find a working \emph{exploit} in the binary, otherwise each \gls{pov} is analyzed individually through the inputs and traces obtained with \texttt{-i} and \texttt{-t}, respectively. The \texttt{-v} flag specified that the analysis should be done with the \emph{verbose mode} turned on, which represents a considerble slowdown, but generates a detailed trace that can be analyzed in upper layers. Finally, \texttt{-H} defines the heuristic to be used in the analysis. By default, heuristic 4 (\texttt{FollowPOV}) is used, but others may be specified to further test the challenge. The timeout for obtaining the analysis of each \gls{pov} is of 5 hours.
 
 \subsubsection{Layer 2: Analysis}
-% dizer comandos usados para executar os outros layers
-% dizer como são feitos os testes (cgc compara-se com gdb; svcomp verifica-se traces/output/etc.)
+The analysis layer is composed of 2 programs: \texttt{time\_execoution.py} and \texttt{find\_fault.py}, corresponding to the two modes of testing presented in section~\ref{sec:eval_overview}. These are compatible with both \gls{cgc} and \gls{svcomp} challenges, with layer 3 only being used in the case of \gls{cgc} challenges, due to their increased complexity (\gls{svcomp} binaries are analyzed fully symbolically, and do not require the generation of inputs and traces). \texttt{time\_execoution.py} represents the performance evaluation mode, executing a non-instrumented symbolic execution of the challenge provided and measuring the execution time, memory usage, number of explored paths, total number of instructions executed, as well as coverage, in the form of the number of unique instructions. It is specified as follows:
+
+\begin{verbatim}
+    time_execution.py [-h] [--cgc CGC] [--svcomp SVCOMP] [-p]
+    [--GDB_PORT GDB_PORT] [--json]
+\end{verbatim}
+
+It accepts either a \gls{cgc} or \gls{svcomp} challenge as input through the \texttt{--cgc} and \texttt{--svcomp} flags, respectively. Optionally, if the \texttt{-p} flag is specified, the required preparation steps will be done prior to the execution. This includes the whole suite of steps defined in \texttt{APG.py} for \gls{cgc} challenges, or simply lifting to \texttt{BAP-IL} and compiling the \texttt{csml} decisions in the case of \gls{svcomp} tests.
+
+\bigskip
+The second program in this layer is \texttt{find\_fault.py}, corresponds to the correctness testing mode and supports the following flag specification:
+
+\begin{verbatim}
+    find_fault.py [-h] [--cgc CGC] [--svcomp SVCOMP] [-u] [-c] [-m] [-s]
+                     [--GDB_PORT GDB_PORT] [--json]
+\end{verbatim}
+
+Similarly to the last one, this program requires the specification of a challenge to test, however, the testing methodology differs greatly between \gls{cgc} and \gls{svcomp} benchmarks. If a \gls{cgc} binary is specified, then all of the pre-execution steps outlined in layer 3 will be executed and the analysis will be done with the \texttt{-v} flag, generating execution traces for every \gls{pov}. Then, for each \gls{pov}, the binary will be executed in \gls{gdb} with the corresponding inputs, stepping through each instruction and generating a trace of the \gls{gdb} execution. These two traces, one generated from a concrete execution in \gls{gdb} and other generated through symbolic execution, both under the same input, are then compared. The control flow should be the same between the two (although memory and register contents may differ due to un-concretized symbolic variables), otherwise there must be a fault in the symbolic engine, since the \gls{gdb} trace corresponds to a concrete execution and both ran over the same input. \texttt{find\_fault.py} flags this discrepancy, if it occurs, and keeps both traces in case a manual inspection is needed. Since this process can be rather long, with a \gls{gdb} timeout equal to the \texttt{APG.py} analysis time (5 hours per \gls{pov}), desyncronized parallelism was implemented. For challenges with multiple \glspl{pov}, when the symbolic analysis \gls{pov} $x$ is completed, its validation is moved to a validation queue, and \gls{pov} $x+1$ starts being analyzed in parallel. This way, there are 2 queues of processes to complete, one for symbolic analysis and one for validation, with the top tasks in both being executed simltaneously, saving some time in long challenges.
+
+\smallskip
+If an \gls{svcomp} challenge is provided, then the necessary preparation steps are completed and the challenge is executed fully symbolically, with a timeout of 60 seconds, also generating a trace. Then, the requested properties are verified. These properties are specified through the \texttt{-u} (\texttt{unreach-call}), \texttt{-c} (\texttt{mem-cleanup}) and \texttt{-m}, (\texttt{mem-safety}) flags:
+\begin{itemize}
+    \item For \texttt{unreach-call}, the trace is searched for calls to the \texttt{reach\_error} function. The verdict is \texttt{true} if any call is found, and \texttt{false} otherwise;
+    \item To verify the \texttt{mem-cleanup} property, the output of the symbolic engine is checked. In the case of AVD, it was modified to print the string ``Memory leak detected'' if a path terminates without deallocating all memory;
+    \item For the \texttt{valid-memsafety} property, the output is checked for violations of the \texttt{valid-free} or \texttt{valid-deref} subproperties. AVD was modified to print the string ``Freeing invalid pointer'' whenever an invalid deallocation is detected. For \texttt{valid-deref}, the output is searched for any \emph{out of bounds} vulnerability flags or invalid dereference warnings: ``Invalid pointer dereference''. These were also added, since not every invalid dereference constitutes a vulnerability and, as such, was not flagged before.
+\end{itemize}
+In all instances, the \texttt{.yml} file of the specified challenge is interpreted for the expected verdicts, which are compared to the results obtained. The subproperty \texttt{valid-memtrack} of \texttt{valid-memsafety}, as well as the \texttt{no-overflow} and \texttt{no-data-race} properties were not implemented as they deviate from the original purpose of AVD and their addition would introduce considerable overhead to the engine. The \texttt{termination} property was similarly not implemented due to its similatrity with the \texttt{unreach-call} property, and due to the fact that AVD does not have any mechanism to detect programs that do not halt, the creation of which is beyond the scope of this dissertation. Despite these shortcomings, the implementation of more properties in the testing framework is straightforward, being left as future work.
+
+\smallskip
+For both \gls{cgc} and \gls{svcomp} challenges, the \texttt{-s} flag can be specified. The symbolic execution of the challenge is only performed if it is included, being skipped otherwise. If not included, the test will be performed using previously generated output files, instead of creating new ones.
 
 \subsubsection{Layer 1: Orchestration}
+The top layer is composed of a single program: \texttt{run\_all.py}. The goal of this layer is to automate the execution of all tests through use of the programs in layer 2, which are geared towards executing individual challenges. The flags of this program are as follows:
 
+\begin{verbatim}
+    run_all.py [-h] [--cgc] [--svcomp SVCOMP] [--test] [--time]
+                  [--GDB_PORT GDB_PORT]
+\end{verbatim}
+
+Unlike previous layers, both \gls{cgc} and \gls{svcomp} challenges can be marked for testing simltaneously. In the latter case, the desired properties should be specified my attributing a values in the range \{\texttt{u}, \texttt{c}, \texttt{m}\} to the \texttt{--svcomp} flag (e.g. \texttt{--svcomp=mu} will execute challenges that are in either the \texttt{unreach-call} or \texttt{valid-memsafety} categories, or both). This simultaneous execution is achieved through a shared pool of \emph{threads} which execute a queue of challenges. Then number of threads used, as well as the maximum concurrent number of \gls{cgc} and \gls{svcomp} challenges can be specified in the shared \emph{config} file. The remaining flags may also be used in conjunction: \texttt{--test} will use \texttt{find\_fault.py} to test the eligible challenges and \texttt{--time} will use \texttt{time\_execution} to measure their performance. Since this is the highest and most used level, a \gls{tui} was developer for it, to allow for an easier interpretation of the current progress:
+%TODO: imagem da interface
+The results are stored in separate log files for \gls{cgc} and \gls{svcomp} challenges. Since these can be rather long, an extra utility, \texttt{interpret\_log.py} was created to summarize the contents of log files. It is specified as:
+
+\begin{verbatim}
+    interpret_log.py [-h] [--cgc CGC] [--svcomp SVCOMP] [-csv CSV]
+                        [--svcomp-compare log1 log2]
+\end{verbatim}
+
+It may receive a \gls{cgc} or \gls{svcomp} log and prints a formatted table with the information in it, as shown in figures~\ref{fig:cgc_table}~and~\ref{fig:svcomp_table}.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/cgc_table.png}
+    \caption{Partial interpretation of a \gls{cgc} testing and timing result log.}
+    \label{fig:cgc_table}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/svcomp_table.png}
+    \caption{Interpretation of a \gls{svcomp} testing result log of the \texttt{unreach-call} category. Columns for more categories would be added if they were documented in the log file.}
+    \label{fig:svcomp_table}
+\end{figure}
+
+%falar do sigint e sigterm (que tb foi implementado no avd em si)
 \section{Results}
+% dar exemplo dos floats (e as politicas, claro) como algo que foi implementado com a ajuda dos testes
 
 % (tudo já com os floats implementados)
 % cgc antes e depois do csml com a mesma politica (ligeiramente mais lento)

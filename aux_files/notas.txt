@@ -2,13 +2,15 @@
 Próximos passos
 -----------------------------------------------
 
+trocar na politica default RSP para 64 bits (0x40)
+
 esta semana:
   adicionei coverage aos traces
   adicionei opção --json aos testes
   continuei tabela do path predicate (ver com o prof., há coisas que estão repetidas)
+  escrevi sobre a framework de testes 
 
 obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
-escrever sobre a framework de testes 
 começar a pensar no merge
 
 corrigir MemoryError (PKK)
