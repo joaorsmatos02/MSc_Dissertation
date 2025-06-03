@@ -101,16 +101,24 @@ This layered design can be visualized in figure~\ref{fig:framework}.
 
 \subsection{Layer Structure}
 
-As established, each layer in the stack fulfills a different function in the framework and can be executed manually or implicitly, being called when executing an upper layer. To facilitate this automated execution, all programs in layers 2 and 3 (i.e., not on the top layer) include a \texttt{--json} flag, which formats the standard output stream to the \emph{json} format, to facilitate automated interpretation. Every program also includes a \texttt{--GDB\_PORT} flag, which defines the port to be used by \gls{gdb} (in the form of \emph{gdbserver}) where needed (or base port, in case more than one is needed); if not specified port 9999 is used as default. Although only \texttt{find\_fault.py} in layer 2 uses \gls{gdb} explicitly, AVD uses it as well, justifying the need to pass it along the layers. Additionally, all include the \texttt{--help} (or \texttt{-h}) flag, for help in usage.
+As established, each layer in the stack fulfills a different function in the framework and can be executed manually or implicitly, by upper layers. To facilitate this automated execution, all programs in layers 1 and 2 (i.e., not on the top layer) support the following flags:
+\begin{itemize}
+    \item \texttt{--json}: formats the standard output stream to the \emph{json} format, to facilitate automated interpretation;
+    \item \texttt{--GDB\_PORT}: sets the port used by \gls{gdb} (via \texttt{gdbserver}), defaulting to \texttt{9999} if unspecified. Although only \texttt{find\_fault.py} explicitly invokes \gls{gdb}, AVD also uses this functionality, demanding propagation of this setting.
+\end{itemize}
+Additionally, all include the \texttt{--help} (or \texttt{-h}) flag, for help in usage.
 
 \smallskip
-Within the layer stucture, errors flow upwards through \texttt{stdout}. Whenever an error occurs, it is passed upwards and logged the highest executed level, along with information regarding which level it occurred in. Upon detection and logging of an error, layers 2 and 3 will shudown, while layer 1 will document it and move on to the next task.
+Within the layer stucture, errors flow upwards through \texttt{stdout}. Whenever an error occurs, it is passed upwards and logged the highest active layer, along with information regarding the originating layer. Upon detection and logging of an error, layers 2 and 3 will shudown, while layer 1 will document it and move on to the next task.
+
+\smallskip
+The premature shudown of the framework may also be done on command, through the \texttt{SIGTERM} or \texttt{SIGINT} signals (e.g. through \texttt{Ctrl+C} on a terminal). These signals are received at the highest layer in execution and subsequently passed to the lower levels. Upon its reception, the programs close all of their resources and terminate gracefully. The termination of subprocesses is initially done through a \texttt{SIGTERM} signal, however, to ensure termination of every process, a timeout is applied where, upon expiration, \texttt{SIGKILL} is used if the process has not yet terminated. This timeout is longer for higher layers,accounting for the increased number of subprocesses to terminate. Natually, this graceful shutdown mechanism was also implemented into AVD itself.
 
 \subsubsection{Shared Resources}
 
-All layers share a \emph{config} file that, for instance, specifies the timeouts for various tasks, among other variables. The timeout mechanism is also shared between layers. It consists of a \texttt{class} capable of monitoring and safely terminating subprocesses as needed. Besides, it also provides utilities to safely interact with the subprocess, achieved through the use of \emph{locks}.
+All layers share a \emph{config} file that, for instance, specifies the timeouts for various tasks, among other variables. A common subprocess manager is also shared between layers. It consists of a mechanism capable of monitoring and safely terminating subprocesses as needed, either through timeouts or on command, like previously described. Besides, it also provides utilities to safely interact with the subprocess, achieved through the use of \emph{locks}.
 
-\subsubsection{Layer 3: Execution Backend}
+\subsubsection{Layer 1: Execution Backend}
 
 This layer is dedicated to \gls{cgc} challenges due to their increased complexity, being ommited otherwise. It is composed of a single program, \texttt{APG.py}, that contains utilities for running these tests. Its flag specification is as follows:
 
@@ -156,7 +164,7 @@ In all instances, the \texttt{.yml} file of the specified challenge is interpret
 \smallskip
 For both \gls{cgc} and \gls{svcomp} challenges, the \texttt{-s} flag can be specified. The symbolic execution of the challenge is only performed if it is included, being skipped otherwise. If not included, the test will be performed using previously generated output files, instead of creating new ones.
 
-\subsubsection{Layer 1: Orchestration}
+\subsubsection{Layer 3: Orchestration}
 The top layer is composed of a single program: \texttt{run\_all.py}. The goal of this layer is to automate the execution of all tests through use of the programs in layer 2, which are geared towards executing individual challenges. The flags of this program are as follows:
 
 \begin{verbatim}
@@ -188,7 +196,6 @@ It may receive a \gls{cgc} or \gls{svcomp} log and prints a formatted table with
     \label{fig:svcomp_table}
 \end{figure}
 
-%falar do sigint e sigterm (que tb foi implementado no avd em si)
 \section{Results}
 % dar exemplo dos floats (e as politicas, claro) como algo que foi implementado com a ajuda dos testes
 
