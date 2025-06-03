@@ -146,6 +146,8 @@
 % % List of acronyms
 \pdfbookmark[1]{Acronyms}{loac}
 \setglossarystyle{acronym}
+\glsnogroupskiptrue % entries are usually grouped by start letter and it looks weird
+\renewcommand*{\arraystretch}{2}
 \printglossary[type=\acronymtype]
 % If Printing on DOUBLE SIDED pages, the second page should be white.
 \clearpage
