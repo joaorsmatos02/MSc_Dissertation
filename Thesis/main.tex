@@ -248,10 +248,15 @@
 % -----------------------------------------------------------------------------
 % HERE GO THE APPENDIXES IF REQUIRED
 % If not required just comment the blocks
-%\appendix
+\titleformat{\chapter}[hang]
+  {\normalfont\Large\bfseries}
+  {Appendix \thechapter.}
+  {1em}
+  {}
+\appendix
 %% First Appendix
-%\pdfbookmark[1]{Appendix A}{appendix}
-%\input{./Chapters/AppendixA.tex}
+\pdfbookmark[1]{Appendix A}{appendix}
+\input{./Chapters/AppendixA.tex}
 %% If Printing on DOUBLE SIDED pages, the second page should be white.
 %% Otherwise, comment the following command:
 %\cleardoublepage
