@@ -2,7 +2,7 @@
 Próximos passos
 -----------------------------------------------
 
-trocar na politica default RSP para 64 bits (0x40)
+perguntar sobre titulo da tese
 
 esta semana:
   adicionei coverage aos traces
@@ -11,10 +11,9 @@ esta semana:
   escrevi sobre a framework de testes 
 
 obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
+trocar na politica default RSP para 64 bits (0x40)
+tentar otimizar compilação
 começar a pensar no merge
-
-corrigir MemoryError (PKK)
-concretização nos sumários (prof vai ver)
 
 ------
 testes
@@ -34,8 +33,8 @@ como saber se avd parou cedo demais? -> ver se parou por causa de um TODO (e.g. 
 politicas
 ---------
 
-tentar otimizar compilação
-que funções de memória devemos adicionar? (example driven)
+que funções de memória devemos adicionar? (example driven, escrever na tese tb)
+concretização nos sumários (prof vai ver)
 
 -----------------------------------------------
 Notas para escrita, referência futura

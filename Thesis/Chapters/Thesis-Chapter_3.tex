@@ -22,7 +22,7 @@ In this chapter, we review the work that has shaped this field, focusing on foun
 
 We begin with a general overview of the evolution of symbolic execution, observing the strategies employed to mitigate these issues. Then, we focus on analyzing and dissecting modern memory models, discussing their capabilities, and identifying areas for improvement.
 
-\section{Symbolic Execution}
+\section{Historical Overview} % a history of symvolic execution
 
 James C. King pioneered the work in this area, introducing symbolic execution as a technique bridging the gap between program testing, which validates correctness for specific inputs, and formal proofs, which verify correctness for all inputs~\cite{king1976symbolic}. The idea of analyzing a program using arbitrary symbols as input was first presented, as well as several fundamental concepts that remain central to the field today, including computation states, path-conditions, and the symbolic execution tree—a graph where branching corresponds to \verb|IF| statements in the program.
 
@@ -257,7 +257,9 @@ To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that re
     }
 \end{center}
 
-\section{Concretization}
+\section{Advanced Features} % object of study?
+
+\subsection{Concretization}
 
 Another key characteristic lies in how the memory contents~\cite{manuel2023memory,andre2023efficient} are managed. When accessing memory, the exact address where a given object will be written to may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to concretize values in their type when reasoning over these variables or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
 
@@ -296,7 +298,7 @@ Lastly, this approach avoids concretization entirely, with all memory accesses b
 
 On Example~\ref{alg:validate_input}, if we choose to concretize on all reads and writes, the values of \verb|y| and \verb|z| are concretized on Lines~\ref{alg:w1}~and~\ref{alg:w2} respectively, as these variables are read from memory, which greatly reduces the number of explorable paths. Upon writing to \verb|x| in these same lines, this pointer is also redirected to a concrete address, making the rest of the execution trivial while further restricting the exploration of paths. If we only concretize on writes, the values of \verb|y| and \verb|z| are kept symbolic, but an address is still attributed to~\verb|x|. This allows us to explore more paths than before and is more likely to verify which values may lead to the assertion on Line~\ref{alg:assert}, but may suffer from path explosion when dealing with symbolic offsets. If no concretization is used, every memory interaction is kept symbolic, trading a severe hit in performance for the ability to explore all possible paths.
 
-\section{State Merging} \label{sec:merging}
+\subsection{State Merging} \label{sec:merging}
 
 The final characteristic that we will study is the support for state merging. The merging of states was one of the biggest milestones of the development of symbolic execution, as it is currently the most promising way to avoid path explosion without excessive concretization of values. Merging states is a complex process and depends heavily on the chosen representation for memory objects. The general process consists of the introduction of a new formula representing all merged individual states (as if they were kept separate), in a disjunction~\cite{SurveySymExec-CSUR18}. In some cases, merging different paths may not be a practical solution, since it might introduce a formula that significantly increases the complexity of the computation. There are two main strategies for state merging:
 \begin{itemize}
@@ -324,7 +326,7 @@ Dynamic merging relies on runtime conditions, such as the current execution cont
 \input{Schemes/no_merge}
 \input{Schemes/merge}
 
-\section{Summary}
+\subsection{Summary}
 
 Table~\ref{tbl:policies} summarizes the memory policies of the tools seen previously.
 
