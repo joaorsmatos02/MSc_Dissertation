@@ -179,10 +179,11 @@ Borzacchiello et al.~\cite{borzacchiello2019memory} introduced a new approach fo
 
 \section{AutoVulnDetect} \label{sec:avd}
 
-AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, optionally making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a \emph{fuzzer}\footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs that reveal interesting paths. Then, AVD can be used to \emph{``symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior''}. An intermediary language was used to provide a layer of abstraction from the underlying assembly code. BAP was chosen as it is explicit, self-contained, and supports Python bindings. It also facilitates the integration of a \emph{SAT} solver by natively representing everything as a bitvector.
+AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, optionally making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a \emph{fuzzer}\footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs that reveal interesting paths. Then, AVD can be used to \emph{``symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior''}.
  
 \input{Schemes/avd}
 
+\subsection{Overview}
 \smallskip
 It models memory as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \emph{``a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory''}.
 
@@ -193,7 +194,7 @@ Paths are prioritized according to heuristics who decide which should be execute
 Function summaries are implemented in Python to remove the overhead of executing every function natively (e.g. the \verb|_Exit| function does many steps before exiting but, for its purpose, the engine just needs to terminate the corresponding path). The engine emulates their behavior and they are effectively skipped when encountered in the binary's code. Symbolic variables are often introduced when executing summaries, most notably when emulating functions that receive user input, as the execution must consider every possible value that can be accepted by the program.
 
 \smallskip
-Vulnerabilities are detected by a set of previously established safety policies. These are functions that are \emph{``triggered on a certain BIL instruction and checks if the current program path is safe according to symbolic restrictions and how tainted are the variables''}. If a vulnerability is found then, in some cases, inputs that exploit it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered. However, there are currently several limitations. Some floating point operations are currently not supported and safety policies for some existing vulnerability patterns have not yet been implemented. Most critically, similarly to Mendes~\cite{andre2023efficient}, there are 4 main limitations:
+Vulnerabilities are detected by a set of previously established safety policies. . If a vulnerability is found then, in some cases, inputs that exploit it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered. However, there are currently several limitations. Some floating point operations are currently not supported and safety policies for some existing vulnerability patterns have not yet been implemented. Most critically, similarly to Mendes~\cite{andre2023efficient}, there are 4 main limitations:
 
 \begin{enumerate}
     \item Symbolic offsets are not fully supported (e.g. Line~\ref{alg:w1} of Example~\ref{alg:validate_input}).
@@ -202,9 +203,10 @@ Vulnerabilities are detected by a set of previously established safety policies.
     \item Some operations over symbolic pointers are not supported (e.g. $\hat{\alpha}$\verb|[1] = 1|).
 \end{enumerate}
 
-\subsection{Intermediate Language} % secção 3.2 da tese das policies + secção 2.3
+\subsection{Path-predicate Computation}% secção 3.2 da tese das policies + secção 2.3
 % apresentar gramática, falar do lift, dizer que é mais baixo que assembly, etc.
-\subsection{Path-predicate Computation}
+An intermediary language was used to provide a layer of abstraction from the underlying assembly code. BAP~\cite{brumley2011bap} was chosen as it is explicit, self-contained, and supports Python bindings. It also facilitates the integration of a \emph{SAT} solver by natively representing everything as bitvectors.
+
 % explicar o que é cada simbolo (como na 2.3 do paper das policies)
 The \emph{alloc} function is defined as follows:
 $$
