@@ -2,10 +2,10 @@
 Próximos passos
 -----------------------------------------------
 
-função que dada uma instrução diz o tamanho para a tabela (i+1)
-obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
 trocar na politica default RSP para 64 bits (0x40)
 tentar otimizar compilação
+
+obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
 começar a pensar no merge
 
 ------

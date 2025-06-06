@@ -61,6 +61,7 @@
 % -----------------------------------------------------------------------------
 % THE ACKNOWLEGMENTS
 \pdfbookmark[0]{Acknowledgments}{acknowledgments}
+\thispagestyle{empty}
 \begin{acknowledgments}
 	\input{./Chapters/Acknowledgments.tex}
 \end{acknowledgments}
@@ -254,6 +255,7 @@
   {1em}
   {}
 \appendix
+\renewcommand{\chaptermark}[1]{\markboth{Appendix \thechapter.\ #1}{}}
 %% First Appendix
 \pdfbookmark[1]{Appendix A}{appendix}
 \input{./Chapters/AppendixA.tex}

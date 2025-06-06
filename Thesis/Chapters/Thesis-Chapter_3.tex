@@ -184,28 +184,22 @@ AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It us
 \input{Schemes/avd}
 
 \subsection{Overview}
-\smallskip
-It models memory as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \emph{``a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory''}.
 
-\smallskip
+\paragraph{Memory}
+Memory is modeled as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \emph{``a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory''}.
+
+\paragraph{Path Prioritization}
 Paths are prioritized according to heuristics who decide which should be executed first. This is done according to the instruction pointers of their respective states, with the goal of \emph{``executing program paths as close as possible to what the given exploits execute, on a single symbolic execution''}. When choosing between paths, AVD give priority to the one that more closely aligns with the traces it is trying to follow. If both are on the same track, then the decision is based on which state has more relaxed paths relative to the traces showing vulnerabilities. In case both of these metrics tie, the decision is made randomly.
 
-\smallskip
+\paragraph{Summaries}
 Function summaries are implemented in Python to remove the overhead of executing every function natively (e.g. the \verb|_Exit| function does many steps before exiting but, for its purpose, the engine just needs to terminate the corresponding path). The engine emulates their behavior and they are effectively skipped when encountered in the binary's code. Symbolic variables are often introduced when executing summaries, most notably when emulating functions that receive user input, as the execution must consider every possible value that can be accepted by the program.
 
-\smallskip
-Vulnerabilities are detected by a set of previously established safety policies. . If a vulnerability is found then, in some cases, inputs that exploit it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered. However, there are currently several limitations. Some floating point operations are currently not supported and safety policies for some existing vulnerability patterns have not yet been implemented. Most critically, similarly to Mendes~\cite{andre2023efficient}, there are 4 main limitations:
-
-\begin{enumerate}
-    \item Symbolic offsets are not fully supported (e.g. Line~\ref{alg:w1} of Example~\ref{alg:validate_input}).
-    \item There is no support for state merging\footnote{See Section~\ref{sec:merging} for more information on state merging}.
-    \item Arrays of symbolic length are only partially supported (e.g. \verb|x = malloc|$(\hat{\alpha})$).
-    \item Some operations over symbolic pointers are not supported (e.g. $\hat{\alpha}$\verb|[1] = 1|).
-\end{enumerate}
+\paragraph{Vulnerability Detection}
+Vulnerabilities are detected by a set of previously established safety policies. . If a vulnerability is found then, in some cases, inputs that exploit it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered.
 
 \subsection{Path-predicate Computation}% secção 3.2 da tese das policies + secção 2.3
 % apresentar gramática, falar do lift, dizer que é mais baixo que assembly, etc.
-An intermediary language was used to provide a layer of abstraction from the underlying assembly code. BAP~\cite{brumley2011bap} was chosen as it is explicit, self-contained, and supports Python bindings. It also facilitates the integration of a \emph{SAT} solver by natively representing everything as bitvectors.
+An intermediary language was used to provide a layer of abstraction from the underlying assembly code. \texttt{BAP-IL}~\cite{BIL} was chosen as it is explicit, self-contained, and supports Python bindings. It also facilitates the integration of a \gls{sat} solver by natively representing everything as bitvectors.
 
 % explicar o que é cada simbolo (como na 2.3 do paper das policies)
 The \emph{alloc} function is defined as follows:
@@ -216,48 +210,46 @@ $$
     \max(\mathrm{dom}(\sigma)) + 1 & \text{otherwise}
 \end{cases}
 $$
-To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents.
+Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instruction pointer to that instruction's size, in bytes. To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents, and $\lozenge_b$, $\lozenge_u$ represent any possible \texttt{BAP} binary and unary operation, respectively.
 
-\begin{center}
-    \fbox{%
-    \begin{minipage}{\textwidth}
-        \begin{mathpar}
-            \mathbb{I}\text{nstr}: \quad
-                \inferrule*[left=Move]{\Delta \vdash e \leadsto v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \text{:= } e \leadsto \Sigma', \varphi', \sigma', I + 1} \\
-            \inferrule*[left=CpuExn]{ }{I \vdash \textbf{cpuexn}(num) \leadsto I+1} \quad
-                \inferrule*[left=Special]{ }{I \vdash \textbf{special}(str) \leadsto I+1}\\
-            \inferrule*[left=Jmp]{\Delta \vdash e \leadsto I'}{\Delta, I \vdash \textbf{jmp} \; e \leadsto \Delta, I'} \quad
-                \inferrule*[left=While\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma, \Delta, I+1, \pi'}\\
-            \inferrule*[left=While]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma', \Delta', I', \pi''}\\
-            \inferrule*[left=IfThen\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \textbf{if}(e) seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}\\
-            \inferrule*[left=If\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq_1 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}\\
-            \inferrule*[left=If\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \Delta, I, \pi' \vdash seq_2 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}
-        \end{mathpar}
-        \hrulefill
-        \begin{mathpar}
-            \mathbb{E}\text{xpr}: \quad 
-            \inferrule*[left=Var\_In]{var \in \Sigma \quad \Delta \vdash var \leadsto v}{\Sigma, \Delta \vdash var \leadsto v} \quad
-                \inferrule*[left=Var\_Unknown]{id{:}type \notin \Sigma}{\Sigma \vdash id{:}type \leadsto \textbf{unknown}[str] : type}\\
-            %load, store
-            \inferrule*[left=Let\_Step]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash \textbf{let } var = e_1 \textbf{ in } e_2 \leadsto \textbf{let } var = e_1' \textbf{ in } e_2} \quad
-                \inferrule*[left=Let]{ }{\Delta \vdash \textbf{let } var = v \textbf{ in } e \leadsto [v/var]e}\\
-            \inferrule*[left=Ite\_Step\_Cond]{ \Delta \vdash e_1 \leadsto e_1' }{ \Delta \vdash \textbf{ite } e_1~e_2~e_3 \leadsto \textbf{ite } e_1'~e_2~e_3 }\\
-            \inferrule*[left=Ite\_Step\_Then]{ \Delta \vdash e_2 \leadsto e_2' }{ \Delta \vdash \textbf{ite } \textbf{true }~e_2~e_3 \leadsto \textbf{ite } \textbf{true }~e_2'~e_3 } \\
-            \inferrule*[left=Ite\_Step\_Else]{ \Delta \vdash e_3 \leadsto e_3' }{ \Delta \vdash \textbf{ite } \textbf{false }~e_2~e_3 \leadsto \textbf{ite } \textbf{false }~e_2~e_3' } \\
-            \inferrule*[left=Ite\_True]{ }{ \Delta \vdash \textbf{ite true }~v_2~v_3 \leadsto v_2 } \quad
-                \inferrule*[left=Ite\_False]{ }{ \Delta \vdash \textbf{ite false }~v_2~v_3 \leadsto v_3 } \\
-            \inferrule*[left=Ite\_Unk]{ \textbf{type}(v_2) = t' }{ \Delta \vdash \textbf{ite unknown}[str] : t~v_2~v_3 \leadsto \textbf{unknown}[str] : t' } \\
-            \inferrule*[left=Bop\_Rhs]{\Delta \vdash e_2 \leadsto e_2'}{\Delta \vdash v_1~bop~e_2 \leadsto v_1~bop~e_2'} \quad
-                \inferrule*[left=Bop\_Lhs]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash e_1~bop~e_2 \leadsto e_1'~bop~e_2}\\
-            \inferrule*[left=Aop\_Unk\_Rhs]{ } {\Delta \vdash e~aop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : t}\\
-            \inferrule*[left=Aop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~aop~e \leadsto \textbf{unknown}[str] : t}\\
-            \inferrule*[left=Lop\_Unk\_Rhs]{ } {\Delta \vdash e~lop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
-            \inferrule*[left=Lop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~lop~e \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
-            %operações, até signed less eq
-        \end{mathpar}
-    \end{minipage}%
-    }
-\end{center}
+\begin{mdframed}
+    \vspace{15pt}
+    \begin{mathparpagebreakable}
+        \mathbb{I}\text{nstr}: \quad
+            \inferrule*[left=Move]{\Delta \vdash e \leadsto v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \text{:= } e \leadsto \Sigma', \varphi', \sigma', I + sz(I)} \\
+        \inferrule*[left=CpuExn]{ }{I \vdash \textbf{cpuexn}(num) \leadsto I+sz(I)} \quad
+            \inferrule*[left=Special]{ }{I \vdash \textbf{special}(str) \leadsto I+sz(I)}\\
+        \inferrule*[left=Jmp]{\Delta \vdash e \leadsto I'}{\Delta, I \vdash \textbf{jmp} \; e \leadsto \Delta, I'} \quad
+            \inferrule*[left=While\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma, \Delta, sz(I), \pi'}\\
+        \inferrule*[left=While]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma', \Delta', I', \pi''}\\
+        \inferrule*[left=IfThen\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \textbf{if}(e) seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}\\
+        \inferrule*[left=If\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq_1 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}\\
+        \inferrule*[left=If\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \Delta, I, \pi' \vdash seq_2 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}
+    \end{mathparpagebreakable}
+    \hrulefill
+    \vspace{7pt}
+    \begin{mathparpagebreakable}
+        \mathbb{E}\text{xpr}: \quad 
+        \inferrule*[left=Var\_In]{var \in \Sigma \quad \Delta \vdash var \leadsto v}{\Sigma, \Delta \vdash var \leadsto v} \quad
+            \inferrule*[left=Var\_Unknown]{id{:}type \notin \Sigma}{\Sigma \vdash id{:}type \leadsto \textbf{unknown}[str] : type}\\
+        %load, store
+        \inferrule*[left=Let\_Step]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash \textbf{let } var = e_1 \textbf{ in } e_2 \leadsto \textbf{let } var = e_1' \textbf{ in } e_2} \quad
+            \inferrule*[left=Let]{ }{\Delta \vdash \textbf{let } var = v \textbf{ in } e \leadsto [v/var]e}\\
+        \inferrule*[left=Ite\_Step\_Cond]{ \Delta \vdash e_1 \leadsto e_1' }{ \Delta \vdash \textbf{ite } e_1~e_2~e_3 \leadsto \textbf{ite } e_1'~e_2~e_3 }\\
+        \inferrule*[left=Ite\_Step\_Then]{ \Delta \vdash e_2 \leadsto e_2' }{ \Delta \vdash \textbf{ite } \textbf{true }~e_2~e_3 \leadsto \textbf{ite } \textbf{true }~e_2'~e_3 } \\
+        \inferrule*[left=Ite\_Step\_Else]{ \Delta \vdash e_3 \leadsto e_3' }{ \Delta \vdash \textbf{ite } \textbf{false }~e_2~e_3 \leadsto \textbf{ite } \textbf{false }~e_2~e_3' } \\
+        \inferrule*[left=Ite\_True]{ }{ \Delta \vdash \textbf{ite true }~v_2~v_3 \leadsto v_2 } \quad
+            \inferrule*[left=Ite\_False]{ }{ \Delta \vdash \textbf{ite false }~v_2~v_3 \leadsto v_3 } \\
+        \inferrule*[left=Ite\_Unk]{ \textbf{type}(v_2) = t' }{ \Delta \vdash \textbf{ite unknown}[str] : t~v_2~v_3 \leadsto \textbf{unknown}[str] : t' } \\
+        \inferrule*[left=Bop\_Rhs]{\Delta \vdash e_2 \leadsto e_2'}{\Delta \vdash v_1~bop~e_2 \leadsto v_1~bop~e_2'} \quad
+            \inferrule*[left=Bop\_Lhs]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash e_1~bop~e_2 \leadsto e_1'~bop~e_2}\\
+        \inferrule*[left=Aop\_Unk\_Rhs]{ } {\Delta \vdash e~aop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : t}\\
+        \inferrule*[left=Aop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~aop~e \leadsto \textbf{unknown}[str] : t}\\
+        \inferrule*[left=Lop\_Unk\_Rhs]{ } {\Delta \vdash e~lop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
+        \inferrule*[left=Lop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~lop~e \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
+        %operações, até signed less eq
+    \end{mathparpagebreakable}
+\end{mdframed}
 
 \section{Advanced Features} % object of study?
 
@@ -360,7 +352,7 @@ Symbolic execution is part of a broader set of methodologies in program analysis
 \emph{Instrumentation} involves the insertion of monitoring or analysis code into a program to observe its behavior during execution. It is widely used in debugging, performance profiling, and testing to collect detailed runtime information. There are two types of instrumentation:
 \begin{itemize}
     \item \textbf{Static instrumentation}: modifies the program before execution (e.g., by altering the binary or source code).
-    \item \textbf{Dynamic instrumentation}: operates during runtime (e.g., using frameworks like PIN or DynamoRIO).
+    \item \textbf{Dynamic instrumentation}: operates during runtime (e.g., using frameworks like PIN~\cite{reddi2004pin} or DynamoRIO).
 \end{itemize}
 Instrumentation is crucial for enabling techniques like symbolic execution and fuzzing, as it helps track coverage, monitor state transitions, or identify critical program points.
 
