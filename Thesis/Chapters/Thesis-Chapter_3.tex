@@ -197,12 +197,18 @@ Function summaries are implemented in Python to remove the overhead of executing
 \paragraph{Vulnerability Detection}
 Vulnerabilities are detected by a set of previously established safety policies. . If a vulnerability is found then, in some cases, inputs that exploit it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered.
 
-\subsection{Path-predicate Computation}% secção 3.2 da tese das policies + secção 2.3
-% apresentar gramática, falar do lift, dizer que é mais baixo que assembly, etc.
-An intermediary language was used to provide a layer of abstraction from the underlying assembly code. \texttt{BAP-IL}~\cite{BIL} was chosen as it is explicit, self-contained, and supports Python bindings. It also facilitates the integration of a \gls{sat} solver by natively representing everything as bitvectors.
+\subsection{Intermediate Language}
+Low-level analysis tools are usually created to work over a higher level representation of the analysis subject. This is especially true when the tool aims to support multiple arquitectures: if there is a function that maps a program's instructions to the required intermediate language then it can ba analyzed, regardless of whether it was compiled for a \gls{cisc} or \gls{risc} instruction set. For AVD, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation. 
 
-% explicar o que é cada simbolo (como na 2.3 do paper das policies)
-The \emph{alloc} function is defined as follows:
+% gramática
+
+\texttt{BAP-IL} has lifters for both \texttt{x86\_32} and \texttt{x86\_64} and has the advange of being bit precise and side-effect free. Memory and register contents are represented as statically sized bitvector variables, with operations representing bit-level operations performed over them. Every instruction corresponds to a single action with no side-effects, with more complex \texttt{x86} instructions often being lifted to chains of several \texttt{BAP-IL} instructions.
+
+% exemplo de comparação entre codigo asm e bap-il
+
+\subsection{Path-predicate Computation}
+% explicar o que é cada simbolo (como na 2.3 do paper das policies e 3.3 da tese)
+AVD computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The \emph{alloc} function is defined as follows:
 $$
 \text{alloc}(var) =
 \begin{cases}

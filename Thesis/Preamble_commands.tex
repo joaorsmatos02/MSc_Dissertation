@@ -300,8 +300,9 @@
 \fancyhf{} % Clear all header and footer fields
 \renewcommand{\headrulewidth}{0.4pt} % Horizontal line below header
 \fancyhead[LE]{\textit{\leftmark}} % Left side on even pages
-\fancyhead[RO]{\textit{\leftmark}} % Right side on odd pages
+\fancyhead[RO]{\textit{\rightmark}} % Right side on odd pages
 \renewcommand{\chaptermark}[1]{\markboth{Chapter \thechapter. \ #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{Section \thesection.\ #1}}
 \pagestyle{fancy}
 
 %#########################################################
