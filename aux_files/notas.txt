@@ -6,8 +6,9 @@ esta semana:
   cgc acabou de correr na versão antiga
   corrigi politica original do AVD
   continuei a escrever, já tenho a tabela e gramática (parte do avd acabada)
+  otimizei compilação (demora 1/3 do tempo)
 
-tentar otimizar compilação
+atualizar compilação no doc
 obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
 começar a pensar no merge
 
