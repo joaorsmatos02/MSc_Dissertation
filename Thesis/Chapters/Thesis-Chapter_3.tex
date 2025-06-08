@@ -316,8 +316,8 @@ The computation begins from the initial instruction of the program, $I = I_0$, w
         \inferrule*[left=Less]{ } {\Delta \vdash w_1 < w_2 \rightsquigarrow w_1 \overset{bv}{<} w_2} \quad 
             \inferrule*[left=Less\_Eq]{ }{\Delta \vdash w_1 \leq w_2 \rightsquigarrow (w_1 < w_2) \mid (w_1 = w_2)}\\
         \inferrule*[left=Uop]{\Delta \vdash e \leadsto e'}{\Delta \vdash uop~e \leadsto uop~e'} \quad 
-            \inferrule*[left=Not]{ }{ \Delta \vdash \neg w \leadsto~\overset{bv}{\sim} w } \quad
-            \inferrule*[left=Neg]{ }{ \Delta \vdash -w \leadsto \overset{bv}{-}~w }\\
+            \inferrule*[left=Not]{ }{ \Delta \vdash \neg~w \leadsto~\overset{bv}{\sim} w } \quad
+            \inferrule*[left=Neg]{ }{ \Delta \vdash -~w \leadsto \overset{bv}{-}~w }\\
     \end{mathparpagebreakable}
 \end{mdframed}
 

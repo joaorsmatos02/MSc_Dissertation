@@ -189,14 +189,14 @@ This section describes the path predicate computation algorithm used in AVD, thr
     \inferrule*[left=Signed\_Less\_Eq]{ }{\Delta \vdash w_1 \overset{signed}{\leq} w_2 \rightsquigarrow (w_1 \overset{signed}{<} w_2) \mid (w_1 = w_2)}\\
     \inferrule*[left=Uop]{\Delta \vdash e \leadsto e'}{\Delta \vdash uop~e \leadsto uop~e'} \quad 
         \inferrule*[left=Uop\_Unk]{ }{\Delta \vdash uop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : t}\\
-    \inferrule*[left=Not]{ }{ \Delta \vdash \neg w \leadsto \overset{bv}{-}~w } \quad
-        \inferrule*[left=Neg]{ }{ \Delta \vdash -w \leadsto~\overset{bv}{\sim} w }\\
-    \inferrule*[left=Concat\_Rhs]{ \Delta \vdash e_2 \leadsto e_2' }{ \Delta \vdash e_1~@~e_2 \leadsto e_1~@~e_2' }
+    \inferrule*[left=Not]{ }{ \Delta \vdash \neg~w \leadsto \overset{bv}{-}~w } \quad
+        \inferrule*[left=Neg]{ }{ \Delta \vdash -~w \leadsto~\overset{bv}{\sim} w }\\
+    \inferrule*[left=Concat\_Rhs]{ \Delta \vdash e_2 \leadsto e_2' }{ \Delta \vdash e_1~@~e_2 \leadsto e_1~@~e_2' } \quad
         \inferrule*[left=Concat\_Lhs]{ \Delta \vdash e_1 \leadsto e_1' }{ \Delta \vdash e_1~@~v_2 \leadsto e_1'~@~v_2 }\\
     \inferrule*[left=Concat\_Lhs\_Un]{ type(v_2) = \textbf{imm} < sz_2 >}{ \Delta \vdash \textbf{unknown}[str] : \textbf{imm} < sz_1 >~@~v_2 \leadsto \textbf{unknown}[str] : \textbf{imm} < sz_1 + sz_2 >}\\
     \inferrule*[left=Concat\_Rhs\_Un]{type(v_1) = \textbf{imm} < sz_1 >}{ \Delta \vdash v_1 @ \textbf{unknown}[str] : \textbf{imm} < sz_2 > \leadsto \textbf{unknown}[str] : \textbf{imm} < sz_1 + sz_2 > }\\
-    \inferrule*[left=Concat]{ }{\Delta \vdash w_1~@~w_2 \leadsto w_1 \overset{bv}{\cdot} w_2}\\
-    \inferrule*[left=Extract\_Reduce]{\Delta \vdash e \leadsto e'}{\Delta \vdash \textbf{extract} : sz_1 : sz_2 [e] \leadsto \textbf{extract} : sz_1 : sz_2 [e']}\\
+    \inferrule*[left=Concat]{ }{\Delta \vdash w_1~@~w_2 \leadsto w_1 \overset{bv}{\cdot} w_2}\quad
+        \inferrule*[left=Extract\_Reduce]{\Delta \vdash e \leadsto e'}{\Delta \vdash \textbf{extract} : sz_1 : sz_2 [e] \leadsto \textbf{extract} : sz_1 : sz_2 [e']}\\
     \inferrule*[left=Extract\_Un]{ }{\Delta \vdash \textbf{extract} : sz_1 : sz_2 [\textbf{unknown}[str] : t] \leadsto \textbf{unknown}[str] : \textbf{imm} < (sz_1 - sz_2) + 1 >}\\
     \inferrule*[left=Extract]{ }{\Delta \vdash \textbf{extract} : sz_1 : sz_2 [w] \leadsto \textbf{ext}~w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2}\\
     \inferrule*[left=Cast\_Reduce]{\Delta \vdash e \leadsto e'}{\Delta \vdash cast : sz [e] \leadsto cast : sz [e']}\\
