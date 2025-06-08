@@ -185,30 +185,95 @@ AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It us
 
 \subsection{Overview}
 
-\paragraph{Memory}
+\paragraph*{Memory}
 Memory is modeled as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \emph{``a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory''}.
 
-\paragraph{Path Prioritization}
+\paragraph*{Path Prioritization}
 Paths are prioritized according to heuristics who decide which should be executed first. This is done according to the instruction pointers of their respective states, with the goal of \emph{``executing program paths as close as possible to what the given exploits execute, on a single symbolic execution''}. When choosing between paths, AVD give priority to the one that more closely aligns with the traces it is trying to follow. If both are on the same track, then the decision is based on which state has more relaxed paths relative to the traces showing vulnerabilities. In case both of these metrics tie, the decision is made randomly.
 
-\paragraph{Summaries}
-Function summaries are implemented in Python to remove the overhead of executing every function natively (e.g. the \verb|_Exit| function does many steps before exiting but, for its purpose, the engine just needs to terminate the corresponding path). The engine emulates their behavior and they are effectively skipped when encountered in the binary's code. Symbolic variables are often introduced when executing summaries, most notably when emulating functions that receive user input, as the execution must consider every possible value that can be accepted by the program.
+\paragraph*{Summaries}
+Function summaries are implemented in \texttt{python} to remove the overhead of executing every function natively (e.g. the \verb|_Exit| function does many steps before exiting but, for its purpose, the engine just needs to terminate the corresponding path). The engine emulates their behavior and they are effectively skipped when encountered in the binary's code. Symbolic variables are often introduced when executing summaries, most notably when emulating functions that receive user input, as the execution must consider every possible value that can be accepted by the program.
 
-\paragraph{Vulnerability Detection}
+\paragraph*{Vulnerability Detection}
 Vulnerabilities are detected by a set of previously established safety policies. . If a vulnerability is found then, in some cases, inputs that exploit it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered.
 
 \subsection{Intermediate Language}
-Low-level analysis tools are usually created to work over a higher level representation of the analysis subject. This is especially true when the tool aims to support multiple arquitectures: if there is a function that maps a program's instructions to the required intermediate language then it can ba analyzed, regardless of whether it was compiled for a \gls{cisc} or \gls{risc} instruction set. For AVD, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation. 
+Low-level analysis tools are usually created to work over a higher level representation of the analysis subject. This is especially true when the tool aims to support multiple arquitectures: if there is a function that maps a program's instructions to the required intermediate language then it can ba analyzed, regardless of whether it was compiled for a \gls{cisc} or \gls{risc} instruction set. For AVD, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation.
 
-% gramática
-
+\smallskip
 \texttt{BAP-IL} has lifters for both \texttt{x86\_32} and \texttt{x86\_64} and has the advange of being bit precise and side-effect free. Memory and register contents are represented as statically sized bitvector variables, with operations representing bit-level operations performed over them. Every instruction corresponds to a single action with no side-effects, with more complex \texttt{x86} instructions often being lifted to chains of several \texttt{BAP-IL} instructions.
 
-% exemplo de comparação entre codigo asm e bap-il
+\renewcommand{\arraystretch}{1.1}
+\begin{figure}[h!]
+    \[
+    \fbox{%
+        $\begin{array}{rl}
+            stmt ::= & var := exp \\
+            & \mid\quad \mathbf{jmp}~e \\
+            & \mid\quad \mathbf{while} (exp)~seq \\
+            & \mid\quad \mathbf{if} (e)~seq_1~\mathbf{else}~seq_2 \\
+            exp, e ::= & var \\
+            & \mid\quad word \\
+            & \mid\quad e_1[e_2, endian] : nat \\
+            & \mid\quad e_1~\mathbf{with}~[e_2, endian] : nat \leftarrow e_3 \\
+            & \mid\quad e_1~bop~e_2 \\
+            & \mid\quad uop~e_1 \\
+            bop ::= & aop \quad \mid \quad lop \\
+            aop ::= & + \quad \mid \quad - \quad \mid \quad * \quad \mid \quad / \quad \mid \quad \overset{signed}{/} \\ 
+            &\mid \quad \% \quad \mid \quad \overset{signed}{\%} \quad \mid \quad \& \quad \mid \quad \mid \quad \mid \quad \mathbf{xor} \\
+            &\mid \quad \ll \quad \mid \quad \gg \quad \mid \quad \ggg \\
+            lop ::= & = \quad \mid \quad \neq \quad \mid \quad < \quad \mid \quad \leq \quad \mid \quad \overset{signed}{<} \quad \mid \quad \overset{signed}{\leq}\\
+            uop ::= & - \quad \mid \quad \lnot 
+        \end{array}
+    $}
+    \]
+    \caption{Abbreviated version of the \texttt{BAP-IL} grammar. The full version available in Appendix~\ref{app:grammar}.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+    \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+    push rbp
+    mov  rbp, rsp
+    lea  rdi, [rip + 0x9f]
+    call 0x50b
+    mov  eax, 0
+    pop  rbp
+    ret
+    \end{lstlisting}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.5\textwidth}
+    \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+    #12582878 := RBP
+    RSP := RSP - 8
+    mem := mem with [RSP, el]:u64 <- #12582878
+    
+    RBP := RSP
+    
+    RDI := 0x6E4
+    
+    RSP := RSP - 8
+    mem := mem with [RSP, el]:u64 <- 0x64A
+    jmp 0x510
+    
+    RAX := 0
+    
+    RBP := mem[RSP, el]:u64
+    RSP := RSP + 8
+    
+    #12582877 := mem[RSP, el]:u64
+    RSP := RSP + 8
+    jmp #12582877
+    \end{lstlisting}
+    \end{minipage}
+    \caption{Side-by-side comparison of the main method of a C ``Hello World!'' program compiled to \texttt{x86\_64} Assembly and the corresponding \texttt{BAP-IL} lift. Since \texttt{BAP-IL} intstructions are side-effect free, often times more than one is needed to capture the full effect of a single \texttt{x86} instruction.}
+    \label{fig:asm-bapil-hello}
+\end{figure}
 
 \subsection{Path-predicate Computation}
-% explicar o que é cada simbolo (como na 2.3 do paper das policies e 3.3 da tese)
-AVD computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The \emph{alloc} function is defined as follows:
+AVD computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The path predicate computation semantics are similar to a concrete execution, differing only by the existance of logical formulas replacing the concrete values. To describe the semantics used in AVD, we will make use of the symbolic state notation previously defined in Section~\ref{sec:sym_state}, along with some additions. The \emph{alloc} function is defined as follows:
 $$
 \text{alloc}(var) =
 \begin{cases}
@@ -216,19 +281,20 @@ $$
     \max(\mathrm{dom}(\sigma)) + 1 & \text{otherwise}
 \end{cases}
 $$
-Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instruction pointer to that instruction's size, in bytes. To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents, and $\lozenge_b$, $\lozenge_u$ represent any possible \texttt{BAP} binary and unary operation, respectively.
+Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instruction pointer to that instruction's size, in bytes. To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents.
+
+\smallskip
+The computation begins from the initial instruction of the program, $I = I_0$, with an empty alphabet $\Sigma = \{\}$, empty memory mappings $\varphi$, $\sigma$ and with $\pi = true$. The following set of inference rules represents the main inference rules of AVD's path predicate computation semantics (the full list is available in Appendix~\ref{app:path}), with $\vdash$ denoting the evaluation of a \texttt{BAP-IL} instruction or expression and $\leadsto$ representing the path predicate computation itself. In this excerpt, for brevity, $\lozenge_a$ represents any possible \texttt{BAP} arithmetic operation ($aop$ in the grammar).
+\medskip
 
 \begin{mdframed}
     \vspace{15pt}
     \begin{mathparpagebreakable}
         \mathbb{I}\text{nstr}: \quad
             \inferrule*[left=Move]{\Delta \vdash e \leadsto v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \text{:= } e \leadsto \Sigma', \varphi', \sigma', I + sz(I)} \\
-        \inferrule*[left=CpuExn]{ }{I \vdash \textbf{cpuexn}(num) \leadsto I+sz(I)} \quad
-            \inferrule*[left=Special]{ }{I \vdash \textbf{special}(str) \leadsto I+sz(I)}\\
         \inferrule*[left=Jmp]{\Delta \vdash e \leadsto I'}{\Delta, I \vdash \textbf{jmp} \; e \leadsto \Delta, I'} \quad
             \inferrule*[left=While\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma, \Delta, sz(I), \pi'}\\
         \inferrule*[left=While]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma', \Delta', I', \pi''}\\
-        \inferrule*[left=IfThen\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \textbf{if}(e) seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}\\
         \inferrule*[left=If\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq_1 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}\\
         \inferrule*[left=If\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \Delta, I, \pi' \vdash seq_2 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}
     \end{mathparpagebreakable}
@@ -238,26 +304,26 @@ Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instructi
         \mathbb{E}\text{xpr}: \quad 
         \inferrule*[left=Var\_In]{var \in \Sigma \quad \Delta \vdash var \leadsto v}{\Sigma, \Delta \vdash var \leadsto v} \quad
             \inferrule*[left=Var\_Unknown]{id{:}type \notin \Sigma}{\Sigma \vdash id{:}type \leadsto \textbf{unknown}[str] : type}\\
-        %load, store
-        \inferrule*[left=Let\_Step]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash \textbf{let } var = e_1 \textbf{ in } e_2 \leadsto \textbf{let } var = e_1' \textbf{ in } e_2} \quad
-            \inferrule*[left=Let]{ }{\Delta \vdash \textbf{let } var = v \textbf{ in } e \leadsto [v/var]e}\\
-        \inferrule*[left=Ite\_Step\_Cond]{ \Delta \vdash e_1 \leadsto e_1' }{ \Delta \vdash \textbf{ite } e_1~e_2~e_3 \leadsto \textbf{ite } e_1'~e_2~e_3 }\\
-        \inferrule*[left=Ite\_Step\_Then]{ \Delta \vdash e_2 \leadsto e_2' }{ \Delta \vdash \textbf{ite } \textbf{true }~e_2~e_3 \leadsto \textbf{ite } \textbf{true }~e_2'~e_3 } \\
-        \inferrule*[left=Ite\_Step\_Else]{ \Delta \vdash e_3 \leadsto e_3' }{ \Delta \vdash \textbf{ite } \textbf{false }~e_2~e_3 \leadsto \textbf{ite } \textbf{false }~e_2~e_3' } \\
-        \inferrule*[left=Ite\_True]{ }{ \Delta \vdash \textbf{ite true }~v_2~v_3 \leadsto v_2 } \quad
-            \inferrule*[left=Ite\_False]{ }{ \Delta \vdash \textbf{ite false }~v_2~v_3 \leadsto v_3 } \\
-        \inferrule*[left=Ite\_Unk]{ \textbf{type}(v_2) = t' }{ \Delta \vdash \textbf{ite unknown}[str] : t~v_2~v_3 \leadsto \textbf{unknown}[str] : t' } \\
+        \inferrule*[left=Load\_Byte]{ }{\Delta \vdash v[w \leftarrow v'] : sz \leadsto v[w, ed'] : sz \leadsto v'} \\
+        \inferrule*[left=Store\_Val]{type(v) = \textbf{mem} < \textbf{nat}, sz >}{\Delta \vdash v~\textbf{with}~[w, ed] : sz \leftarrow v' \leadsto v[w \leftarrow v' : sz]} \\
         \inferrule*[left=Bop\_Rhs]{\Delta \vdash e_2 \leadsto e_2'}{\Delta \vdash v_1~bop~e_2 \leadsto v_1~bop~e_2'} \quad
             \inferrule*[left=Bop\_Lhs]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash e_1~bop~e_2 \leadsto e_1'~bop~e_2}\\
-        \inferrule*[left=Aop\_Unk\_Rhs]{ } {\Delta \vdash e~aop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : t}\\
-        \inferrule*[left=Aop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~aop~e \leadsto \textbf{unknown}[str] : t}\\
-        \inferrule*[left=Lop\_Unk\_Rhs]{ } {\Delta \vdash e~lop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
-        \inferrule*[left=Lop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~lop~e \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
-        %operações, até signed less eq
+        \inferrule*[left=Aop]{ }{\Delta \vdash w_1~\lozenge_a~w_2 \leadsto w_1~\overset{bv}{\lozenge_a}~w_2}\\
+        \inferrule*[left=Eq\_Same]{ }{\Delta \vdash w = w \rightsquigarrow \textbf{true}} \quad 
+            \inferrule*[left=Eq\_Diff]{w_1 \neq w_2} {\Delta \vdash w_1 = w_2 \rightsquigarrow \textbf{false}}\\
+        \inferrule*[left=Neq\_Same]{ }{\Delta \vdash w \neq w \rightsquigarrow \textbf{false}} \quad 
+            \inferrule*[left=Neq\_Diff]{w_1 \neq w_2}{\Delta \vdash w_1 \neq w_2 \rightsquigarrow \textbf{true}}\\
+        \inferrule*[left=Less]{ } {\Delta \vdash w_1 < w_2 \rightsquigarrow w_1 \overset{bv}{<} w_2} \quad 
+            \inferrule*[left=Less\_Eq]{ }{\Delta \vdash w_1 \leq w_2 \rightsquigarrow (w_1 < w_2) \mid (w_1 = w_2)}\\
+        \inferrule*[left=Uop]{\Delta \vdash e \leadsto e'}{\Delta \vdash uop~e \leadsto uop~e'} \quad 
+            \inferrule*[left=Not]{ }{ \Delta \vdash \neg w \leadsto~\overset{bv}{\sim} w } \quad
+            \inferrule*[left=Neg]{ }{ \Delta \vdash -w \leadsto \overset{bv}{-}~w }\\
     \end{mathparpagebreakable}
 \end{mdframed}
 
 \section{Advanced Features} % object of study?
+
+In this section we discuss in greater detail the topics which will be object of our study. %TODO: melhorar isto
 
 \subsection{Concretization}
 
@@ -323,7 +389,7 @@ Dynamic merging relies on runtime conditions, such as the current execution cont
     \item [--] angr~\cite{shoshitaishvili2016state} merges states by comparing their memory contents: if any object differs between them, it is replaced by an ITE expression.
 \end{itemize}
 
-A comparison between not applying state merging and emplying a merging strategy can be visualized in Figures~\ref{fig:no_merge}~and~\ref{fig:merge} (in Appendix~\ref{chapter:appendixA}).
+A comparison between not applying state merging and emplying a merging strategy can be visualized in Figures~\ref{fig:no_merge}~and~\ref{fig:merge}.
 
 \subsection{Summary}
 

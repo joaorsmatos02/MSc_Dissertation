@@ -13,6 +13,21 @@ In this chapter, we present a new path-predicate computation algorithm for AVD, 
 
 The complexity of fully simulating the execution of an x86 binary where every possible path is considered is such that designing a tool with this objective in scope would be impossible. Oftentimes, there is a need to limit the simulation when the spectrum of symbolic values is too broad, or to expand it, to cover unavailable parts of the code, for instance. To this end, symbolization and concretization play a crucial role in symbolic execution, making it viable in practice.
 
+\begin{table}[h]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|l||l|l|l|}
+    \hline
+    Program & Propagation $\pi_1$ & Concretization $\pi_2$ & Symbolization $\pi_3$ \\ \hline
+    inputs: $x$, $y$ &  &  $x = 4,\ y = 3$ &  \\
+    $z := x + y$ & $x_1 = x + y$  & $x_1 = 7$ & $x_1 = \mathit{fresh}$  \\
+    $z := z \times 2$ & $\land\ x_2 = x_1 \times 2$  & $\land\ x_2 = 2 \times x_1$  & $\land\ x_2 = 2 \times x_1$  \\
+    // $assert\ z < 20$ & $\land\ x_2 < 20$ & $\land\ x_2 < 20$ & $\land\ x_2 < 20$ \\ \hline
+    \end{tabular}
+    \caption{Path predicate propagation, concretization and symbolization}
+\end{table}
+    
+
 \subsection{Concretization}
 
 Concretization refers to the effective replacement of symbolic values by concrete values. A symbolic executor is said to make use of concretization if, at certain points of the execution, it makes use of one or more functions $\mathcal{C}: sym \mapsto \{0,1\}^*$ to replace symbolic vectors with concrete values. Let $x$ be a variable in scope with $x := s$, where $s$ is a symbolic value, and $\mathcal{R} \subseteq \pi$ the current set of restrictions over $x$ in the path condition. When concretizing $x$, the return of $\mathcal{C}(s)$ must be such that $\mathcal{R}[x := \mathcal{C}(s)] \in SAT$. In broader terms:
@@ -264,7 +279,7 @@ The language specified above allows us to express the original policy implemente
 here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Rule~\ref{rule:esp} denotes that only up to 2 values of \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) should be considered when it is symbolic (AVD considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
 
 \subsection{Path Predicate computation} % ver secção 4.2 da tese
-
+% dizer que em vez da lógica estar embutida no \vdash ela agora é abstraida para o csml
 
 \subsection{Comparison to Original Description}
 The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms.
@@ -280,77 +295,79 @@ Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} i
 In this section, we describe the implementation of the revised $CS_{ML}$. We first describe the parser and compiler created for the language and then discuss the integration of the new path predicate computation algorithm into AVD.
 
 \subsection{Rule Parsing}
-A $CS_{ML}$ parser corresponds to the computation of $pol(l, i, e, M)$~\ref{eq:policy_function} function. This parser was implemented through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. The policy is split into tokens, creating an \gls{ast} which is parsed bottom-up, being converted into usable objects in the process. The following is an abbreviated version of the grammar used in the parser:
+A $CS_{ML}$ parser corresponds to the computation of $pol(l, i, e, M)$~\ref{eq:policy_function} function. This parser was implemented through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. The policy is split into tokens, creating an \gls{ast} which is parsed bottom-up, being converted into usable objects in the process.
 
-\[
-\fbox{%
-  $\begin{array}{rl}
-      \text{policy}        & ::= \text{rules} \;? \; \text{default} \\
-      \text{rules}         & ::= \text{rule}^+ \\
-      \text{rule}          & ::= \psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}} \Rightarrow \text{dec} \\
-      \text{default}       & ::= \text{default} \Rightarrow \text{dec} \\
-      \text{dec}           & ::= \text{concretize} \;|\; \text{simbolize} \;|\; \text{propagate} \\
-      \\
-      \text{concretize}    & ::= \mathcal{C} \;|\; \mathcal{C} [\text{val}] \\
-      \text{symbolize}     & ::= \mathcal{S} \;|\; \mathcal{S} [\text{range}] \\
-      \text{propagate}     & ::= \mathcal{P} \;|\; \mathcal{P}[\text{range}] \;|\; \mathcal{P}[\text{num}] \;|\; \mathcal{P}[\text{num} \, ; \, \text{range}] \\
-      \\
-      \text{val}           & ::= \text{min} \;|\; \text{max} \;|\; \text{avg} \\
-      \text{range}         & ::= \texttt{BAP}_e^\mathbb{P} \;|\; \texttt{BAP}_e^\mathbb{P} \ldots \texttt{BAP}_e^\mathbb{P} \\
-      \\
-      \psi_{\text{loc}}    & ::= \text{loc} \;|\; [\text{loc} \ldots \text{loc}] \;|\; * \\
-      \psi_{\text{ins}}    & ::= \langle \texttt{BAP}_i^\mathbb{M} \rangle \;|\; * \\
-      \psi_{\text{expr}}   & ::= \langle \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \rangle \;|\; \text{subterm} \;|\; \text{strict\_subterm} \;|\; * \\
-      \psi_{\text{mem}}    & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
-      \\
-      \text{subterm}       & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \prec \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
-      \text{strict\_subterm} & ::= (\text{strict\_subterm} \;|\; \text{subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \preceq \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
-  \end{array}$%
-}
-\]
+\begin{figure}[h!]
+    \[
+    \fbox{%
+      $\begin{array}{rl}
+          \text{policy}        & ::= \text{rules} \;? \; \text{default} \\
+          \text{rules}         & ::= \text{rule}^+ \\
+          \text{rule}          & ::= \psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}} \Rightarrow \text{dec} \\
+          \text{default}       & ::= \text{default} \Rightarrow \text{dec} \\
+          \text{dec}           & ::= \text{concretize} \;|\; \text{simbolize} \;|\; \text{propagate} \\
+          \\
+          \text{concretize}    & ::= \mathcal{C} \;|\; \mathcal{C} [\text{val}] \\
+          \text{symbolize}     & ::= \mathcal{S} \;|\; \mathcal{S} [\text{range}] \\
+          \text{propagate}     & ::= \mathcal{P} \;|\; \mathcal{P}[\text{range}] \;|\; \mathcal{P}[\text{num}] \;|\; \mathcal{P}[\text{num} \, ; \, \text{range}] \\
+          \\
+          \text{val}           & ::= \text{min} \;|\; \text{max} \;|\; \text{avg} \\
+          \text{range}         & ::= \texttt{BAP}_e^\mathbb{P} \;|\; \texttt{BAP}_e^\mathbb{P} \ldots \texttt{BAP}_e^\mathbb{P} \\
+          \\
+          \psi_{\text{loc}}    & ::= \text{loc} \;|\; [\text{loc} \ldots \text{loc}] \;|\; * \\
+          \psi_{\text{ins}}    & ::= \langle \texttt{BAP}_i^\mathbb{M} \rangle \;|\; * \\
+          \psi_{\text{expr}}   & ::= \langle \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \rangle \;|\; \text{subterm} \;|\; \text{strict\_subterm} \;|\; * \\
+          \psi_{\text{mem}}    & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
+          \\
+          \text{subterm}       & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \prec \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
+          \text{strict\_subterm} & ::= (\text{strict\_subterm} \;|\; \text{subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \preceq \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
+      \end{array}$%
+    }
+    \]
+    \caption{Representation of the grammar used to parse the modified $CS_{ML}$ language.}
+\end{figure}
 
 It was designed to accept a set of $CS_{ML}$ rules, where the embedded \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL} and is subsequently recursively converted to its \texttt{python} bindings~\cite{bil_python} for matching. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
 
-\bigskip\bigskip
-\begin{minipage}[t]{0.48\textwidth}
-    \centering
-    \renewcommand{\arraystretch}{1.5}
-    \begin{tabular}{|c||c|c|}
-        \hline
-        Name                      & Formal                   & \texttt{ascii} \\ \hline \hline
-        Left Arrow                & $\leftarrow$             & \texttt{<-}    \\ \hline
-        Signed Divide             & $\overset{signed}{/}$    & \texttt{s/}    \\ \hline
-        Signed Modulo             & $\overset{signed}{\%}$   & \texttt{s\%}   \\ \hline
-        Non-equality              & $\neq$                   & \texttt{/=}    \\ \hline
-        Less Than or Equal        & $\leq$                   & \texttt{<=}    \\ \hline
-        Signed Less Than          & $\overset{signed}{<}$    & \texttt{s<}    \\ \hline
-        Signed Less Than or Equal & $\overset{signed}{\leq}$ & \texttt{s<=}   \\ \hline
-        Unary Negation            & $-$                      & \texttt{-}\texttt{-}    \\ \hline
-        Bitwise Complement        & $\lnot$ & \texttt{\raisebox{0.3ex}{\scalebox{1.5}{\texttildelow}}} \\ \hline
-    \end{tabular}
-    \captionof{table}{\texttt{BAP-IL ascii} conversion table.}
-    \label{tab:bap_ascii}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.48\textwidth}
-    \centering
-    \renewcommand{\arraystretch}{1.5}
-    \begin{tabular}{|c||c|c|}
-        \hline
-        Name                      & Formal            & \texttt{ascii} \\ \hline \hline
-        Verdict                   & $\Rightarrow$     & \texttt{->}    \\ \hline
-        Anonymous Meta-variable   & $?\star$          & \texttt{??}    \\ \hline
-        Distinguished Placeholder & $!_\square$       & \texttt{!!}    \\ \hline
-        Match                     & $\langle \rangle$ & \texttt{<>}    \\ \hline
-        Subterm                   & $\preceq$         & \texttt{=<}    \\ \hline
-        Strict Subterm            & $\prec$           & \texttt{-<}    \\ \hline
-    \end{tabular}
-    \captionof{table}{$CS_{ML}$ \texttt{ascii} conversion table.}
-    \label{tab:csml_ascii}
-\end{minipage}
+\begin{figure}[h!]
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{|c||c|c|}
+            \hline
+            Name                      & Formal                   & \texttt{ascii} \\ \hline \hline
+            Left Arrow                & $\leftarrow$             & \texttt{<-}    \\ \hline
+            Signed Divide             & $\overset{signed}{/}$    & \texttt{s/}    \\ \hline
+            Signed Modulo             & $\overset{signed}{\%}$   & \texttt{s\%}   \\ \hline
+            Non-equality              & $\neq$                   & \texttt{/=}    \\ \hline
+            Less Than or Equal        & $\leq$                   & \texttt{<=}    \\ \hline
+            Signed Less Than          & $\overset{signed}{<}$    & \texttt{s<}    \\ \hline
+            Signed Less Than or Equal & $\overset{signed}{\leq}$ & \texttt{s<=}   \\ \hline
+            Unary Negation            & $-$                      & \texttt{-}\texttt{-}    \\ \hline
+            Bitwise Complement        & $\lnot$ & \texttt{\raisebox{0.3ex}{\scalebox{1.5}{\texttildelow}}} \\ \hline
+        \end{tabular}
+        \captionof{table}{\texttt{BAP-IL ascii} conversion table.}
+        \label{tab:bap_ascii}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{|c||c|c|}
+            \hline
+            Name                      & Formal            & \texttt{ascii} \\ \hline \hline
+            Verdict                   & $\Rightarrow$     & \texttt{->}    \\ \hline
+            Anonymous Meta-variable   & $?\star$          & \texttt{??}    \\ \hline
+            Distinguished Placeholder & $!_\square$       & \texttt{!!}    \\ \hline
+            Match                     & $\langle \rangle$ & \texttt{<>}    \\ \hline
+            Subterm                   & $\preceq$         & \texttt{=<}    \\ \hline
+            Strict Subterm            & $\prec$           & \texttt{-<}    \\ \hline
+        \end{tabular}
+        \captionof{table}{$CS_{ML}$ \texttt{ascii} conversion table.}
+        \label{tab:csml_ascii}
+    \end{minipage}
+\end{figure}
 
-\bigskip\bigskip
-\noindent
 For example, in practice, the original AVD policy presented in \ref{policy:avd_formal} is typed as:
 \begin{verbatim}
     // concretize store address

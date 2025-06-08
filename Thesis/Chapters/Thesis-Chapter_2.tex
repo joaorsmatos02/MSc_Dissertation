@@ -7,6 +7,8 @@
 % The following line allows to ref this chapter
 \label{chap:back}
 
+%TODO melhorar; ver secção 3.3 da tese das policies
+
 In this chapter, we review some of the core concepts in symbolic execution, providing an overview of the process and establishing our own definitions. Additionally, we introduce an example that will serve as a consistent reference point, illustrating these concepts.
 
 \section{Running Example} \label{sec:example}
@@ -71,7 +73,7 @@ The discovery and addressing of \emph{bugs} is important since they cause the be
 \end{definition}
 Programs with \emph{feasible vulnerabilities} may be exploited by malicious actors, allowing them to manipulate $P$ in unintended ways, potentially leading to unauthorized access, data theft, or system compromise. As long as the execution patterns associated with a specific \emph{bug} are known, it is relatively simple to extend $S$ to identify paths in which it occurs and what inputs lead to them. Although symbolic execution has long been established as a viable method for \emph{bug} finding, its inherent complexity makes it difficult to implement.
 
-\subsection{State}
+\subsection{State} \label{sec:sym_state}
 While $\pi$ is built, $S$ manages and reasons over information about $P$, such as the current instruction pointer $I$ and its alphabet of symbols, $\Sigma$. Tied to this, there is a symbolic heap function $\varphi$ that is defined for all $x\in\Sigma$, and models the program's dynamically allocated memory, mapping symbols to their respective positions. The set of possible addresses is defined as $Addr = \{0,1\}^* \cup \{sym_a\}$, where $sym_a$ represents a symbolic address. There is also a symbolic stack function $\sigma$ that is defined for all values in the range of $\varphi$ and maps memory addresses to their contents. We define the set of possible values as $Val = \{0,1\}^* \cup \{sym_v\}$, with $sym_v$ denoting a symbolic value.  These components are sufficient to fully describe a symbolic execution $state$.
 \begin{definition}[State]
     A symbolic execution \emph{state} is a  5-tuple $q = (\Sigma, I, \varphi, \sigma, \pi)$ where:

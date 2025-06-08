@@ -1,8 +1,209 @@
 % This is Appendix A
 % !TEX root = ../main.tex
 % #############################################################################
-\chapter{Merge Diagrams}
+\chapter{AVD Specification}
 \label{chapter:appendixA}
 
-\input{Schemes/no_merge}
-\input{Schemes/merge}
+\section{\texttt{BAP-IL} Grammar} \label{app:grammar}
+This section contains the grammar of the intermediate language used in AVD, \texttt{BAP-IL}, as defined in its specification~\cite{BIL}.
+
+\medskip
+$
+\begin{array}{rll}
+    bil, seq ::= & \{s_1; \dots; s_n\}& \\
+    \\
+    stmt, s ::= & var := exp &\text{-- assign } exp \text{ to } var \\
+    & \mid\quad \textbf{jmp}\ e &\text{-- transfer control to a given address } e \\
+    & \mid\quad \textbf{cpuexn}(num) &\text{-- interrupt CPU with a given interrupt } num \\
+    & \mid\quad \textbf{special}(string) &\text{-- instruction with unknown semantics} \\
+    & \mid\quad \textbf{while} (exp)\ seq &\text{-- eval } seq \text{ while } exp \text{ is true} \\
+    & \mid\quad \textbf{if} (e)\ seq &\text{-- eval } seq \text{ if } e \text{ is true} \\
+    & \mid\quad \textbf{if} (e)\ seq_1\ \textbf{else}\ seq_2 &\text{-- if } e \text{ is true then eval } seq_1 \text{ else } seq_2\\
+    \\
+    exp,e ::= & (exp) & \\
+    & \mid\quad var &\text{-- a variable} \\
+    & \mid\quad word &\text{-- an immediate value} \\
+    & \mid\quad v[w \leftarrow v' : sz] &\text{-- a memory value} \\
+    & \mid\quad e_1[e_2,\ endian] : nat &\text{-- load from address } e_2 \text{ at } e_1 \\
+    & \mid\quad e_1\ \textbf{with}\ [e_2,\ endian] : nat \leftarrow e_3 &\text{-- update memory at } e_2 \text{ in } e_1 \text{ with } e_3 \\
+    & \mid\quad e_1\ \textbf{bop}\ e_2 &\text{-- binary op on } e_1 \text{ and } e_2 \\
+    & \mid\quad uop\ e_1 &\text{-- unary op on } e_1 \\
+    & \mid\quad cast : nat [e] &\text{-- cast bitvector } e \\
+    & \mid\quad \textbf{let}\ var = e_1\ \textbf{in}\ e_2 &\text{-- bind } e_1 \text{ to } var \text{ in } e_2 \\
+    & \mid\quad \textbf{unknown}[string] : type &\text{-- unknown value of given type} \\
+    & \mid\quad \textbf{ite}~e_1~e_2~e_3 &\text{-- if } e_1 \text{ then } e_2 \text{ else } e_3 \\
+    & \mid\quad \textbf{extract} : nat_1 : nat_2 [e] &\text{-- extract or extend bitvector } e \\
+    & \mid\quad e_1 @ e_2 &\text{-- concatenate bitvector } e_1 \text{ to } e_2 \\
+    & \mid\quad [e_1/var] e_2 & \text{-- the substitution of } e_1 \text{ for } var \text{ in } e_2
+\end{array}
+$
+
+$
+\begin{array}{rll}
+    var ::= & id : type & \\ 
+    \\
+    bop ::= & aop & \text{-- arithmetic operators} \\
+           & \mid\quad lop & \text{-- logical operators} \\
+    \\
+    aop ::= & + & \text{-- plus} \\
+           & \mid\quad - & \text{-- minus} \\
+           & \mid\quad * & \text{-- times} \\
+           & \mid\quad / & \text{-- divide} \\
+           & \mid\quad \overset{signed}{/} & \text{-- signed divide} \\
+           & \mid\quad \% & \text{-- modulo} \\
+           & \mid\quad \overset{signed}{\%} & \text{-- signed modulo} \\
+           & \mid\quad \& & \text{-- bitwise and} \\
+           & \mid\quad | & \text{-- bitwise or} \\
+           & \mid\quad \mathbf{xor} & \text{-- bitwise xor} \\
+           & \mid\quad \ll & \text{-- logical shift left} \\
+           & \mid\quad \gg & \text{-- logical shift right} \\
+           & \mid\quad \ggg & \text{-- arithmetic shift right} \\
+    \\
+    lop ::= & = &  \text{-- equality} \\
+           & \mid\quad \neq & \text{-- non-equality} \\
+           & \mid\quad < & \text{-- less than} \\
+           & \mid\quad \le & \text{-- less than or equal} \\
+           & \mid\quad \overset{signed}{<} & \text{-- signed less than} \\
+           & \mid\quad \overset{signed}{\leq} & \text{-- signed less than or equal} \\
+    \\
+    uop ::= & - &  \text{-- unary negation} \\
+            & \mid\quad \neg & \text{-- bitwise complement} \\
+    \\
+    endian,\ ed ::= & \textbf{el} & \text{-- little endian} \\
+            & \mid\quad \textbf{be} & \text{-- big endian} \\
+    \\
+    cast ::= & \textbf{low} & \text{-- extract lower bits} \\
+            & \mid\quad \textbf{high} & \text{-- extract high bits} \\
+            & \mid\quad \textbf{signed} & \text{-- extend with sign bit} \\
+            & \mid\quad \textbf{unsigned} & \text{-- extend with zero} \\
+    \\
+    type, t ::= & \textbf{imm}<sz> & \text{-- immediate of size } sz \\
+            & \mid\quad \textbf{mem}<sz_1,sz_2> & \text{-- memory with address size } sz_1 \text{ and element size } sz_2 \\
+            & \mid\quad type(v) & \text{-- a function that computes the type of a value}
+\end{array}
+$
+
+$
+\begin{array}{rll}
+    word, w ::= & num : nat & \\
+        & \mid\quad (w) & \\
+        & \mid\quad 1 : nat & \\
+        & \mid\quad \textbf{true} & \text{-- sugar for 1:1} \\
+        & \mid\quad \textbf{false} & \text{-- sugar for 0:1} \\
+        & \mid\quad w_1~\overset{bv}{+}~w_2 & \text{-- plus} \\
+        & \mid\quad w_1~\overset{bv}{-}~w_2 & \text{-- minus} \\
+        & \mid\quad w_1~\overset{bv}{*}~w_2 & \text{-- times} \\
+        & \mid\quad w_1~\overset{bv}{/}~w_2 & \text{-- division} \\
+        & \mid\quad w_1~\overset{sbv}{/}~w_2 & \text{-- signed division} \\
+        & \mid\quad w_1~\overset{bv}{\%}~w_2 & \text{-- modulo} \\
+        & \mid\quad w_1~\overset{sbv}{\%}~w_2 & \text{-- signed modulo} \\
+        & \mid\quad w_1~\overset{bv}{\ll}~w_2 & \text{-- logical shift left} \\
+        & \mid\quad w_1~\overset{bv}{\gg}~w_2 & \text{-- logical shift right} \\
+        & \mid\quad w_1~\overset{bv}{\ggg}~w_2 & \text{-- arithmetic shift right} \\
+        & \mid\quad w_1~\overset{bv}{\&}~w_2 & \text{-- bitwise and} \\
+        & \mid\quad w_1~\overset{bv}{\mid}~w_2 & \text{-- bitwise or} \\
+        & \mid\quad w_1~\overset{bv}{xor}~w_2 & \text{-- bitwise xor} \\
+        & \mid\quad w_1~\overset{bv}{<}~w_2 & \text{-- less than} \\
+        & \mid\quad w_1~\overset{sbv}{<}~w_2 & \text{-- signed less than} \\
+        & \mid\quad \overset{bv}{-}~w & \text{-- integer negation} \\
+        & \mid\quad \overset{bv}{\sim}~w & \text{-- logical negation} \\
+        & \mid\quad w_1~\overset{bv}{\cdot}~w_2 & \text{-- concatenation} \\
+        & \mid\quad \textbf{ext}~w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2 & \text{-- extract/extend} \\
+        & \mid\quad \textbf{exts}~w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2 & \text{-- signed extract/extend} \\
+    \\
+    val, v ::= & word & \\
+        & \mid\quad v[w \leftarrow v' : sz] & \\
+        & \mid\quad \textbf{unknown}[string] : type &
+\end{array}
+$
+
+\section{Path Predicate Computation} \label{app:path}
+This section describes the path predicate computation algorithm used in AVD, through \texttt{BAP-IL} semantics~\cite{BIL}.
+
+\subsection{\texttt{BAP-IL} Instructions}
+\begin{mathparpagebreakable}
+        \inferrule*[left=Move]{\Delta \vdash e \leadsto v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \text{:= } e \leadsto \Sigma', \varphi', \sigma', I + sz(I)} \\
+    \inferrule*[left=CpuExn]{ }{I \vdash \textbf{cpuexn}(num) \leadsto I+sz(I)} \quad
+        \inferrule*[left=Special]{ }{I \vdash \textbf{special}(str) \leadsto I+sz(I)}\\
+    \inferrule*[left=Jmp]{\Delta \vdash e \leadsto I'}{\Delta, I \vdash \textbf{jmp} \; e \leadsto \Delta, I'} \quad
+        \inferrule*[left=While\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma, \Delta, sz(I), \pi'}\\
+    \inferrule*[left=While]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma', \Delta', I', \pi''}\\
+    \inferrule*[left=IfThen\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \varphi, \sigma, I, \pi' \vdash seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}{\Sigma, \varphi, \sigma, I, \pi \vdash \textbf{if}(e) seq \leadsto \Sigma', \varphi', \sigma', I', \pi''}\\
+    \inferrule*[left=If\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq_1 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}\\
+    \inferrule*[left=If\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \Delta, I, \pi' \vdash seq_2 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}
+\end{mathparpagebreakable}
+
+\subsection{\texttt{BAP-IL} Expressions}
+\begin{mathparpagebreakable}
+    \inferrule*[left=Var\_In]{var \in \Sigma \quad \Delta \vdash var \leadsto v}{\Sigma, \Delta \vdash var \leadsto v} \quad
+        \inferrule*[left=Var\_Unknown]{id{:}type \notin \Sigma}{\Sigma \vdash id{:}type \leadsto \textbf{unknown}[str] : type}\\
+    \inferrule*[left=Load\_Step\_Addr]{\Delta \vdash e_2 \leadsto e_2'}{\Delta \vdash e_1[e_2, ed] : sz \leadsto e_1[e_2', ed] : sz} \\
+    \inferrule*[left=Load\_Step\_Mem]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash e_1[v_2, ed] : sz \leadsto e_1'[v_2, ed] : sz} \\
+    \inferrule*[left=Load\_Byte]{ }{\Delta \vdash v[w \leftarrow v'] : sz \leadsto v[w, ed'] : sz \leadsto v'} \\
+    \inferrule*[left=Load\_Byte\_From\_Next]{w_1 \neq w_2}{\Delta \vdash v[w_1 \leftarrow v' : sz][w_2, ed] : sz \leadsto v[w_2, ed] : sz} \\
+    \inferrule*[left=Load\_Un\_Mem]{\strut}{\Delta \vdash (\textbf{unknown}[\textbf{str}] : t)[v, ed] : sz \leadsto \textbf{unknown}[\textbf{str}] : \textbf{imm} < sz >} \\
+    \inferrule*[left=Load\_Un\_Addr]{ }{\Delta \vdash (v[w \leftarrow v' : sz])[\textbf{unknown}[\textbf{str}] : t, ed] : sz' \leadsto \textbf{unknown}[\textbf{str}] : \textbf{imm} < sz' >} \\
+    \inferrule*[left=Load\_Word\_Be]{sz' > sz \\ \textbf{succ}~w = w' \\ type(v) = \textbf{mem} < \textbf{nat}, sz >}{\Delta \vdash v[w, be] : sz' \leadsto v[w, be] : sz @ (v[w', be] : (sz' - sz))} \\
+    \inferrule*[left=Load\_Word\_El]{sz' > sz \\ \textbf{succ}~w = w' \\ type(v) = \textbf{mem} < \textbf{nat}, sz >}{\Delta \vdash v[w, el] : sz' \leadsto v[w', el] : (sz' - sz) @ (v[w, el] : sz)} \\
+    \inferrule*[left=Store\_Step\_Val]{\Delta \vdash e_3 \leadsto e_3'}{\Delta \vdash e_1[e_2, ed] : sz \leftarrow e_3 \leadsto e_1[e_2, ed] : sz \leftarrow e_3'} \\
+    \inferrule*[left=Store\_Step\_Addr]{\Delta \vdash e_2 \leadsto e_2'}{\Delta \vdash e_1[e_2, ed] : sz \leftarrow v_3 \leadsto e_1[e_2', ed] : sz \leftarrow v_3} \\
+    \inferrule*[left=Store\_Step\_Mem]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash e_1[v_2, ed] : sz \leftarrow v_3 \leadsto e_1'[v_2, ed] : sz \leftarrow v_3} \\
+    \inferrule*[left=Store\_Word\_Be]{sz' > sz \\ \textbf{succ}~w = w' \\ type(v) = \textbf{mem} < \textbf{nat}, sz > \\e_1 \overset{\text{def}}{:=} e_1[w, be] : sz \leftarrow \textbf{high} : sz[val]}{\Delta \vdash v[w, be] : sz' \leftarrow val \leadsto e_1[w', be] : (sz' - sz) \leftarrow \textbf{low} : (sz' - sz)[val]} \\
+    \inferrule*[left=Store\_Word\_El]{sz' > sz \\ \textbf{succ}~w = w' \\ type(v) = \textbf{mem} < \textbf{nat}, sz > \\e_1 \overset{\text{def}}{:=} e_1[w, el] : sz \leftarrow \textbf{low} : sz[val]}{\Delta \vdash v[w, el] : sz' \leftarrow val \leadsto e_1[w', el] : (sz' - sz) \leftarrow \textbf{high} : (sz' - sz)[val]} \\     
+    \inferrule*[left=Store\_Val]{type(v) = \textbf{mem} < \textbf{nat}, sz >}{\Delta \vdash v~\textbf{with}~[w, ed] : sz \leftarrow v' \leadsto v[w \leftarrow v' : sz]} \\
+    \inferrule*[left=Store\_Un\_Addr]{type(v) = t}{\Delta \vdash v \textbf{with} [\textbf{unknown}[\textbf{str}] : t', ed] : sz' \leftarrow v_2 \leadsto \textbf{unknown}[\textbf{str}] : t} \\
+    \inferrule*[left=Let\_Step]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash \textbf{let } var = e_1 \textbf{ in } e_2 \leadsto \textbf{let } var = e_1' \textbf{ in } e_2} \quad
+        \inferrule*[left=Let]{ }{\Delta \vdash \textbf{let } var = v \textbf{ in } e \leadsto [v/var]e}\\
+    \inferrule*[left=Ite\_Step\_Cond]{ \Delta \vdash e_1 \leadsto e_1' \quad \pi \triangleq \pi \land e_1 = e_1'}{ \Delta \vdash \textbf{ite } e_1~e_2~e_3 \leadsto \textbf{ite } e_1'~e_2~e_3 }\\
+    \inferrule*[left=Ite\_Step\_Then]{ \Delta \vdash e_2 \leadsto e_2' }{ \Delta \vdash \textbf{ite } \textbf{true }~e_2~e_3 \leadsto \textbf{ite } \textbf{true }~e_2'~e_3 } \\
+    \inferrule*[left=Ite\_Step\_Else]{ \Delta \vdash e_3 \leadsto e_3' }{ \Delta \vdash \textbf{ite } \textbf{false }~e_2~e_3 \leadsto \textbf{ite } \textbf{false }~e_2~e_3' } \\
+    \inferrule*[left=Ite\_True]{ }{ \Delta \vdash \textbf{ite true }~v_2~v_3 \leadsto v_2 } \quad
+        \inferrule*[left=Ite\_False]{ }{ \Delta \vdash \textbf{ite false }~v_2~v_3 \leadsto v_3 } \\
+    \inferrule*[left=Ite\_Unk]{ type(v_2) = t' }{ \Delta \vdash \textbf{ite unknown}[str] : t~v_2~v_3 \leadsto \textbf{unknown}[str] : t' } \\
+    \inferrule*[left=Bop\_Rhs]{\Delta \vdash e_2 \leadsto e_2'}{\Delta \vdash v_1~bop~e_2 \leadsto v_1~bop~e_2'} \quad
+        \inferrule*[left=Bop\_Lhs]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash e_1~bop~e_2 \leadsto e_1'~bop~e_2}\\
+    \inferrule*[left=Aop\_Unk\_Rhs]{ } {\Delta \vdash e~aop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : t}\\
+    \inferrule*[left=Aop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~aop~e \leadsto \textbf{unknown}[str] : t}\\
+    \inferrule*[left=Lop\_Unk\_Rhs]{ } {\Delta \vdash e~lop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
+    \inferrule*[left=Lop\_Unk\_Lhs]{ } {\Delta \vdash \textbf{unknown}[str] : t~lop~e \leadsto \textbf{unknown}[str] : \textbf{imm } < 1 >}\\
+    \inferrule*[left=Plus]{ }{\Delta \vdash w_1~+~w_2 \leadsto w_1~\overset{bv}{+}~w_2} \quad
+        \inferrule*[left=Minus]{ }{\Delta \vdash w_1~-~w_2 \leadsto w_1~\overset{bv}{-}~w_2}\\
+    \inferrule*[left=Times]{ }{\Delta \vdash w_1~*~w_2 \leadsto w_1~\overset{bv}{*}~w_2} \quad
+        \inferrule*[left=Div]{ }{\Delta \vdash w_1~/~w_2 \leadsto w_1~\overset{bv}{/}~w_2}\\
+    \inferrule*[left=Sdiv]{ }{\Delta \vdash w_1~\overset{signed}{/}~w_2 \leadsto w_1~\overset{sbv}{/}~w_2} \quad
+        \inferrule*[left=Mod]{ }{\Delta \vdash w_1~\%~w_2 \leadsto w_1~\overset{bv}{\%}~w_2}\\
+    \inferrule*[left=Smod]{ }{\Delta \vdash w_1~\overset{signed}{\%}~w_2 \leadsto w_1~\overset{sbv}{\%}~w_2} \quad
+        \inferrule*[left=Lsl]{ }{\Delta \vdash w_1~\ll~w_2 \leadsto w_1~\overset{bv}{\ll}~w_2}\\
+    \inferrule*[left=Lsr]{ }{\Delta \vdash w_1~\gg~w_2 \leadsto w_1~\overset{bv}{\gg}~w_2} \quad
+        \inferrule*[left=Asr]{ }{\Delta \vdash w_1~\ggg~w_2 \leadsto w_1~\overset{bv}{\ggg}~w_2}\\
+    \inferrule*[left=Land]{ }{\Delta \vdash w_1~\&~w_2 \leadsto w_1~\overset{bv}{\&}~w_2} \quad
+        \inferrule*[left=Lor]{ }{\Delta \vdash w_1~\mid~w_2 \leadsto w_1~\overset{bv}{\mid}~w_2}\\
+    \inferrule*[left=Xor]{ }{\Delta \vdash w_1~\textbf{xor}~w_2 \leadsto w_1~\overset{bv}{xor}~w_2}\\
+    \inferrule*[left=Eq\_Same]{ }{\Delta \vdash w = w \rightsquigarrow \textbf{true}} \quad 
+        \inferrule*[left=Eq\_Diff]{w_1 \neq w_2} {\Delta \vdash w_1 = w_2 \rightsquigarrow \textbf{false}}\\
+    \inferrule*[left=Neq\_Same]{ }{\Delta \vdash w \neq w \rightsquigarrow \textbf{false}} \quad 
+        \inferrule*[left=Neq\_Diff]{w_1 \neq w_2}{\Delta \vdash w_1 \neq w_2 \rightsquigarrow \textbf{true}}\\
+    \inferrule*[left=Less]{ } {\Delta \vdash w_1 < w_2 \rightsquigarrow w_1 \overset{bv}{<} w_2} \quad 
+        \inferrule*[left=Less\_Eq]{ }{\Delta \vdash w_1 \leq w_2 \rightsquigarrow (w_1 < w_2) \mid (w_1 = w_2)}\\
+    \inferrule*[left=Signed\_Less]{ } {\Delta \vdash w_1 \overset{signed}{<} w_2 \rightsquigarrow w_1 \overset{sbv}{<} w_2}\\
+    \inferrule*[left=Signed\_Less\_Eq]{ }{\Delta \vdash w_1 \overset{signed}{\leq} w_2 \rightsquigarrow (w_1 \overset{signed}{<} w_2) \mid (w_1 = w_2)}\\
+    \inferrule*[left=Uop]{\Delta \vdash e \leadsto e'}{\Delta \vdash uop~e \leadsto uop~e'} \quad 
+        \inferrule*[left=Uop\_Unk]{ }{\Delta \vdash uop~\textbf{unknown}[str] : t \leadsto \textbf{unknown}[str] : t}\\
+    \inferrule*[left=Not]{ }{ \Delta \vdash \neg w \leadsto \overset{bv}{-}~w } \quad
+        \inferrule*[left=Neg]{ }{ \Delta \vdash -w \leadsto~\overset{bv}{\sim} w }\\
+    \inferrule*[left=Concat\_Rhs]{ \Delta \vdash e_2 \leadsto e_2' }{ \Delta \vdash e_1~@~e_2 \leadsto e_1~@~e_2' }
+        \inferrule*[left=Concat\_Lhs]{ \Delta \vdash e_1 \leadsto e_1' }{ \Delta \vdash e_1~@~v_2 \leadsto e_1'~@~v_2 }\\
+    \inferrule*[left=Concat\_Lhs\_Un]{ type(v_2) = \textbf{imm} < sz_2 >}{ \Delta \vdash \textbf{unknown}[str] : \textbf{imm} < sz_1 >~@~v_2 \leadsto \textbf{unknown}[str] : \textbf{imm} < sz_1 + sz_2 >}\\
+    \inferrule*[left=Concat\_Rhs\_Un]{type(v_1) = \textbf{imm} < sz_1 >}{ \Delta \vdash v_1 @ \textbf{unknown}[str] : \textbf{imm} < sz_2 > \leadsto \textbf{unknown}[str] : \textbf{imm} < sz_1 + sz_2 > }\\
+    \inferrule*[left=Concat]{ }{\Delta \vdash w_1~@~w_2 \leadsto w_1 \overset{bv}{\cdot} w_2}\\
+    \inferrule*[left=Extract\_Reduce]{\Delta \vdash e \leadsto e'}{\Delta \vdash \textbf{extract} : sz_1 : sz_2 [e] \leadsto \textbf{extract} : sz_1 : sz_2 [e']}\\
+    \inferrule*[left=Extract\_Un]{ }{\Delta \vdash \textbf{extract} : sz_1 : sz_2 [\textbf{unknown}[str] : t] \leadsto \textbf{unknown}[str] : \textbf{imm} < (sz_1 - sz_2) + 1 >}\\
+    \inferrule*[left=Extract]{ }{\Delta \vdash \textbf{extract} : sz_1 : sz_2 [w] \leadsto \textbf{ext}~w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2}\\
+    \inferrule*[left=Cast\_Reduce]{\Delta \vdash e \leadsto e'}{\Delta \vdash cast : sz [e] \leadsto cast : sz [e']}\\
+    \inferrule*[left=Cast\_Unk]{ }{\Delta \vdash cast : sz [\textbf{unknown}[str] : t] \leadsto \textbf{unknown}[str] : \textbf{imm} < sz >}\\
+    \inferrule*[left=Cast\_Low]{ }{\Delta \vdash \textbf{low} : sz [w] \leadsto \textbf{ext}~w \sim \textbf{hi} : (sz - 1) \sim \textbf{lo} : 0}\\
+    \inferrule*[left=Cast\_High]{ }{\Delta \vdash \textbf{high} : sz [\textbf{num} : sz'] \leadsto \textbf{ext}~\textbf{num} : sz' \sim \textbf{hi} : (sz' - 1) \sim \textbf{lo} : (sz' - sz)}\\
+    \inferrule*[left=Cast\_Signed]{ }{\Delta \vdash \textbf{signed} : sz [w] \leadsto \texttt{exts}~w \sim \textbf{hi} : (sz - 1) \sim \textbf{lo} : 0}\\
+    \inferrule*[left=Cast\_Unsigned]{ }{\Delta \vdash \textbf{unsigned} : sz [w] \leadsto \textbf{ext}~w \sim \textbf{hi} : (sz - 1) \sim \textbf{lo} : 0}\\
+    \inferrule*[left=Succ]{ }{\textbf{succ}~num : sz = num : sz \overset{bv}{+} 1 : sz}
+\end{mathparpagebreakable}
