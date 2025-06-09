@@ -5,11 +5,14 @@ Próximos passos
 esta semana:
   cgc acabou de correr na versão antiga
   corrigi politica original do AVD
-  continuei a escrever, já tenho a tabela e gramática (parte do avd acabada)
+  continuei a escrever, já tenho a tabela e gramática
   otimizei compilação (demora 1/7 do tempo e usa 1/3 da memória agora)
 
+pedir papel para resi em julho
+numeração nas páginas brancas?
 corrigir secção 4.3.2
-ver se propriedades e definições fazem sentido ao longo do doc
+rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc.
+
 obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
 começar a pensar no merge
 
@@ -31,6 +34,7 @@ como saber se avd parou cedo demais? -> ver se parou por causa de um TODO (e.g. 
 politicas
 ---------
 
+adicionar possibilidade de funções com diferente num de args?
 que funções de memória devemos adicionar? (example driven, escrever na tese tb)
 concretização nos sumários (prof vai ver)
 

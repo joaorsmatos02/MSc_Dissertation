@@ -245,7 +245,7 @@ The concretization decision $\mathcal{C}$ indicates that the current expression 
 \begin{itemize}
     \item $\mathcal{C}[\text{min}]$: select $\min \mathbb{V}$,
     \item $\mathcal{C}[\text{max}]$: select $\max \mathbb{V}$,
-    \item $\mathcal{C}[\text{avg}]$: let $\omega = \lfloor (\min \mathbb{V} + \max \mathbb{V}) / 2 \rfloor$, and choose the $v \in \mathbb{V} $ minimizing $ |\omega - v|$.
+    \item $\mathcal{C}[\text{avg}]$: let $\omega = \lfloor (\min \mathbb{V} + \max \mathbb{V}) / 2 \rfloor$, and choose $v \in \mathbb{V} $ minimizing $ |\omega - v|$.
 \end{itemize}
 
 \paragraph{Symbolization}  
@@ -279,20 +279,22 @@ The language specified above allows us to express the original policy implemente
 here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Rule~\ref{rule:esp} denotes that only up to 2 values of \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) should be considered when it is symbolic (AVD considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
 
 \subsection{Path Predicate Computation} % ver secção 4.2 da tese
-% dizer que em vez da lógica estar embutida no \vdash ela agora é abstraida para o csml
-To accommodate the usage of dynamic C/S policies, the path predicate computation algorithm presented in Section~\ref{sec:path_predicate} must be altered. Whereas such decidions are usually embedded in the evaluation operator $\vdash$, these are now delegated to the $pol(l, i, e, M)$~\ref{eq:policy_function} function through $\vdash_{cs}$, as follows:
-%\fbox{%
-$$
-\Delta, e \vdash_{cs} =
-\begin{cases}
-    \ v, \pi \land e = v & \text{if} \quad d = \mathcal{C} \\
-    \ fresh, true        & \text{if} \quad d = \mathcal{S} \\
-    \ \hat{\alpha}, \pi  & \text{if} \quad d = \mathcal{P}
-\end{cases}
-$$
-%}
+To accommodate the usage of dynamic C/S policies, the path predicate computation algorithm presented in Section~\ref{sec:path_predicate} must be altered. Whereas such decidions are usually embedded in the evaluation operator $\vdash$, these are now delegated to the $pol(l, i, e, M)$~\ref{eq:policy_function} function through $\vdash_{cs}$ which returns both a symbolic expression as well as a formula which is appended to $\pi$, as follows:
 
-where \emph{fresh} denotes a new symbolic variable.
+\[
+\Delta, e \vdash_{cs^\bullet} :
+\left\{
+\begin{array}{ll}
+    v, \pi \land (e = v) & \text{if } d = \mathcal{C},\ \Delta, e \vdash_{cs^\circ} v, \pi \text{ and } v \triangleq \llbracket e \rrbracket_m \\
+    fresh, true & \text{if } d = \mathcal{S} \\
+    \hat{\alpha}, \pi & \text{if } d = \mathcal{P},\ \Delta, e \vdash_{cs^\circ} \hat{\alpha}, \pi \\
+\end{array}
+\right\}
+\quad d \triangleq pol(l, i, e, \Sigma)
+\]
+
+\noindent
+where \emph{fresh} denotes a new symbolic variable. 
 
 \subsection{Comparison to Original Description}
 The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms.
