@@ -2,19 +2,14 @@
 Próximos passos
 -----------------------------------------------
 
-esta semana:
-  cgc acabou de correr na versão antiga
-  corrigi politica original do AVD
-  continuei a escrever, já tenho a tabela e gramática
-  otimizei compilação (demora 1/7 do tempo e usa 1/3 da memória agora)
-
-pedir papel para resi em julho
-numeração nas páginas brancas?
-corrigir secção 4.3.2
 rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc.
-
+  ver TODOs no codigo
 obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
 começar a pensar no merge
+
+(prof vai ver)
+  concretização nos sumários 
+  secção 4.3.2
 
 ------
 testes
@@ -36,20 +31,15 @@ politicas
 
 adicionar possibilidade de funções com diferente num de args?
 que funções de memória devemos adicionar? (example driven, escrever na tese tb)
-concretização nos sumários (prof vai ver)
 
 -----------------------------------------------
 Notas para escrita, referência futura
 -----------------------------------------------
 
 Políticas de merge:
-  - aplicadas ao escolher estados da fila
+  - tradeoff entre numero de estados e tamanho da path condition
+  - aplicadas ao escolher estados da fila / ao acabar if/else/while
 
-Políticas de segmentação: 
-  - aplicadas ao escrever variaveis novas
-
-Políticas de endereçamento: 
-  - bytes/valores (?)
 
 -----------------------------------------------
 Notas discussão PIC

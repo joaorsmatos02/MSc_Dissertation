@@ -323,11 +323,11 @@ The computation begins from the initial instruction of the program, $I = I_0$, w
 
 \section{Advanced Features} % object of study?
 
-In this section we discuss in greater detail the topics which will be object of our study. %TODO: melhorar isto
+In this section, we discuss the advanced features of symbolic execution that constitute the core focus of our study. Specifically, we examine the challenges associated with value concretization and state merging, two crucial mechanisms that significantly impact the precision, performance, and scalability of symbolic execution engines.
 
 \subsection{Concretization}
 
-Another key characteristic lies in how the memory contents~\cite{manuel2023memory,andre2023efficient} are managed. When accessing memory, the exact address where a given object will be written to may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to concretize values in their type when reasoning over these variables or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
+A key characteristic of a symbolic engine lies in how the memory contents are managed~\cite{manuel2023memory,andre2023efficient}. When accessing memory, the exact address where a given object will be written to may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to concretize values in their type when reasoning over these variables or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
 
 \begin{itemize} 
     \item \textbf{Concretize addresses}: a specific value is selected and used, like \verb|NULL| or a value of the requested type:
@@ -366,7 +366,7 @@ On Example~\ref{alg:validate_input}, if we choose to concretize on all reads and
 
 \subsection{State Merging} \label{sec:merging}
 
-The final characteristic that we will study is the support for state merging. The merging of states was one of the biggest milestones of the development of symbolic execution, as it is currently the most promising way to avoid path explosion without excessive concretization of values. Merging states is a complex process and depends heavily on the chosen representation for memory objects. The general process consists of the introduction of a new formula representing all merged individual states (as if they were kept separate), in a disjunction~\cite{SurveySymExec-CSUR18}. In some cases, merging different paths may not be a practical solution, since it might introduce a formula that significantly increases the complexity of the computation. There are two main strategies for state merging:
+Another characteristic that we will study is the support for state merging. The merging of states was one of the biggest milestones of the development of symbolic execution, as it is currently the most promising way to avoid path explosion without excessive concretization of values. Merging states is a complex process and depends heavily on the chosen representation for memory objects. The general process consists of the introduction of a new formula representing all merged individual states (as if they were kept separate), in a disjunction~\cite{SurveySymExec-CSUR18}. In some cases, merging different paths may not be a practical solution, since it might introduce a formula that significantly increases the complexity of the computation. There are two main strategies for state merging:
 \begin{itemize}
     \item \textbf{Static merging}: independent of runtime conditions.
     \item \textbf{Dynamic merging}: adaptive, based on execution paths.
