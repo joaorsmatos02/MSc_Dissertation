@@ -272,7 +272,7 @@ Low-level analysis tools are usually created to work over a higher level represe
     \label{fig:asm-bapil-hello}
 \end{figure}
 
-\subsection{Path-predicate Computation}
+\subsection{Path-predicate Computation} \label{sec:path_predicate}
 AVD computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The path predicate computation semantics are similar to a concrete execution, differing only by the existance of logical formulas replacing the concrete values. To describe the semantics used in AVD, we will make use of the symbolic state notation previously defined in Section~\ref{sec:sym_state}, along with some additions. The \emph{alloc} function is defined as follows:
 $$
 \text{alloc}(var) =

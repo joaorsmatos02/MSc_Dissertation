@@ -278,8 +278,21 @@ The language specified above allows us to express the original policy implemente
 \end{align}
 here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Rule~\ref{rule:esp} denotes that only up to 2 values of \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) should be considered when it is symbolic (AVD considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
 
-\subsection{Path Predicate computation} % ver secção 4.2 da tese
+\subsection{Path Predicate Computation} % ver secção 4.2 da tese
 % dizer que em vez da lógica estar embutida no \vdash ela agora é abstraida para o csml
+To accommodate the usage of dynamic C/S policies, the path predicate computation algorithm presented in Section~\ref{sec:path_predicate} must be altered. Whereas such decidions are usually embedded in the evaluation operator $\vdash$, these are now delegated to the $pol(l, i, e, M)$~\ref{eq:policy_function} function through $\vdash_{cs}$, as follows:
+%\fbox{%
+$$
+\Delta, e \vdash_{cs} =
+\begin{cases}
+    \ v, \pi \land e = v & \text{if} \quad d = \mathcal{C} \\
+    \ fresh, true        & \text{if} \quad d = \mathcal{S} \\
+    \ \hat{\alpha}, \pi  & \text{if} \quad d = \mathcal{P}
+\end{cases}
+$$
+%}
+
+where \emph{fresh} denotes a new symbolic variable.
 
 \subsection{Comparison to Original Description}
 The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms.
@@ -381,6 +394,7 @@ For example, in practice, the original AVD policy presented in \ref{policy:avd_f
 for 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bil_python}, to allow for their matching and evaluation. The full core \texttt{BAP-IL} grammar was implemented, as well as some \emph{syntactic sugar} to facilitate typing and usability, such as the \textbf{if} statement without an \textbf{else} block, for instance. The only exception is the memory value syntax $v[w \leftarrow v' : sz]$, since it deviates from the \texttt{python} implementation of \texttt{BAP-IL}, in which memory is internally represented by a variable called ``Mem''. Aside from this exception, the full \texttt{BIL} syntax~\cite{BIL} was ported and is usable for matching.
 
 \subsubsection{Memory Functions}
+
 One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of operations over memory is inherently dependent on the chosen representation and implementation of the underlying engine and, as such, we decided to delegate the implementation of such functions to the symbolic engine itself.
 
 \smallskip
@@ -390,7 +404,7 @@ To this end, upon initialization, the parser receives a \texttt{python class} co
 Although the parser is able to correctly interpret the rules and return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation.
 
 \smallskip
-For this reason, we decided that making use of the parser during symbolic execution was not feasible. As such, we created a \emph{compiler} for $CS_{ML}$ that takes as input a valid policy, a \texttt{BAP-IL} file, as well as a \texttt{class} of memory functions, and is able to pre-compute the decisions for every expression.
+For this reason, it was decided that making use of the parser during symbolic execution was not feasible. As such, a \emph{compiler} was created for $CS_{ML}$ that takes as input a valid policy, a \texttt{BAP-IL} file, as well as a \texttt{class} of memory functions, and is able to pre-compute the decisions for every expression.
 
 \subsubsection{Compilation}
 As previously established, the decision process in $CS_{ML}$ takes into account static context, in the form of a location $l \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file and usable for compilation, the decision process may also take into account the current memory state $S \in \mathbb{M}em$, which is undefined before the execution and cannot be used in compilation. As such, the $CS_{ML}$ compilation function $cmpl\_pol$ is defined as:
@@ -406,10 +420,10 @@ where $cmpl\_pol(l,i,e)$ receives the static context and returns a \emph{lambda 
 Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of all the rules where all other predicates matched, with the order of the calls being determined by the order of the rules in the policy. If a rule can be matched regardless of the memory state (e.g., if $\psi_{mem} = *$, or the \emph{default} rule), then the chain is terminated and the corresponding decision is placed in the end. As such, chains can be composed of several function calls, a single one, or none at all.
 
 \smallskip
-The compilation process uses the parser logic to define $\lambda$ for each expression. For this, the parser underwent small modifications to optionally delay the reception of the memory state and, in this case, to return a \emph{lambda} function instead of a decision.
+The compilation process uses the parser logic to define $\lambda$ for each expression. For this, the parser underwent small modifications to optionally delay the reception of the memory state and, in this case, to return the adequate chain of functions to call along with the respective arguments, instead of a decision.
 
 \subsubsection{The \texttt{.ccsml} Format}
-The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective $\lambda$. Each tree is then stored in a \texttt{Dict} structure that maps each address to the respective result tree.
+The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective memory function chain. Each tree is then stored in a \texttt{Dict} structure that maps each address to the respective result tree.
 
 \begin{wrapfigure}{r}{.5\textwidth}
     \centering
