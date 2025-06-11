@@ -2,6 +2,9 @@
 Próximos passos
 -----------------------------------------------
 
+esta semana:
+  melhorei background
+
 rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc.
   ver TODOs no codigo
 obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
@@ -39,7 +42,6 @@ Notas para escrita, referência futura
 Políticas de merge:
   - tradeoff entre numero de estados e tamanho da path condition
   - aplicadas ao escolher estados da fila / ao acabar if/else/while
-
 
 -----------------------------------------------
 Notas discussão PIC

@@ -37,36 +37,36 @@ In this chapter, we review some of the core concepts in symbolic execution, prov
 Let us take Example~\ref{alg:validate_array}. This function takes as input an integer array pointer $x$ and two integers, $y$ and $z$. The contents and $x$ are unconstrained, as well as the values of $y$ and $z$. Given the open-ended nature of the inputs, it would appear as if all possible values they can assume would result in a correct, error-free termination of its execution. We will see, however, that this is not the case.
 
 \smallskip
-Taking a closer look, we can observe that there are several different paths along the function's body. When performing automated analysis, the process of tracing the possible paths is not trivial. $x$ can point to any memory region of any size (and potentially the whole memory), while $y$ and $z$ can take any value permitted by the language and architecture. Through manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if $y = z$, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer are even, meaning that its return value is not entirely defined by the input values, but also by the previous contents of the symbolic memory. In Chapter~\ref{chap:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
+Taking a closer look, we can observe that there are several different paths along the function's body. When performing automated analysis, the process of tracing the possible paths is not trivial. $x$ can point to any memory region of any size (and potentially the whole memory), while $y$ and $z$ can take any value permitted by the language and architecture. Through manual inspection, it is easy to see that an exception will be raised on Line~\ref{alg:assert} if $y = z$, but this openness makes it difficult to predict the result of operations that depend on these values when there is no concrete state to base the analysis on. Contrary to a concrete execution, where the writes on Lines~\ref{alg:w1}~and~\ref{alg:w2} only affect defined memory spaces, when performing symbolic execution all possibilities must be accounted for, which may result in complex computations, even for relatively simple functions. Furthermore, the remainder of the function checks if the previous indexes of each integer are even, meaning that its return value is not entirely defined by the input values, but also by the previous contents of the symbolic memory. This phenomenon, where the the number of possible paths grows exponentially is known as the \emph{path explosion problem}.
+
+\smallskip
+A naive approach to reasoning over these variables would involve forking the execution for each obtainable value when a symbolic one is returned, which does not scale well to large programs. Another option would be to intentionally limit the domain of symbolic values, but this would lead to an incomplete analysis, as it would not account for all possible executions. In Chapter~\ref{chap:related}, we will see what strategies have been conceived to mitigate this and other issues inherent to automated code analysis. Before, we present a formal description of the process of symbolic execution.
 
 \section{Symbolic Execution}
-Let $P$ be a finite program over a vector $v$ in a domain $D \triangleq d_1 \times \dots \times d_i$, encopassing both execution arguments and runtime input. The execution of $P$ over a valuation of $v$, $\vec{i} \in i$ produces a path $\rho \triangleq \{l_1, \dots, l_n\}$ where each $l_j \in \rho$ denotes a location (i.e. address) of an instruction executed in the path.
+Let $P$ be a finite program over a vector $v$ in a domain $D \triangleq d_1 \times \dots \times d_i$, encompassing both execution arguments and runtime input. The execution of $P$ over a valuation of $v$, $\vec{i} \in i$ produces a path $\rho \triangleq \{l_1, \dots, l_n\}$ where each $l_j \in \rho$ denotes a location (i.e. address) of an instruction executed in the path.
 
 \begin{definition}[Feasibility]
-    A path $\rho$ feasible in $P$, written $\rho \in \Pi^P$, if there is a valuation $\vec{i}$ of $v \in D$ such that $P(\vec{i})$ covers $\rho$ (i.e. it may be concretized as an execution of $P$). 
+    A path $\rho$ is feasible in $P$, written $\rho \in \Pi^P$, if there is a valuation $\vec{i}$ of $v \in D$ such that $P(\vec{i})$ covers $\rho$ (i.e. it may be concretized as an execution of $P$). 
 \end{definition}
 
-A symbolic execution engine $S$ explores the set of all feasible paths $\Pi^P$ (corresponding to concrete executions) of a program $P$. Instead of concrete input values, $S$ uses \textit{symbolic input values} to represent all possible valuations of $v$, as well as other non-deterministic values.
+A symbolic execution engine $S$ explores the set of all feasible paths $\Pi^P$ (corresponding to concrete executions) of a program $P$. Instead of concrete input values, $S$ uses \textit{symbolic input values} to represent all possible valuations of $v$, as well as other non-deterministic variables.
 
 \subsection{Path Predicate}
-For a candidate path $\rho$, $S$ constructs a \textit{path predicate} $\pi_\rho$, which is a first-order logic formula encoding the constraints on the symbolic inputs that must hold for $\rho$ to be executed.
+For a candidate path $\rho$, $S$ constructs a \textit{path predicate} $\pi_\rho$: a first-order logic formula encoding the constraints on the symbolic inputs that must hold for $\rho$ to be executed.
 
 \smallskip
-Upon reaching a branch instruction $c$, $S$ uses a \gls{smt} solver to verify if $\pi\land c \in \text{\gls{sat}}$, implying that there is an instantiation of the variables that results in the execution of such branch (similarly for $\pi \land \lnot c$). If $\pi\land c \notin \text{\gls{sat}}$ (similarly for $\pi \land \lnot c$) then there is no instantiation of the variables that leads to such execution and thus the path is not feasible. The execution is forked when more than one branch can be taken, with $\pi$ being augmented with the formula that is associated with that branch.
-
-\smallskip
-The path predicate $\pi_\rho$ is constructed the logical as the conjunction of all the assignments and branching conditions in $\rho$, with its satisfiability being used to define if a candidate $\rho$ is feasible in $P$:
+$S$ simulates the execution of $P$ according to its \gls{small-step}. Upon reaching a branch instruction $c$, a \gls{smt} solver is used to verify if $\pi\land c \in \text{\gls{sat}}$, implying that there is an instantiation of the variables that results in the execution of such branch (similarly for $\pi \land \lnot c$). If $\pi\land c \notin \text{\gls{sat}}$ (similarly for $\pi \land \lnot c$) then there is no instantiation of the variables that leads to such execution and thus the path is not feasible. The execution is forked when more than one branch can be taken, with $\pi$ being augmented with the formula that is associated with that branch. The path predicate $\pi_\rho$ is constructed as the logical as the conjunction of all the assignments and branching conditions in $\rho$, with its satisfiability being used to define if a candidate $\rho$ is feasible in $P$:
 $$
 \pi_\rho \triangleq \bigwedge_{j=1}^{n} c(l_j),
 $$
-where $c(l_j)$ represents the constraint imposed by the instruction at location \( l_j \). Any valuation $\vec{i} \in D$ satisfying $\pi_\rho$ induces a concrete execution of $P$ along path $\rho$.
+where $c(l_j)$ represents the constraints imposed by the instruction at location \( l_j \). Any valuation $\vec{i} \in D$ satisfying $\pi_\rho$ induces a concrete execution of $P$ along path $\rho$.
 
-\begin{property}
-    Every concrete execution of $P$ corresponds to a satisfiable path predicate $\pi$.
+\begin{property}[totality]
+    The mapping between $\Pi^P$ and $\pi$ is a total function: each path $\rho \in \Pi^P$ corresponds to a satisfiable path predicate $\pi_\rho$.
 \end{property}
 
-\begin{corollary}
-    Every feasible path $\rho \in \Pi^P$ corresponds to a satisfiable path predicate $\pi_\rho$.
+\begin{corollary}[completeness]
+    A symbolic execution engine $S$ executing over a program $P$ can exhaust its full set of feasible paths $\Pi^P$ by constructing the path predicate $\pi_\rho$ for each $\rho \in \Pi^P$.
 \end{corollary}
 
 \medskip
@@ -76,13 +76,13 @@ x[y] \neq 1 \land x[y-1] \mod 2 = 0 \land x[z-1] \mod 2 = 0
 $$
 
 \subsection{State} \label{sec:sym_state}
-While $\pi$ is built, $S$ manages and reasons over information about $P$, such as the current instruction pointer $I$ and its alphabet of symbols, $\Sigma$. Tied to this, there is a symbolic heap function $\varphi$ that is defined for all $x\in\Sigma$, and models the program's dynamically allocated memory, mapping symbols to their respective positions. The set of possible addresses is defined as $Addr = \{0,1\}^* \cup \{sym_a\}$, where $sym_a$ represents a symbolic address. There is also a symbolic stack function $\sigma$ that is defined for all values in the range of $\varphi$ and maps memory addresses to their contents. We define the set of possible values as $Val = \{0,1\}^* \cup \{sym_v\}$, with $sym_v$ denoting a symbolic value. The domains of these memory functions can be defined as follows:
+As the path predicate $\pi$ is constructed, the symbolic execution engine $S$ maintains and reasons over the symbolic state of the program $P$.This state includes the current instruction pointer $I$, the alphabet of symbols, $\Sigma$, as well as two memory abstraction functions. These are the symbolic heap function $\varphi$ that models the program's dynamically allocated memory, mapping symbols to their respective positions, and the symbolic stack function $\sigma$ that maps memory addresses to their contents. Their domains can be defined as follows:
 \begin{align*}
     \varphi:& \quad \Sigma \mapsto Addr & \quad \sigma:& \quad Addr \mapsto Val \\
            & \quad x \mapsto addr(x) & \quad & \quad x \mapsto val(x)
 \end{align*}
 \noindent
-where $val(x) \in Val$ denotes the symbolic or concrete value stored at address $x$, and $addr(x) \in Addr$ is the memory location associated with symbol $x$.
+with the set of possible addresses being defined as $Addr = \{0,1\}^* \cup \{sym_a\}$, where $sym_a$ represents a symbolic address and the set of possible values $Val = \{0,1\}^* \cup \{sym_v\}$, with $sym_v$ denoting a symbolic value. $val(x) \in Val$ denotes the symbolic or concrete value stored at address $x$ and $addr(x) \in Addr$ is the memory location associated with symbol $x$.
 \begin{definition}[State]
     A symbolic execution \emph{state} is a  5-tuple $q = (\Sigma, I, \varphi, \sigma, \pi)$ where:
     \begin{itemize}
@@ -93,7 +93,7 @@ where $val(x) \in Val$ denotes the symbolic or concrete value stored at address 
         \item $\pi$ is the path predicate.
     \end{itemize}
 \end{definition}
-A symbolic state $q_\rho$ encapsulates all data necessary to resume or continue symbolic execution along path $\rho$, including the state of the symbolic memory, the restrictions on symbolic input, and the location of the current instruction. This notion of state can be seen as an extension of separation logic~\cite{reynolds2002separation}. Algorithm~\ref{alg:sym_exec} is the general symbolic execution algorithm, which is used to explore the set of feasible paths $\Pi^P$ through a queue of states.
+A symbolic state $q_\rho$ encapsulates all data necessary to resume or continue symbolic execution along path $\rho$, including the state of the symbolic memory, the restrictions on symbolic input, and the location of the current instruction. This notion of state can be seen as an extension of separation logic~\cite{reynolds2002separation}. Algorithm~\ref{alg:sym_exec} is the general symbolic execution algorithm, which explores the set of feasible paths $\Pi^P$ through a queue of states.
 
 \medskip
 \renewcommand{\algorithmcfname}{Algorithm}
@@ -110,8 +110,8 @@ A symbolic state $q_\rho$ encapsulates all data necessary to resume or continue 
                 choose $q_\rho \in queue$\;
                 $queue \gets queue \setminus \{q_\rho\}$\;
                 compute path predicate $\pi_{\rho}$\;
+                $\vec{i} \gets \text{solve}(\pi_{\rho})$\;
                 \If{$\pi_\rho$ is satisfiable}{
-                    $\vec{i} \gets \text{solve}(\pi_{\rho})$\;
                     $res \gets res \cup \{(\vec{i}, \rho)\}$\;
                 }
             }
@@ -121,7 +121,7 @@ A symbolic state $q_\rho$ encapsulates all data necessary to resume or continue 
 \end{center}
 \medskip
 
-During the computation, whenever there is uncertainty over some value (e.g. if it originates from a call to a nondeterministic function), it is explicitly labeled as \emph{symbolic}. Let $\phi$ be a symbolic value of size $n$. We have that $\phi \in \{0,1\}^n$, meaning symbolic values may correspond to any sequence of bits bounded by their size, although these may be restricted through clauses on $\pi$. A naive approach to reasoning over these variables would involve forking the execution for each obtainable value when a symbolic one is returned. It is, however, easy to see that this approach does not scale well to large programs. Another option would be to intentionally limit the domain of symbolic values, but this would lead to an incomplete analysis, as it would not account for all possible executions.
+Beyond the input vector $\vec{i}$, other symbolic values may be introduced during the computation of the path predicate, whenever there is uncertainty over some value (e.g. if it originates from a call to a nondeterministic function). Let $\phi$ be a symbolic value of size $n$. We have that $\phi \in \{0,1\}^n$, meaning symbolic values may correspond to any sequence of bits bounded by their size, with restrictions defined through clauses on $\pi$. 
 
 \input{Schemes/symbolic_execution}
 
@@ -129,12 +129,12 @@ During the computation, whenever there is uncertainty over some value (e.g. if i
 
 Besides the immediate application of symbolic execution in identifying \emph{dead code}, it is also useful for finding \emph{bugs}.
 \begin{definition}[Bug]
-    A path $\rho\in P$ is said to be \emph{buggy} if $\pi_{\rho}$ violates some invariant of $P$.
+    A path $\rho\in \Pi^P$ is said to be \emph{buggy} if $\pi_{\rho}$ violates some invariant of $P$.
     A \emph{bug} is defined as the execution of a buggy path $\rho$. Bugs may manifest on every execution of $P$, or only for a subset of valuations $\vec{i} \in D$.
 \end{definition}
 The discovery and addressing of \emph{bugs} is important since they cause the behavior of $P$ over $\vec{i}$ to be \emph{undefined}, meaning it may lead to crashing, memory leaks, etc. Perhaps most important in this subject is the identification of \emph{vulnerabilities}.
 \begin{definition}[Vulnerability]
-    A \emph{vulnerability} is a type of \emph{bug} where the path predicate $\pi_{\rho}$, associated with the execution path $\rho \in P$, violates a security policy.
+    A \emph{vulnerability} is a type of \emph{bug} where the path predicate $\pi_{\rho}$, associated with the execution path $\rho \in \Pi^P$, violates a security policy.
 \end{definition}
 Programs with \emph{feasible vulnerabilities} may be exploited by malicious actors, allowing them to manipulate $P$ in unintended ways, potentially leading to unauthorized access, data theft, or system compromise. Given known execution patterns associated with a bug, symbolic execution can be systematically extended to detect inputs that traverse such paths.
 
@@ -143,7 +143,7 @@ Programs with \emph{feasible vulnerabilities} may be exploited by malicious acto
 A fundamental problem in the symbolic execution of programs concerns the decidability of path termination. Given a program $P$ and an input specification, symbolic execution attempts to explore all feasible execution paths. Although $P$ is finite in size and the number of syntactically valid paths is therefore bounded, this does not exclude the presence of infinite paths, which may be caused due to non-terminating loops or unbounded recursion. This question is closely related to the classical \emph{halting problem}~\cite{davis1958computability}, which establishes the undecidability of determining whether a Turing machine halts on a given input.
 
 \smallskip
-In contrast to the Turing model, $S$ operates under finite resource constraints. The symbolic execution is conducted within a bounded memory space, limited by the physical architecture of the machine executing it. Let $s: \mathbb{N} \to \mathbb{N}$ denote a computable function that maps the size of $P$ to the total number of memory bits available to its execution. Under this condition, the number of possible computation states of the symbolic execution of a path is majored by:
+In contrast to the Turing model, $S$ operates under finite resources. The symbolic execution is conducted within a bounded memory space, limited by the physical architecture of the machine executing it. Let $s: \mathbb{N} \to \mathbb{N}$ denote a computable function that maps the size of $P$ to the memory space (e.g. number of bits) available for its execution. Under this condition, the number of possible computation states of the symbolic execution of a path is majored by:
 $$
 2^{s(n)} \times \# I \leq 2^{cs(n)} \text{ for some } c \in \mathbb{N}
 $$
@@ -151,3 +151,7 @@ where $2^{s(n)}$ represents the total number of memory configurations, within th
 
 \smallskip
 Each execution step transforms the current state by modifying the instruction pointer and/or memory. Consequently, if the number of steps along a symbolic path exceeds the number of distinct states, a state must repeat. The recurrence of a symbolic state,i.e. an identical instruction pointer and memory configuration,implies that the subsequent execution will deterministically revisit the same sequence of states, thereby entering a non-terminating cycle. It follows that $S$ may detect such cycles through state-space saturation: if the execution of a path exceeds $2^{c s(n)}$ steps without termination, it can be conclusively identified as non-terminating. Thus, despite the undecidability of the general halting problem, the symbolic executor $S$, operating within bounded memory, can enforce termination by identifying and pruning infinite paths through bounded exploration.
+
+\begin{property}[termination]
+    A symbolic execution engine $S$ can always terminate its execution over a program $P$ with finite size, without loss of completeness, even if the concrete execution of  a path $\rho \in \Pi^P$ is non-terminating.
+\end{property}

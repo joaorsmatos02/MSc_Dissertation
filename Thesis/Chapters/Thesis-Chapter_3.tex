@@ -323,7 +323,7 @@ The computation begins from the initial instruction of the program, $I = I_0$, w
 
 \section{Advanced Features} % object of study?
 
-In this section, we discuss the advanced features of symbolic execution that constitute the core focus of our study. Specifically, we examine the challenges associated with value concretization and state merging, two crucial mechanisms that significantly impact the precision, performance, and scalability of symbolic execution engines.
+In this section, we discuss the advanced features of symbolic execution that constitute the core focus of our study. One of the main problems in symbolic execution is that of path explosion, like shown in Example~\ref{alg:validate_array}. We now discuss two complementary strategies to mitigate this problem: concretization, which limits the number of states created, and state merging, that reduces the state space after branching.
 
 \subsection{Concretization}
 
