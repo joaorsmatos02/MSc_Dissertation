@@ -38,7 +38,7 @@ James C. King pioneered the work in this area, introducing symbolic execution as
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{\gls{clp}}
-An important advancement from this initial concept was the application of methods from \gls{clp}, first introduced by Jaffar and Lassez~\cite{jaffar1987constraint}, to the modeling of path predicates. Early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures to solve these constraints, which resulted in limited scalability. \gls{clp} allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. It enabled symbolic execution engines to automatically prune infeasible paths, saving resources by removing the need to execute them.
+An important advancement from this initial concept was the application of methods from \gls{clp}, first introduced by Jaffar and Lassez~\cite{jaffar1987constraint}, to the modeling of path predicates. Early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures to solve these constraints, which resulted in limited scalability. \gls{clp} allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -69,19 +69,19 @@ Godefroid and Patrice~\cite{godefroid2007compositional} expanded on DART, propos
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph*{Demand-Driven Symbolic Execution}
-Anand et al.~\cite{anand2008demand} propose a type of symbolic execution that is classified both as compositional and demand-driven, which aims to produce test inputs to cover specific statements of a program. The compositional nature of this work comes from its principle of searching for \emph{``feasible interprocedural program paths by composing symbolic executions of feasible intraprocedural paths''}. It is also described as demand-driven since it tries to explore as few intraprocedural paths as possible while looking for a statement of interest (e.g. an assertion). This is achieved by allowing interprocedural paths to be composed of intraprocedural paths that end in ``dangling nodes'', which represent paths that have not yet been exercised. Experiments using this method revealed that although the time per execution increases, the number of executions needed to find a bug decreases.
+\paragraph*{Compositional Symbolic Execution}
+Anand et al.~\cite{anand2008demand} propose a type of symbolic execution which aims to improve the scalability by being performed \emph{compositionally}. The execution of lower-level functions is encoded in reusable summaries, expanding this concept to sections of code that are part of the core execution, instead of just peripheric. These are expressed through preconditions over their inputs and postconditions over outputs and are employed when executing higher-level functions, thus allowing for better scalability. Experiments using this method revealed that although the time per execution increases, the number of executions needed to find a bug decreases.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
 \begin{custombar}[frametitle=KLEE]
     \baselineskip 18pt
-    One of KLEE's~\cite{cadar2008klee} innovations over EXE was its compact state representation. It is achieved by sharing portions of the heap between multiple states (\emph{``similar to sharing portions of page tables across fork()''}), made possible by implementing the heap as an immutable map. This approach also provides the benefit of allowing the heap to be cloned in constant time, as the shared portions don't need to be duplicated.
+    One of KLEE's~\cite{cadar2008klee} innovations over EXE was the sharing portions of the heap between multiple states (\emph{``similar to sharing portions of page tables across fork()''}), made possible by implementing the heap as an immutable map. This approach also provides the benefit of allowing the heap to be cloned in constant time, as the shared portions don't need to be duplicated.
 
     \smallskip
     \noindent
-    Several query optimization strategies were also implemented, such as the rewriting of certain expressions or the simplification of the constraint set during execution (e.g. \verb|2*x - x = x|). It also presented \emph{Implied Value Concretization}, a technique that allows symbolic variables to become concrete through reasoning over their constraints (e.g. \verb|x + 1 = 10| $\Rightarrow$ \verb|x = 9|).
+    Several query optimization strategies were also implemented, such as the rewriting of certain expressions or the simplification of the constraint set during execution (e.g. \verb|2*x - x = x|). It also presented \emph{Implied Value Concretization}, a technique that allows symbolic variables to become concrete without loss of generality, through reasoning over their constraints (e.g. \verb|x + 1 = 10| $\Rightarrow$ \verb|x = 9|).
 
     \smallskip
     \noindent

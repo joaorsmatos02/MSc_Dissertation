@@ -5,115 +5,115 @@
 \label{chapter:appendixA}
 
 \section{\texttt{BAP-IL} Grammar} \label{app:grammar}
-This section contains the grammar of the intermediate language used in \gls{avd}, \texttt{BAP-IL}, as defined in its specification~\cite{BIL}.
+This section contains the grammar of the intermediate language used in \gls{avd}, \texttt{BAP-IL}, as defined in its specification~\cite{BIL}. Rules tagged with S represent \emph{syntatic sugar} and are not part of the core language. Rules tagged with M represent \emph{meta-rules} that are used to define the semantics of the language.
 
 \medskip
 $
-\begin{array}{rll}
-    bil, seq ::= & \{s_1; \dots; s_n\}& \\
+\begin{array}{rlll}
+    bil, seq ::= & \{s_1; \dots; s_n\}&& \\
     \\
-    stmt, s ::= & var := exp &\text{-- assign } exp \text{ to } var \\
-    & \mid\quad \textbf{jmp}\ e &\text{-- transfer control to a given address } e \\
-    & \mid\quad \textbf{cpuexn}(num) &\text{-- interrupt CPU with a given interrupt } num \\
-    & \mid\quad \textbf{special}(string) &\text{-- instruction with unknown semantics} \\
-    & \mid\quad \textbf{while} (exp)\ seq &\text{-- eval } seq \text{ while } exp \text{ is true} \\
-    & \mid\quad \textbf{if} (e)\ seq &\text{-- eval } seq \text{ if } e \text{ is true} \\
-    & \mid\quad \textbf{if} (e)\ seq_1\ \textbf{else}\ seq_2 &\text{-- if } e \text{ is true then eval } seq_1 \text{ else } seq_2\\
+    stmt, s ::= & var := exp &&\text{-- assign } exp \text{ to } var \\
+    & \mid\quad \textbf{jmp}\ e &&\text{-- transfer control to a given address } e \\
+    & \mid\quad \textbf{cpuexn}(num) &&\text{-- interrupt CPU with a given interrupt } num \\
+    & \mid\quad \textbf{special}(string) &&\text{-- instruction with unknown semantics} \\
+    & \mid\quad \textbf{while} (exp)\ seq &&\text{-- eval } seq \text{ while } exp \text{ is true} \\
+    & \mid\quad \textbf{if} (e)\ seq &\text{S} &\text{-- eval } seq \text{ if } e \text{ is true} \\
+    & \mid\quad \textbf{if} (e)\ seq_1\ \textbf{else}\ seq_2 &&\text{-- if } e \text{ is true then eval } seq_1 \text{ else } seq_2\\
     \\
-    exp,e ::= & (exp) & \\
-    & \mid\quad var &\text{-- a variable} \\
-    & \mid\quad word &\text{-- an immediate value} \\
-    & \mid\quad v[w \leftarrow v' : sz] &\text{-- a memory value} \\
-    & \mid\quad e_1[e_2,\ endian] : nat &\text{-- load from address } e_2 \text{ at } e_1 \\
-    & \mid\quad e_1\ \textbf{with}\ [e_2,\ endian] : nat \leftarrow e_3 &\text{-- update memory at } e_2 \text{ in } e_1 \text{ with } e_3 \\
-    & \mid\quad e_1\ \textbf{bop}\ e_2 &\text{-- binary op on } e_1 \text{ and } e_2 \\
-    & \mid\quad uop\ e_1 &\text{-- unary op on } e_1 \\
-    & \mid\quad cast : nat [e] &\text{-- cast bitvector } e \\
-    & \mid\quad \textbf{let}\ var = e_1\ \textbf{in}\ e_2 &\text{-- bind } e_1 \text{ to } var \text{ in } e_2 \\
-    & \mid\quad \textbf{unknown}[string] : type &\text{-- unknown value of given type} \\
-    & \mid\quad \textbf{ite}~e_1~e_2~e_3 &\text{-- if } e_1 \text{ then } e_2 \text{ else } e_3 \\
-    & \mid\quad \textbf{extract} : nat_1 : nat_2 [e] &\text{-- extract or extend bitvector } e \\
-    & \mid\quad e_1 @ e_2 &\text{-- concatenate bitvector } e_1 \text{ to } e_2 \\
-    & \mid\quad [e_1/var] e_2 & \text{-- the substitution of } e_1 \text{ for } var \text{ in } e_2
+    exp,e ::= & (exp) &\text{S} & \\
+    & \mid\quad var &&\text{-- a variable} \\
+    & \mid\quad word &&\text{-- an immediate value} \\
+    & \mid\quad v[w \leftarrow v' : sz] &&\text{-- a memory value} \\
+    & \mid\quad e_1[e_2,\ endian] : nat &&\text{-- load from address } e_2 \text{ at } e_1 \\
+    & \mid\quad e_1\ \textbf{with}\ [e_2,\ endian] : nat \leftarrow e_3 &&\text{-- update memory at } e_2 \text{ in } e_1 \text{ with } e_3 \\
+    & \mid\quad e_1\ \textbf{bop}\ e_2 &&\text{-- binary op on } e_1 \text{ and } e_2 \\
+    & \mid\quad uop\ e_1 &&\text{-- unary op on } e_1 \\
+    & \mid\quad cast : nat [e] &&\text{-- cast bitvector } e \\
+    & \mid\quad \textbf{let}\ var = e_1\ \textbf{in}\ e_2 &&\text{-- bind } e_1 \text{ to } var \text{ in } e_2 \\
+    & \mid\quad \textbf{unknown}[string] : type &&\text{-- unknown value of given type} \\
+    & \mid\quad \textbf{ite}~e_1~e_2~e_3 &&\text{-- if } e_1 \text{ then } e_2 \text{ else } e_3 \\
+    & \mid\quad \textbf{extract} : nat_1 : nat_2 [e] &&\text{-- extract or extend bitvector } e \\
+    & \mid\quad e_1 @ e_2 &&\text{-- concatenate bitvector } e_1 \text{ to } e_2 \\
+    & \mid\quad [e_1/var] e_2 &\text{M} & \text{-- the substitution of } e_1 \text{ for } var \text{ in } e_2
 \end{array}
 $
 
 $
-\begin{array}{rll}
-    var ::= & id : type & \\ 
+\begin{array}{rlll}
+    var ::= & id : type  &\text{S} & \\ 
     \\
-    bop ::= & aop & \text{-- arithmetic operators} \\
-           & \mid\quad lop & \text{-- logical operators} \\
+    bop ::= & aop && \text{-- arithmetic operators} \\
+           & \mid\quad lop && \text{-- logical operators} \\
     \\
-    aop ::= & + & \text{-- plus} \\
-           & \mid\quad - & \text{-- minus} \\
-           & \mid\quad * & \text{-- times} \\
-           & \mid\quad / & \text{-- divide} \\
-           & \mid\quad \overset{signed}{/} & \text{-- signed divide} \\
-           & \mid\quad \% & \text{-- modulo} \\
-           & \mid\quad \overset{signed}{\%} & \text{-- signed modulo} \\
-           & \mid\quad \& & \text{-- bitwise and} \\
-           & \mid\quad | & \text{-- bitwise or} \\
-           & \mid\quad \mathbf{xor} & \text{-- bitwise xor} \\
-           & \mid\quad \ll & \text{-- logical shift left} \\
-           & \mid\quad \gg & \text{-- logical shift right} \\
-           & \mid\quad \ggg & \text{-- arithmetic shift right} \\
+    aop ::= & + && \text{-- plus} \\
+           & \mid\quad - && \text{-- minus} \\
+           & \mid\quad * && \text{-- times} \\
+           & \mid\quad / && \text{-- divide} \\
+           & \mid\quad \overset{signed}{/} && \text{-- signed divide} \\
+           & \mid\quad \% && \text{-- modulo} \\
+           & \mid\quad \overset{signed}{\%} && \text{-- signed modulo} \\
+           & \mid\quad \& && \text{-- bitwise and} \\
+           & \mid\quad | && \text{-- bitwise or} \\
+           & \mid\quad \mathbf{xor} && \text{-- bitwise xor} \\
+           & \mid\quad \ll && \text{-- logical shift left} \\
+           & \mid\quad \gg && \text{-- logical shift right} \\
+           & \mid\quad \ggg && \text{-- arithmetic shift right} \\
     \\
-    lop ::= & = &  \text{-- equality} \\
-           & \mid\quad \neq & \text{-- non-equality} \\
-           & \mid\quad < & \text{-- less than} \\
-           & \mid\quad \le & \text{-- less than or equal} \\
-           & \mid\quad \overset{signed}{<} & \text{-- signed less than} \\
-           & \mid\quad \overset{signed}{\leq} & \text{-- signed less than or equal} \\
+    lop ::= & = &&  \text{-- equality} \\
+           & \mid\quad \neq && \text{-- non-equality} \\
+           & \mid\quad < && \text{-- less than} \\
+           & \mid\quad \le && \text{-- less than or equal} \\
+           & \mid\quad \overset{signed}{<} && \text{-- signed less than} \\
+           & \mid\quad \overset{signed}{\leq} && \text{-- signed less than or equal} \\
     \\
-    uop ::= & - &  \text{-- unary negation} \\
-            & \mid\quad \neg & \text{-- bitwise complement} \\
+    uop ::= & - &&  \text{-- unary negation} \\
+            & \mid\quad \neg && \text{-- bitwise complement} \\
     \\
-    endian,\ ed ::= & \textbf{el} & \text{-- little endian} \\
-            & \mid\quad \textbf{be} & \text{-- big endian} \\
+    endian,\ ed ::= & \textbf{el} && \text{-- little endian} \\
+            & \mid\quad \textbf{be} && \text{-- big endian} \\
     \\
-    cast ::= & \textbf{low} & \text{-- extract lower bits} \\
-            & \mid\quad \textbf{high} & \text{-- extract high bits} \\
-            & \mid\quad \textbf{signed} & \text{-- extend with sign bit} \\
-            & \mid\quad \textbf{unsigned} & \text{-- extend with zero} \\
+    cast ::= & \textbf{low} && \text{-- extract lower bits} \\
+            & \mid\quad \textbf{high} && \text{-- extract high bits} \\
+            & \mid\quad \textbf{signed} && \text{-- extend with sign bit} \\
+            & \mid\quad \textbf{unsigned} && \text{-- extend with zero} \\
     \\
-    type, t ::= & \textbf{imm}<sz> & \text{-- immediate of size } sz \\
-            & \mid\quad \textbf{mem}<sz_1,sz_2> & \text{-- memory with address size } sz_1 \text{ and element size } sz_2 \\
-            & \mid\quad type(v) & \text{-- a function that computes the type of a value}
+    type, t ::= & \textbf{imm}<sz> && \text{-- immediate of size } sz \\
+            & \mid\quad \textbf{mem}<sz_1,sz_2> && \text{-- memory with address size } sz_1 \text{ and element size } sz_2 \\
+            & \mid\quad type(v) &\text{M} & \text{-- a function that computes the type of a value}
 \end{array}
 $
 
 $
-\begin{array}{rll}
-    word, w ::= & num : nat & \\
-        & \mid\quad (w) & \\
-        & \mid\quad 1 : nat & \\
-        & \mid\quad \textbf{true} & \text{-- sugar for 1:1} \\
-        & \mid\quad \textbf{false} & \text{-- sugar for 0:1} \\
-        & \mid\quad w_1~\overset{bv}{+}~w_2 & \text{-- plus} \\
-        & \mid\quad w_1~\overset{bv}{-}~w_2 & \text{-- minus} \\
-        & \mid\quad w_1~\overset{bv}{*}~w_2 & \text{-- times} \\
-        & \mid\quad w_1~\overset{bv}{/}~w_2 & \text{-- division} \\
-        & \mid\quad w_1~\overset{sbv}{/}~w_2 & \text{-- signed division} \\
-        & \mid\quad w_1~\overset{bv}{\%}~w_2 & \text{-- modulo} \\
-        & \mid\quad w_1~\overset{sbv}{\%}~w_2 & \text{-- signed modulo} \\
-        & \mid\quad w_1~\overset{bv}{\ll}~w_2 & \text{-- logical shift left} \\
-        & \mid\quad w_1~\overset{bv}{\gg}~w_2 & \text{-- logical shift right} \\
-        & \mid\quad w_1~\overset{bv}{\ggg}~w_2 & \text{-- arithmetic shift right} \\
-        & \mid\quad w_1~\overset{bv}{\&}~w_2 & \text{-- bitwise and} \\
-        & \mid\quad w_1~\overset{bv}{\mid}~w_2 & \text{-- bitwise or} \\
-        & \mid\quad w_1~\overset{bv}{xor}~w_2 & \text{-- bitwise xor} \\
-        & \mid\quad w_1~\overset{bv}{<}~w_2 & \text{-- less than} \\
-        & \mid\quad w_1~\overset{sbv}{<}~w_2 & \text{-- signed less than} \\
-        & \mid\quad \overset{bv}{-}~w & \text{-- integer negation} \\
-        & \mid\quad \overset{bv}{\sim}~w & \text{-- logical negation} \\
-        & \mid\quad w_1~\overset{bv}{\cdot}~w_2 & \text{-- concatenation} \\
-        & \mid\quad \textbf{ext}~w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2 & \text{-- extract/extend} \\
-        & \mid\quad \textbf{exts}~w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2 & \text{-- signed extract/extend} \\
+\begin{array}{rlll}
+    word, w ::= & num : nat &\text{M}& \\
+        & \mid\quad (w) &\text{S}& \\
+        & \mid\quad 1 : nat &\text{S}& \\
+        & \mid\quad \textbf{true} &\text{S}& \text{-- sugar for 1:1} \\
+        & \mid\quad \textbf{false} &\text{S}& \text{-- sugar for 0:1} \\
+        & \mid\quad w_1~\overset{bv}{+}~w_2 &\text{S}& \text{-- plus} \\
+        & \mid\quad w_1~\overset{bv}{-}~w_2 &\text{S}& \text{-- minus} \\
+        & \mid\quad w_1~\overset{bv}{*}~w_2 &\text{S}& \text{-- times} \\
+        & \mid\quad w_1~\overset{bv}{/}~w_2 &\text{S}& \text{-- division} \\
+        & \mid\quad w_1~\overset{sbv}{/}~w_2 &\text{S}& \text{-- signed division} \\
+        & \mid\quad w_1~\overset{bv}{\%}~w_2 &\text{S}& \text{-- modulo} \\
+        & \mid\quad w_1~\overset{sbv}{\%}~w_2 &\text{S}& \text{-- signed modulo} \\
+        & \mid\quad w_1~\overset{bv}{\ll}~w_2 &\text{S}& \text{-- logical shift left} \\
+        & \mid\quad w_1~\overset{bv}{\gg}~w_2 &\text{S}& \text{-- logical shift right} \\
+        & \mid\quad w_1~\overset{bv}{\ggg}~w_2 &\text{S}& \text{-- arithmetic shift right} \\
+        & \mid\quad w_1~\overset{bv}{\&}~w_2 &\text{S}& \text{-- bitwise and} \\
+        & \mid\quad w_1~\overset{bv}{\mid}~w_2 &\text{S}& \text{-- bitwise or} \\
+        & \mid\quad w_1~\overset{bv}{xor}~w_2 &\text{S}& \text{-- bitwise xor} \\
+        & \mid\quad w_1~\overset{bv}{<}~w_2 &\text{S}& \text{-- less than} \\
+        & \mid\quad w_1~\overset{sbv}{<}~w_2 &\text{S}& \text{-- signed less than} \\
+        & \mid\quad \overset{bv}{-}~w &\text{S}& \text{-- integer negation} \\
+        & \mid\quad \overset{bv}{\sim}~w &\text{S}& \text{-- logical negation} \\
+        & \mid\quad w_1~\overset{bv}{\cdot}~w_2 &\text{S}& \text{-- concatenation} \\
+        & \mid\quad \textbf{ext}~w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2 &\text{S}& \text{-- extract/extend} \\
+        & \mid\quad \textbf{exts}~w \sim \textbf{hi} : sz_1 \sim \textbf{lo} : sz_2 &\text{S}& \text{-- signed extract/extend} \\
     \\
-    val, v ::= & word & \\
-        & \mid\quad v[w \leftarrow v' : sz] & \\
-        & \mid\quad \textbf{unknown}[string] : type &
+    val, v ::= & word && \\
+        & \mid\quad v[w \leftarrow v' : sz] && \\
+        & \mid\quad \textbf{unknown}[string] : type &&
 \end{array}
 $
 
@@ -205,5 +205,10 @@ This section describes the path predicate computation algorithm used in \gls{avd
     \inferrule*[left=Cast\_High]{ }{\Delta \vdash \textbf{high} : sz [\textbf{num} : sz'] \leadsto \textbf{ext}~\textbf{num} : sz' \sim \textbf{hi} : (sz' - 1) \sim \textbf{lo} : (sz' - sz)}\\
     \inferrule*[left=Cast\_Signed]{ }{\Delta \vdash \textbf{signed} : sz [w] \leadsto \texttt{exts}~w \sim \textbf{hi} : (sz - 1) \sim \textbf{lo} : 0}\\
     \inferrule*[left=Cast\_Unsigned]{ }{\Delta \vdash \textbf{unsigned} : sz [w] \leadsto \textbf{ext}~w \sim \textbf{hi} : (sz - 1) \sim \textbf{lo} : 0}\\
+\end{mathparpagebreakable}
+
+\subsection{Succession Semantics}
+
+\begin{mathparpagebreakable}
     \inferrule*[left=Succ]{ }{\textbf{succ}~num : sz = num : sz \overset{bv}{+} 1 : sz}
 \end{mathparpagebreakable}
