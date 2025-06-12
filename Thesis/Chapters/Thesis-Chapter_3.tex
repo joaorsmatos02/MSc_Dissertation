@@ -20,11 +20,11 @@ In this chapter, we review the work that has shaped this field, focusing on foun
     \item Constraint solving: how can the time spent on solver queries be minimized?
 \end{itemize}
 
-We begin with a general overview of the evolution of symbolic execution, observing the strategies employed to mitigate these issues. Then, we focus on analyzing and dissecting modern memory models, discussing their capabilities, and identifying areas for improvement.
+We begin with a general overview of the evolution of symbolic execution, observing the strategies employed to mitigate these issues. Then, we focus on the symbolic execution engine that will serve as the basis for our work, as well as the relevant features of symbolic execution studied in further chapters.
 
 \section{Historical Overview} % a history of symvolic execution
 
-James C. King pioneered the work in this area, introducing symbolic execution as a technique bridging the gap between program testing, which validates correctness for specific inputs, and formal proofs, which verify correctness for all inputs~\cite{king1976symbolic}. The idea of analyzing a program using arbitrary symbols as input was first presented, as well as several fundamental concepts that remain central to the field today, including computation states, path-conditions, and the symbolic execution tree—a graph where branching corresponds to \verb|if| statements in the program.
+James C. King pioneered the work in this area, introducing symbolic execution as a technique bridging the gap between program testing, which validates correctness for specific inputs, and formal proofs, which verify correctness for all inputs~\cite{king1976symbolic}. The idea of analyzing a program using arbitrary symbols as input was first presented, as well as several fundamental concepts that remain central to the field today, including computation states, path-conditions, and the symbolic execution tree: a graph where branching corresponds to \verb|if| statements in the program.
 
 \begin{custombar}[frametitle=EFFIGY]
     \baselineskip 18pt
@@ -37,8 +37,8 @@ James C. King pioneered the work in this area, introducing symbolic execution as
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph*{Constraint Logic Programming (CLP)}
-An important advancement from this initial concept was the application of methods from \emph{Constraint Logic Programming} (CLP), first introduced by Jaffar and Lassez~\cite{jaffar1987constraint}, to the modeling of path-conditions. Early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures to solve these constraints, which resulted in limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. It enabled symbolic execution engines to automatically prune infeasible paths, saving resources by removing the need to execute them.
+\paragraph*{\gls{clp}}
+An important advancement from this initial concept was the application of methods from \gls{clp}, first introduced by Jaffar and Lassez~\cite{jaffar1987constraint}, to the modeling of path-conditions. Early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures to solve these constraints, which resulted in limited scalability. CLP allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field. It enabled symbolic execution engines to automatically prune infeasible paths, saving resources by removing the need to execute them.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -93,7 +93,7 @@ Anand et al.~\cite{anand2008demand} propose a type of symbolic execution that is
 
     \smallskip
     \noindent
-    Several query optimization strategies were also implemented, such as the rewriting of certain expressions or the simplification of the constraint set during execution (e.g. \verb|2*x - x = x|). It also presented \emph{Implied Value Concretization}, a technique that allows symbolic variables to become concrete through reasoning over their constraints (e.g. \verb|x + 1 = 10| $\implies$ \verb|x = 9|).
+    Several query optimization strategies were also implemented, such as the rewriting of certain expressions or the simplification of the constraint set during execution (e.g. \verb|2*x - x = x|). It also presented \emph{Implied Value Concretization}, a technique that allows symbolic variables to become concrete through reasoning over their constraints (e.g. \verb|x + 1 = 10| $\Rightarrow$ \verb|x = 9|).
 
     \smallskip
     \noindent
@@ -179,7 +179,7 @@ Borzacchiello et al.~\cite{borzacchiello2019memory} introduced a new approach fo
 
 \section{AutoVulnDetect} \label{sec:avd}
 
-AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, optionally making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a \emph{fuzzer}\footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs that reveal interesting paths. Then, AVD can be used to \emph{``symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior''}.
+\gls{avd}~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, optionally making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a \emph{fuzzer}\footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs that reveal interesting paths. Then, \gls{avd} can be used to \emph{``symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior''}.
  
 \input{Schemes/avd}
 
@@ -189,16 +189,16 @@ AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It us
 Memory is modeled as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \emph{``a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory''}.
 
 \paragraph*{Path Prioritization}
-Paths are prioritized according to heuristics who decide which should be executed first. This is done according to the instruction pointers of their respective states, with the goal of \emph{``executing program paths as close as possible to what the given exploits execute, on a single symbolic execution''}. When choosing between paths, AVD give priority to the one that more closely aligns with the traces it is trying to follow. If both are on the same track, then the decision is based on which state has more relaxed paths relative to the traces showing vulnerabilities. In case both of these metrics tie, the decision is made randomly.
+Paths are prioritized according to heuristics who decide which should be executed first. This is done according to the instruction pointers of their respective states, with the goal of \emph{``executing program paths as close as possible to what the given exploits execute, on a single symbolic execution''}. When choosing between paths, \gls{avd} gives priority to the ones that more closely align with the traces it is trying to follow.
 
 \paragraph*{Summaries}
 Function summaries are implemented in \texttt{python} to remove the overhead of executing every function natively (e.g. the \verb|_Exit| function does many steps before exiting but, for its purpose, the engine just needs to terminate the corresponding path). The engine emulates their behavior and they are effectively skipped when encountered in the binary's code. Symbolic variables are often introduced when executing summaries, most notably when emulating functions that receive user input, as the execution must consider every possible value that can be accepted by the program.
 
 \paragraph*{Vulnerability Detection}
-Vulnerabilities are detected by a set of previously established safety policies. . If a vulnerability is found then, in some cases, inputs that exploit it can also be synthesized. Theoretically, if AVD was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered.
+Vulnerabilities are detected by a set of previously established safety policies. If a vulnerability is found, in some cases, inputs that exploit it can also be synthesized. Theoretically, if \gls{avd}'s path predicate computation was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered.
 
 \subsection{Intermediate Language}
-Low-level analysis tools are usually created to work over a higher level representation of the analysis subject. This is especially true when the tool aims to support multiple arquitectures: if there is a function that maps a program's instructions to the required intermediate language then it can ba analyzed, regardless of whether it was compiled for a \gls{cisc} or \gls{risc} instruction set. For AVD, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation.
+Low-level analysis tools are usually created to work over a higher level representation of the analysis subject. This is especially true when the tool aims to support multiple arquitectures: if there is a function that maps a program's instructions to the required intermediate language then it can ba analyzed, regardless of whether it was compiled for a \gls{cisc} or \gls{risc} instruction set. For \gls{avd}, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation.
 
 \smallskip
 \texttt{BAP-IL} has lifters for both \texttt{x86\_32} and \texttt{x86\_64} and has the advange of being bit precise and side-effect free. Memory and register contents are represented as statically sized bitvector variables, with operations representing bit-level operations performed over them. Every instruction corresponds to a single action with no side-effects, with more complex \texttt{x86} instructions often being lifted to chains of several \texttt{BAP-IL} instructions.
@@ -233,7 +233,7 @@ Low-level analysis tools are usually created to work over a higher level represe
 \begin{figure}[H]
     \centering
     \begin{minipage}{0.35\textwidth}
-    \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+    \begin{mylisting}[hbox]{x86\_64}
     push rbp
     mov  rbp, rsp
     lea  rdi, [rip + 0x9f]
@@ -241,11 +241,11 @@ Low-level analysis tools are usually created to work over a higher level represe
     mov  eax, 0
     pop  rbp
     ret
-    \end{lstlisting}
+    \end{mylisting}
     \end{minipage}
     \hfill
     \begin{minipage}{0.6\textwidth}
-    \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+    \begin{mylisting}[hbox]{BAP-IL}
     #12582878 := RBP
     RSP := RSP - 8
     mem := mem with [RSP, el]:u64 <- #12582878
@@ -266,14 +266,14 @@ Low-level analysis tools are usually created to work over a higher level represe
     #12582877 := mem[RSP, el]:u64
     RSP := RSP + 8
     jmp #12582877
-    \end{lstlisting}
+    \end{mylisting}
     \end{minipage}
-    \caption{Side-by-side comparison of the main method of a C ``Hello World!'' program compiled to \texttt{x86\_64} Assembly and the corresponding \texttt{BAP-IL} lift. Since \texttt{BAP-IL} intstructions are side-effect free, often times more than one is needed to capture the full effect of a single \texttt{x86} instruction.}
+    \caption{Side-by-side comparison of the main method of a C ``Hello World!'' program compiled to \texttt{x86\_64 assembly} and the corresponding \texttt{BAP-IL} lift. Since \texttt{BAP-IL} intstructions are side-effect free, often times more than one is needed to capture the full effect of a single \texttt{x86} instruction (in this case, each corresponds to a set of \texttt{BAP-IL} instructions).}
     \label{fig:asm-bapil-hello}
 \end{figure}
 
-\subsection{Path-predicate Computation} \label{sec:path_predicate}
-AVD computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The path predicate computation semantics are similar to a concrete execution, differing only by the existance of logical formulas replacing the concrete values. To describe the semantics used in AVD, we will make use of the symbolic state notation previously defined in Section~\ref{sec:sym_state}, along with some additions. The \emph{alloc} function is defined as follows:
+\subsection{Path Predicate Computation} \label{sec:path_predicate}
+\gls{avd} computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The path predicate computation semantics are similar to a concrete execution, differing only by the existance of logical formulas replacing the concrete values. To describe the semantics used in \gls{avd}, we will make use of the symbolic state notation previously defined in Section~\ref{sec:sym_state}, along with some additions. The \emph{alloc} function is defined as follows:
 $$
 \text{alloc}(var) =
 \begin{cases}
@@ -284,7 +284,7 @@ $$
 Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instruction pointer to that instruction's size, in bytes. To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents.
 
 \smallskip
-The computation begins from the initial instruction of the program, $I = I_0$, with an empty alphabet $\Sigma = \{\}$, empty memory mappings $\varphi$, $\sigma$ and with $\pi = true$. The following set of inference rules represents the main inference rules of AVD's path predicate computation semantics (the full list is available in Appendix~\ref{app:path}), with $\vdash$ denoting the evaluation of a \texttt{BAP-IL} instruction or expression and $\leadsto$ representing the path predicate computation itself. In this excerpt, for brevity, $\lozenge_a$ represents any possible \texttt{BAP} arithmetic operation ($aop$ in the grammar).
+The computation begins from the initial instruction of the program, $I = I_0$, with an empty alphabet $\Sigma = \{\}$, empty memory mappings $\varphi$, $\sigma$ and with $\pi = true$. The following set of inference rules represents the main inference rules of \gls{avd}'s path predicate computation semantics (the full list is available in Appendix~\ref{app:path}), with $\vdash$ denoting the evaluation of a \texttt{BAP-IL} instruction or expression and $\leadsto$ representing the path predicate computation itself. In this excerpt, for brevity, $\lozenge_a$ represents any possible \texttt{BAP} arithmetic operation ($aop$ in the grammar).
 \medskip
 
 \begin{mdframed}
@@ -323,73 +323,76 @@ The computation begins from the initial instruction of the program, $I = I_0$, w
 
 \section{Advanced Features} % object of study?
 
-In this section, we discuss the advanced features of symbolic execution that constitute the core focus of our study. One of the main problems in symbolic execution is that of path explosion, like shown in Example~\ref{alg:validate_array}. We now discuss two complementary strategies to mitigate this problem: concretization, which limits the number of states created, and state merging, that reduces the state space after branching.
+In this section, we discuss the advanced features of symbolic execution that constitute the core focus of our study. One of the main problems in symbolic execution is that of path explosion, like shown in Section~\ref{sec:example}. We now discuss two complementary strategies to mitigate this problem: concretization, which limits the number of states created, and state merging, that reduces the state space after branching.
 
 \subsection{Concretization}
 
-A key characteristic of a symbolic engine lies in how the memory contents are managed~\cite{manuel2023memory,andre2023efficient}. When accessing memory, the exact address where a given object will be written to may not be known, as well as the value of variables defined outside the scope of the execution. Given this uncertainty, symbolic memory models can choose whether to concretize values in their type when reasoning over these variables or opt to use a symbolic representation instead. There are three main approaches to addressing this challenge:
-
-\begin{itemize} 
-    \item \textbf{Concretize addresses}: a specific value is selected and used, like \verb|NULL| or a value of the requested type:
-    \begin{itemize}
-        \item On both reads and writes.
-        \item Only on writes.
-    \end{itemize}
-    \item \textbf{Avoid concretization}: maintain a purely symbolic memory model, exploring all outcomes of an operation.
-\end{itemize}
+A concretization strategy concerns deciding \emph{when and how to concretize symbolic values}. During symbolic execution, certain values, such as pointer addresses or inputs from external sources—may be unknown or symbolic. To proceed with execution, engines must choose whether to evaluate these values concretely (by selecting a specific value) or symbolically (by encoding all possible values). The decision to concretize affects performance, path coverage, and precision. Over-concretization reduces path explosion but may cause the engine to miss behaviors. Under-concretization preserves full program behavior but can be computationally infeasible. Most engines strike a balance using one of three main strategies:
 
 \paragraph*{Concretize on reads and writes}
-This approach makes use of concretization every time the memory is accessed. The computational complexity is greatly reduced, as it results in fewer paths to be explored. However, this severe reduction in paths also leads to lower coverage, which might result in imprecise results.
+In this strategy, concretization occurs every time memory is accessed: on both read and write operations. This reduces the number of explored paths significantly, improving performance, but at the cost of completeness.
 
 \begin{itemize}
-    \item[--] KLEE~\cite{cadar2008klee} calculates which objects in memory could be affected by the operation, and creates a branch for each of them, effectively concretizing the memory access to said object in its respective copy of execution.
+    \item[--] \textbf{KLEE}~\cite{cadar2008klee} performs address concretization by creating a branch for each memory object that could be accessed, effectively reducing symbolic access to one or more concrete ones per execution path.
 \end{itemize}
 
-\paragraph*{Concretize on writes}
-Following this method, concretization is only applied when performing writes on memory. Compared to the other approaches, this one represents a middle ground, providing moderate complexity and good coverage. On the downside, the partial concretization may still lead to path explosion in some cases, as well as the modeling of some imprecisions.
+\paragraph*{Concretize on writes only}
+This approach concretizes memory accesses only when writing to memory. It preserves symbolic reads, allowing better analysis of data flow, while simplifying some memory modeling overhead on writes.
 
 \begin{itemize}
-    \item[--] MAYHEM~\cite{cha2012unleashing} and angr~\cite{shoshitaishvili2016state} concretize the accessed address to one of its possible values on write operations, however, it deals with symbolic read operations by creating a new object that contains all values that the symbolic read could access.
-    \item[--] AVD's~\cite{nuno2019automatic} write operations are fully concretized, while the read values are only partially concrete, with some possible addresses being considered. 
+    \item[--] \textbf{MAYHEM}~\cite{cha2012unleashing} and \textbf{angr}~\cite{shoshitaishvili2016state} concretize the target address during write operations but use symbolic expressions to represent possible values during reads.
+    \item[--] \textbf{AVD}~\cite{nuno2019automatic} follows a similar strategy, concretizing write addresses and preserving a symbolic (but narrowed) set of possible addresses during reads.
 \end{itemize}
 
-\paragraph*{No concretization}
-Lastly, this approach avoids concretization entirely, with all memory accesses being purely symbolic, maintaining full flexibility and exploring all potential program behaviors. It provides maximum coverage and precision, although it comes at a high performance cost and with a risk of path explosion, as every possible outcome of an operation is explored. This is usually done by creating a branch for each possible outcome or by encoding the possible outcomes into a single \verb|if-then-else| expression.
+\paragraph*{Avoid concretization (fully symbolic)}
+In this model, all memory accesses remain symbolic. This enables the engine to explore all feasible behaviors, maximizing coverage. However, it may lead to severe path explosion, with high memory and CPU usage.
 
 \begin{itemize}
-    \item[--] MemSight~\cite{borzacchiello2019memory} reduces the need for concretization as it maps symbolic addresses directly to data. On read operations, the second option is used, creating an ITE expression representing all values that can be returned.
+    \item[--] \textbf{MemSight}~\cite{borzacchiello2019memory} avoids concretization by using symbolic-to-data mappings. On reads, it returns an \texttt{ITE} (if-then-else) expression over all possible values, avoiding commitment to a single address.
 \end{itemize}
 
 \input{Schemes/memory_concretization}
 
-On Example~\ref{alg:validate_array}, if we choose to concretize on all reads and writes, the values of $y$ and $z$ are concretized on Lines~\ref{alg:w1}~and~\ref{alg:w2} respectively, as these variables are read from memory, which greatly reduces the number of explorable paths. Upon writing to $x$ in these same lines, this pointer is also redirected to a concrete address, making the rest of the execution trivial while further restricting the exploration of paths. If we only concretize on writes, the values of $y$ and $z$ are kept symbolic, but an address is still attributed to $x$. This allows us to explore more paths than before and is more likely to verify which values may lead to the assertion on Line~\ref{alg:assert}, but may suffer from path explosion when dealing with symbolic offsets. If no concretization is used, every memory interaction is kept symbolic, trading a severe hit in performance for the ability to explore all possible paths.
+In Example~\ref{alg:validate_array}, the choice of concretization strategy impacts the number of explored paths. With concretization on writes, variables such as $y$ and $z$ are concretized early (Lines~\ref{alg:w1}--\ref{alg:w2}), simplifying the analysis but potentially skipping feasible paths. Fully symbolic execution retains maximal flexibility, enabling exploration of all feasible behaviors at the cost of increased complexity and runtime.
 
 \subsection{State Merging} \label{sec:merging}
 
-Another characteristic that we will study is the support for state merging. The merging of states was one of the biggest milestones of the development of symbolic execution, as it is currently the most promising way to avoid path explosion without excessive concretization of values. Merging states is a complex process and depends heavily on the chosen representation for memory objects. The general process consists of the introduction of a new formula representing all merged individual states (as if they were kept separate), in a disjunction~\cite{SurveySymExec-CSUR18}. In some cases, merging different paths may not be a practical solution, since it might introduce a formula that significantly increases the complexity of the computation. There are two main strategies for state merging:
+To complement the trade-offs involved in concretization, symbolic execution engines may employ \emph{state merging} to reduce the number of paths that must be explored. State merging aims to control path explosion by combining multiple execution states into a single one that represents all of them. This allows the engine to avoid redundant exploration of similar paths while maintaining symbolic precision.
+
+\smallskip
+In essence, merging creates a unified state using conditional expressions (e.g., \textbf{ite} or disjunctions) that encode the behavior of all original states. However, merging is not always beneficial: poorly chosen merges can increase solver complexity, negating the performance gains. Effective merging depends on heuristics, memory modeling strategies, and runtime conditions. There are two principal approaches to merging:
+
 \begin{itemize}
-    \item \textbf{Static merging}: independent of runtime conditions.
-    \item \textbf{Dynamic merging}: adaptive, based on execution paths.
+    \item \textbf{Static merging}: performed based on structural analysis, independent of the execution context.
+    \item \textbf{Dynamic merging}: performed opportunistically at runtime, guided by the similarity of states or other adaptive metrics.
 \end{itemize}
 
 \paragraph*{Static merging}
-Static merging strategies involve pre-determined or fixed rules that decide when and how states are merged. These decisions are typically based on heuristics derived from the structure of the program.
+Static merging uses fixed rules or structural properties of the program to determine merge points. These decisions are made before or early during execution and are not influenced by runtime behavior.
+
 \begin{itemize}
-    \item [--] Query count estimation~\cite{kuznetsov2012efficient} is a technique to statically estimate the impact of a merge. It consists of estimating \emph{``the number of times each variable will appear in future solver queries after a potential merge point''}.
-    \item [--] Veritesting~\cite{avgerinos2014enhancing} identifies potential merges by searching for sections of the code that are simple (e.g. do not have external calls, indirect jumps, etc.) and merges them using ITE expressions.
+    \item[--] \textbf{Query count estimation}~\cite{kuznetsov2012efficient} statically approximates the impact of merging by estimating how often variables will appear in future constraint solver queries.
+    \item[--] \textbf{Veritesting}~\cite{avgerinos2014enhancing} merges straight-line code blocks (with no calls or indirect jumps) using symbolic \textbf{ite} expressions, reducing the number of paths to be forked.
 \end{itemize}
 
-Looking at Example~\ref{alg:validate_array}, the \textbf{if} statements on Lines~\ref{alg:if1}~and~\ref{alg:if2}, as well as the \textbf{return} statement would be candidates for merging. Following a static approach, all 3 sections could be merged in a single \textbf{if} statement: \textbf{ite}$(x[y-1] \mod 2 = 0 \land x[z-1] \mod 2 = 0, \mathbf{return}~1, \mathbf{return}~0)$. This would reduce the 5 initial paths to just 3.
+In Example~\ref{alg:validate_array}, the \textbf{if} conditions on Lines~\ref{alg:if1} and~\ref{alg:if2}, as well as the \textbf{return} statement, could be statically merged into a single \textbf{ite} expression:
+
+$$
+\textbf{ite}(x[y{-}1] \bmod 2 = 0 \land x[z{-}1] \bmod 2 = 0,~\textbf{return }1,~\textbf{return }0)
+$$
+
+This reduces the number of explored paths from five to three, avoiding unnecessary splits in execution while increasing the complexity of the path predicate.
 
 \paragraph*{Dynamic merging}
-Dynamic merging relies on runtime conditions, such as the current execution context, system state, or resource usage, to decide when and how to merge states.
+Dynamic merging uses runtime information, such as execution history, memory state, or solver cost metrics to determine when to merge states. This allows for more adaptive behavior and can avoid unnecessary complexity in unprofitable merges.
+
 \begin{itemize}
-    \item [--] With the method described by Kuznetsov et al.~\cite{kuznetsov2012efficient} when selecting the next state, the engine checks if two states are indirectly similar (e.g., a state matches a predecessor of another) and estimates the likelihood of their successors becoming similar after a few execution steps, merging them if adequate.
-    \item [--] Sen et al.~\cite{sen2015multise} employ a notion of state that ties various possible values to each variable, facilitating merging when two states show similar values.
-    \item [--] angr~\cite{shoshitaishvili2016state} merges states by comparing their memory contents: if any object differs between them, it is replaced by an ITE expression.
+    \item[--] \textbf{Kuznetsov et al.}~\cite{kuznetsov2012efficient} suggest merging states when they are indirectly similar (e.g., one is a predecessor of another) and their successors are likely to converge.
+    \item[--] \textbf{Sen et al.}~\cite{sen2015multise} introduce a variable-to-value mapping model, allowing efficient representation and merging of multiple possible variable assignments.
+    \item[--] \textbf{angr}~\cite{shoshitaishvili2016state} merges two states by comparing their memory contents; differing objects are abstracted using symbolic \textbf{ite} expressions to encode possible values.
 \end{itemize}
 
-A comparison between not applying state merging and emplying a merging strategy can be visualized in Figures~\ref{fig:no_merge}~and~\ref{fig:merge}.
+Figures~\ref{fig:no_merge} and~\ref{fig:merge} illustrate the effect of merging on path reduction, showing how carefully applied merging can maintain symbolic power while avoiding unnecessary branching.
 
 \subsection{Summary}
 
@@ -409,7 +412,7 @@ S$^2$E                      & reads \& writes&  no     \\ \hline
 MAYHEM                      &    writes      &  no     \\ \hline
 BINSEC/SE                   & reads \& writes&  no     \\ \hline
 angr                        &    writes      &  yes    \\ \hline
-AVD                         &    writes      &  no     \\ \hline
+\gls{avd}                         &    writes      &  no     \\ \hline
 \end{tabular}
 \caption{Policies of selected symbolic execution tools.}% The values for some of the tools could not be confirmed.
 \label{tbl:policies}

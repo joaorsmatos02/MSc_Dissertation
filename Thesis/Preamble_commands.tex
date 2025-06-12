@@ -653,3 +653,24 @@
 \usepackage{mathpartir}
 \usepackage{titlesec}
 \usepackage[most]{tcolorbox}
+
+\lstdefinestyle{mystyle}{
+	basicstyle=\ttfamily\footnotesize,
+	numbers=left, 
+	numberstyle=\footnotesize, 
+	numbersep=0pt, 
+}
+
+\newtcblisting{mylisting}[2][]{
+    arc=0pt, outer arc=0pt,
+    listing only, 
+    listing style=mystyle,
+	fonttitle=\ttfamily\small,
+	colback=white,
+	colframe=black,
+	colbacktitle=white,
+	coltitle=black,
+	boxrule=0.8pt,
+    title=#2,
+    #1
+}
