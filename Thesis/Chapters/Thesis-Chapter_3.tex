@@ -92,7 +92,7 @@ The notion of summary was further expanded by Godefroid et al.~\cite{godefroid20
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph*{State Merging}
+\paragraph*{Efficient State Merging}
 Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization seen in KLEE. The authors introduced two new developments to mitigate the state space explosion. First, \emph{Query count estimation} consists of a process to statically estimate each symbolic variable's impact on solver queries following a potential merge point, by calculating the number of times it will appear in said queries, with two states being merged when differing variables are not expected to appear often in the futures. Then, \emph{dynamic state merging} is introduced, a technique that \emph{``explores paths independently of each other and uses a similarity metric to identify on-the-fly opportunities for merging''}. Both methods are employed and states are merged when the result promises that it would be advantageous.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -118,7 +118,7 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Value Summaries}
-Sen et al.~\cite{sen2015multise} presented a new technique for performing state merging incrementally during symbolic execution. The idea presented is based on an alternate representation of state where \emph{``each variable, including the program counter, (is mapped to) to a set of guarded symbolic expressions called a value summary''}. This notion of \emph{value summary} can be illustrated in Example~\ref{alg:validate_array}: consider the variable $r$, after the execution of the last \textbf{if} statement, its representation within the symbolic stack would be $x \mapsto \{(p, 2), (\lnot p, 0)\}$, where $p = x[z-1] \mod 2 = 0$, with various outcomes are tied to each variable. It avoids introducing symbolic variables when performing a merge, simplifying constraint solver calls.
+Sen et al.~\cite{sen2015multise} presented a new technique for performing state merging incrementally during symbolic execution. The idea presented is based on an alternate representation of state where \emph{``each variable, including the program counter, (is mapped) to a set of guarded symbolic expressions called a value summary''}. This notion of \emph{value summary} can be illustrated in Example~\ref{alg:validate_array}: consider the variable $r$, after the execution of the last \textbf{if} statement, its representation within the symbolic stack would be $x \mapsto \{(p, 2), (\lnot p, 0)\}$, where $p = x[z-1] \mod 2 = 0$, with various outcomes are tied to each variable. It avoids introducing symbolic variables when performing a merge, simplifying constraint solver calls.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

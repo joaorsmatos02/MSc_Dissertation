@@ -3,12 +3,12 @@ Próximos passos
 -----------------------------------------------
 
 esta semana:
-  melhorei background
+  melhorei background e related work
+  comecei a pensar no merge
 
 rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc.
   ver TODOs no codigo
 obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
-começar a pensar no merge
 
 (prof vai ver)
   concretização nos sumários 
