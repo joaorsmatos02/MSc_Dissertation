@@ -91,31 +91,23 @@ Anand et al.~\cite{anand2008demand} propose a type of symbolic execution which a
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Loop Summaries}
-The notion of summary introduced previously was expanded by Godefroid et al.~\cite{godefroid2011automatic}, introducing the summarization of loops. This type of summary is built by reasoning about the loop conditions and the current state of the symbolic variables. Pre and post-conditions are computed, which help to avoid having to run every iteration of a loop individually.
+The notion of summary was further expanded by Godefroid et al.~\cite{godefroid2011automatic}, introducing the summarization of loops. This type of summary is built by reasoning about the loop conditions and the current state of the symbolic variables, helping avoid having to run every iteration of a loop individually. Pre and post-conditions are computed in a formula of the form $pre_{loop} \land post_{loop}$, with $pre_{loop}$ defining the set of executions covered by the summary (e.g. $pre_{loop} = (x_0 > 0)$ characterizing the instances where a loop runs at least once) and $post_{loop}$ (partially) capturing the effect of those executions (e.g. $post_{loop} = (x = x+x_0)$ defining the value of $x$ after the loop).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{State Merging}
-Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization seen in KLEE. The authors introduced two new developments to mitigate the state space explosion. \emph{Query count estimation} consists of a process to statically estimate each symbolic variable's impact on solver queries (following a potential merge point), by calculating the number of times it will appear in solver queries. Then, \emph{dynamic state merging} is introduced, a technique that \emph{``explores paths independently of each other and uses a similarity metric to identify on-the-fly opportunities for merging''}. Both methods are employed and states are merged when the result promises that it would be advantageous.
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\smallskip
-\begin{custombar}[frametitle=FuzzBALL]
-    \baselineskip 18pt
-    FuzzBALL~\cite{martignoni2012path} works directly on x86 binaries, without needing to access the source code. It expanded on KLEE's memory model, maintaining its segmentation and combining it with byte-level precision. Unlike most implementations, it performs a depth-first exploration of the path space, executing each path to completion before returning to the remaining ones. 
-\end{custombar}
+Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization seen in KLEE. The authors introduced two new developments to mitigate the state space explosion. First, \emph{Query count estimation} consists of a process to statically estimate each symbolic variable's impact on solver queries following a potential merge point, by calculating the number of times it will appear in said queries, with two states being merged when differing variables are not expected to appear often in the futures. Then, \emph{dynamic state merging} is introduced, a technique that \emph{``explores paths independently of each other and uses a similarity metric to identify on-the-fly opportunities for merging''}. Both methods are employed and states are merged when the result promises that it would be advantageous.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
 \begin{custombar}[frametitle=S$^2$E]
     \baselineskip 18pt
-    S$^2$E~\cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \emph{selective symbolic execution} where, unlike the model found in DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. A sophisticated mechanism was created to seamlessly switch between symbolic and concrete executions, which ensures their consistency.
+    S$^2$E~\cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \emph{selective symbolic execution} where, unlike the model introduced by DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. A sophisticated mechanism was created to seamlessly switch between symbolic and concrete executions, which ensures their consistency.
 
     \smallskip
     \noindent
-    The engine executes within a virtual machine and can make use of symbolic (emulated) hardware to \emph{``support whole-system symbolic execution''}. This addition allows for the analysis of code related to external devices, such as drivers. A virtual clock is also used in every execution to maintain time consistency between all paths.
+    The engine executes within a virtual machine and can make use of symbolic (emulated) hardware to \emph{``support whole-system symbolic execution''}. This addition allows for the analysis of code related to external devices, such as drivers.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -123,13 +115,13 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 \smallskip
 \begin{custombar}[frametitle=MAYHEM]
     \baselineskip 18pt
-    MAYHEM~\cite{cha2012unleashing} uses an innovative symbolic execution system, dubbed \emph{hybrid} symbolic execution to switch between online (purely symbolic) and offline (concolic) execution modes. It makes use of a \emph{checkpointing} system: the analysis is started in online mode, but upon reaching a predefined memory limit, switches to offline to save on memory, and a checkpoint is created and later used to start another online execution. This allows for better memory management without having to re-execute instructions. On top of this, path selection heuristics are put in place, prioritizing paths with unexplored code for maximum coverage.
+    MAYHEM~\cite{cha2012unleashing} uses \emph{hybrid} symbolic execution to switch between online (purely symbolic) and offline (concolic) execution modes. It makes use of a \emph{checkpointing} system: the analysis is started in online mode, but upon reaching a predefined memory limit, switches to offline to save on memory, and a checkpoint is created and later used to start another online execution. This allows for better memory management without having to re-execute instructions. On top of this, path selection heuristics are put in place, prioritizing paths with unexplored code for maximum coverage.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Incremental State Merging}
-Sen et al.~\cite{sen2015multise} presented a new technique for performing state merging incrementally during symbolic execution. The idea presented is based on an alternate representation of state where we \emph{``map each variable, including the program counter, to a set of guarded symbolic expressions called a value summary''}. This notion of \emph{value summary} can be illustrated in Example~\ref{alg:validate_array}: consider the variable $r$, after the execution of the last \verb|if| statement, its representation within the symbolic stack would be $x$ $\mapsto \{(p, 2), (\lnot p, 0)\}$, where $p =$ $x[z-1] \mod 2 = 0$. This new approach ties various outcomes to each variable, allowing multiple paths to share information, such as path predicates and symbolic expressions. It also avoids introducing symbolic variables when performing a merge, which has several benefits, such as simplifying constraint solver calls.
+Sen et al.~\cite{sen2015multise} presented a new technique for performing state merging incrementally during symbolic execution. The idea presented is based on an alternate representation of state where \emph{``each variable, including the program counter, (is mapped to) to a set of guarded symbolic expressions called a value summary''}. This notion of \emph{value summary} can be illustrated in Example~\ref{alg:validate_array}: consider the variable $r$, after the execution of the last \verb|if| statement, its representation within the symbolic stack would be $x$ $\mapsto \{(p, 2), (\lnot p, 0)\}$, where $p =$ $x[z-1] \mod 2 = 0$. Various outcomes are tied to each variable, allowing multiple paths to share information, such as path predicates and symbolic expressions. It also avoids introducing symbolic variables when performing a merge, which simplifies constraint solver calls.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -142,7 +134,7 @@ Sen et al.~\cite{sen2015multise} presented a new technique for performing state 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Modular Policies}
-David et al.~\cite{david2016specification} presented an important step regarding the formalization and modularization of concretization and symbolization policies. A mechanism to specify policies of symbolization and concretization, $CS_{ML}$ is proposed and implemented into BINSEC/SE, allowing it to be parameterized by an arbitrary policy. This method allows for a separation of concerns between the main algorithm behind the execution and the policies for the handling of variables, which can be fine-tuned for specific programs. The results showed that the overhead introduced is very low and that, although some policies are generally better than others, none of them was universally better, which validates the creation of a method to switch between them and adapt to different types of programs.
+David et al.~\cite{david2016specification} proposed and implemented in BINSEC/SE a mechanism to specify policies of symbolization and concretization, $CS_{ML}$, allowing it to be parameterized by an arbitrary policy. This method allows for a separation of concerns between the main algorithm behind the execution and the policies for the handling of variables, which can be fine-tuned for specific programs. The results showed that the overhead introduced is very low and that, although some policies are generally better than others, none of them was universally better, validating the creation of a method to switch between them and adapt to different contexts.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -161,7 +153,7 @@ David et al.~\cite{david2016specification} presented an important step regarding
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Symbolic Memory Mapping}
-Borzacchiello et al.~\cite{borzacchiello2019memory} introduced a new approach for symbolic memory, MemSight, which expands on previous models, mapping symbolic address expressions (instead of address instances) to data. This alternative allows for the exploration of states unreachable for models that perform concretization, with performance comparable to models relying on advanced solvers.
+Borzacchiello et al.~\cite{borzacchiello2019memory} introduced a new approach for symbolic memory, MemSight, which expands on previous models by mapping symbolic address expressions (instead of address instances) to data. This method expands the notion of value summary, effectively introducing location summaries that maintain the possible locations of a value in a compact form, instead of employing concretization.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -186,10 +178,7 @@ Function summaries are implemented in \texttt{python} to remove the overhead of 
 Vulnerabilities are detected by a set of previously established safety policies. If a vulnerability is found, in some cases, inputs that exploit it can also be synthesized. Theoretically, if \gls{avd}'s path predicate computation was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered.
 
 \subsection{Intermediate Language}
-Low-level analysis tools are usually created to work over a higher level representation of the analysis subject. This is especially true when the tool aims to support multiple arquitectures: if there is a function that maps a program's instructions to the required intermediate language then it can ba analyzed, regardless of whether it was compiled for a \gls{cisc} or \gls{risc} instruction set. For \gls{avd}, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation.
-
-\smallskip
-\texttt{BAP-IL} has lifters for both \texttt{x86\_32} and \texttt{x86\_64} and has the advange of being bit precise and side-effect free. Memory and register contents are represented as statically sized bitvector variables, with operations representing bit-level operations performed over them. Every instruction corresponds to a single action with no side-effects, with more complex \texttt{x86} instructions often being lifted to chains of several \texttt{BAP-IL} instructions.
+Low-level analysis tools are usually created to work over a higher level representation of the analysis subject. This is especially true when the tool aims to support multiple arquitectures: if there is a function that maps a program's instructions to the required intermediate language then it can ba analyzed, regardless of whether it was compiled for a \gls{cisc} or \gls{risc} instruction set. In the case of \texttt{x86}, the instruction set is so complex that simply enumerating all possible instructions is non-trivial, making tools that aim to symbolically execute programs for this arquitecture greatly benefit from an intermediate language. For \gls{avd}, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation.
 
 \renewcommand{\arraystretch}{1.1}
 \begin{figure}[h!]
@@ -218,7 +207,9 @@ Low-level analysis tools are usually created to work over a higher level represe
     \caption{Abbreviated version of the \texttt{BAP-IL} grammar. The full version available in Appendix~\ref{app:grammar}.}
 \end{figure}
 
-\begin{figure}[H]
+\texttt{BAP-IL} has lifters for both \texttt{x86\_32} and \texttt{x86\_64} and has the advange of being bit precise and side-effect free. Memory and register contents are represented as statically sized bitvector variables, with operations representing bit-level operations performed over them. Every instruction corresponds to a single action with no side-effects, with more complex \texttt{x86} instructions often being lifted to chains of several \texttt{BAP-IL} instructions.
+
+\begin{figure}[h!]
     \centering
     \begin{minipage}{0.35\textwidth}
     \begin{mylisting}[hbox]{x86\_64}
@@ -269,10 +260,7 @@ $$
     \max(\mathrm{dom}(\sigma)) + 1 & \text{otherwise}
 \end{cases}
 $$
-Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instruction pointer to that instruction's size, in bytes. To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents.
-
-\smallskip
-The computation begins from the initial instruction of the program, $I = I_0$, with an empty alphabet $\Sigma = \{\}$, empty memory mappings $\varphi$, $\sigma$ and with $\pi = true$. The following set of inference rules represents the main inference rules of \gls{avd}'s path predicate computation semantics (the full list is available in Appendix~\ref{app:path}), with $\vdash$ denoting the evaluation of a \texttt{BAP-IL} instruction or expression and $\leadsto$ representing the path predicate computation itself. In this excerpt, for brevity, $\lozenge_a$ represents any possible \texttt{BAP} arithmetic operation ($aop$ in the grammar).
+Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instruction pointer to that instruction's size, in bytes. To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents. The computation begins from the initial instruction of the program, $I = I_0$, with an empty alphabet $\Sigma = \{\}$, empty memory mappings $\varphi$, $\sigma$ and with $\pi = true$.  
 \medskip
 
 \begin{mdframed}
@@ -308,6 +296,7 @@ The computation begins from the initial instruction of the program, $I = I_0$, w
             \inferrule*[left=Neg]{ }{ \Delta \vdash -~w \leadsto \overset{bv}{-}~w }\\
     \end{mathparpagebreakable}
 \end{mdframed}
+\captionof{figure}{Excerpt of the path predicate computation algorithm used in \gls{avd}, based in the semantics of \texttt{BAP-IL}~\cite{BIL}. The full version is available in Appendix~\ref{app:path}. $\vdash$ denotes the evaluation of a \texttt{BAP-IL} instruction or expression and $\leadsto$ representing the path predicate computation itself. For brevity, $\lozenge_a$ represents any possible \texttt{BAP} arithmetic operation ($aop$ in the grammar).}
 
 \section{Advanced Features} % object of study?
 
@@ -395,14 +384,13 @@ Table~\ref{tbl:policies} summarizes the memory policies of the tools seen previo
 DART                        & reads \& writes&  no     \\ \hline
 EXE                         & reads \& writes&  no     \\ \hline
 KLEE                        & reads \& writes&  yes    \\ \hline
-FuzzBALL                    & reads \& writes&  no     \\ \hline
 S$^2$E                      & reads \& writes&  no     \\ \hline
 MAYHEM                      &    writes      &  no     \\ \hline
 BINSEC/SE                   & reads \& writes&  no     \\ \hline
 angr                        &    writes      &  yes    \\ \hline
 \gls{avd}                         &    writes      &  no     \\ \hline
 \end{tabular}
-\caption{Policies of selected symbolic execution tools.}% The values for some of the tools could not be confirmed.
+\caption{Policies of select symbolic execution tools.}% The values for some of the tools could not be confirmed.
 \label{tbl:policies}
 \end{table}
 
