@@ -1,0 +1,5 @@
+https://www.dominic-steinhoefel.de/post/precise-symbolic-state-merging/
+
+pega no multi-path se e adiciona não determinismo.
+implementado em: https://github.com/rindPHI/pluggabl
+(classe ValueSummary em src/main/kotlin/de/dominicsteinhoefel/pluggabl/expr/SymbolicExpressions.kt e funções merge em SymbolicExecutionState.kt)
