@@ -6,10 +6,10 @@ esta semana:
   melhorei background e related work
   adicionei menus ao run_all
   comecei a pensar no merge
+  ja temos alguns resultados
 
 rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc.
   ver TODOs no codigo
-obter resultados (antigo vs. novo, primeiro cgc depois svcomp)
 
 (prof vai ver)
   concretização nos sumários 
@@ -42,7 +42,6 @@ Notas para escrita, referência futura
 
 Políticas de merge:
   - tradeoff entre numero de estados e tamanho da path condition
-  - aplicadas ao escolher estados da fila / ao acabar if/else/while
 
 -----------------------------------------------
 Notas discussão PIC

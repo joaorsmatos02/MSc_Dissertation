@@ -60,14 +60,14 @@ meaning $S$ performing symbolic execution of $b$ with concrete input $i$ analyze
 \end{table}
 
 \subsubsection{Unreach-Call}
-The \texttt{unreach-call} property has verdict \texttt{true} if the function \texttt{reach\_error} is never called in any execution of $b$. That is, if the expected verdict is \texttt{true}, then $\forall \rho \in b : \texttt{reach\_error} \notin \rho$, otherwise, if the expected verdict is \texttt{false}, then $\exists \rho \in b: \texttt{reach\_error} \in \rho$.
+The \texttt{unreach-call} property has verdict \texttt{true} if the function \texttt{reach\_error} is never called in any execution of $b$. That is, if the expected verdict is \texttt{true}, then $\forall \rho \in \Pi^b : \texttt{reach\_error} \notin \rho$, otherwise, if the expected verdict is \texttt{false}, then $\exists \rho \in \Pi^b: \texttt{reach\_error} \in \rho$.
 
 \subsubsection{Valid-Memsafety}
 The \texttt{valid-memsafety} property is a conjunction of 3 formulae, having verdict \texttt{true} iff all 3 are verified. These are:
 \begin{itemize}
-    \item \texttt{valid-free}: every memory deallocation is valid. It is verified if for every path $\rho \in b$ each explicit deallocation (e.g. through \texttt{free}) of a range $r \subseteq \text{dom}(\sigma)$ is only performed if: (1) $r$ was previously explicitly allocated (e.g. through \texttt{malloc}) and (2) has not yet been deallocated since its last allocation.
-    \item \texttt{valid-deref}: all pointer dereferences are valid. It is verified if for every $\rho \in b$, every memory location $l$ accessed is in scope, i.e. $l \in \text{dom}(\sigma)$, and has been previously initialized through a write operation.
-    \item \texttt{valid-memtrack}: every allocated memory block is always tracked. It is verified if, for all paths $\rho \in b$, at every step of the execution there is at least one pointer $p \in \text{codom}(\sigma)$ to an address of every allocated range $r \subseteq \text{dom}(\sigma)$, or to the address after. That is: 
+    \item \texttt{valid-free}: every memory deallocation is valid. It is verified if for every path $\rho \in \Pi^b$ each explicit deallocation (e.g. through \texttt{free}) of a range $r \subseteq \text{dom}(\sigma)$ is only performed if: (1) $r$ was previously explicitly allocated (e.g. through \texttt{malloc}) and (2) has not yet been deallocated since its last allocation.
+    \item \texttt{valid-deref}: all pointer dereferences are valid. It is verified if for every $\rho \in \Pi^b$, every memory location $l$ accessed is in scope, i.e. $l \in \text{dom}(\sigma)$, and has been previously initialized through a write operation.
+    \item \texttt{valid-memtrack}: every allocated memory block is always tracked. It is verified if, for all paths $\rho \in \Pi^b$, at every step of the execution there is at least one pointer $p \in \text{codom}(\sigma)$ to an address of every allocated range $r \subseteq \text{dom}(\sigma)$, or to the address after. That is: 
     $$
     \forall r \exists i \exists p: (i \in r \lor i = \text{max}(r) + 1) \land p = i \land \sigma^{-1}(p) \notin r
     $$
@@ -76,16 +76,16 @@ The \texttt{valid-memsafety} property is a conjunction of 3 formulae, having ver
 If the expected verdict is \texttt{false}, then at least one of these conditions should fail (with $\vartheta$ indicating which one it is), otherwise all should pass.
 
 \subsubsection{Valid-Memcleanup}
-The \texttt{valid-memcleanup} property is verified if $b$ does not have \emph{memory leaks}. If the expected verdict is \texttt{true}, then for every $\rho \in b$, every explicitly allocated range of $\sigma$ is eventually deallocated, otherwise, there is at least one value of $\rho$ that terminates with explicitly allocated segments.
+The \texttt{valid-memcleanup} property is verified if $b$ does not have \emph{memory leaks}. If the expected verdict is \texttt{true}, then for every $\rho \in \Pi^b$, every explicitly allocated range of $\sigma$ is eventually deallocated, otherwise, there is at least one value of $\rho$ that terminates with explicitly allocated segments.
 
 \subsubsection{No-Overflow}
-The \texttt{no-overflow} property is expected to be \texttt{true} if, for each $\rho \in b$, there is no \texttt{signed integer} \emph{overflow}. That is, operations resulting in the \texttt{signed integer} type must never yield a value that cannot be represented by that type (e.g., a value that violates the \emph{sign bit}). If such an operation occurs, then \texttt{no-overflow} is deemed \texttt{false}.
+The \texttt{no-overflow} property is expected to be \texttt{true} if, for each $\rho \in \Pi^b$, there is no \texttt{signed integer} \emph{overflow}. That is, operations resulting in the \texttt{signed integer} type must never yield a value that cannot be represented by that type (e.g., a value that violates the \emph{sign bit}). If such an operation occurs, then \texttt{no-overflow} is deemed \texttt{false}.
 
 \subsubsection{No-Data-Race}
-The \texttt{no-data-race} property states that, given a \emph{multi-threaded} program, write operations must not overlap with other accesses to the same location unless synchronization is in place. For all $\rho \in b$, whenever a write to and address $a \in \text{dom}(\sigma)$ is performed, no other thread must access $a$ until the write has terminated. Concurrent read operations to $a$ are allowed, as long as no write operation is in progress. If $a$ is accessed while being written on, then the property is considered \texttt{false}, otherwise it is \texttt{true}.
+The \texttt{no-data-race} property states that, given a \emph{multi-threaded} program, write operations must not overlap with other accesses to the same location unless synchronization is in place. For all $\rho \in \Pi^b$, whenever a write to and address $a \in \text{dom}(\sigma)$ is performed, no other thread must access $a$ until the write has terminated. Concurrent read operations to $a$ are allowed, as long as no write operation is in progress. If $a$ is accessed while being written on, then the property is considered \texttt{false}, otherwise it is \texttt{true}.
 
 \subsubsection{Termination}
-The \texttt{termination} property denotes that every execution of $b$ eventually terminates. Every $\rho \in b$ must be finite for it to be \texttt{true}, meaning that $b$ will always eventually halt. If there is a value of $\rho$ that is infinite in size (e.g., due to an infinite loop) and never halts, then the property is considered \texttt{false}.
+The \texttt{termination} property denotes that every execution of $b$ eventually terminates. Every $\rho \in \Pi^b$ must be finite for it to be \texttt{true}, meaning that $b$ will always eventually halt. If there is a value of $\rho$ that is infinite in size (e.g., due to an infinite loop) and never halts, then the property is considered \texttt{false}.
 
 \section{Test Framework}
 
