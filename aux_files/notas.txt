@@ -4,6 +4,7 @@ Próximos passos
 
 esta semana:
   melhorei background e related work
+  adicionei menus ao run_all
   comecei a pensar no merge
 
 rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc.
