@@ -2,9 +2,6 @@
 Próximos passos
 -----------------------------------------------
 
-alterar interpret_log verificar se reultados da cgc são iguais com e sem csml (excepto tempo)
-  atualizar no doc
-
 rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc.
   ver TODOs no codigo
 
