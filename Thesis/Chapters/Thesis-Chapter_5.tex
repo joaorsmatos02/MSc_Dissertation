@@ -172,12 +172,12 @@ The top layer is composed of a single program: \texttt{run\_all.py}. The goal of
                   [--GDB_PORT GDB_PORT]
 \end{verbatim}
 
-Unlike previous layers, both \gls{cgc} and \gls{svcomp} challenges can be marked for testing simltaneously. In the latter case, the desired properties should be specified my attributing a values in the range \{\texttt{u}, \texttt{c}, \texttt{m}\} to the \texttt{--svcomp} flag (e.g. \texttt{--svcomp=mu} will execute challenges that are in either the \texttt{unreach-call} or \texttt{valid-memsafety} categories, or both). This simultaneous execution is achieved through a shared pool of \emph{threads} which execute a queue of challenges. Then number of threads used, as well as the maximum concurrent number of \gls{cgc} and \gls{svcomp} challenges can be specified in the shared \emph{config} file. The remaining flags may also be used in conjunction: \texttt{--test} will use \texttt{find\_fault.py} to test the eligible challenges and \texttt{--time} will use \texttt{time\_execution} to measure their performance. Since this is the highest and most used level, a \gls{tui} was developer for it, to allow for an easier interpretation of the current progress, as seen in Figure~\ref{fig:tui}.
+Unlike previous layers, both \gls{cgc} and \gls{svcomp} challenges can be marked for testing simltaneously. In the latter case, the desired properties should be specified my attributing a values in the range \{\texttt{u}, \texttt{c}, \texttt{m}\} to the \texttt{--svcomp} flag (e.g. \texttt{--svcomp=mu} will execute challenges that are in either the \texttt{unreach-call} or \texttt{valid-memsafety} categories, or both). If the \texttt{-m} flag is passed, then only challenges in the \texttt{valid-memsafety} that do not fail due to the \texttt{valid-memtrack} subproperty are considered, since this subproperty was not implemented in the testing framework. This simultaneous execution is achieved through a shared pool of \emph{threads} which execute a queue of challenges. Then number of threads used, as well as the maximum concurrent number of \gls{cgc} and \gls{svcomp} challenges can be specified in the shared \emph{config} file. The remaining flags may also be used in conjunction: \texttt{--test} will use \texttt{find\_fault.py} to test the eligible challenges and \texttt{--time} will use \texttt{time\_execution} to measure their performance. Since this is the highest and most used level, a \gls{tui} was developer for it, to allow for an easier interpretation of the current progress, as seen in Figure~\ref{fig:tui}.
 
 \begin{figure}[ht!]
     \centering
     \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/tui.png}
-    \caption{The testing framework's \gls{tui}. The list of tests currently executing and respective ports is shown. Sub-menus with extra information such as the queue of tests remaining or a monitor of the system's resources (pictured) may also be presented.}
+    \caption{The orchestration layer's \gls{tui}. The list of tests currently executing and respective ports is shown. Sub-menus with extra information such as the queue of tests remaining or a monitor of the system's resources (pictured) may also be presented.}
     \label{fig:tui}
 \end{figure}
 
@@ -188,18 +188,12 @@ The results are stored in separate log files for \gls{cgc} and \gls{svcomp} chal
                         [--svcomp-compare log1 log2]
 \end{verbatim}
 
-It may receive a \gls{cgc} or \gls{svcomp} log and prints a formatted table with the information in it, as shown in Figures~\ref{fig:cgc_table}~and~\ref{fig:svcomp_table}.
-\begin{figure}[h!]
-    \centering
-    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/cgc_table.png}
-    \caption{Partial interpretation of a \gls{cgc} testing and timing result log.}
-    \label{fig:cgc_table}
-\end{figure}
+It may receive a \gls{cgc} or \gls{svcomp} log and prints a formatted table with the information in it, as shown in Figure~\ref{fig:svcomp_table}.
 
 \begin{figure}[h!]
     \centering
     \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/svcomp_table.png}
-    \caption{Interpretation of a \gls{svcomp} testing result log of the \texttt{unreach-call} property. Columns for more categories would be added if they were documented in the log file.}
+    \caption{Partial interpretation of a \gls{svcomp} testing result (hence, the real time column is empty) log of the \texttt{unreach-call} property. Columns for more categories would be added if they were documented in the log file.}
     \label{fig:svcomp_table}
 \end{figure}
 
