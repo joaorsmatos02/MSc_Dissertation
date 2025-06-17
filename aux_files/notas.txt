@@ -2,11 +2,10 @@
 Próximos passos
 -----------------------------------------------
 
-rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc.
-  ver TODOs no codigo
-
-(prof vai ver)
-  secção 4.3.2
+ler papers merge
+corrigir discrepancias cgc
+rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc. (secção 4.3.2)
+  ver TODOs no codigo  
 
 ------
 testes
