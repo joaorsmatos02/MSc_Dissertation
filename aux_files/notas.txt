@@ -2,8 +2,11 @@
 Próximos passos
 -----------------------------------------------
 
-ler papers merge
+correr só eca-rers2012 e só aqueles que tiveram memoryerror, para descobrir quais têm problemas
+fazer blacklist dos que têm problemas no bap
 corrigir discrepancias cgc
+
+ler papers merge
 
 rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc. (secção 4.3.2)
   ver TODOs no codigo  
