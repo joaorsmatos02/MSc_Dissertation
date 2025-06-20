@@ -2,8 +2,7 @@
 Próximos passos
 -----------------------------------------------
 
-correr só eca-rers2012 e só aqueles que tiveram memoryerror, para descobrir quais têm problemas
-fazer blacklist dos que têm problemas no bap
+commits para cherry-pick: 'various improvements' (d6475f1e52da09e4d3a186537f669a36265880e3);
 corrigir discrepancias cgc
 
 ler papers merge
