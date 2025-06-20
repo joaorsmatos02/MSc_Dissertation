@@ -2,11 +2,8 @@
 Próximos passos
 -----------------------------------------------
 
-commits para cherry-pick: 'various improvements' (d6475f1e52da09e4d3a186537f669a36265880e3);
 corrigir discrepancias cgc
-
 ler papers merge
-
 rever doc: ver se propriedades e definições fazem sentido; rever funções, lógica, etc. (secção 4.3.2)
   ver TODOs no codigo  
 
