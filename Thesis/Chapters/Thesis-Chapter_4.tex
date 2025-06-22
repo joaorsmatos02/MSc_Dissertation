@@ -87,7 +87,7 @@ $CS_{ML}$ supports limited information flow between predicates through \emph{met
 \smallskip
 A $CS_{ML}$ rule is considered \emph{well-defined} if it is well-typed and uses meta-variables and placeholders consistently. A C/S policy is well-defined if all its rules are well-defined, it is deterministic (no ambiguous overlaps), and total (it produces a decision for any input).
 
-\begin{property}
+\begin{property}[soundness]
     A set of well-defined $CS_{ML}$ rules defines a well-defined C/S policy.
 \end{property}
 
@@ -182,7 +182,7 @@ $$
 $$
 and the substitution is well-scoped in the sense that $\text{dom}(?) \subseteq FV(\psi_{ins})$, where $FV$ denotes the set of meta-variables occurring in $\psi_{ins}$, and $\text{codom}(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the full instantiation of $\psi_{ins}$ under $?$ and $!$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
 $$
-\psi_{ins} = \langle\; ?\star := ?a\; \rangle
+\psi_{ins} = \langle~?\star :=~?a~\rangle
 $$
 This pattern matches any assignment instruction, regardless of the assigned variable name, and binds the right-hand side expression to the meta-variable $a$. The assigned variable is matched by the anonymous meta-variable $?\star$, whose value is ignored. The matched expression is made available to later predicates via the placeholder $!a$, which references the value bound to $a$ by $?$, enabling subsequent predicates to reuse the captured sub-expression.
 
@@ -213,7 +213,7 @@ Each $\psi_i$ is an expression predicate as above, with the restriction that the
 \end{itemize}
 For example:
 $$
-\psi_{exp} = {!_\square} \preceq ?\star - ?\star \prec {!i}
+\psi_{exp} = {!_\square} \preceq~?\star - ?\star \prec {!i}
 $$
 matches when the previously bound expression $!i$ contains a subtraction as a strict subterm, and the current expression $e$ (represented by the distinguished placeholder $!_\square$) is itself either equal to or a subterm of that subtraction.
 
@@ -271,9 +271,9 @@ This restricts the symbolic domain of $e$ without concretization. Note how $\mat
 
 The language specified above allows us to express the original policy implemented in \gls{avd}:
 \begin{align}
-    &* \;::\; \langle ?a \rangle \;::\; (?\star \ \text{with} \ [!_\square, ?\star] : ?\star \leftarrow ?\star) \preceq \;!a \;::\; * \;\Rightarrow\; \mathcal{C} \label{rule:store} \\
-    &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \preceq \;!a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
-    &* \;::\; \langle \text{ESP:imm} \langle \text{0x20} \rangle :=\; ?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \label{rule:esp} \\
+    &* \;::\; \langle ?a \rangle \;::\; (?\star~\text{with}~[!_\square, ?\star] : ?\star \leftarrow ?\star) \preceq~!a \;::\; * \;\Rightarrow\; \mathcal{C} \label{rule:store} \\
+    &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \preceq~!a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
+    &* \;::\; \langle \text{ESP:imm} \langle \text{0x20} \rangle :=~?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \label{rule:esp} \\
     &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default}
 \end{align}
 here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Rule~\ref{rule:esp} denotes that only up to 2 values of \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) should be considered when it is symbolic (\gls{avd} considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
