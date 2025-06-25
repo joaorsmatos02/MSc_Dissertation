@@ -12,6 +12,9 @@ problemas cgc:
   alguns executam mais do que 1 path (mesmo na versão antiga); isto é normal?
 
 ler papers merge
+    linguagem dá uma função que itera pelo código e dá pontuação a cada instrução (pode ser chamada recursivamente tipo no qce, acho q tb dá para o veritesting) (pode-se usar matching como no csml, bom para o qce pq dá p ver que variáveis aparecem) -> parte definida pelo código, estaticamente
+    tb fornece uma forma de comparar estados e dá uma pontuação a cada -> parte definida pelos estados, runtime
+    uma localização é boa para merge se a soma da pontuação dos estados + a da localização estiver dentro de um threshold (pode-se ignorar qualquer uma das partes)
 
 ------
 testes
@@ -30,6 +33,7 @@ politicas
 
 adicionar possibilidade de funções com diferente num de args?
 que funções de memória devemos adicionar? (example driven, escrever na tese tb)
+    ideia: Concretizar/restringir se a var simbólica for muito complexa (talvez seja util no Casino_Games pov 4)
 
 -----------------------------------------------
 Notas para escrita, referência futura
