@@ -7,20 +7,26 @@ merge_score = 10 // the bound score to determine a merge
 -- matching subsection 
 // location :: instruction :: func
 
-pattern A:
-* :: !i :: depends_on(!i, !!) -> 1 // !! represents the current outer expression (the one when calling q)
+pattern A(!c):
+* :: !i :: depends_on(!i, !c) -> 1
 default -> 0
 
 pattern B:
-default -> -1 
-
-// para poder ter o conceito de vars "hot", podemos permitir passar informação entre patterns em cascata, e.g. o padrão B poderia aceder aos placeholders de A. aliás, era bom poder definir placeholders em qualquer lado, assim acho q já dava para fazer match das vars hot em placeholders e dps na secção runtime verifica-las. para o veritesting acho q não é preciso nada disto, só ter scores estáticos já deve dar. also, passar args (valores de placesholders) aos padrões
+default -> 1 
 
 -- traversal subsection 
-// assume q is a function that traverses subsequent instructions and applies a specified pattern to each one, returning a list of results. the q function in the paper is no more than pattern matching and following the code
+// q is a function that traverses subsequent instructions (how many and how?) and applies a specified pattern to each one, returning a list of results. the q function in the paper is no more than pattern matching and following the code
+// !! is the instruction at the current location
 
-static_score = sum(q(A)) + sum(q(B)) // apply a chain of operations over the results of pattern matching the following instructions
+Q_add = {var, sum(q(A, var))} for var in !!
+Q_t = {var, sum(q(B))} for var in !!
+
+alpha = 0.6
+save H = [var for var in !! if Q_add(var) > alpha * Q_t(var)] // "save" expresses that this intermediate value should be kept, otherwise it can be discarded
+
+static_score = 0
 
 ################### RUNTIME SECTION ###################
 
 // TODO make it possible to compare traces and provide a runtime score
+// in the case of qce, check the vars in H
