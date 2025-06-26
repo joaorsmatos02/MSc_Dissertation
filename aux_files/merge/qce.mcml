@@ -18,7 +18,8 @@ default -> 1
 // q is a built-in function that traverses subsequent instructions (how many and how?) and queries a specified pattern with each expression in them, returning the sum. the q function in the paper is no more than pattern matching and following the code
 pattern main: // main indicates the start; pass each expression of the current instruction through this pattern
 * :: * :: var(!!) :: q(A, var) > q(B) -> !! -< ?H // metavars matched in main remain available to use in the next section
-// a verdict in the main could be for example static_score += q(B), differing from the other patterns which just return numbers
+default -> None
+// a verdict in the main could be an expression for example static_score += q(B), differing from the other patterns which just return numbers
 
 ################### RUNTIME SECTION ###################
 

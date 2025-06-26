@@ -2,14 +2,13 @@ mc = 1
 
 ################### STATIC SECTION ###################
 
--- matching subsection 
-
 pattern A:
 * :: jmp ?? :: * -> 1
 * :: 
 default -> 0
 
--- traversal subsection 
+pattern main:
+default: None
 
 static_score = q(A) // a low score is given to a location if a sequence of easy statements follows it
 
