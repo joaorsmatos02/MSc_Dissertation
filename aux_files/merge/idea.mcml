@@ -1,0 +1,26 @@
+// merge conditions modeling language
+
+merge_score = 10 // the bound score to determine a merge
+
+################### STATIC SECTION ###################
+
+-- matching subsection 
+// location :: instruction :: func
+
+pattern A:
+* :: !i :: depends_on(!i, !!) -> 1 // !! represents the current outer expression (the one when calling q)
+default -> 0
+
+pattern B:
+default -> -1 
+
+// para poder ter o conceito de vars "hot", podemos permitir passar informação entre patterns em cascata, e.g. o padrão B poderia aceder aos placeholders de A. aliás, era bom poder definir placeholders em qualquer lado, assim acho q já dava para fazer match das vars hot em placeholders e dps na secção runtime verifica-las. para o veritesting acho q não é preciso nada disto, só ter scores estáticos já deve dar. also, passar args (valores de placesholders) aos padrões
+
+-- traversal subsection 
+// assume q is a function that traverses subsequent instructions and applies a specified pattern to each one, returning a list of results. the q function in the paper is no more than pattern matching and following the code
+
+static_score = sum(q(A)) + sum(q(B)) // apply a chain of operations over the results of pattern matching the following instructions
+
+################### RUNTIME SECTION ###################
+
+// TODO make it possible to compare traces and provide a runtime score
