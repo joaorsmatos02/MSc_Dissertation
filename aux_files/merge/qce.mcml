@@ -1,0 +1,28 @@
+// merge conditions modeling language
+
+mc = 10 // (merge condition) the bound score to determine a merge. verdict "Merge" is returned if the global score is more than mc, otherwise "Keep"
+
+################### STATIC SECTION ###################
+
+-- matching subsection 
+// location :: instruction :: func
+
+pattern A(?c): // receives a metavar correspondence
+* :: !i :: depends_on(!i, !c) -> 1
+default -> 0
+
+pattern B:
+default -> 1 
+
+-- traversal subsection 
+// q is a function that traverses subsequent instructions (how many and how?) and applies a specified pattern to each one, returning the sum. the q function in the paper is no more than pattern matching and following the code
+// !! is the instruction at the current location (lowest level artifact, like expressions in csml)
+
+?H := [var for var in !! if q(A, var) > q(B)]
+
+static_score = 0
+
+################### RUNTIME SECTION ###################
+
+// TODO make it possible to compare traces and provide a runtime score
+// in the case of qce, check the vars in H

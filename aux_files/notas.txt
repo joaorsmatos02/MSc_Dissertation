@@ -32,6 +32,7 @@ como saber se avd parou cedo demais? -> ver se parou por causa de um TODO (e.g. 
 politicas
 ---------
 
+era fixe fazer um syntax highlighter como extra
 adicionar possibilidade de funções com diferente num de args?
 que funções de memória devemos adicionar? (example driven, escrever na tese tb)
     ideia: Concretizar/restringir se a var simbólica for muito complexa (talvez seja util no Casino_Games pov 4)
@@ -42,6 +43,7 @@ Notas para escrita, referência futura
 
 Políticas de merge:
   - tradeoff entre numero de estados e tamanho da path condition
+  - merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
 
 -----------------------------------------------
 Notas discussão PIC
