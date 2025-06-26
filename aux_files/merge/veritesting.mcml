@@ -1,17 +1,17 @@
-mc = 10
+mc = 1
 
 ################### STATIC SECTION ###################
 
 -- matching subsection 
 
 pattern A:
-* :: jmp ?? :: * -> 10
+* :: jmp ?? :: * -> 1
 * :: 
 default -> 0
 
 -- traversal subsection 
 
-static_score = q(A) // if a sequence of easy statements follows, a low score is given to a location
+static_score = q(A) // a low score is given to a location if a sequence of easy statements follows it
 
 ################### RUNTIME SECTION ###################
 

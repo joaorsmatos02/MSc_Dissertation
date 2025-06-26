@@ -5,17 +5,13 @@ Próximos passos
 esta semana:
   melhorei interpret_log para incluir mais informação e comparar traces melhor
   exclui desafios problematicos, corrigi uns bugs no avd e corri svcomp do 0
+  fiz um draft do mcml
 
 cgc com concretização total? melhora muito os tempos
 problemas svcomp:
   Z3Exception -> HIGH é chamado com tamanho 0; retornar 0? estamos a pedir 0 bits
 problemas cgc:
   alguns executam mais do que 1 path (mesmo na versão antiga); isto é normal?
-
-ler papers merge
-    linguagem dá uma função que itera pelo código e dá pontuação a cada instrução (pode ser chamada recursivamente tipo no qce, acho q tb dá para o veritesting) (pode-se usar matching como no csml, bom para o qce pq dá p ver que variáveis aparecem) -> parte definida pelo código, estaticamente
-    tb fornece uma forma de comparar estados e dá uma pontuação a cada -> parte definida pelos estados, runtime
-    uma localização é boa para merge se a soma da pontuação dos estados + a da localização estiver dentro de um threshold (pode-se ignorar qualquer uma das partes)
 
 ------
 testes
