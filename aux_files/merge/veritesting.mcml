@@ -8,9 +8,9 @@ pattern A:
 default -> 0
 
 pattern main:
-default: None
+default: q(A)
 
-static_score = q(A) // a low score is given to a location if a sequence of easy statements follows it
+ // a low score is given to a location if a sequence of easy statements follows it
 
 ################### RUNTIME SECTION ###################
 
