@@ -25,4 +25,6 @@ default -> 0
 // TODO make it possible to compare traces and provide a runtime score (query with each differing variable? what about the memory layout?)
 // in the case of qce, check the vars in H
 
-runtime_score = 0
+// contents :: location
+// for each variable (state1 union state2) compare their contents and location
+// rule x of the runtime section has access to the metavars created in rule x of the main pattern of the static section

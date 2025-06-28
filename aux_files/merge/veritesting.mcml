@@ -13,5 +13,3 @@ default: q(A)
  // a low score is given to a location if a sequence of easy statements follows it
 
 ################### RUNTIME SECTION ###################
-
-runtime_score = 0
