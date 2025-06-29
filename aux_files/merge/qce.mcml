@@ -2,7 +2,7 @@
 
 mc = 0 // (merge condition) the bound score to determine a merge. verdict "Keep" is returned if the global score (static, from main, plus runtime) is more than mc, otherwise "Merge"
 
-################### STATIC SECTION ###################
+// STATIC SECTION
 
 // location :: instruction :: expression? :: static_func
 // if the expression subterm is ommited then the pattern is only called once for each instruction (and location)
@@ -11,21 +11,18 @@ pattern A(?c): // receives a metavar correspondence
 * :: <!i> :: depends_on(!i, !c) -> 1 // depends_on is a custom function, defined externally
 default -> 0
 
-pattern B:
+pattern B():
 default -> 1 
 
 // q is a built-in function that traverses subsequent instructions (how many and how?) and queries a specified pattern with each expression in them, returning the sum. the q function in the paper is no more than pattern matching and following the code
 pattern main: // main indicates the start; pass each expression (if there is an expression subterm defined) of the current instruction through this pattern
-* :: * :: ??:?? :: q(A, var) > q(B) -> !! -< ?H // (??:?? matches a variable)
-// metavars matched in main remain available to use in the next section
+* :: * :: ??:?? :: q(A(!!)) > q(B()) -> !! -< ?H // (??:?? matches a variable)
 default -> 0
+// metavars matched in main remain available to use in the next section
 // a verdict in the main could be an expression for example static_score += q(B), differing from the other patterns which just return numbers
 // the sum of values of the main is the static score
 
-################### RUNTIME SECTION ###################
-
-// TODO make it possible to compare traces and provide a runtime score (query with each differing variable? what about the memory layout?)
-// in the case of qce, check the vars in H
+// RUNTIME SECTION
 
 // name :: contents :: location :: func
 // for each variable (state1 union state2) compare their contents and location
@@ -33,6 +30,7 @@ default -> 0
 // !n holds the name, !c{1,2} holds the contents (in state 1 and 2) and !l{1,2} hold the location
 // !c and !l default to NULL if they dont exist in the specified state
 
+pattern runtime:
 !n -< !H :: !c1 = !c2 :: * :: * -> 0
 !n -< !H :: * :: * :: is_sym(!c1) -> 0
 !n -< !H :: * :: * :: is_sym(!c2) -> 0
