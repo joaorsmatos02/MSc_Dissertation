@@ -2,11 +2,13 @@
 Próximos passos
 -----------------------------------------------
 
+esta semana:
+    fiz uns tweaks ao mcml
+    fiz um syntax highlighter para mcml e csml
+
 problemas svcomp:
   Z3Exception -> HIGH é chamado com tamanho 0; retornar 0? estamos a pedir 0 bits
   verificar implentação do bap, abrir issue?
-problemas cgc:
-  alguns executam mais do que 1 path (mesmo na versão antiga); isto é normal?
 
 ------
 testes
@@ -23,7 +25,6 @@ como saber se avd parou cedo demais? -> ver se parou por causa de um TODO (e.g. 
 politicas
 ---------
 
-era fixe fazer um syntax highlighter como extra
 adicionar possibilidade de funções com diferente num de args?
 que funções de memória devemos adicionar? (example driven, escrever na tese tb)
     ideia: Concretizar/restringir se a var simbólica for muito complexa (talvez seja util no Casino_Games pov 4)
@@ -31,6 +32,8 @@ que funções de memória devemos adicionar? (example driven, escrever na tese t
 -----------------------------------------------
 Notas para escrita, referência futura
 -----------------------------------------------
+
+fiz syntax highlighter para o vscode que suporta csml e mcml
 
 Políticas de merge:
   - tradeoff entre numero de estados e tamanho da path condition
