@@ -2,13 +2,17 @@
 Próximos passos
 -----------------------------------------------
 
+começar a definir (mais formalmente) o mcml por escrito
+fazer icones para as linguagens?
+
 esta semana:
+    corrigi o bug dos caminhos nos cgc; estou a espera de resposta no da svcomp
+    meti tudo a correr de novo (pre-csml)
     fiz uns tweaks ao mcml
     fiz um syntax highlighter para mcml e csml
 
 problemas svcomp:
-  Z3Exception -> HIGH é chamado com tamanho 0; retornar 0? estamos a pedir 0 bits
-  verificar implentação do bap, abrir issue?
+    Z3Exception -> HIGH é chamado com tamanho 0
 
 ------
 testes
@@ -27,7 +31,7 @@ politicas
 
 adicionar possibilidade de funções com diferente num de args?
 que funções de memória devemos adicionar? (example driven, escrever na tese tb)
-    ideia: Concretizar/restringir se a var simbólica for muito complexa (talvez seja util no Casino_Games pov 4)
+    ideia: Concretizar/restringir se a var simbólica for muito complexa (e.g. Casino_Games pov 4)
 
 -----------------------------------------------
 Notas para escrita, referência futura

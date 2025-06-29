@@ -20,7 +20,7 @@ The conjunction of whose should provide a good overview of the capabilities of t
 
 \subsection{Test Binaries}
 
-Since the manufacturing of test cases is beyond our scope, the binaries selected for testing are a collection of programs originally developed for the \gls{cgc} and \gls{svcomp}. These programs are designed to test various aspects of symbolic execution engines, including their ability to handle complex control flow, data structures, and various types of vulnerabilities. \gls{cgc} binaries have \gls{pov} files associated with them, which can be used to generate inputs and traces for \gls{avd} to follow, testing this aspect of the engine. Complementarily, \gls{svcomp} binaries are shorter and simpler, being more indicated for a fully symbolic analysis.
+Since the manufacturing of test cases is beyond our scope, the binaries selected for testing are a collection of programs originally developed for the \gls{cgc} and \gls{svcomp}. These programs are designed to test various aspects of symbolic execution engines, including their ability to handle complex control flow, data structures, and various types of vulnerabilities. \gls{cgc} binaries have \gls{pov} files associated with them, which can be used to generate inputs and traces for \gls{avd} to follow, testing this aspect of the engine. Complementarily, \gls{svcomp} binaries are shorter and simpler, being more suitable for a fully symbolic analysis.
 
 \section{Test Specification}
 \subsection{Cyber Grand Challenge}
@@ -28,7 +28,7 @@ Since the manufacturing of test cases is beyond our scope, the binaries selected
 
 \smallskip
 \noindent
-A \gls{cgc} test is defined as a triple $(b, \varrho, \varsigma)$, where $b$ represents the test program and:
+A \gls{cgc} test is a triple $(b, \varrho, \varsigma)$, where $b$ represents the test program and:
 \begin{itemize}
     \item $\varrho$ represents a set of POLLs: tests that verify if $b$ is functional in the current environment;
     \item $\varsigma$ represents a set of \glspl{pov}: tests that exploit the vulnerabilities present in $b$.
