@@ -1,15 +1,17 @@
 mc = 1
 
-################### STATIC SECTION ###################
+// STATIC SECTION
 
-pattern A:
+pattern A():
 * :: jmp ?? :: * -> 1
-* :: 
 default -> 0
-
-pattern main:
-default: q(A)
-
  // a low score is given to a location if a sequence of easy statements follows it
 
-################### RUNTIME SECTION ###################
+pattern main:
+default: q(A())
+
+
+// RUNTIME SECTION
+
+pattern runtime:
+default -> 0
