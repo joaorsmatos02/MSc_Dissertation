@@ -7,7 +7,6 @@ meter `pip install lark` no install.sh
 
 começar a definir (mais formalmente) o mcml por escrito
 preparar avd para o mcml (organizar pasta parser)
-fazer icones para as linguagens?
 
 esta semana:
     corrigi o bug dos caminhos nos cgc; estou a espera de resposta no da svcomp
@@ -41,7 +40,7 @@ que funções de memória devemos adicionar? (example driven, escrever na tese t
 Notas para escrita, referência futura
 -----------------------------------------------
 
-fiz syntax highlighter para o vscode que suporta csml e mcml
+fiz syntax highlighter e linter para o vscode que suporta csml e mcml
 
 Políticas de merge:
   - tradeoff entre numero de estados e tamanho da path condition
