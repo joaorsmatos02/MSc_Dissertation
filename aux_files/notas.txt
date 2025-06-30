@@ -3,6 +3,7 @@ Próximos passos
 -----------------------------------------------
 
 começar a definir (mais formalmente) o mcml por escrito
+meter `pip install lark` no install.sh
 fazer icones para as linguagens?
 
 esta semana:
