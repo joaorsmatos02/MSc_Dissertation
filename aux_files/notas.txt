@@ -3,17 +3,13 @@ Próximos passos
 -----------------------------------------------
 
 corrigir o check_semantics para verificar tb placeholders nos verditos
+corrigir bug do numero de svcomp no run_all
 meter `pip install lark` no install.sh
 
 começar a definir (mais formalmente) o mcml por escrito
 preparar avd para o mcml (organizar pasta parser)
 
-esta semana:
-    corrigi o bug dos caminhos nos cgc; estou a espera de resposta no da svcomp
-    meti tudo a correr de novo (pre-csml)
-    fiz uns tweaks ao mcml
-    fiz um syntax highlighter para mcml e csml
-
+prolongar resi
 problemas svcomp:
     Z3Exception -> HIGH é chamado com tamanho 0
 
