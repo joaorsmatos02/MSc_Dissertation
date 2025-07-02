@@ -2,6 +2,8 @@
 Próximos passos
 -----------------------------------------------
 
+mudar imagem para csml_compiled
+
 esta semana:
     corrigi bugs no csml e uns testes
     regorganizei o csml
