@@ -2,8 +2,10 @@
 Próximos passos
 -----------------------------------------------
 
-começar a definir (mais formalmente) o mcml por escrito
-preparar avd para o mcml (organizar pasta parser)
+esta semana:
+    corrigi bugs no csml e uns testes
+    regorganizei o csml
+    comecei a implementar o mcml
 
 problemas svcomp:
     Z3Exception -> HIGH é chamado com tamanho 0
