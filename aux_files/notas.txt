@@ -2,10 +2,6 @@
 Próximos passos
 -----------------------------------------------
 
-corrigir o check_semantics para verificar tb placeholders nos verditos
-corrigir bug do numero de svcomp no run_all
-meter `pip install lark` no install.sh
-
 começar a definir (mais formalmente) o mcml por escrito
 preparar avd para o mcml (organizar pasta parser)
 
