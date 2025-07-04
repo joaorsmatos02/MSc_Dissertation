@@ -2,15 +2,22 @@
 Próximos passos
 -----------------------------------------------
 
-mudar imagem para csml_compiled
+no highlighter, mcml extende csml
+isto tb será válido no código?
+o mcml vai partilhar lógica com o csml, mas ns se seria válido herdar tudo
+    superclasse com metodos comuns (e.g. subterms) da qual ambos herdam?
+    also válido para o highlighter
+manter independencia de ambos: deve ser simples implementar só 1 (e os 2 tb)
 
 esta semana:
     corrigi bugs no csml e uns testes
-    regorganizei o csml
+    regorganizei o csml (ficheiros .lark)
     comecei a implementar o mcml
 
 problemas svcomp:
     Z3Exception -> HIGH é chamado com tamanho 0
+
+eventualmente escrever descrições para as funções todas das DSLs e dos testes
 
 ------
 testes
