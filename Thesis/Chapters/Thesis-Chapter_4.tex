@@ -225,7 +225,7 @@ $$
 where $\lambda \in \texttt{BAP}_e^{\mathbb{P}}$ is an expression with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \to \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
 \begin{itemize}
     \item The current memory state $S \in \mathbb{M}em$ is provided;
-    \item The expression $\lambda$ is instantiated to a concrete BAP expression via placeholder substitution: $e' = \lfloor \lambda \rfloor_{!,?}$;
+    \item The expression $\lambda$ is instantiated to a concrete \texttt{BAP-IL} expression via placeholder substitution: $e' = \lfloor \lambda \rfloor_{!,?}$;
     \item The predicate matches iff $\mathcal{F}(M, e') = True$.
 \end{itemize}
 
