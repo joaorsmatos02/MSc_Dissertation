@@ -220,12 +220,12 @@ matches when the previously bound expression $!i$ contains a subtraction as a st
 \paragraph{Memory Predicate} 
 The memory predicate $\psi_{mem}$ captures dynamic constraints based on the memory state during symbolic execution. It takes the form:
 $$
-\psi_{mem} = \mathcal{F}(\lambda)
+\psi_{mem} = \mathcal{F}(\nu)
 $$
-where $\lambda \in \texttt{BAP}_e^{\mathbb{P}}$ is an expression with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \to \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
+where $\nu \subset \texttt{BAP}_e^{\mathbb{P}}$ is set of expressions, possibly with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \to \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
 \begin{itemize}
     \item The current memory state $S \in \mathbb{M}em$ is provided;
-    \item The expression $\lambda$ is instantiated to a concrete \texttt{BAP-IL} expression via placeholder substitution: $e' = \lfloor \lambda \rfloor_{!,?}$;
+    \item The expressions in $\nu$ are instantiated to concrete \texttt{BAP-IL} expressions via placeholder substitution: $e' = \{\lfloor e \rfloor_{!,?} \text{ for each } e \in \nu \}$;
     \item The predicate matches iff $\mathcal{F}(M, e') = True$.
 \end{itemize}
 

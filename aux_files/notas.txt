@@ -2,9 +2,11 @@
 Próximos passos
 -----------------------------------------------
 
-mudar func para permitir n argumentos
-mudar metavars e placeholders para permitirem numero no nome
-escrever melhor sobre a implementação das linguagens (diagrama com as classes e gramáticas, 1 para 1 entre transformers e .lark; partes comuns foram extraidas para evitar repetição, mas continuam a funcionar independentemente)
+escrever melhor sobre a implementação das linguagens 
+    diagrama com as classes e gramáticas, 1 para 1 entre transformers e .lark; 
+    partes comuns foram extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
+    ambas continuam a funcionar independentemente
+mudar parser e linter para tb terem esta estrutura hierarquica (mcml deixa de extender csml diretamente)
 
 esta semana:
     corrigi bugs no csml e uns testes
@@ -14,7 +16,8 @@ esta semana:
 problemas svcomp:
     Z3Exception -> HIGH é chamado com tamanho 0
 
-eventualmente escrever descrições para as funções todas das DSLs e dos testes
+eventualmente escrever descrições (docs) para as funções todas das DSLs e dos testes
+    also documentação técnica das linguagens
 
 ------
 testes
