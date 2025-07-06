@@ -2,6 +2,10 @@
 Próximos passos
 -----------------------------------------------
 
+mudar func para permitir n argumentos
+mudar metavars e placeholders para permitirem numero no nome
+escrever melhor sobre a implementação das linguagens (diagrama com as classes e gramáticas, 1 para 1 entre transformers e .lark; partes comuns foram extraidas para evitar repetição, mas continuam a funcionar independentemente)
+
 esta semana:
     corrigi bugs no csml e uns testes
     regorganizei o csml (ficheiros .lark)
