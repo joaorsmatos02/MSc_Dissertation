@@ -16,8 +16,10 @@ esta semana:
 problemas svcomp:
     Z3Exception -> HIGH é chamado com tamanho 0
 
-eventualmente escrever descrições (docs) para as funções todas das DSLs e dos testes
-    also documentação técnica das linguagens
+eventualmente:
+    escrever descrições (docs) para as funções todas das DSLs e dos testes
+        also documentação técnica das linguagens
+    eventualmente tentar simplificar gramáticas
 
 ------
 testes
