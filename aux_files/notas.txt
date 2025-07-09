@@ -6,20 +6,19 @@ escrever melhor sobre a implementação das linguagens
     diagrama com as classes e gramáticas, 1 para 1 entre transformers e .lark; 
     partes comuns foram extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
     ambas continuam a funcionar independentemente
-mudar parser e linter para tb terem esta estrutura hierarquica (mcml deixa de extender csml diretamente)
+mudar parser e linter para tb terem esta estrutura hierarquica (mcml deixa de extender csml diretamente) (mudar funcs para n args; mudar placeholders para terem numeros)
 
 esta semana:
     corrigi bugs no csml e uns testes
     regorganizei o csml (ficheiros .lark)
     comecei a implementar o mcml
 
-problemas svcomp:
-    Z3Exception -> HIGH é chamado com tamanho 0
 
 eventualmente:
+    adicionar magic numbers aos ficheiros compilados
     escrever descrições (docs) para as funções todas das DSLs e dos testes
         also documentação técnica das linguagens
-    eventualmente tentar simplificar gramáticas
+    tentar simplificar gramáticas
 
 ------
 testes
