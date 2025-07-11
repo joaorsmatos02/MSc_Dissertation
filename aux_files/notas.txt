@@ -2,17 +2,11 @@
 Próximos passos
 -----------------------------------------------
 
-escrever melhor sobre a implementação das linguagens 
-    diagrama com as classes e gramáticas, 1 para 1 entre transformers e .lark; 
-    partes comuns foram extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
-    ambas continuam a funcionar independentemente
-mudar parser e linter para tb terem esta estrutura hierarquica (mcml deixa de extender csml diretamente) (mudar funcs para n args; mudar placeholders para terem numeros)
-
-esta semana:
-    corrigi bugs no csml e uns testes
-    regorganizei o csml (ficheiros .lark)
-    comecei a implementar o mcml
-
+mudar parser e linter para tb terem a estrutura hierarquica (mcml deixa de extender csml diretamente) (mudar funcs para n args; patterns no mcml para poderem não ter (); mudar placeholders para terem numeros)
+fazer compilador mcml
+ligar mcml ao avd (value summaries ao fazer merge)
+    value summaries devem suportar ==, < etc (para comparação de centeudos no mcml)
+    não esquecer de atualizar a forma como é feita a concretização, etc. destes valoews
 
 eventualmente:
     adicionar magic numbers aos ficheiros compilados
@@ -35,13 +29,17 @@ como saber se avd parou cedo demais? -> ver se parou por causa de um TODO (e.g. 
 politicas
 ---------
 
-adicionar possibilidade de funções com diferente num de args?
 que funções de memória devemos adicionar? (example driven, escrever na tese tb)
     ideia: Concretizar/restringir se a var simbólica for muito complexa (e.g. Casino_Games pov 4)
 
 -----------------------------------------------
 Notas para escrita, referência futura
 -----------------------------------------------
+
+escrever melhor sobre a implementação das linguagens 
+    diagrama com as classes e gramáticas, 1 para 1 entre transformers e .lark; 
+    partes comuns foram extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
+    ambas continuam a funcionar independentemente
 
 fiz syntax highlighter e linter para o vscode que suporta csml e mcml
 
