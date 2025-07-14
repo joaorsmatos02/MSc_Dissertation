@@ -430,14 +430,14 @@ The compilation process produces results for all expressions present in the \tex
 \begin{wrapfigure}{r}{.5\textwidth}
     \centering
     \input{Schemes/ccsml.tex}
-    \caption{\texttt{.ccsml} file structure.}
+    \caption{\texttt{.ccsml} file structure. The file type is identifiable by its unique magic number, depicting ``CCSML''.}
     \label{fig:ccsml}
 \end{wrapfigure}  
 
 For large programs, the complete collection of results may occupy a substantial amount of memory. To mitigate memory usage, the results are partitioned into chunks of a predetermined size, compressed, and written to the output file individually. Once all chunks have been computed, a \texttt{CompiledCSml} object is instantiated. This object stores metadata for each chunk, including its byte offset within the file and the range of results it encompasses. The object is then serialized and appended to the same file. The final eight bytes of the file contain the starting offset of the serialized object, enabling its retrieval and deserialization. The resulting file, with a \texttt{.ccsml} extension, encapsulates all necessary information to reconstruct the results in a structured and efficient manner.
 
 \smallskip
-To load a \texttt{.ccsml} file, the last eight bytes are read to determine the position of the serialized object within the file. After deserialization, the CompiledCSml object provides interfaces for traversing the result tree and executing the final match. It also manages dynamic chunk loading through a cache of configurable size, thereby optimizing both memory consumption and runtime performance. The cache maintains several chunks in memory, employing a \gls{lru} replacement strategy when capacity is exceeded. On a cache hit, a standby subprocess preloads the next adjacent chunk in parallel. On a cache miss, the required chunk is loaded immediately, while the adjacent chunk is concurrently preloaded. Additionally, the contents of a \texttt{.ccsml} file may be interpreted independently for debugging as shown in figure~\ref{fig:interpret}.
+To load a \texttt{.ccsml} file, the last eight bytes are read to determine the position of the serialized object within the file. After deserialization, the \texttt{CompiledCSml} object provides interfaces for traversing the result tree and executing the final match. It also manages dynamic chunk loading through a cache of configurable size, thereby optimizing both memory consumption and runtime performance. The cache maintains several chunks in memory, employing a \gls{lru} replacement strategy when capacity is exceeded. On a cache hit, a standby subprocess preloads the next adjacent chunk in parallel. On a cache miss, the required chunk is loaded immediately, while the adjacent chunk is concurrently preloaded. Additionally, the contents of a \texttt{.ccsml} file may be interpreted independently for debugging as shown in figure~\ref{fig:interpret}.
 
 \begin{figure}[H]
     \centering
