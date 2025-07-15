@@ -4,7 +4,6 @@ Próximos passos
 
 ver da resi para profs
 
-adicionar check do TODO aos testes
 ligar mcml ao avd (value summaries ao fazer merge)
     value summaries devem suportar ==, < etc (para comparação de centeudos no mcml)
     não esquecer de atualizar a forma como é feita a concretização, etc. destes valores
