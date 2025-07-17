@@ -4,6 +4,8 @@ Próximos passos
 
 ver da resi para profs
 
+corrigir timeouts svcomp (e ver se parou por causa de um TODO)
+correr svcomp com concretização total
 ligar mcml ao avd (value summaries ao fazer merge)
     value summaries devem suportar ==, < etc (para comparação de centeudos no mcml)
     não esquecer de atualizar a forma como é feita a concretização, etc. destes valores
@@ -11,12 +13,7 @@ ligar mcml ao avd (value summaries ao fazer merge)
     usar parser quando endereços não estão no .bap (nestes casos talvez só runtime?)
 
 esta semana:
-    parser mcml a funcionar
-    linting e syntax highlighting feito
-    fiz compilador mcml 
-    adicionei magic numbers aos ficheiros compilados
-    corri svcomp com 5 mins de timeout
-
+    permitimos scores negativos no mcml
 
 eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes
@@ -32,7 +29,6 @@ SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
 
 CGC
 ------------
-como saber se avd parou cedo demais? -> ver se parou por causa de um TODO (e.g. special não implementado)
 
 ---------
 politicas
