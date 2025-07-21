@@ -4,10 +4,9 @@ Próximos passos
 
 ver da resi para profs
 
-correr svcomp com concretização total
 ligar mcml ao avd (value summaries ao fazer merge)
-    value summaries devem suportar ==, < etc (para comparação de centeudos no mcml)
     não esquecer de atualizar a forma como é feita a concretização, etc. destes valores
+    adicionar numero de merges aos resultados dos testes
     usar parser quando endereços não estão no .bap (nestes casos talvez só runtime?)
     função 'q' só olha em frente, considerar jumps?
 
@@ -15,10 +14,10 @@ esta semana:
     permitimos scores negativos no mcml
     tirei desafios de termination da svcomp
     adicionei aviso se um teste parou por causa de um TODO
-    comecei a ligar mcml ao avd -> value summaries são expressões ite do z3
+    comecei a ligar mcml ao avd (tenta fazer merge ao adicionar mems novas á fila) -> value summaries são expressões ite do z3
 
 eventualmente:
-    escrever descrições (docs) para as funções todas das DSLs e dos testes
+    escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
         also documentação técnica das linguagens
     tentar simplificar gramáticas
 
