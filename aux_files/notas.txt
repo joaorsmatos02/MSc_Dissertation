@@ -4,16 +4,18 @@ Próximos passos
 
 ver da resi para profs
 
-corrigir timeouts svcomp (e ver se parou por causa de um TODO)
 correr svcomp com concretização total
 ligar mcml ao avd (value summaries ao fazer merge)
     value summaries devem suportar ==, < etc (para comparação de centeudos no mcml)
     não esquecer de atualizar a forma como é feita a concretização, etc. destes valores
-    não esquecer de fazer shutdown
     usar parser quando endereços não estão no .bap (nestes casos talvez só runtime?)
+    função 'q' só olha em frente, considerar jumps?
 
 esta semana:
     permitimos scores negativos no mcml
+    tirei desafios de termination da svcomp
+    adicionei aviso se um teste parou por causa de um TODO
+    comecei a ligar mcml ao avd -> value summaries são expressões ite do z3
 
 eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes
@@ -46,11 +48,17 @@ escrever melhor sobre a implementação das linguagens
     partes comuns foram extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
     ambas continuam a funcionar independentemente (podemos só usar uma se quisermos)
 
+Políticas de merge (escrever +- com a mesma estrutura que o csml):
+  tradeoff entre numero de estados e tamanho da path condition
+  merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
+  also:
+      falar da função 'q' e das possibilidades para cada campo das regras
+      quando o código não está disponivel usamos só a parte runtime
+      falar da compilação (guarda-se um obj só com o score static e as coisas para calcular o runtime, não existe a arvore de resultados do csml)
+      dizer q o score static é calculado por ip (soma dos scores das instruções todas q la estejam)
+      falar dos value summaries e implicações
+  
 fiz syntax highlighter e linter para o vscode que suporta csml e mcml
-
-Políticas de merge:
-  - tradeoff entre numero de estados e tamanho da path condition
-  - merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
 
 -----------------------------------------------
 Notas discussão PIC
