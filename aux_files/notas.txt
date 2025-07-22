@@ -2,19 +2,12 @@
 Próximos passos
 -----------------------------------------------
 
-ver da resi para profs
-
-ligar mcml ao avd (value summaries ao fazer merge)
-    não esquecer de atualizar a forma como é feita a concretização, etc. destes valores
-    adicionar numero de merges aos resultados dos testes
-    usar parser quando endereços não estão no .bap (nestes casos talvez só runtime?)
-    função 'q' só olha em frente, considerar jumps?
+adicionar numero de merges aos resultados dos testes (fazer print quando se faz merge)
+ao ver mapping das memórias temos de considerar tudo até ao antecedente comum mais proximo, agr tamos so a considerar a mem atual
+formula do value summary é a condição de branch após o antecedente comum mais próximo que igualiza a variavel alvo de merge 
 
 esta semana:
-    permitimos scores negativos no mcml
-    tirei desafios de termination da svcomp
-    adicionei aviso se um teste parou por causa de um TODO
-    comecei a ligar mcml ao avd (tenta fazer merge ao adicionar mems novas á fila) -> value summaries são expressões ite do z3
+    alterei função 'q' para considerar resto da loc atual e jumps incondicionais (nos condicionais para)
 
 eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
@@ -35,7 +28,7 @@ CGC
 politicas
 ---------
 
-que funções de memória devemos adicionar? (example driven, escrever na tese tb)
+que funções de memória devemos adicionar? (example driven, escrever no doc tb)
     ideia: Concretizar/restringir se a var simbólica for muito complexa (e.g. Casino_Games pov 4)
 
 -----------------------------------------------
@@ -50,12 +43,13 @@ escrever melhor sobre a implementação das linguagens
 Políticas de merge (escrever +- com a mesma estrutura que o csml):
   tradeoff entre numero de estados e tamanho da path condition
   merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
+  value summaries ajudam a combater o crescimento da path condition
   also:
-      falar da função 'q' e das possibilidades para cada campo das regras
-      quando o código não está disponivel usamos só a parte runtime
+      falar das possibilidades para cada campo das regras e em especial da função 'q'
+      quando o código não está disponivel usamos só a parte runtime (por enquanto)
       falar da compilação (guarda-se um obj só com o score static e as coisas para calcular o runtime, não existe a arvore de resultados do csml)
       dizer q o score static é calculado por ip (soma dos scores das instruções todas q la estejam)
-      falar dos value summaries e implicações
+      falar sobre oq fizermos quando o endereço n esta no .bap (nao pode ser compilado)
   
 fiz syntax highlighter e linter para o vscode que suporta csml e mcml
 
