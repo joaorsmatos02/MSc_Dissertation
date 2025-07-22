@@ -2,8 +2,7 @@
 Próximos passos
 -----------------------------------------------
 
-adicionar numero de merges aos resultados dos testes (fazer print quando se faz merge)
-ao ver mapping das memórias temos de considerar tudo até ao antecedente comum mais proximo, agr tamos so a considerar a mem atual
+adicionar numero de merges aos resultados dos testes (print quando se faz merge)
 formula do value summary é a condição de branch após o antecedente comum mais próximo que igualiza a variavel alvo de merge 
 
 esta semana:
