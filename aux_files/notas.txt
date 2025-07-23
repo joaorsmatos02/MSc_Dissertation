@@ -3,7 +3,8 @@ Próximos passos
 -----------------------------------------------
 
 adicionar numero de merges aos resultados dos testes (print quando se faz merge)
-formula do value summary é a condição de branch após o antecedente comum mais próximo que igualiza a variavel alvo de merge 
+melhorar prioritização de memórias para mais chances de merge (?)
+ver como é q funciona o global solver
 
 esta semana:
     alterei função 'q' para considerar resto da loc atual e jumps incondicionais (nos condicionais para)
