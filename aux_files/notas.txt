@@ -4,7 +4,7 @@ Próximos passos
 
 adicionar numero de merges aos resultados dos testes (print quando se faz merge)
 melhorar prioritização de memórias para mais chances de merge (?)
-ver como é q funciona o global solver
+ver melhor a time dimension
 
 esta semana:
     alterei função 'q' para considerar resto da loc atual e jumps incondicionais (nos condicionais para)
