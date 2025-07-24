@@ -4,7 +4,7 @@ Próximos passos
 
 adicionar numero de merges aos resultados dos testes (print quando se faz merge)
 melhorar prioritização de memórias para mais chances de merge (?)
-corrigir criação de value summaries
+ver como adicionar as restrições do time ao z3 ao fazer solve e dps tirar
 
 esta semana:
     alterei função 'q' para considerar resto da loc atual e jumps incondicionais (nos condicionais para)
