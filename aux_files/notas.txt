@@ -4,7 +4,7 @@ Próximos passos
 
 adicionar numero de merges aos resultados dos testes (print quando se faz merge)
 melhorar prioritização de memórias para mais chances de merge (?)
-ver melhor a time dimension
+corrigir criação de value summaries
 
 esta semana:
     alterei função 'q' para considerar resto da loc atual e jumps incondicionais (nos condicionais para)
@@ -43,13 +43,17 @@ escrever melhor sobre a implementação das linguagens
 Políticas de merge (escrever +- com a mesma estrutura que o csml):
   tradeoff entre numero de estados e tamanho da path condition
   merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
-  value summaries ajudam a combater o crescimento da path condition
+  value summaries + time dimension ajudam a combater o crescimento da path condition, certas partes só são solved qd é mesmo preciso
   also:
       falar das possibilidades para cada campo das regras e em especial da função 'q'
       quando o código não está disponivel usamos só a parte runtime (por enquanto)
       falar da compilação (guarda-se um obj só com o score static e as coisas para calcular o runtime, não existe a arvore de resultados do csml)
       dizer q o score static é calculado por ip (soma dos scores das instruções todas q la estejam)
       falar sobre oq fizermos quando o endereço n esta no .bap (nao pode ser compilado)
+      ---
+      falar da lógica de juntar dois estados em si (o q acontece á path condition, etc.)
+      value summaries foram implementados de uma forma transparente
+      em cada estado guarda-se todas as possibilidades do nº de vezes que cada var foi alterada
   
 fiz syntax highlighter e linter para o vscode que suporta csml e mcml
 
