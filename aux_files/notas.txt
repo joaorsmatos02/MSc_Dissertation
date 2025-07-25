@@ -2,11 +2,12 @@
 Próximos passos
 -----------------------------------------------
 
-adicionar numero de merges aos resultados dos testes (print quando se faz merge)
 melhorar prioritização de memórias para mais chances de merge (?)
 
 esta semana:
     alterei função 'q' para considerar resto da loc atual e jumps incondicionais (nos condicionais para)
+    implementei logica do merge no avd
+    adicionei numero de merges aos resultados dos testes
 
 eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
@@ -52,7 +53,7 @@ Políticas de merge (escrever +- com a mesma estrutura que o csml):
       ---
       falar da lógica de juntar dois estados em si (o q acontece á path condition, etc.)
       value summaries foram implementados de uma forma transparente
-      em cada estado guarda-se todas as possibilidades do nº de vezes que cada var foi alterada
+      em cada estado guarda-se todas as possibilidades do nº de vezes que cada var foi alterada (em layers parecido a como se guarda o mapping da memoria em si)
   
 fiz syntax highlighter e linter para o vscode que suporta csml e mcml
 
