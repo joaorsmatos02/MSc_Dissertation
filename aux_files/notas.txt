@@ -2,13 +2,15 @@
 Próximos passos
 -----------------------------------------------
 
-melhorar prioritização de memórias para mais chances de merge (?)
 tentar fazer politica do dart com taint (como no paper)
 
 esta semana:
     alterei função 'q' para considerar resto da loc atual e jumps incondicionais (nos condicionais para)
     implementei logica do merge no avd
     adicionei numero de merges aos resultados dos testes
+    melhorei prioritização de memórias para mais chances de merge (experimental)
+        quando há um if priorizar o branch do then até ao primeiro jmp incondicional, depois desse jmp trocar e priorizar o else
+        i.e. executa-se o then até terminar e dps o else até ir ter a esse mesmo endereço (isto pq é fácil saber quando acaba o then, tem um jmp no fim para fazer skip do else)
 
 eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
