@@ -3,15 +3,10 @@ Próximos passos
 -----------------------------------------------
 
 tentar fazer politica do dart com taint (como no paper)
-ver se fazer copy de uma das mems é correto; depth deve ser a maior das 2 (?)
-
-esta semana:
-    alterei função 'q' para considerar resto da loc atual e jumps incondicionais (nos condicionais para)
-    implementei logica do merge no avd
-    adicionei numero de merges aos resultados dos testes
-    melhorei prioritização de memórias para mais chances de merge (experimental)
-        quando há um if priorizar o branch do then até ao primeiro jmp incondicional, depois desse jmp trocar e priorizar o else
-        i.e. executa-se o then até terminar e dps o else até ir ter a esse mesmo endereço (isto pq é fácil saber quando acaba o then, tem um jmp no fim para fazer skip do else)
+ver se a memória merged está a ser bem criada
+    considerar para merge só se a heap (e o ip) for igual em ambas?
+ver se o in_then e o waiting_for_merge devem ser copiados ao fazer copia da mem (e se  fazem sentido no geral)
+testar merge na svcomp (fazer commit nos 2 branches, fazer pull e cherry pick para o do mcml e testar na pasta da stt)
 
 eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
