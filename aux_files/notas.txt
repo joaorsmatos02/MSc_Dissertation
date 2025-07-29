@@ -3,6 +3,7 @@ Próximos passos
 -----------------------------------------------
 
 tentar fazer politica do dart com taint (como no paper)
+ver se fazer copy de uma das mems é correto; depth deve ser a maior das 2 (?)
 
 esta semana:
     alterei função 'q' para considerar resto da loc atual e jumps incondicionais (nos condicionais para)
