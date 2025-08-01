@@ -2,8 +2,7 @@
 Próximos passos
 -----------------------------------------------
 
-testar merge na svcomp (fazer commit nos 2 branches, fazer pull e cherry pick para o do mcml e testar na pasta da stt)
-    ao testar merge comparar com e sem o esquema de priorização do in_then para mais merges
+testar merge na svcomp (comparar com e sem o esquema de priorização do in_then para mais merges)
 testar csml com politicas do paper (PC, CP, PP*, PP, dart com taint, Mayhem, estão no paper) (KLEE e angr, n estão no paper)
 
 eventualmente:
