@@ -2,11 +2,9 @@
 Próximos passos
 -----------------------------------------------
 
-tentar fazer politica do dart com taint (como no paper)
-ver se a memória merged está a ser bem criada
-    considerar para merge só se a heap (e o ip) for igual em ambas?
-ver se o in_then e o waiting_for_merge devem ser copiados ao fazer copia da mem (e se  fazem sentido no geral)
 testar merge na svcomp (fazer commit nos 2 branches, fazer pull e cherry pick para o do mcml e testar na pasta da stt)
+    ao testar merge comparar com e sem o esquema de priorização do in_then para mais merges
+testar csml com politicas do paper (PC, CP, PP*, PP, dart com taint, Mayhem, estão no paper) (KLEE e angr, n estão no paper)
 
 eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
@@ -34,6 +32,8 @@ que funções de memória devemos adicionar? (example driven, escrever no doc tb
 Notas para escrita, referência futura
 -----------------------------------------------
 
+adicionar exemplos na secção "Comparison to Original Description"
+
 escrever melhor sobre a implementação das linguagens 
     diagrama com as classes e gramáticas, 1 para 1 entre transformers e .lark; 
     partes comuns foram extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
@@ -43,6 +43,7 @@ Políticas de merge (escrever +- com a mesma estrutura que o csml):
   tradeoff entre numero de estados e tamanho da path condition
   merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
   value summaries + time dimension ajudam a combater o crescimento da path condition, certas partes só são solved qd é mesmo preciso
+  falar das mudanças na priorização (in_then in waiting_for_merge)
   also:
       falar das possibilidades para cada campo das regras e em especial da função 'q'
       quando o código não está disponivel usamos só a parte runtime (por enquanto)

@@ -3,7 +3,196 @@
 % !TEX root = ../main.tex
 % #############################################################################
 % Change the Name of the Chapter i the following line
-\fancychapter{Conclusion}
+\fancychapter{Test Framework}
 % The following line allows to ref this chapter
-\label{chap:conclusion}
+\label{chap:evaluation}
 
+In this chapter, we present a testing framework for symbolic execution engines, which was implemented for use with \gls{avd}. The framework is designed to measure both the soundness, completeness and performance of the engine, providing a comprehensive evaluation of its capabilities and limitations. We also present test results for \gls{avd}, comparing its original state with the new, more modular version.
+
+\section{Overview} \label{sec:eval_overview}
+
+Testing a symbolic execution engine is not a straightforward process. For one, the range of different scenarios that it may be exposed to is immense. Such engines are typically \gls{turing-complete} and, as such, should be able to handle any possible input program. The manufacturing a significant amount of test cases is in itself a harduous task. Then, verifying the output of the execution is similarly difficult. We need to verify that the execution is well simulated (i.e. the paths explored correspond to feasible executions), but also that the correct vulnerabilities are flagged and that everything is done with reasonable resource consumption. Our testing framework is designed to support two modes of testing:
+\begin{enumerate}
+    \item \textbf{Correctness Testing}: Verifies if the symbolic execution engine correctly simulates the execution of a program, by checking whether the paths explored by the engine correspond to feasible executions;
+    \item \textbf{Performance Testing}: Measures the performance of the symbolic execution engine in a regular, non-instrumented run. It evaluates how long it takes to execute a program, how much memory is needed and how many paths are explored.
+\end{enumerate}
+The conjunction of whose should provide a good overview of the capabilities of the symbolic execution engine. In both instances, \gls{completeness} is reported, with the flagged vulnerabilities being exhibited in the results. In the case of \gls{avd}, \gls{soundness} is implicitly verified, as the engine tests inputs that trigger the flagged vulnerabilities through concrete executions, prior to reporting them.
+
+\subsection{Test Binaries}
+
+Since the manufacturing of test cases is beyond our scope, the binaries selected for testing are a collection of programs originally developed for the \gls{cgc} and \gls{svcomp}. These programs are designed to test various aspects of symbolic execution engines, including their ability to handle complex control flow, data structures, and various types of vulnerabilities. \gls{cgc} binaries have \gls{pov} files associated with them, which can be used to generate inputs and traces for \gls{avd} to follow, testing this aspect of the engine. Complementarily, \gls{svcomp} binaries are shorter and simpler, being more suitable for a fully symbolic analysis.
+
+\section{Test Specification}
+\subsection{Cyber Grand Challenge}
+\gls{cgc} binaries are programs purposefully created to contain various types of vulnerabilities. They were originally created for a custom linux-based operating system, \texttt{DECREE}, but were later adapted to run on regular linux distributions~\cite{cb-multios}, and can be built on either 32 or 64 bits. These programs are relatively complex, approximating real software capable of stressing verification tools.
+
+\smallskip
+\noindent
+A \gls{cgc} test is a triple $(b, \varrho, \varsigma)$, where $b$ represents the test program and:
+\begin{itemize}
+    \item $\varrho$ represents a set of POLLs: tests that verify if $b$ is functional in the current environment;
+    \item $\varsigma$ represents a set of \glspl{pov}: tests that exploit the vulnerabilities present in $b$.
+\end{itemize}
+Interestingly, $\varsigma$ can be used to generate inputs $i$ and execution traces $t$ for $b$ where vulnerabilities are exploited. Given that these correspond to concrete executions of $b$, they are trivially feasible. Let $S$ be a symbolic engine, then we expect that:
+$$
+S(b,i) \leadsto t
+$$ % TODO talvez não seja bem assim, o \gls{avd} tb recebe o t
+meaning $S$ performing symbolic execution of $b$ with concrete input $i$ analyzes the path with trace $t$, where $i$ and $t$ are an input and a trace obtained from a \gls{pov} $p \in \varsigma$, respectively. If $t$ is not produced, then there is a fault in $S$.
+
+\subsection{Software Verification Competition}
+\gls{svcomp} binaries~\cite{svcomp-repo} are simpler, more akin to individual test cases for different scenarios, such as infinite loops, handling of floating point operations, memory allocations, etc. An \gls{svcomp} test is a pair $(b, \vartheta)$, where $b$ is the test program and $\vartheta$ is a \texttt{.yml} file containing information about $b$. This includes whether the program should be compiled in 32 or 64 bits, and the relevant properties to verify, as well as the respective expected verdicts, among other information. As of the latest edition of the competition, there are 6 different properties that are eligible for verification~\cite{svcomp-rules} (although most tests only contain expected verdicts for a subset of them), as seen in table~\ref{table:properties}.
+
+\begin{table}[h!]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c||c|}
+    \hline
+    Property                  & Definition                                                                                                                                                                                             \\ \hline \hline
+    \texttt{unreach-call}     & \texttt{CHECK(init(main()), LTL(G ! call(reach\_error())))}                                                                                                                            \\ \hline
+    \texttt{valid-memsafety}  & \begin{tabular}[c]{@{}c@{}}\texttt{CHECK(init(main()), LTL(G valid-free))}\\ \texttt{CHECK(init(main()), LTL(G valid-deref))}\\ \texttt{CHECK(init(main()), LTL(G valid-memtrack))}\end{tabular} \\ \hline
+    \texttt{valid-memcleanup} & \texttt{CHECK(init(main()), LTL(G valid-memcleanup))}                                                                                                                                                \\ \hline
+    \texttt{no-overflow}      & \texttt{CHECK(init(main()), LTL(G ! overflow))}                                                                                                                                         \\ \hline
+    \texttt{no-data-race}     & \texttt{CHECK(init(main()), LTL(G ! data-race))}                                                                                                                                        \\ \hline
+    \texttt{termination}      & \texttt{CHECK(init(main()), LTL(F end))}                                                                                                                                                             \\ \hline
+    \end{tabular}
+    \caption{Formal specifications of verification properties defined by \gls{svcomp}. \texttt{init(f)} denotes that the initial state is a call to the function \texttt{f}. \texttt{LTL} refers to a \gls{ltl} function, where \texttt{G f} denotes that \texttt{f} holds globally and \texttt{F f} means \texttt{f} eventually holds, with \texttt{!} denoting logical negation and \texttt{call(f)} meaning \texttt{f} is called at least once.}
+    \label{table:properties}
+\end{table}
+
+\subsubsection{Unreach-Call}
+The \texttt{unreach-call} property has verdict \texttt{true} if the function \texttt{reach\_error} is never called in any execution of $b$. That is, if the expected verdict is \texttt{true}, then $\forall \rho \in \Pi^b : \texttt{reach\_error} \notin \rho$, otherwise, if the expected verdict is \texttt{false}, then $\exists \rho \in \Pi^b: \texttt{reach\_error} \in \rho$.
+
+\subsubsection{Valid-Memsafety}
+The \texttt{valid-memsafety} property is a conjunction of 3 formulae, having verdict \texttt{true} iff all 3 are verified. These are:
+\begin{itemize}
+    \item \texttt{valid-free}: every memory deallocation is valid. It is verified if for every path $\rho \in \Pi^b$ each explicit deallocation (e.g. through \texttt{free}) of a range $r \subseteq \text{dom}(\sigma)$ is only performed if: (1) $r$ was previously explicitly allocated (e.g. through \texttt{malloc}) and (2) has not yet been deallocated since its last allocation.
+    \item \texttt{valid-deref}: all pointer dereferences are valid. It is verified if for every $\rho \in \Pi^b$, every memory location $l$ accessed is in scope, i.e. $l \in \text{dom}(\sigma)$, and has been previously initialized through a write operation.
+    \item \texttt{valid-memtrack}: every allocated memory block is always tracked. It is verified if, for all paths $\rho \in \Pi^b$, at every step of the execution there is at least one pointer $p \in \text{codom}(\sigma)$ to an address of every allocated range $r \subseteq \text{dom}(\sigma)$, or to the address after. That is: 
+    $$
+    \forall r \exists i \exists p: (i \in r \lor i = \text{max}(r) + 1) \land p = i \land \sigma^{-1}(p) \notin r
+    $$
+    where $\sigma^{-1}(p)$ denotes the address where $p$ is stored.
+\end{itemize}
+If the expected verdict is \texttt{false}, then at least one of these conditions should fail (with $\vartheta$ indicating which one it is), otherwise all should pass.
+
+\subsubsection{Valid-Memcleanup}
+The \texttt{valid-memcleanup} property is verified if $b$ does not have \emph{memory leaks}. If the expected verdict is \texttt{true}, then for every $\rho \in \Pi^b$, every explicitly allocated range of $\sigma$ is eventually deallocated, otherwise, there is at least one value of $\rho$ that terminates with explicitly allocated segments.
+
+\subsubsection{No-Overflow}
+The \texttt{no-overflow} property is expected to be \texttt{true} if, for each $\rho \in \Pi^b$, there is no \texttt{signed integer} \emph{overflow}. That is, operations resulting in the \texttt{signed integer} type must never yield a value that cannot be represented by that type (e.g., a value that violates the \emph{sign bit}). If such an operation occurs, then \texttt{no-overflow} is deemed \texttt{false}.
+
+\subsubsection{No-Data-Race}
+The \texttt{no-data-race} property states that, given a \emph{multi-threaded} program, write operations must not overlap with other accesses to the same location unless synchronization is in place. For all $\rho \in \Pi^b$, whenever a write to and address $a \in \text{dom}(\sigma)$ is performed, no other thread must access $a$ until the write has terminated. Concurrent read operations to $a$ are allowed, as long as no write operation is in progress. If $a$ is accessed while being written on, then the property is considered \texttt{false}, otherwise it is \texttt{true}.
+
+\subsubsection{Termination}
+The \texttt{termination} property denotes that every execution of $b$ eventually terminates. Every $\rho \in \Pi^b$ must be finite for it to be \texttt{true}, meaning that $b$ will always eventually halt. If there is a value of $\rho$ that is infinite in size (e.g., due to an infinite loop) and never halts, then the property is considered \texttt{false}.
+
+\section{Test Framework}
+
+The testing framework was designed to support both \gls{cgc} and \gls{svcomp} tests. It is a composed of a set of individually usable programs following a layered architecture, where each layer in the framework:
+\begin{itemize}
+    \item \textbf{Depends only on the layers beneath it}: it can call or use functionalities from lower layers but is completely agnostic to any layers above it;
+    \item \textbf{Is independently usable}: users can use a set of layers without requiring the entire stack, making the framework adaptable to a range of use cases and integration levels;
+    \item \textbf{Composes functionality upward}: higher layers extend or orchestrate lower-layer components to provide more complex behavior.
+\end{itemize}
+This layered design can be visualized in figure~\ref{fig:framework}.
+
+\input{Schemes/test_framework.tex}
+
+\subsection{Layer Structure}
+
+As established, each layer in the stack fulfills a different function in the framework and can be executed manually or implicitly, by upper layers. To facilitate this automated execution, all programs in layers 1 and 2 (i.e., not on the top layer) support the following flags:
+\begin{itemize}
+    \item \texttt{--json}: formats the standard output stream to the \emph{json} format, to facilitate automated interpretation;
+    \item \texttt{--GDB\_PORT}: sets the port used by \gls{gdb} (via \texttt{gdbserver}), defaulting to \texttt{9999} if unspecified. Although only \texttt{find\_fault.py} explicitly invokes \gls{gdb}, \gls{avd} also uses this functionality, demanding propagation of this setting.
+\end{itemize}
+Additionally, all include the \texttt{--help} (or \texttt{-h}) flag, for help in usage.
+
+\smallskip
+Within the layer stucture, errors flow upwards through \texttt{stdout}. Whenever an error occurs, it is passed upwards and logged the highest active layer, along with information regarding the originating layer. Upon detection and logging of an error, layers 2 and 3 will shudown, while layer 1 will document it and move on to the next task.
+
+\smallskip
+The premature shudown of the framework may also be done on command, through the \texttt{SIGTERM} or \texttt{SIGINT} signals (e.g. through \texttt{Ctrl+C} on a terminal). These signals are received at the highest layer in execution and subsequently passed to the lower levels. Upon its reception, the programs close all of their resources and terminate gracefully. The termination of subprocesses is initially done through a \texttt{SIGTERM} signal, however, to ensure termination of every process, a timeout is applied where, upon expiration, \texttt{SIGKILL} is used if the process has not yet terminated. This timeout is longer for higher layers,accounting for the increased number of subprocesses to terminate. Natually, this graceful shutdown mechanism was also implemented into \gls{avd} itself.
+
+\subsubsection{Shared Resources}
+
+All layers share a \emph{config} file that, for instance, specifies the timeouts for various tasks, among other variables. A common subprocess manager is also shared between layers. It consists of a mechanism capable of monitoring and safely terminating subprocesses as needed, either through timeouts or on command, like previously described. Besides, it also provides utilities to safely interact with the subprocess, achieved through the use of \emph{locks}.
+
+\subsubsection{Layer 1: Execution Backend}
+
+This layer is dedicated to \gls{cgc} challenges due to their increased complexity, being ommited otherwise. It is composed of a single program, \texttt{APG.py}, that contains utilities for running these tests. Its flag specification is as follows:
+
+\begin{verbatim}
+    APG.py [-h] --chall CHALL [-i] [-p] [-t] [-l] [-a] [-v] [-e]
+              [-H {1,2,3,4,5}] [--GDB_PORT GDB_PORT] [--json]
+\end{verbatim}
+
+It requires the input of a \gls{cgc} challenge and provides several options of actions to perform over it. The flags \texttt{-i} and \texttt{-p} make use of the \texttt{tester.py} utility, included in the challenge repository~\cite{cb-multios}. The latter verifies if the challenge is working as intended, through the use of the aforementioned POLLs. The former takes advantage of the included \glspl{pov} to generate inputs capable of triggering the vulnerabilities present in the challenge. \texttt{-t} uses Intel's PIN~\cite{reddi2004pin} instrumention tool to trace the binary executing over the inputs generated previously. This process is subject to a timeout of 2 minutes. The final pre-execution flag, \texttt{-l} communicates with the symbolic engine itself, allowing it to prepare the upcoming execution. In \gls{avd}, this includes lifting the binary to \texttt{BAP-IL} using \gls{bap}~\cite{brumley2011bap} and to compiling the \texttt{csml} rules specified in the engine's configuration into a usable \texttt{.ccsml} file.
+
+\smallskip
+The \texttt{-a} flag dictates the analysis of the challenge using the underlying symbolic engine. If \texttt{-e} is specified, the analysis is terminated when it is able to find a working \emph{exploit} in the binary, otherwise each \gls{pov} is analyzed individually through the inputs and traces obtained with \texttt{-i} and \texttt{-t}, respectively. The \texttt{-v} flag specified that the analysis should be done with the \emph{verbose mode} turned on, which represents a considerble slowdown, but generates a detailed trace that can be analyzed in upper layers. Finally, \texttt{-H} defines the heuristic to be used in the analysis. By default, heuristic 4 (\texttt{FollowPOV}) is used, but others may be specified to further test the challenge. The timeout for obtaining the analysis of each \gls{pov} is of 5 hours.
+
+\subsubsection{Layer 2: Analysis}
+The analysis layer is composed of 2 programs: \texttt{time\_execoution.py} and \texttt{find\_fault.py}, corresponding to the two modes of testing presented in section~\ref{sec:eval_overview}. These are compatible with both \gls{cgc} and \gls{svcomp} challenges, with layer 3 only being used in the case of \gls{cgc} challenges, due to their increased complexity (\gls{svcomp} binaries are analyzed fully symbolically, and do not require the generation of inputs and traces). \texttt{time\_execoution.py} represents the performance evaluation mode, executing a non-instrumented symbolic execution of the challenge provided and measuring the execution time, memory usage, number of explored paths, total number of instructions executed, as well as coverage, in the form of the number of unique instructions. It is specified as follows:
+
+\begin{verbatim}
+    time_execution.py [-h] [--cgc CGC] [--svcomp SVCOMP] [-p]
+    [--GDB_PORT GDB_PORT] [--json]
+\end{verbatim}
+
+It accepts either a \gls{cgc} or \gls{svcomp} challenge as input through the \texttt{--cgc} and \texttt{--svcomp} flags, respectively. Optionally, if the \texttt{-p} flag is specified, the required preparation steps will be done prior to the execution. This includes the whole suite of steps defined in \texttt{APG.py} for \gls{cgc} challenges, or simply lifting to \texttt{BAP-IL} and compiling the \texttt{csml} decisions in the case of \gls{svcomp} tests.
+
+\bigskip
+The second program in this layer is \texttt{find\_fault.py}, corresponds to the correctness testing mode and supports the following flag specification:
+
+\begin{verbatim}
+    find_fault.py [-h] [--cgc CGC] [--svcomp SVCOMP] [-u] [-c] [-m] [-s]
+                     [--GDB_PORT GDB_PORT] [--json]
+\end{verbatim}
+
+Similarly to the last one, this program requires the specification of a challenge to test, however, the testing methodology differs greatly between \gls{cgc} and \gls{svcomp} benchmarks. If a \gls{cgc} binary is specified, then all of the pre-execution steps outlined in layer 3 will be executed and the analysis will be done with the \texttt{-v} flag, generating execution traces for every \gls{pov}. Then, for each \gls{pov}, the binary will be executed in \gls{gdb} with the corresponding inputs, stepping through each instruction and generating a trace of the \gls{gdb} execution. These two traces, one generated from a concrete execution in \gls{gdb} and other generated through symbolic execution, both under the same input, are then compared. The control flow should be the same between the two (although memory and register contents may differ due to un-concretized symbolic variables), otherwise there must be a fault in the symbolic engine, since the \gls{gdb} trace corresponds to a concrete execution and both ran over the same input. \texttt{find\_fault.py} flags this discrepancy, if it occurs, and keeps both traces in case a manual inspection is needed. Since this process can be rather long, with a \gls{gdb} timeout equal to the \texttt{APG.py} analysis time (5 hours per \gls{pov}), desyncronized parallelism was implemented. For challenges with multiple \glspl{pov}, when the symbolic analysis \gls{pov} $x$ is completed, its validation is moved to a validation queue, and \gls{pov} $x+1$ starts being analyzed in parallel. This way, there are 2 queues of processes to complete, one for symbolic analysis and one for validation, with the top tasks in both being executed simltaneously, saving some time in long challenges.
+
+\smallskip
+If an \gls{svcomp} challenge is provided, then the necessary preparation steps are completed and the challenge is executed fully symbolically, with a timeout of 60 seconds, also generating a trace. Then, the requested properties are verified. These properties are specified through the \texttt{-u} (\texttt{unreach-call}), \texttt{-c} (\texttt{mem-cleanup}) and \texttt{-m}, (\texttt{mem-safety}) flags:
+\begin{itemize}
+    \item For \texttt{unreach-call}, the trace is searched for calls to the \texttt{reach\_error} function. The verdict is \texttt{true} if any call is found, and \texttt{false} otherwise;
+    \item To verify the \texttt{mem-cleanup} property, the output of the symbolic engine is checked. In the case of \gls{avd}, it was modified to print the string ``Memory leak detected'' if a path terminates without deallocating all memory;
+    \item For the \texttt{valid-memsafety} property, the output is checked for violations of the \texttt{valid-free} or \texttt{valid-deref} subproperties. \gls{avd} was modified to print the string ``Freeing invalid pointer'' whenever an invalid deallocation is detected. For \texttt{valid-deref}, the output is searched for any \emph{out of bounds} vulnerability flags or invalid dereference warnings: ``Invalid pointer dereference''. These were also added, since not every invalid dereference constitutes a vulnerability and, as such, was not flagged before.
+\end{itemize}
+In all instances, the \texttt{.yml} file of the specified challenge is interpreted for the expected verdicts, which are compared to the results obtained. The subproperty \texttt{valid-memtrack} of \texttt{valid-memsafety}, as well as the \texttt{no-overflow} and \texttt{no-data-race} properties were not implemented as they deviate from the original purpose of \gls{avd} and their addition would introduce considerable overhead to the engine. The \texttt{termination} property was similarly not implemented due to its similatrity with the \texttt{unreach-call} property, and due to the fact that \gls{avd} does not have any mechanism to detect programs that do not halt, the creation of which is beyond the scope of this dissertation. Despite these shortcomings, the implementation of more properties in the testing framework is straightforward, being left as future work.
+
+\smallskip
+For both \gls{cgc} and \gls{svcomp} challenges, the \texttt{-s} flag can be specified. The symbolic execution of the challenge is only performed if it is included, being skipped otherwise. If not included, the test will be performed using previously generated output files, instead of creating new ones.
+
+\subsubsection{Layer 3: Orchestration}
+The top layer is composed of a single program: \texttt{run\_all.py}. The goal of this layer is to automate the execution of all tests through use of the programs in layer 2, which are geared towards executing individual challenges. The flags of this program are as follows:
+
+\begin{verbatim}
+    run_all.py [-h] [--cgc] [--svcomp SVCOMP] [--test] [--time]
+                  [--GDB_PORT GDB_PORT]
+\end{verbatim}
+
+Unlike previous layers, both \gls{cgc} and \gls{svcomp} challenges can be marked for testing simltaneously. In the latter case, the desired properties should be specified my attributing a values in the range \{\texttt{u}, \texttt{c}, \texttt{m}\} to the \texttt{--svcomp} flag (e.g. \texttt{--svcomp=mu} will execute challenges that are in either the \texttt{unreach-call} or \texttt{valid-memsafety} categories, or both). If the \texttt{-m} flag is passed, then only challenges in the \texttt{valid-memsafety} that do not fail due to the \texttt{valid-memtrack} subproperty are considered, since this subproperty was not implemented in the testing framework. This simultaneous execution is achieved through a shared pool of \emph{threads} which execute a queue of challenges. Then number of threads used, as well as the maximum concurrent number of \gls{cgc} and \gls{svcomp} challenges can be specified in the shared \emph{config} file. The remaining flags may also be used in conjunction: \texttt{--test} will use \texttt{find\_fault.py} to test the eligible challenges and \texttt{--time} will use \texttt{time\_execution} to measure their performance. Since this is the highest and most used level, a \gls{tui} was developer for it, to allow for an easier interpretation of the current progress, as seen in Figure~\ref{fig:tui}.
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/tui.png}
+    \caption{The orchestration layer's \gls{tui}. The list of tests currently executing and respective ports is shown. Sub-menus with extra information such as the queue of tests remaining or a monitor of the system's resources (pictured) may also be presented.}
+    \label{fig:tui}
+\end{figure}
+
+The results are stored in separate log files for \gls{cgc} and \gls{svcomp} challenges. Since these can be rather long, an extra utility, \texttt{interpret\_log.py} was created to summarize the contents of log files. It is specified as:
+
+\begin{verbatim}
+    interpret_log.py [-h] [--cgc CGC] [--svcomp SVCOMP] [-csv CSV]
+                        [--svcomp-compare log1 log2]
+\end{verbatim}
+
+It may receive a \gls{cgc} or \gls{svcomp} log and prints a formatted table with the information in it, as shown in Figure~\ref{fig:svcomp_table}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/svcomp_table.png}
+    \caption{Partial interpretation of a \gls{svcomp} testing result log (hence the empty real time column) of the \texttt{unreach-call} property, with some information omitted for clarity. Columns for more categories would be added if they were documented in the log file.}
+    \label{fig:svcomp_table}
+\end{figure}
