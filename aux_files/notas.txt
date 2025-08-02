@@ -38,6 +38,8 @@ escrever melhor sobre a implementação das linguagens
     partes comuns foram extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
     ambas continuam a funcionar independentemente (podemos só usar uma se quisermos)
 
+mencionar otimização da dslcache?
+
 Políticas de merge (escrever +- com a mesma estrutura que o csml):
   tradeoff entre numero de estados e tamanho da path condition
   merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
