@@ -2,6 +2,8 @@
 Próximos passos
 -----------------------------------------------
 
+parser -> interpreter
+
 testar merge na svcomp (comparar com e sem o esquema de priorização do in_then para mais merges)
 testar csml com politicas do paper (PC, CP, PP*, PP, dart com taint, Mayhem, estão no paper) (KLEE e angr, n estão no paper)
 
@@ -44,6 +46,7 @@ Políticas de merge (escrever +- com a mesma estrutura que o csml):
   tradeoff entre numero de estados e tamanho da path condition
   merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
   value summaries + time dimension ajudam a combater o crescimento da path condition, certas partes só são solved qd é mesmo preciso
+    dar exemplo p justificar time dim (mesmas restrições mas time_dim e valor diff)
   falar das mudanças na priorização (in_then in waiting_for_merge)
   also:
       falar das possibilidades para cada campo das regras e em especial da função 'q'
