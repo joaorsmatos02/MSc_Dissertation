@@ -296,7 +296,7 @@ To accommodate the usage of dynamic C/S policies, the path predicate computation
 \noindent
 where \emph{fresh} denotes a new symbolic variable.  The $\vdash_{cs^\bullet}$ variant denotes the evaluation of a construct with a direct query to $pol$, while $\vdash_{cs^\circ}$ does not apply the policy directly, although it may still be applied in sub-evaluations (if any exist).
 
-\subsection{Comparison to Original Description}
+\subsection{Comparison to Original Description} %TODO adicionar exemplos aqui
 The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms.
 
 \smallskip

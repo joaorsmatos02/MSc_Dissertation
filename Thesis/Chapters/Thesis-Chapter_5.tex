@@ -6,3 +6,21 @@
 \fancychapter{State Merging}
 % The following line allows to ref this chapter
 \label{chap:state_merging}
+
+\section{Overview}
+% tradeoff entre numero de estados e tamanho da path condition
+
+\section{Merging Policies}
+% merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
+
+\section{$MC_{ML}$}
+% falar das possibilidades para cada campo das regras e em especial da função 'q'
+
+\section{Implementation}
+% falar da compilação (guarda-se um obj só com o score static e as coisas para calcular o runtime, não existe a arvore de resultados do csml)
+% dizer q o score static é calculado por ip (soma dos scores das instruções todas q la estejam)
+% falar sobre oq fizermos quando o endereço n esta no .bap (nao pode ser compilado)
+% falar das mudanças na priorização (in_then in waiting_for_merge)
+\subsection{Performing the Merge}
+% falar da lógica de juntar dois estados em si (o q acontece á path condition, etc.)
+% value summaries + time dimension (dar exemplo p justificar time dim, tipo do-while do post) (é tudo transparente)

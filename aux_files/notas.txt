@@ -2,7 +2,7 @@
 Próximos passos
 -----------------------------------------------
 
-parser -> interpreter
+parser -> interpreter (bruh)
 
 testar merge na svcomp (comparar com e sem o esquema de priorização do in_then para mais merges)
 testar csml com politicas do paper (PC, CP, PP*, PP, dart com taint, Mayhem, estão no paper) (KLEE e angr, n estão no paper)
@@ -12,28 +12,11 @@ eventualmente:
         also documentação técnica das linguagens
     tentar simplificar gramáticas
 
-------
-testes
-------
-
-SV-COMP - https://sv-comp.sosy-lab.org/2025/rules.php
-------------
-
-CGC
-------------
-
----------
-politicas
----------
-
-que funções de memória devemos adicionar? (example driven, escrever no doc tb)
-    ideia: Concretizar/restringir se a var simbólica for muito complexa (e.g. Casino_Games pov 4)
+https://sv-comp.sosy-lab.org/2025/rules.php
 
 -----------------------------------------------
 Notas para escrita, referência futura
 -----------------------------------------------
-
-adicionar exemplos na secção "Comparison to Original Description"
 
 escrever melhor sobre a implementação das linguagens 
     diagrama com as classes e gramáticas, 1 para 1 entre transformers e .lark; 
@@ -41,24 +24,6 @@ escrever melhor sobre a implementação das linguagens
     ambas continuam a funcionar independentemente (podemos só usar uma se quisermos)
 
 mencionar otimização da dslcache?
-
-Políticas de merge (escrever +- com a mesma estrutura que o csml):
-  tradeoff entre numero de estados e tamanho da path condition
-  merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
-  value summaries + time dimension ajudam a combater o crescimento da path condition, certas partes só são solved qd é mesmo preciso
-    dar exemplo p justificar time dim (mesmas restrições mas time_dim e valor diff)
-  falar das mudanças na priorização (in_then in waiting_for_merge)
-  also:
-      falar das possibilidades para cada campo das regras e em especial da função 'q'
-      quando o código não está disponivel usamos só a parte runtime (por enquanto)
-      falar da compilação (guarda-se um obj só com o score static e as coisas para calcular o runtime, não existe a arvore de resultados do csml)
-      dizer q o score static é calculado por ip (soma dos scores das instruções todas q la estejam)
-      falar sobre oq fizermos quando o endereço n esta no .bap (nao pode ser compilado)
-      ---
-      falar da lógica de juntar dois estados em si (o q acontece á path condition, etc.)
-      value summaries foram implementados de uma forma transparente
-      em cada estado guarda-se todas as possibilidades do nº de vezes que cada var foi alterada (em layers parecido a como se guarda o mapping da memoria em si)
-  
 fiz syntax highlighter e linter para o vscode que suporta csml e mcml
 
 -----------------------------------------------
