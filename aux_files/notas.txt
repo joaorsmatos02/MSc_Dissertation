@@ -1,3 +1,4 @@
+https://sv-comp.sosy-lab.org/2025/rules.php
 -----------------------------------------------
 Próximos passos
 -----------------------------------------------
@@ -11,8 +12,6 @@ eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
         also documentação técnica das linguagens
     tentar simplificar gramáticas
-
-https://sv-comp.sosy-lab.org/2025/rules.php
 
 -----------------------------------------------
 Notas para escrita, referência futura
