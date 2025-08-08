@@ -17,14 +17,6 @@ eventualmente:
 Notas para escrita, referência futura
 -----------------------------------------------
 
-escrever melhor sobre a implementação das linguagens 
-    diagrama com as classes e gramáticas, 1 para 1 entre transformers e .lark; 
-    partes comuns foram extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
-    ambas continuam a funcionar independentemente (podemos só usar uma se quisermos)
-
-mencionar otimização da dslcache?
-fiz syntax highlighter e linter para o vscode que suporta csml e mcml
-
 -----------------------------------------------
 Notas discussão PIC
 -----------------------------------------------
