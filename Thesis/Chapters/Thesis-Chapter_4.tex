@@ -307,10 +307,10 @@ Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} i
 
 \section{Implementation}
 
-In this section, we describe the implementation of the revised $CS_{ML}$. We first describe the parser and compiler created for the language and then discuss the integration of the new path predicate computation algorithm into \gls{avd}.
+In this section, we describe the implementation of the revised $CS_{ML}$. We first describe the intepreter and compiler created for the language and then discuss the integration of the new path predicate computation algorithm into \gls{avd}.
 
 \subsection{Rule Parsing}
-A $CS_{ML}$ parser corresponds to the computation of $pol(l, i, e, M)$~\ref{eq:policy_function} function. This parser was implemented through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. The policy is split into tokens, creating an \gls{ast} which is parsed bottom-up, being converted into usable objects in the process.
+The parsing of $CS_{ML}$ rules corresponds to the computation of $pol(l, i, e, M)$~\ref{eq:policy_function} function. This was implemented through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. The policy is split into tokens, creating an \gls{ast} which is parsed bottom-up, being converted into usable objects in the process.
 
 \begin{figure}[h!]
     \[
@@ -400,13 +400,13 @@ for 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). Th
 One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of operations over memory is inherently dependent on the chosen representation and implementation of the underlying engine and, as such, we decided to delegate the implementation of such functions to the symbolic engine itself.
 
 \smallskip
-To this end, upon initialization, the parser receives a \texttt{python class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the memory state provided for evaluation, with its return value dictating if the rule is matched or not. This allows for the use of any symbolic engine, regardless of its memory model, and eases the creation of custom functions to use in policies.
+To this end, upon initialization, the interpreter receives a \texttt{python class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the memory state provided for evaluation, with its return value dictating if the rule is matched or not. This allows for the use of any symbolic engine, regardless of its memory model, and eases the creation of custom functions to use in policies.
 
 \subsection{Policy Compilation}
-Although the parser is able to correctly interpret the rules and return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation.
+Although the parser is able to correctly interpret the rules and allows the interpreter to return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation.
 
 \smallskip
-For this reason, it was decided that making use of the parser during symbolic execution was not feasible. As such, a \emph{compiler} was created for $CS_{ML}$ that takes as input a valid policy, a \texttt{BAP-IL} file, as well as a \texttt{class} of memory functions, and is able to pre-compute the decisions for every expression.
+For this reason, it was decided that making use of the interpreter during symbolic execution was not feasible. As such, a \emph{compiler} was created for $CS_{ML}$ that takes as input a valid policy, a \texttt{BAP-IL} file, as well as a \texttt{class} of memory functions, and is able to pre-compute the decisions for every expression.
 
 \subsubsection{Compilation}
 As previously established, the decision process in $CS_{ML}$ takes into account static context, in the form of a location $l \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file and usable for compilation, the decision process may also take into account the current memory state $S \in \mathbb{M}em$, which is undefined before the execution and cannot be used in compilation. As such, the $CS_{ML}$ compilation function $cmpl\_pol$ is defined as:
@@ -422,7 +422,7 @@ where $cmpl\_pol(l,i,e)$ receives the static context and returns a \emph{lambda 
 Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of all the rules where all other predicates matched, with the order of the calls being determined by the order of the rules in the policy. If a rule can be matched regardless of the memory state (e.g., if $\psi_{mem} = *$, or the \emph{default} rule), then the chain is terminated and the corresponding decision is placed in the end. As such, chains can be composed of several function calls, a single one, or none at all.
 
 \smallskip
-The compilation process uses the parser logic to define $\lambda$ for each expression. For this, the parser underwent small modifications to optionally delay the reception of the memory state and, in this case, to return the adequate chain of functions to call along with the respective arguments, instead of a decision.
+The compilation process uses the interpreter logic to define $\lambda$ for each expression. It underwent small modifications to optionally delay the reception of the memory state and, in this case, to return the adequate chain of functions to call along with the respective arguments, instead of a decision.
 
 \subsubsection{The \texttt{.ccsml} Format}
 The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective memory function chain. Each tree is then stored in a \texttt{Dict} structure that maps each address to the respective result tree.
@@ -446,7 +446,7 @@ To load a \texttt{.ccsml} file, the last eight bytes are read to determine the p
     \label{fig:interpret}
 \end{figure}
 
-Although the use of compiled policies greatly reduces the overhead of the symbolic engine, it is still necessary to use the parser in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the parser must still be used to calculate the decisions.
+Although the use of compiled policies greatly reduces the overhead of the symbolic engine, it is still necessary to use the interpreter in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the interpreter must still be used to calculate the decisions.
 
 \subsection{Integration into AVD}
 
@@ -457,8 +457,8 @@ $$
 where $addr$ represents the symbolic expression of the address, $x$ represents the value obtained from the load and $\sigma$ is the symbolic stack.
 
 \smallskip
-All of these instances of concretization were removed, in favour of forking memories for each possible address in \texttt{store} operations, and considering every address on \texttt{load} operations. The default mode of propagation was adopted on every instance, ensuring no extra approximation was introduced in the symbolic execution. These approximations were then delegated to a specified $CS_{ML}$ policy, which is queried upon evaluation of every expression. By default, \gls{avd} will compile the given policy (or just load it, if it is already compiled) and navigate the tree of results while executing the \texttt{BAP-IL} instructions. The results are then used to determine the decision to be taken, which is then applied to the current expression. As a fallback, if the current location was not compiled, which may happen as the \texttt{BAP-IL} file may not contain all instructions, the parser is used to calculate the decision at runtime.
+All of these instances of concretization were removed, in favour of forking memories for each possible address in \texttt{store} operations, and considering every address on \texttt{load} operations. The default mode of propagation was adopted on every instance, ensuring no extra approximation was introduced in the symbolic execution. These approximations were then delegated to a specified $CS_{ML}$ policy, which is queried upon evaluation of every expression. By default, \gls{avd} will compile the given policy (or just load it, if it is already compiled) and navigate the tree of results while executing the \texttt{BAP-IL} instructions. The results are then used to determine the decision to be taken, which is then applied to the current expression. As a fallback, if the current location was not compiled, which may happen as the \texttt{BAP-IL} file may not contain all instructions, the interpreter is used to calculate the decision at runtime.
 
 \input{Schemes/avd_csml.tex}
 
-The described implementation of $CS_{ML}$ is generally independent of the symbolic engine, only requiring that the tool uses \texttt{BAP-IL} as an intermediate language and be implemented in \texttt{python} (or have a compatibility layer able to load and query a \texttt{python class}). This greatly facilitates the integration of $CS_{ML}$ into other symbolic engines, as it is possible to use the same parser and compiler, only needing to implement the desired memory functions (if any). Besides, this independence also facilitates future changes, as it works in parallel with the \gls{small-step} and is completely independent from the memory model. 
+The described implementation of $CS_{ML}$ is generally independent of the symbolic engine, only requiring that the tool uses \texttt{BAP-IL} as an intermediate language and be implemented in \texttt{python} (or have a compatibility layer able to load and query a \texttt{python class}). This greatly facilitates the integration of $CS_{ML}$ into other symbolic engines, as it is possible to use the same interpreter and compiler, only needing to implement the desired memory functions (if any). Besides, this independence also facilitates future changes, as it works in parallel with the \gls{small-step} and is completely independent from the memory model. 
