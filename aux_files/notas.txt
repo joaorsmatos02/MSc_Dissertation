@@ -6,7 +6,9 @@ Próximos passos
 ver oq é preciso adicionar ao mcml para especificar o qce corretamente
     criar as funções is_sym e depends_on (ver args que são passados nas calls)
     ver melhores usos do save_in
-adicionar warnings dos linters ao output dos compilers (adicionar flag -W)
+uniformizar checks dos compilers e linters
+    adicionar warnings dos linters ao output dos compilers (adicionar flag -W)
+    usar codigo dos compilers nos linters (adicionar severity, line e column ás exceções)
 fazer branch com nondeterministic normais
 
 testar csml com politicas do paper (do paper: PC, CP, dart com taint, Mayhem) (outros: KLEE e angr)
