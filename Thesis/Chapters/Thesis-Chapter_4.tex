@@ -24,7 +24,7 @@ The complexity of fully simulating the execution of an x86 binary where every po
     $z := z \times 2$ & $\land\ x_2 = x_1 \times 2$  & $\land\ x_2 = 2 \times x_1$  & $\land\ x_2 = 2 \times x_1$  \\
     // $assert\ z < 20$ & $\land\ x_2 < 20$ & $\land\ x_2 < 20$ & $\land\ x_2 < 20$ \\ \hline
     \end{tabular}
-    \caption{Path predicate propagation, concretization and symbolization}
+    \caption{Path predicate propagation, concretization and symbolization, inspired by~\cite{david2016specification}.}
 \end{table}
     
 
@@ -49,11 +49,11 @@ Propagation is the default mode in symbolic execution, where operations on symbo
 Concretization and symbolization are necessary and make symbolic execution feasible for real programs. Although these introduce deviations from the conditions of a real execution, a complete simulation of real-world programs is simply not realistic. In an ideal scenario, a tool would concretize often enough to avoid path explosion, but not so often that interesting paths may be pruned. The decision of when to intervene in the execution, attributing new values to variables or expressions, is an inherently difficult one and is prone to be the source of shortcomings in the tool's analysis.  In \gls{avd}, as in most symbolic engines, these decisions are \emph{hard-coded} into the path predicate computation logic, making it difficult to experiment with alternative strategies for a given binary. To overcome this limitation, we introduce a modular framework for specifying and evaluating concretization and symbolization policies.
 
 \subsection{Modularization of C/S policies}
-A C/S policy determines how a given expression $e$ should be treated during symbolic execution: whether it should be replaced by a concrete runtime value (\emph{concretized}), replaced by a \emph{fresh} symbolic variable (\emph{symbolized}), or evaluated without any approximation (\emph{propagated}). This decision takes into account both static and dynamic context, including the current program location $l$, the instruction $i$ being executed, and the current memory state $M = (\phi, \sigma)$. Formally, a policy can be described as a function:
+A C/S policy determines how a given expression $e$ should be treated during symbolic execution: whether it should be replaced by a concrete runtime value (\emph{concretized}), replaced by a \emph{fresh} symbolic variable (\emph{symbolized}), or evaluated without any approximation (\emph{propagated}). This decision takes into account both static and dynamic context, including the current program location $I$, the instruction $i$ being executed, and the current memory state $M = (\phi, \sigma)$. Formally, a policy can be described as a function:
 \begin{equation}
     pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{M}em \mapsto D \label{eq:policy_function}
 \end{equation}
-where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{M}em$ respectly represent the set of possible locations, instructions, expressions, and memory states, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Naturally, $pol(l,i,e,M)$ yields the decision with respect to the expression $e$:
+where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{M}em$ respectly represent the set of possible locations, instructions, expressions, and memory states, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Naturally, $pol(I,i,e,M)$ yields the decision with respect to the expression $e$:
 \begin{itemize}
     \item $\mathcal{C}$: \emph{Concretization}. The expression $e$ is evaluated; if it yields a symbolic bitvector $b$, then a single value $x$ is selected and enforced via the constraint $\pi := \pi \land (b = x)$.
     \item $\mathcal{S}$: \emph{Symbolization}. The expression $e$ is replaced with a fresh symbolic variable.
@@ -66,11 +66,11 @@ The policy function $pol$ is queried prior to each expression's analysis, and it
 $CS_{ML}$~\cite{david2016specification,david2016deobfuscation} is a \emph{rule-based modeling language} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It allows users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
 
 \smallskip
-A $CS_{ML}$ rule has the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:
+A $CS_{ML}$ policy is an ordered set of rules, each with the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:
 $$
 \psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}}
 $$
-Each predicate can either match its target or be a wildcard $*$, which always matches. Predicates are evaluated left-to-right: later predicates are only checked if all previous ones match.
+Each predicate can either match its target through a form of pattern matching or be a wildcard $*$, which always matches. Predicates are evaluated left-to-right, with later predicates are only being checked if all previous ones match, and rules are evaluated in order, with the first matching rule selected. If no rule matches, a final $default$ rule provides fallback behavior.
 
 \begin{itemize}
     \item $\psi_{\text{loc}}$ checks the program location, matching either an exact address or a range $[loc..loc]$;
@@ -79,13 +79,10 @@ Each predicate can either match its target or be a wildcard $*$, which always ma
     \item $\psi_{\text{mem}}$ inspects the runtime memory state, enabling guards to react to current values.
 \end{itemize}
 
-Rules and predicates are evaluated in order, and the first matching rule is applied. If no rule matches, a final $default$ rule provides fallback behavior.
-
-\smallskip
 $CS_{ML}$ supports limited information flow between predicates through \emph{meta-variables} (e.g., $?e$) and \emph{placeholders} (e.g., $!e$). A meta-variable matches any term and binds it, making it accessible in subsequent predicates via its corresponding placeholder. The anonymous meta-variable $?\star$ discards the match result, and the distinguished placeholder $!_\square$ always refers to the expression currently under evaluation.
 
 \smallskip
-A $CS_{ML}$ rule is considered \emph{well-defined} if it is well-typed and uses meta-variables and placeholders consistently. A C/S policy is well-defined if all its rules are well-defined, it is deterministic (no ambiguous overlaps), and total (it produces a decision for any input).
+A $CS_{ML}$ rule is considered \emph{well-defined} if it is well-typed and uses meta-variables and placeholders consistently. A C/S policy is well-defined if all its rules are well-defined, it is deterministic (no ambiguous overlaps), and total (produces a decision for any input).
 
 \begin{property}[soundness]
     A set of well-defined $CS_{ML}$ rules defines a well-defined C/S policy.
@@ -96,91 +93,89 @@ To better understand the expressiveness of $CS_{ML}$, consider the following rul
 $$
 * :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
 $$
-This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. The expression matches any instruction of the form \verb|esp +| $e$, storing the result into some location. The rule dictates that the sub-expression $e$ should be concretized, regardless of the assignment target. This allows targeting stack offsets in indirect memory accesses. Another example from the same work is:
+This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. It is matched if the current instruction is an assignment of the form \verb|esp +| $e$, storing the result in some location. The rule dictates that the sub-expression $e$ should be concretized, regardless of the assignment target. It may be interpreted as targeting stack offsets in indirect memory accesses, concretizing them. Another example from the same work is:
 $$
 * :: \langle ?i \rangle :: (@ !_\square) \prec \langle !i \rangle :: * \Rightarrow \mathcal{C}
 $$
-This rule should be read as: ``When evaluating an expression (denoted by the special placeholder $!_\square$) such that the expression \texttt{@e} appears as a subterm of the current instruction (captured by the meta-variable $?i$), then $e$ should be concretized.'' The use of the special placeholder $!_\square$ allows referring directly to the expression currently under analysis, making it easier to describe rules involving surrounding syntactic context.
+This rule should be read as: ``When evaluating an expression \texttt{e} (given by the special placeholder $!_\square$) such that the expression \texttt{@e} is a subterm of the current instruction (captured by the meta-variable $?i$), then $e$ should be concretized.'' The use of the special placeholder $!_\square$ allows referring directly to the expression currently under analysis, making it easier to describe rules involving surrounding syntactic context.
 
 \section{\texorpdfstring{Revised $CS_{ML}$}{CSML} Design}
-In this section, we present a set of extensions and modifications to $CS_{ML}$ aimed at supporting modular concretization and symbolization (C/S) policies within the \gls{avd} framework. We present a formal description of the intermediate language used for predicates and our modifications to the proposed advanced features. We finish by presenting the revised path predicate computation scheme, as well as a brief comparison between our modified $CS_{ML}$ language and the original interpretation.
+In this section, we present a set of extensions and modifications to $CS_{ML}$ aimed at supporting modular concretization and symbolization (C/S) policies within \gls{avd}. We present a formal description of the intermediate language used for predicates and our modifications to the proposed advanced features. We finish by presenting the revised path predicate computation scheme, as well as a brief comparison between our modified $CS_{ML}$ language and the original interpretation.
 
 \subsection{Modified Language Specification}
-The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, \gls{avd} uses \texttt{BAP-IL}~\cite{BIL}, which was created for the \gls{bap}~\cite{brumley2011bap} and features more complex semantics and a bigger set of instructions, being a lower level language.
+The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, \gls{avd} uses \texttt{BAP-IL}~\cite{BIL}, which was created for the \gls{bap}~\cite{brumley2011bap} and features more complex semantics and an expanded set of instructions, being a lower level language.
 
 \subsubsection{Formal Syntax for BAP-IL with Meta-Variables and Placeholders}
 
-Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed expressions and instructions, respectively, defined inductively by the \texttt{BAP-IL} grammar.
+Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed expressions and instructions, respectively, defined inductively by the \texttt{BAP-IL} grammar. Consider $\mathbb{M}$ and $\mathbb{P}$ as the sets of possible meta-variables and placeholders, respectively denoted by the trailing ``?'' and ``!''.
 
-\paragraph{Meta-Expressions} Define the set $\texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
+\paragraph{Meta-Placeholder Expressions} Define the set $\texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
 \begin{enumerate}[label=(\roman*), noitemsep]
     \item If $e \in \texttt{BAP}_e$, then $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
     \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
     \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
-    \item If $e_1, e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $e_1$ may appear as part of $e_2$, i.e. be a sub-expression.
+    \item If $e_1, e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $e_1$ may be a sub-expression (i.e. appear as part of) $e_2$.
 \end{enumerate}
 
-\paragraph{Placeholder Expressions} Let $\texttt{BAP}_e^{\mathbb{P}} \subset \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ be the set allowing placeholders only. That is $\texttt{BAP}_e^{\mathbb{P}} = \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cap \overline{\mathbb{P}}$.
+\paragraph{Placeholder Expressions} Define $\texttt{BAP}_e^{\mathbb{P}} \subset \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
+
+\begin{enumerate}[label=(\roman*), noitemsep]
+    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cap \overline{\mathbb{M}}$, then $e \in \texttt{BAP}_e^{\mathbb{P}}$.
+\end{enumerate}
 
 \paragraph{Meta-Instructions} Define $\texttt{BAP}_i^{\mathbb{M}}$ as the smallest set such that:
 \begin{enumerate}[label=(\roman*), noitemsep]
     \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^{\mathbb{M}}$;
     \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_i^{\mathbb{M}}$;
-    \item If $e \in \texttt{BAP}_e^{\mathbb{M}}$, then $e$ may appear in expression positions in $\texttt{BAP}_i^{\mathbb{M}}$;
-    \item If $i_1, i_2 \in \texttt{BAP}_i^{\mathbb{M}}$, then compound forms such as $i_1 ; i_2$ or conditional/loop structures may be formed.
+    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cap \overline{\texttt{BAP}_e^{\mathbb{P}}}$ and $i \in \texttt{BAP}_i^{\mathbb{M}}$, then $e$ may be an expression of $i$;
+    \item If $i_1, i_2 \in \texttt{BAP}_i^{\mathbb{M}}$, then $i_1$ may be a sub-instruction of $i_2$ (e.g. bodies of \textbf{while} instructions).
 \end{enumerate}
 
 \paragraph{Substitution Semantics}
 
 We define two substitution functions:
 $$
-? : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad ! : \mathbb{P} \to \mathbb{M}
+? : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad ! : \mathbb{P} \to ?
 $$
-with the interpretation that if $!P = M$ and $?M = v$, then the placeholder $P$ evaluates to $v$, i.e., $P \mapsto v$. In practice, we assume that meta-variables and placeholders are drawn from a shared namespace of identifiers. Thus, for any name $a$, we write:
+with ? denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and ! representing the bond between placeholders and the corresponding meta-variables. Their domains and counter-domains are set and reset on each rule's evaluation. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a \in \mathbb{M}, \mathbb{P}$, we write:
 $$
-?a \in \mathbb{M}, \quad !a \in \mathbb{P}, \quad\text{with } !a = a \text{ and } !a \mapsto ?a
+a \in \text{dom(?), then } a \in \text{dom(!), with } !(a) \mapsto ?(a) \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
 $$
-This allows values matched to meta-variables during earlier pattern matches to be reused via placeholders in subsequent predicates. Let $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ and $i \in \texttt{BAP}_i^{\mathbb{M}}$. We define the \emph{grounding functions}:
+This allows values matched to meta-variables during earlier pattern matches to be reused via placeholders in subsequent predicates. We define the \emph{grounding function}:
 $$
-\lfloor e \rfloor_{?,!} : \text{ expression with all meta-variables and placeholders replaced via } ?,\ !
+\lfloor \Xi \rfloor_{?,!}: \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cup \texttt{BAP}_i^{\mathbb{M}} \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
 $$
-$$
-\lfloor i \rfloor_{?,!} : \text{ instruction with all meta-variables and placeholders replaced via } ?,\ !
-$$
-These functions are partial, and are only defined when all meta-variables and placeholders in $e$ or $i$ are mapped by $?$ and $!$ accordingly. When defined, they produce fully instantiated \texttt{BAP-IL} syntax elements:
-$$
-\lfloor e \rfloor_{?,!} \in \texttt{BAP}_e, \qquad \lfloor i \rfloor_{?,!} \in \texttt{BAP}_i
-$$
+This function is partial, and is only defined when all meta-variables and placeholders in $\Xi$ are mapped by the substitution functions. When defined, they produce fully instantiated \texttt{BAP-IL} syntax elements.
 
 \paragraph{Expression Evaluation}
 
-Let $\mathcal{M}$ denote the set of memory states, and $e \in \texttt{BAP}_e$ be a fully instantiated expression. We define the evaluation function:
+Let $\mathcal{M}$ denote the set of memory states, and $e \in \texttt{BAP}_e$ be a fully grounded expression. We define the evaluation function:
 $$
 \llbracket e \rrbracket_m : \texttt{BAP}_e \times \mathcal{M} \to \mathbb{V}
 $$
-where $\mathbb{V}$ is the set of values (e.g., bitvectors). Note that the evaluation function is only defined when $e$ is fully grounded by $?,!$. That is $\llbracket e \rrbracket_m \equiv \llbracket \lfloor e \rfloor_{?,!} \rrbracket_m$, but we omit this part of the notation for brevity.
+where $\mathbb{V}$ is the set of values (e.g., bitvectors). Note that because the evaluation function is only defined when $e$ is fully grounded, the substitution semantics must be applied previously: $\llbracket x \rrbracket_m \equiv \llbracket \lfloor x \rfloor_{?,!} \rrbracket_m$. This part of the notation is omitted for brevity.
 
-\subsubsection{Guard Predicates}
+\subsubsection{Guard Predicates} \label{sec:guard_predicates}
 
-The guard $\psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{mem}$ dictates that the corresponding decision is applicable in the provided context, if all the $\psi$ predicates are matched simultaneously.
+A guard $\psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{mem}$ dictates that the corresponding decision is applicable in the provided context, iff all the $\psi$ predicates are matched simultaneously.
 
 \paragraph{Location Predicate} 
-The location predicate $\psi_{loc}$ allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is evaluated with the instruction pointer value $l \in \mathbb{L}oc$ at the current expression $e$ and is matched if and only if: 
+The location predicate $\psi_{loc}$ allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is evaluated with the instruction pointer value $I \in \mathbb{L}oc$ at the current expression $e$ and is matched if and only if: 
 $$
-(\psi_{loc} = \gamma \land l = \gamma) \quad \lor \quad (\psi_{loc} = [\gamma_1..\gamma_2] \land \gamma_1 \leq l \leq \gamma_2)
+(\psi_{loc} = \gamma \land I = \gamma) \quad \lor \quad (\psi_{loc} = [\gamma_1..\gamma_2] \land \gamma_1 \leq I \leq \gamma_2)
 $$
 For example:
 $$
 \psi_{loc} = \texttt{0x80342387} \quad\quad \psi_{loc} = [\texttt{0x80342387}..\texttt{0x80382746}]
 $$
-are valid location predicates. The first one matches when the current instruction pointer is \texttt{0x80342387}, and the second one matches if the instruction pointer $l$ is within the range \texttt{0x80342387} $\leq l \leq$ \texttt{0x80382746}.
+are valid location predicates. The first one matches when the current instruction pointer is \texttt{0x80342387}, and the second one matches if the instruction pointer $I$ is within the range \texttt{0x80342387} $\leq I \leq$ \texttt{0x80382746}.
 
 \paragraph{Instruction Predicate} 
 An instruction predicate is a meta-instruction $\psi_{ins} \in \texttt{BAP}_i^{\mathbb{M}}$, which may contain meta-variables representing parts of the instruction structure. It is evaluated against a concrete instruction $i \in \texttt{BAP}_i$. We say that $i$ \emph{matches} $\psi_{ins}$ if there exists a substitution function
 $$
 ? : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{ins} \rfloor_{?,!} = i
 $$
-and the substitution is well-scoped in the sense that $\text{dom}(?) \subseteq FV(\psi_{ins})$, where $FV$ denotes the set of meta-variables occurring in $\psi_{ins}$, and $\text{codom}(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the full instantiation of $\psi_{ins}$ under $?$ and $!$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
+and the substitution is well-scoped in the sense that $\text{dom}(?) \subseteq FV(\psi_{ins})$, where $FV(\psi_{ins})$ denotes the set of (free) meta-variables occurring in $\psi_{ins}$, and $\text{codom}(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the grounding of $\psi_{ins}$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
 $$
 \psi_{ins} = \langle~?\star :=~?a~\rangle
 $$
@@ -189,7 +184,7 @@ This pattern matches any assignment instruction, regardless of the assigned vari
 \paragraph{Expression Predicate} 
 An expression predicate is defined as $\psi_{exp} \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, i.e., a \texttt{BAP-IL} expression that may include meta-variables and placeholders. It is evaluated against the current expression $e \in \texttt{BAP}_e$ under analysis. The predicate is said to match if the following conditions are satisfied:
 \begin{itemize}
-    \item A substitution $! : \mathbb{P} \to \mathbb{M}$ is in scope, mapping placeholders in $\psi_{exp}$ to previously bound meta-variables (those occurring in $\text{dom}(?)$);
+    \item A substitution $! : \mathbb{P} \to ?$ is in scope, mapping all placeholders in $\psi_{exp}$ to previously bound meta-variables (those occurring in $\text{dom}(?)$);
     \item The substitution $?$ can be extended, if necessary, to include bindings from meta-variables in $\psi_{exp}$ to subterms of $e$;
     \item When both substitutions are applied, the fully instantiated expression matches: $\lfloor \psi_{exp} \rfloor_{?,!} = e$.
 \end{itemize}
@@ -198,24 +193,23 @@ For example:
 $$
 \psi_{exp} = \langle\; \texttt{b:Imm<0x20>} + {!a} \; \rangle
 $$
-matches an expression $e$ if it is the sum of the immediate value $\texttt{b:Imm<0x20>}$ and the expression previously bound to the meta-variable $a$ (referenced here via the placeholder $!a$).
+matches an expression $e$ if it is the sum of the immediate value $\texttt{b:Imm<0x20>}$ and the expression previously bound to the meta-variable $?a$ (referenced here via the placeholder $!a$).
 
 \smallskip
 Alternatively, $\psi_{exp}$ may represent a \emph{subterm chain}, using either $\preceq$ (subterm) or $\prec$ (strict subterm) relations. These chains take the form:
 $$
-\psi_1 \preceq \psi_2 \prec \dots \prec \psi_n
+\psi_1 \; \chi \; \psi_2 \; \chi \; \dots \; \chi \; \psi_n
 $$
-Each $\psi_i$ is an expression predicate as above, with the restriction that the rightmost term $\psi_n$ must not contain meta-variables to anchor the evaluation. In this context, as an exception, it may be useful to save the expression last matched by $?\star$, as it may be used in future elements of the chain. The chain is evaluated from right to left and matches if:
+with $\chi \in \{\preceq, \prec\}$ and at least 2 $\psi$ elements. Each $\psi_i$ is an expression predicate as above, with the restriction that the rightmost term $\psi_n$ must not contain meta-variables to anchor the evaluation. In this context, as an exception, it can be useful to save the expression last matched by $?\star$, as it may provide context in future elements of the chain. The chain is evaluated from right to left and matches if:
 \begin{itemize}
-    \item Substitutions $?$ and $!$ are valid for all expressions in the chain;
-    \item For each adjacent pair $(\psi_i, \psi_{i+1})$, we compute instantiated forms $e_i = \lfloor \psi_i \rfloor_{?,!}$ and $e_{i+1} = \lfloor \psi_{i+1} \rfloor_{?,!}$;
-    \item Then $e_i \prec e_{i+1}$ (strict subterm) or $e_i \preceq e_{i+1}$ (non-strict subterm), as specified.
+    \item Substitutions are valid for all expressions in the chain;
+    \item $e_i \prec e_{i+1}$ (is a strict subterm) or $e_i \preceq e_{i+1}$ (is non-strict subterm), as specified, with $e_i = \lfloor \psi_i \rfloor_{?,!}$ and $e_{i+1} = \lfloor \psi_{i+1} \rfloor_{?,!}$ for each adjacent pair $(\psi_i, \psi_{i+1})$.
 \end{itemize}
 For example:
 $$
 \psi_{exp} = {!_\square} \preceq~?\star - ?\star \prec {!i}
 $$
-matches when the previously bound expression $!i$ contains a subtraction as a strict subterm, and the current expression $e$ (represented by the distinguished placeholder $!_\square$) is itself either equal to or a subterm of that subtraction.
+matches when the previously bound expression $!i$ contains a subtraction as a strict subterm, and the current expression (represented by the distinguished placeholder $!_\square$) is itself either equal to or a subterm of that subtraction.
 
 \paragraph{Memory Predicate} 
 The memory predicate $\psi_{mem}$ captures dynamic constraints based on the memory state during symbolic execution. It takes the form:
@@ -236,7 +230,7 @@ $$
 matches if the function $is\_sym$, when given the current memory state $M$ and the expression previously bound to meta-variable $e$ (accessed via $!e$) as input, evaluates to $True$.
 
 
-\subsubsection{Decisions}
+\subsubsection{Decisions} \label{sec:decisions}
 
 The set of possible decisions is defined as $ D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\} $, where each decision specifies an outcome when a rule is matched.
 
@@ -290,14 +284,20 @@ To accommodate the usage of dynamic C/S policies, the path predicate computation
     x, \pi & \text{if } d = \mathcal{P},\ \Delta, e \vdash_{cs^\circ} x, \pi \\
 \end{array}
 \right\}
-\quad d \triangleq pol(l, i, e, M)
+\quad d \triangleq pol(I, i, e, M)
 \]
 
 \noindent
 where \emph{fresh} denotes a new symbolic variable.  The $\vdash_{cs^\bullet}$ variant denotes the evaluation of a construct with a direct query to $pol$, while $\vdash_{cs^\circ}$ does not apply the policy directly, although it may still be applied in sub-evaluations (if any exist).
 
-\subsection{Comparison to Original Description} %TODO adicionar exemplos aqui
-The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms.
+\subsection{Comparison to Original Description}
+The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms. For example, now the following expression predicate is accepted:
+
+$$
+\psi_{exp} = \text{RAX:imm} \langle \text{0x40} \rangle \prec \; ?h \; \preceq \; !u 
+$$
+
+with the value matched by $?h$ being made available to further predicates.
 
 \smallskip
 Additionally, the concretization decision is refined by introducing domain-sensitive modifiers [min], [max], and [avg], which constrain the nondeterministic selection of values from the candidate domain $\mathbb{V}$. This enables more predictible and goal-directed symbolic reasoning, particularly useful in optimization or cost-sensitive symbolic tasks. A further refinement is introduced in the propagation operator, which now supports a bounded form $\mathcal{P}[n;x..y]$ that limits the number of propagated values to at most $n$, optionally within a specified value range $[x, y]$, or equal to some value. This unifies the quantitative bounding (e.g., $\mathcal{P}$[100]) and semantic filtering previously handled separately or inconsistently, offering precise control over symbolic explosion during analysis.
@@ -309,8 +309,11 @@ Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} i
 
 In this section, we describe the implementation of the revised $CS_{ML}$. We first describe the intepreter and compiler created for the language and then discuss the integration of the new path predicate computation algorithm into \gls{avd}.
 
-\subsection{Rule Parsing}
-The parsing of $CS_{ML}$ rules corresponds to the computation of $pol(l, i, e, M)$~\ref{eq:policy_function} function. This was implemented through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. The policy is split into tokens, creating an \gls{ast} which is parsed bottom-up, being converted into usable objects in the process.
+\subsection{Parsing} % TODO review from here
+The parsing of $CS_{ML}$ policies was facilitated through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. This step is subdivided into 3 stages, as outlined in the following sections.
+
+\subsubsection{Syntax}
+When performing syntatic analysis, the policy is split into tokens according to a grammar, creating an \gls{ast} in the process.
 
 \begin{figure}[h!]
     \[
@@ -340,9 +343,10 @@ The parsing of $CS_{ML}$ rules corresponds to the computation of $pol(l, i, e, M
     }
     \]
     \caption{Representation of the grammar used to parse the modified $CS_{ML}$ language.}
+    \label{fig:csml_grammar}
 \end{figure}
 
-It was designed to accept a set of $CS_{ML}$ rules, where the embedded \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL} and is subsequently recursively converted to its \texttt{python} bindings~\cite{bap-python} for matching. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
+The grammar developed for $CS_{ML}$ is represented in Figure~\ref{fig:csml_grammar} and was designed to accept a set of rules, where the embedded \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
 
 \begin{figure}[h!]
     \begin{minipage}[t]{0.48\textwidth}
@@ -393,7 +397,17 @@ For example, in practice, the original \gls{avd} policy presented in \ref{policy
     * :: <ESP:imm<0x20> := ?a> :: <!a> :: * -> P[2]
     default -> P // propagate all else
 \end{verbatim}
-for 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the parser. During parsing, the formal \texttt{BAP-IL} instructions and expressions are converted to their respective \texttt{python} bindings~\cite{bap-python}, to allow for their matching and evaluation. The full core \texttt{BAP-IL} grammar was implemented, along with several forms of \emph{syntactic sugar} to improve usability, such as an \textbf{if} statement without an \textbf{else} branch. The only exception is the memory value syntax $v[w \leftarrow v' : sz]$, which was excluded due to its deviation from the \texttt{python} implementation of \texttt{BAP-IL}. In that context, memory is treated imperatively via a global variable (typically named \texttt{mem}), updated through explicit store operations and read through loads. The $v[w \leftarrow v' : sz]$ construct, by contrast, represents a functional update to memory and is primarily used in the formal semantics and symbolic evaluation rules of BIL, rather than in lifted code. Aside from this exception, the complete \texttt{BIL} syntax~\cite{BIL} is supported and usable for pattern matching.
+for 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the syntax parser. The full core \texttt{BAP-IL} grammar was implemented, along with several forms of \emph{syntactic sugar} to improve usability, such as an \textbf{if} statement without an \textbf{else} branch. The only exception is the memory value syntax $v[w \leftarrow v' : sz]$, which was excluded due to its deviation from the \texttt{python} implementation of \texttt{BAP-IL}. In that context, memory is treated imperatively via a global variable (typically named \texttt{mem}), updated through explicit store operations and read through loads. The $v[w \leftarrow v' : sz]$ construct, by contrast, represents a functional update to memory and is primarily used in the formal semantics and symbolic evaluation rules of BIL, rather than in lifted code. Aside from this exception, the complete \texttt{BIL} syntax~\cite{BIL} is supported and usable for pattern matching.
+
+\subsubsection{Semantics}
+Semantic checks are performed over the \gls{ast}, diagnosing more subtle and complex problems that cannot be captured in the syntactic analysis. During this stage, in addition to these errors, various warnings may be thrown that, although not fatal, alert the user to possible flaws in the policy.
+
+\subsubsection{Transformation}
+The \gls{ast} is finally parsed bottom-up, being converted into usable objects in the process. The formal instructions and expressions specified in the policy are recursively transformed into the corresponding \texttt{python} bindings~\cite{bap-python} for ease of usage.
+
+\subsection{Interpreting}
+
+The interpreting of $CS_{ML}$ rules corresponds to the computation of $pol$~\ref{eq:policy_function} function, given appropriate input. The interpreter operates over the structures created upon parsing the specified policy, using their data as base for comparison with the query contents. Queries are computed in real time according to the logic defined in section~\ref{sec:guard_predicates} and a decision is deterministically returned, as specified in section~\ref{sec:decisions}.
 
 \subsubsection{Memory Functions}
 
@@ -406,14 +420,14 @@ To this end, upon initialization, the interpreter receives a \texttt{python clas
 Although the parser is able to correctly interpret the rules and allows the interpreter to return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation.
 
 \smallskip
-For this reason, it was decided that making use of the interpreter during symbolic execution was not feasible. As such, a \emph{compiler} was created for $CS_{ML}$ that takes as input a valid policy, a \texttt{BAP-IL} file, as well as a \texttt{class} of memory functions, and is able to pre-compute the decisions for every expression.
+For this reason, it was decided that making use of the interpreter during symbolic execution was not optimal. As such, a \emph{compiler} for $CS_{ML}$ was created, taking as input a valid policy, a \texttt{BAP-IL} file, as well as a \texttt{class} of memory functions, and is able to pre-compute the decisions for every expression.
 
 \subsubsection{Compilation}
-As previously established, the decision process in $CS_{ML}$ takes into account static context, in the form of a location $l \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file and usable for compilation, the decision process may also take into account the current memory state $S \in \mathbb{M}em$, which is undefined before the execution and cannot be used in compilation. As such, the $CS_{ML}$ compilation function $cmpl\_pol$ is defined as:
+As previously established, the decision process in $CS_{ML}$ takes into account static context, in the form of a location $I \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file and usable for compilation, the decision process may also take into account the current memory state $S \in \mathbb{M}em$, which is undefined before the execution and cannot be used in compilation. As such, the $CS_{ML}$ compilation function $cmpl\_pol$ is defined as:
 \begin{equation}
     cmpl\_pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \mapsto (\mathbb{M}em \mapsto D) \label{eq:compilation_function}
 \end{equation}
-where $cmpl\_pol(l,i,e)$ receives the static context and returns a \emph{lambda function} $\lambda: \mathbb{M}em \mapsto D$ that receives the dynamic context and uses it to calculate the decision. Much like in $pol$, the static context is used to match $\psi_{loc}$, $\psi_{ins}$ and $\psi_{exp}$, but because the value to match with $\psi_{mem}$ is not available, the decision cannot be instantly declared. For this reason, $\lambda$ is returned and is used to compute the decision during execution, with access to the memory state. This function works as follows:
+where $cmpl\_pol(I,i,e)$ receives the static context and returns a \emph{lambda function} $\lambda: \mathbb{M}em \mapsto D$ that receives the dynamic context and uses it to calculate the decision. Much like in $pol$, the static context is used to match $\psi_{loc}$, $\psi_{ins}$ and $\psi_{exp}$, but because the value to match with $\psi_{mem}$ is not available, the decision cannot be instantly declared. For this reason, $\lambda$ is returned and is used to compute the decision during execution, with access to the memory state. This function works as follows:
 \begin{itemize}
     \item If the decision does not depend on the memory state, then it is returned;
     \item If the decision depends on the memory state, then a chain of memory functions is called, with the current memory state as input. When the first function in the chain returns \emph{True}, the corresponding decision is returned;
@@ -423,6 +437,8 @@ Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of 
 
 \smallskip
 The compilation process uses the interpreter logic to define $\lambda$ for each expression. It underwent small modifications to optionally delay the reception of the memory state and, in this case, to return the adequate chain of functions to call along with the respective arguments, instead of a decision.
+
+%TODO mostrar flag -W, erros e warnings
 
 \subsubsection{The \texttt{.ccsml} Format}
 The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective memory function chain. Each tree is then stored in a \texttt{Dict} structure that maps each address to the respective result tree.
@@ -446,7 +462,7 @@ To load a \texttt{.ccsml} file, the last eight bytes are read to determine the p
     \label{fig:interpret}
 \end{figure}
 
-Although the use of compiled policies greatly reduces the overhead of the symbolic engine, it is still necessary to use the interpreter in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the interpreter must still be used to calculate the decisions.
+Although the use of compiled policies greatly reduces the overhead of the symbolic engine, it is still necessary to use the interpreter in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the interpreter must still be used to calculate the decisions at runtime.
 
 \subsection{Integration into AVD}
 

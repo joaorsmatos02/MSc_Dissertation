@@ -3,7 +3,6 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-testar warnings e errors com os compilers (tem q ser no research1 pq não tenho bins aqui)
 ver oq é preciso adicionar ao mcml para especificar o qce corretamente
     criar as funções is_sym e depends_on (ver args que são passados nas calls)
     ver melhores usos do save_in
@@ -21,9 +20,8 @@ eventualmente:
 Notas para escrita, referência futura
 -----------------------------------------------
 
-rever secção do csml (distinção parser/interpreter)
+ver comentários nos .tex
 rever secção dos testes, adicionei --resume e otimização das ports (mudar imagem)
-mostrar warnings e erros dos compilers
 
 -----------------------------------------------
 Notas discussão PIC
