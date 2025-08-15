@@ -21,7 +21,6 @@ Notas para escrita, referência futura
 -----------------------------------------------
 
 ver comentários nos .tex
-rever secção dos testes, adicionei --resume e otimização das ports (mudar imagem)
 
 -----------------------------------------------
 Notas discussão PIC
