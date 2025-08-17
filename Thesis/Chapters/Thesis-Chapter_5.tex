@@ -10,10 +10,22 @@
 In this chapter, we discuss our contributions with regards to symbolic state merging. We expand the vision brought forward by the creators of $CS_{ML}$ into this domain, creating a new language for it, dubbed $MC_{ML}$. This is, to the best of our knowledge, the first attempt at designing a \gls{dsl} for the specification of symbolic state merging policies. Then, we discuss its implementation, along with the integration into \gls{avd}, with particular emphasis on how its states are merged without any loss of precision.
 
 \section{Overview}
-Along with the concretization of symbolic variables, the merging of execution states is one of the main strategies to mitigate path explosion. The potential of state merging is more interesting however, since, unlike the former, merging different states into one does not necessarily equate to limiting the execution. Several strategies can be implemented to merge two states, ranging from simply deleting one of them, to creating a new state that captures both of its ancestors completely: a precise merge.
+Along with the concretization of symbolic variables, the merging of execution states is one of the main strategies to mitigate path explosion. The potential of state merging is more interesting however, since, unlike the former, merging different states into one does not necessarily equate to limiting the execution. Several strategies can be implemented to merge two states, ranging from simpler ones, with loss of information, to creating a new state that captures both of its ancestors completely: a precise merge.
 
 \smallskip
-The technique, however, is complex and heavily dependent on the chosen representation of state. The common theme regarding precise state merging is that the merged state is more complex than the states it originated from. This is the case since the new state must combine the paths taken by each of them, as well as encoding the symbolic expressions on either of the ancestors. More often than not, this results in a more complex path condition and symbolic memory contents.
+Let $q_1 = (\Sigma_1, I_1, \varphi_1, \sigma_1, \pi_1)$ and $q_2 = (\Sigma_2, I_2, \varphi_2, \sigma_2, \pi_2)$ be two different states. The merging of $q_1$ and $q_2$ is understood to be the creation of a new state $q_3$ that encodes the information in both $q_1$ and $q_2$, with only $q_3$ being considered for execution after the merge. Let $b$ be an unconstrained \emph{boolean} variable. Then:
+
+\begin{align*}
+\Sigma_3 &= \Sigma_1 \cup \Sigma_2, \\
+I_3 &= ite(b, I_1, I_2), \\
+\varphi_3(\ell) &= ite(b, \varphi_1(\ell), \varphi_2(\ell)) 
+\quad \text{for each heap location $\ell$}, \\
+\sigma_3(x) &= ite(b, \sigma_1(x), \sigma_2(x)) 
+\quad \text{for each variable $x$}. \\
+\pi_3 &= (b \land \pi_1) \;\lor\; (\neg b \land \pi_2)
+\end{align*}
+
+with $q_3 = (\Sigma_3, I_3, \pi_3, \varphi_3, \sigma_3)$ capable of replacing $q_1$ and $q_2$ without any loss of precision. The common theme regarding precise state merging is that the merged state is more complex than the states it originated from. This is unavoidable as the new state must combine the paths taken by each of them, as well as encoding the symbolic expressions on either of the ancestors. More often than not, this results in a more complex path condition and symbolic memory contents.
 
 \smallskip
 This increased complexity of the merged state makes its execution slower than either of the states it originated from, with increased solver times. Merging may be worthwhile, but only in scenarios where this merged state, altough slower, is still executed faster than the sum of its parents' times. The technique, thus, represents a tradeoff between a lower number of more complex states and a higher number of simpler ones.
@@ -21,9 +33,7 @@ This increased complexity of the merged state makes its execution slower than ei
 \section{Merging Policies}
 Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen to actually perform the merge.
 
-\subsection{Existing strategies} % TODO meter isto no related work?
-Some possible approaches to achieve such a balance were mentioned in Section~\ref{sec:merging} and will now be explored in greater detail.
-
+\subsection{Existing strategies}
 \subsubsection{Query Count Estimation}
 Query count estimation~\cite{kuznetsov2012efficient} works by defining a similarity relation between critical information in two states. Let $q_1$ and $q_2$ be two different states, both at location $I$, with path conditions $\pi_1$ and $\pi_2$ and symbolic stacks $\sigma_1$ and $\sigma_2$, respectively. According to this heuristic, the similarity relation $\sim_{qce}$ is defined as follows:
 $$
@@ -50,7 +60,10 @@ with $succ(I) = I + sz(I)$ representing the next instruction pointer and $instr(
 where $(I, v) \lhd (I', e)$ evaluates to \emph{true} if expression $e$ at location $I'$ may depend on the value of variable $v$ at location $I$. In the case of loops and recursive calls where the number of iterations cannot be statically determined, a maximum number of iterations $\kappa$ is used.
 
 \subsubsection{Veritesting}
-Veritesting~\cite{avgerinos2014enhancing} follows the same ideal, but operates in a different way. Sections of code that do not containt system calls, indirect jumps or other ``difficult'' statements are executed statically, with these paths being merged and the symbolic execution resuming. Unlike the previous method, Veritesting is a completely static approach, with the merge points being determined regardless of the memory contents of the states being merged.
+Veritesting~\cite{avgerinos2014enhancing} follows the same ideal, but takes a different approach. Instead of deciding dynamically when to merge, it identifies mergeable regions of code statically: straight-line sections without system calls, indirect jumps, or other ``difficult'' instructions. These regions are executed statically, with all internal branches merged into one state before symbolic execution resumes. In contrast to query count estimation, veritesting does not depend on the contents of the current states, but rather solely on the syntactic structure of the program.
+
+\subsubsection{Discussion}
+Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This makes it impossible to directly compare complex heuristics, like query count estimation, to simpler ones such as veritesting, running on the same engine without significant effort in implementing both independently. Furthermore, it impossibilitates their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
 
 \subsection{Modularization of Merging Policies}
 % merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
