@@ -7,10 +7,52 @@
 % The following line allows to ref this chapter
 \label{chap:state_merging}
 
+In this chapter, we discuss our contributions with regards to symbolic state merging. We expand the vision brought forward by the creators of $CS_{ML}$ into this domain, creating a new language for it, dubbed $MC_{ML}$. This is, to the best of our knowledge, the first attempt at designing a \gls{dsl} for the specification of symbolic state merging policies. Then, we discuss its implementation, along with the integration into \gls{avd}, with particular emphasis on how its states are merged without any loss of precision.
+
 \section{Overview}
-% tradeoff entre numero de estados e tamanho da path condition
+Along with the concretization of symbolic variables, the merging of execution states is one of the main strategies to mitigate path explosion. The potential of state merging is more interesting however, since, unlike the former, merging different states into one does not necessarily equate to limiting the execution. Several strategies can be implemented to merge two states, ranging from simply deleting one of them, to creating a new state that captures both of its ancestors completely: a precise merge.
+
+\smallskip
+The technique, however, is complex and heavily dependent on the chosen representation of state. The common theme regarding precise state merging is that the merged state is more complex than the states it originated from. This is the case since the new state must combine the paths taken by each of them, as well as encoding the symbolic expressions on either of the ancestors. More often than not, this results in a more complex path condition and symbolic memory contents.
+
+\smallskip
+This increased complexity of the merged state makes its execution slower than either of the states it originated from, with increased solver times. Merging may be worthwhile, but only in scenarios where this merged state, altough slower, is still executed faster than the sum of its parents' times. The technique, thus, represents a tradeoff between a lower number of more complex states and a higher number of simpler ones.
 
 \section{Merging Policies}
+Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen to actually perform the merge.
+
+\subsection{Existing strategies} % TODO meter isto no related work?
+Some possible approaches to achieve such a balance were mentioned in Section~\ref{sec:merging} and will now be explored in greater detail.
+
+\subsubsection{Query Count Estimation}
+Query count estimation~\cite{kuznetsov2012efficient} works by defining a similarity relation between critical information in two states. Let $q_1$ and $q_2$ be two different states, both at location $I$, with path conditions $\pi_1$ and $\pi_2$ and symbolic stacks $\sigma_1$ and $\sigma_2$, respectively. According to this heuristic, the similarity relation $\sim_{qce}$ is defined as follows:
+$$
+q_1 \sim_{qce} q_2 \equiv \forall v \in H(I): \sigma_1(v) = \sigma_2(v) \lor \vec{i} \LHD \sigma_1(v) \lor \vec{i} \LHD \sigma_2(v)
+$$
+with $\vec{i} \LHD \sigma(v)$ meaning that variable $v$ is symbolic in $\sigma$ (depends on the input vector $\vec{i}$). $H$ denotes the set of hot variables at $I$ and is obtained by estimating how many additional queries would be made after $I$ if $v$ was made symbolic, $Q_{add}(I, v)$. If this number is larger than a fraction $\alpha$ of the total number of queries made after $I$,  $Q_t(I)$, then $v$ is added to the set:
+$$
+H(I) = \{v \in V | Q_{add}(I, v) > \alpha \cdot Q_t(I)\}
+$$
+where $V$ denotes the set of all variables in the program. These values are estimated using the $q$ function which traverses the upcoming instructions applying a \emph{lambda} function $c$, assuming each branch has a fixed probability $\beta$ when reaching conditionals:
+$$
+q(I', c) = 
+\begin{cases}
+    \beta \cdot q(succ(I'), c) + \beta q(I'', c) + c(I', e) & instr(I') = \text{ if } (e) \text{ goto } I''\\
+    0 & instr(I') = \text{ halt}\\
+    q(succ(I'), c) & \text{ otherwise}
+\end{cases}
+$$
+with $succ(I) = I + sz(I)$ representing the next instruction pointer and $instr(I)$ the instruction at the given location. $Q_{add}(I, v)$ and $Q_t(I)$ are then computed as follows:
+\begin{align*}
+    &Q_{add}(I, v) = q(I, \lambda(I', e).ite((I,v) \lhd (I', e), 1, 0))\\
+    &Q_t(I) = q(I, \lambda(I', e).1)
+\end{align*}
+where $(I, v) \lhd (I', e)$ evaluates to \emph{true} if expression $e$ at location $I'$ may depend on the value of variable $v$ at location $I$. In the case of loops and recursive calls where the number of iterations cannot be statically determined, a maximum number of iterations $\kappa$ is used.
+
+\subsubsection{Veritesting}
+Veritesting~\cite{avgerinos2014enhancing} follows the same ideal, but operates in a different way. Sections of code that do not containt system calls, indirect jumps or other ``difficult'' statements are executed statically, with these paths being merged and the symbolic execution resuming. Unlike the previous method, Veritesting is a completely static approach, with the merge points being determined regardless of the memory contents of the states being merged.
+
+\subsection{Modularization of Merging Policies}
 % merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
 
 \section{$MC_{ML}$}

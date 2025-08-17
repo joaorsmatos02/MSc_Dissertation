@@ -18,6 +18,7 @@ Notas para escrita, referência futura
 -----------------------------------------------
 
 ver comentários nos .tex
+symbolic stack -> symbolic store
 
 -----------------------------------------------
 Notas discussão PIC

@@ -62,8 +62,8 @@ where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{M}em$ respe
 The policy function $pol$ is queried prior to each expression's analysis, and its output dictates how that expression should be processed. This modular design decouples symbolic reasoning from policy specification, making it easier to test, refine, and adapt decision strategies to different program behaviors.
 
 \subsection{\texorpdfstring{$CS_{ML}$}{CSML}}
-
-$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} is a \emph{rule-based modeling language} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It allows users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
+% é mesmo este o nome?
+$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} (Concretization and Symbolization Modeling Language) is a \emph{rule-based} \gls{ast} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It allows users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
 
 \smallskip
 A $CS_{ML}$ policy is an ordered set of rules, each with the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:

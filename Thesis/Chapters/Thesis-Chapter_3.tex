@@ -350,7 +350,7 @@ This reduces the number of explored paths from five to three, avoiding unnecessa
 Effective merging also depends memory modeling strategies, as well as runtime conditions. Various approaches have been proposed:
 
 \begin{itemize}
-    \item[--] \textbf{Kuznetsov et al.}~\cite{kuznetsov2012efficient} suggest merging states when they are similar (e.g., one is a predecessor of another) and their successors are likely to converge.
+    %\item[--] \textbf{Kuznetsov et al.}~\cite{kuznetsov2012efficient} suggest merging states when they are similar (e.g., one is a predecessor of another) and their successors are likely to converge.
     \item[--] \textbf{Sen et al.}~\cite{sen2015multise} introduce a variable-to-value mapping model, allowing efficient representation and merging of multiple possible variable assignments.
     \item[--] \textbf{angr}~\cite{shoshitaishvili2016state} merges states by comparing their memory contents; differing objects are abstracted using \textbf{ite} expressions to encode possible values.
 \end{itemize}
