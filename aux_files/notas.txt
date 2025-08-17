@@ -3,11 +3,10 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-fazer branch com nondeterministic normais
-
 testar csml com politicas do paper (do paper: PC, CP, dart com taint, Mayhem) (outros: KLEE e angr)
 testar merge na svcomp (comparar com e sem o esquema de priorização do in_then para mais merges)
-    veritesting + qce (ajustar reach, alfa, beta, kappa) (ver se o qce guarda e verifica as vars bem)
+    no merge + always merge + veritesting + qce (ajustar reach, alfa, beta, kappa) (ver se o qce guarda e verifica as vars bem)
+    sera que com time_dim é melhor?
 
 eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)

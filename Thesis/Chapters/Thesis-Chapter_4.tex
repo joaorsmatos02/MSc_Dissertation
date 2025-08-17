@@ -346,7 +346,7 @@ When performing syntatic analysis, the policy is split into tokens according to 
     \label{fig:csml_grammar}
 \end{figure}
 
-The grammar developed for $CS_{ML}$ is represented in Figure~\ref{fig:csml_grammar} and was designed to accept a set of rules, where the embedded \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. \texttt{Lark} ensures that the input policy obeys the grammar rules, raising syntax errors when it does not. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
+The grammar developed for $CS_{ML}$ is represented in Figure~\ref{fig:csml_grammar} and was designed to accept a set of rules, where the embedded \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. \texttt{Lark} ensures that the input policy obeys the grammar rules, raising syntax errors when it does not. An example of this early termination can be seen in Figure~\ref{fig:csml_error}. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
 
 \begin{figure}[h!]
     \begin{minipage}[t]{0.48\textwidth}
@@ -400,48 +400,48 @@ For example, in practice, the original \gls{avd} policy presented in \ref{policy
 for 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the syntax parser. The full core \texttt{BAP-IL} grammar was implemented, along with several forms of \emph{syntactic sugar} to improve usability, such as an \textbf{if} statement without an \textbf{else} branch. The only exception is the memory value syntax $v[w \leftarrow v' : sz]$, which was excluded due to its deviation from the \texttt{python} implementation of \texttt{BAP-IL}. In that context, memory is treated imperatively via a global variable (typically named \texttt{mem}), updated through explicit store operations and read through loads. The $v[w \leftarrow v' : sz]$ construct, by contrast, represents a functional update to memory and is primarily used in the formal semantics and symbolic evaluation rules of BIL, rather than in lifted code. Aside from this exception, the complete \texttt{BIL} syntax~\cite{BIL} is supported and usable for pattern matching.
 
 \subsubsection{Semantics}
-Semantic checks are performed over the \gls{ast}, diagnosing more complex problems that cannot be captured in the syntactic analysis. For instance:
+Semantic checks are performed over the \gls{ast}, diagnosing more complex problems that cannot be captured in the syntactic analysis. For instance, these include:
 \begin{itemize}
-    \item Checks if every placeholder used has a previous corresponding meta-variable in the same rule;
-    \item Checks if subterms are used correctly (no meta-variables on the rightmost term and no term can consist of a single meta-variable);
-    \item Checks if propagation counts are valid (must be a positive integer).
+    \item Checking if every placeholder used has a previous corresponding meta-variable in the same rule;
+    \item Checking if subterms are used correctly (no meta-variables on the rightmost term and no term can consist of a single meta-variable);
+    \item Checking if propagation counts are valid (must be a positive integer).
 \end{itemize}
-During this stage, in addition to these errors, various warnings may be thrown that, although not fatal, alert the user to possible flaws in the policy. For example, a warning will be given if there is a propagation count of 1, suggesting the use of concretization.
+During this stage, in addition to these errors, various warnings may be thrown that, although not fatal, alert the user to possible flaws in the policy. For example, a warning will be given if there is a propagation count of 1, suggesting the use of concretization. A warning output can be visualized in Figure~\ref{fig:csml_warning}.
 
 \subsubsection{Transformation}
-The \gls{ast} is finally parsed bottom-up, being converted into usable objects in the process. The formal instructions and expressions specified in the policy are recursively transformed into the corresponding \texttt{python} bindings~\cite{bap-python} for ease of use when processing queries.
+The \gls{ast} is finally parsed bottom-up, being converted into convenient objects in the process. The formal instructions and expressions specified in the policy are recursively transformed into the corresponding \texttt{python} bindings~\cite{bap-python} for ease of use when processing queries.
 
 \subsection{Interpreting}
 
-The interpreting of $CS_{ML}$ rules corresponds to the computation of $pol$~\ref{eq:policy_function} function, given appropriate input. The interpreter operates over the structures created upon parsing the specified policy, using their data as base for comparison with the query contents. Queries are computed in real time according to the logic defined in section~\ref{sec:guard_predicates} and a decision is deterministically returned, as specified in section~\ref{sec:decisions}.
+The interpreting of $CS_{ML}$ rules corresponds to the computation of $pol$~\ref{eq:policy_function} function, given appropriate input. The interpreter operates over the structures created in the transformation step while parsing the specified policy, using their data as base for comparison with the query contents. Queries are computed in real time according to the logic defined in section~\ref{sec:guard_predicates} and a decision is deterministically returned, as specified in section~\ref{sec:decisions}.
 
 \subsubsection{Memory Functions}
 
-One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of queries over a memory state is inherently dependent on the chosen representation and implementation of the underlying engine and, as such, the implementation of such functions was delegated to the symbolic engine itself.
+One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of queries over a memory state is inherently dependent on the chosen representation and implementation of the underlying engine and, as such, the implementation of such functions was delegated to the user.
 
 \smallskip
-To this end, upon initialization, the interpreter receives a \texttt{python class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the current memory state and the specified arguments, with its return value dictating if the rule is matched or not. This allows $CS_{ML}$ to be used in any symbolic engine, regardless of its memory model, eases the creation of custom functions that may depend on the execution state and their use in policies.
+To this end, upon initialization, the interpreter receives a \texttt{python class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the current symbolic state and the specified arguments, with its return value dictating if the rule is matched or not. This allows $CS_{ML}$ to remain independent of the memory model architecture and be used in any symbolic engine, easing the creation of custom functions that may depend on the execution state and their use in policies.
 
 \subsection{Policy Compilation}
-Although the parser is able to correctly interpret the rules and allows the interpreter to return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation. For this reason, it was decided that making use of the interpreter during symbolic execution was not optimal.
+Although the parser is able to correctly interpret the rules and allows the interpreter to return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation. For this reason, it was decided that making use of the interpreter during symbolic execution was not optimal: pre-computing and compiling decisions per expression that could be reused on repeated executions could yield significant performance gains.
 
 \subsubsection{Compilation} \label{sec:compilation}
-As previously established, the decision process in $CS_{ML}$ takes into account static context, in the form of a location $I \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file and usable for compilation, the decision process may also take into account the current memory state $S \in \mathbb{M}em$, which is undefined before the execution and cannot be used in compilation. As such, the $CS_{ML}$ compilation function $cmpl\_pol$ is defined as:
+As previously established, the decision process in $CS_{ML}$ takes into account static context, in the form of a location $I \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file, the decision process may also take into account the current memory state $S \in \mathbb{M}em$, which is undefined before the execution and cannot be used to pre-compute results. As such, the $CS_{ML}$ compilation function $cmpl\_pol$ is defined as:
 \begin{equation}
     cmpl\_pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \mapsto (\mathbb{M}em \mapsto D) \label{eq:compilation_function}
 \end{equation}
-where $cmpl\_pol(I,i,e)$ receives the static context and returns a \emph{lambda function} $\lambda: \mathbb{M}em \mapsto D$ that receives the dynamic context and uses it to calculate the decision. Much like in $pol$, the static context is used to match $\psi_{loc}$, $\psi_{ins}$ and $\psi_{exp}$, but because the value to match with $\psi_{mem}$ is not available, the decision cannot be instantly declared. For this reason, $\lambda$ is returned and is used to compute the decision during execution, with access to the memory state. This function works as follows:
+where $cmpl\_pol(I,i,e)$ receives the static context and returns a \emph{lambda function} $\lambda: \mathbb{M}em \mapsto D$ that receives the dynamic context and uses it to calculate the decision. Much like in $pol$~\ref{eq:policy_function}, the static context is used to match $\psi_{loc}$, $\psi_{ins}$ and $\psi_{exp}$, but because the value to match with $\psi_{mem}$ is not available, the decision cannot be instantly declared. For this reason, $\lambda$ is returned and is used to compute the decision during execution, with access to the memory state. This function works as follows:
 \begin{itemize}
     \item If the decision does not depend on the memory state, then it is returned;
     \item If the decision depends on the memory state, then a chain of memory functions is executed, with the current memory state as input. The decision associated with the first function to return \emph{True} is chosen;
     \item If all calls return \emph{False}, a predetermined decision is returned.
 \end{itemize}
-Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of all the rules where all other predicates matched, with the order of the calls being determined by the order of the rules in the policy. If a rule can be matched regardless of the memory state (e.g., if $\psi_{mem} = *$, or the \emph{default} rule), then the chain is terminated and the corresponding decision is placed in the end. As such, chains can be composed of several function calls, a single one, or none at all.
+Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of rules where all other predicates matched, with the order of the calls being determined by the order of the rules in the policy. If a rule can be matched regardless of the memory state (e.g., if $\psi_{mem} = *$, or the \emph{default} rule), then the chain is terminated and the corresponding decision is placed in the end. As such, chains can be composed of several function calls, a single one, or none at all.
 
 \smallskip
 The compilation process uses the interpreter logic to define $\lambda$ for each expression. It underwent small modifications to optionally delay the reception of the memory state and, in this case, to return the adequate chain of functions to call along with the respective arguments, instead of a decision.
 
-\subsubsection{The \texttt{.ccsml} Format}
+\subsubsection{The \texttt{.ccsml} Format} \label{sec:ccsml_format}
 The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective memory function chain. Each tree is then stored in a \texttt{Dict} structure that maps each address to the respective result tree.
 
 \begin{wrapfigure}{r}{.5\textwidth}
@@ -456,11 +456,8 @@ For large programs, the complete collection of results may occupy a substantial 
 \smallskip
 To load a \texttt{.ccsml} file, the last eight bytes are read to determine the position of the serialized object within the file. After deserialization, the \texttt{CompiledCSml} object provides interfaces for traversing the result tree and executing the final match. It also manages dynamic chunk loading through a cache of configurable size, thereby optimizing both memory consumption and runtime performance. The cache maintains several chunks in memory, employing a \gls{lru} replacement strategy when capacity is exceeded. On a cache hit, a standby subprocess preloads the next adjacent chunk in parallel. On a cache miss, the required chunk is loaded immediately, while the adjacent chunk is concurrently preloaded. 
 
-\smallskip
-Although the use of compiled policies greatly reduces the overhead in the symbolic execution process, it is still necessary to use the interpreter in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the interpreter must still be used to calculate the decisions at runtime.
-
 \subsubsection{The compiler}
-The \emph{compiler} developed for $CS_{ML}$ is able to pre-compute the decisions for every expression as described in Section~\ref{sec:compilation}. Its flag specification is as follows:
+The compiler developed for $CS_{ML}$ is able to pre-compute the decisions for every expression as described in Section~\ref{sec:compilation}, storing this data in the \texttt{.ccsml} format, as seen in Section~\ref{sec:ccsml_format}. Its flag specification is as follows:
 
 \begin{verbatim}
     csml_compiler.py [-h] [-p P] [-b B] [-o O] [--mem-file MEM_FILE]
@@ -478,7 +475,7 @@ It takes as input a valid policy in \texttt{-p}, a \texttt{BAP-IL} file in \text
 \begin{figure}[H]
     \centering
     \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/csml_warning_bw.png}
-    \caption{A warning thrown during parsing, shown on the compiler output. It is only visible because the \texttt{-W} flag was used.}
+    \caption{A warning thrown during parsing, shown on the compiler output. Warnings are only visible if the \texttt{-W} flag is passed.}
     \label{fig:csml_warning}
 \end{figure}
 
@@ -496,6 +493,8 @@ where \texttt{--interpret-result} takes the \texttt{.ccsml} file path and \textt
     \caption{Interpretation of a compiled \texttt{.ccsml} file, at address 134513686.}
     \label{fig:interpret}
 \end{figure}
+
+Although the use of compiled policies greatly reduces the overhead in the symbolic execution process, it is still necessary to use the interpreter in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the interpreter must still be used to calculate the decisions at runtime.
 
 
 \subsection{Integration into AVD}
