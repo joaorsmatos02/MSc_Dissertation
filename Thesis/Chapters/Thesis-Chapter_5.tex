@@ -30,7 +30,7 @@ with $q_3 = (\Sigma_3, I_3, \pi_3, \varphi_3, \sigma_3)$ capable of replacing $q
 \smallskip
 This increased complexity of the merged state makes its execution slower than either of the states it originated from, with increased solver times. Merging may be worthwhile, but only in scenarios where this merged state, altough slower, is still executed faster than the sum of its parents' times. The technique, thus, represents a tradeoff between a lower number of more complex states and a higher number of simpler ones.
 
-\section{Merging Policies}
+\section{Merge Policies}
 Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen to actually perform the merge.
 
 \subsection{Existing strategies}
@@ -65,28 +65,63 @@ Veritesting~\cite{avgerinos2014enhancing} follows the same ideal, but takes a di
 \subsubsection{Discussion}
 Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This makes it impossible to directly compare complex heuristics, like query count estimation, to simpler ones such as veritesting, running on the same engine without significant effort in implementing both independently. Furthermore, it impossibilitates their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
 
-\subsection{Modularization of Merging Policies}
-% merge depende do contexto mais do que a concretização, linguagem tem de ter isso em conta
+\subsection{Modularization of Merge Policies}
+A merge policy determines if two distinct execution states $q_1$ and $q_2$ should be merged: whether they should be removed from the execution queue and replaced by a single new state $q_3$, derived from them. This decision should be made taking into account the memory contents $M = (\varphi, \sigma)$, location $I$ and current instruction $i$ of both states, but also the execution context surrounding them, $c$, providing the ability to foresee the effects of the potential merge. The policy may then be defined as a function:
+$$
+m\_pol: \mathbb{L}oc \times \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{I}nstr \times \mathbb{C}ontx \times \mathbb{M}em \times \mathbb{M}em \mapsto D
+$$
+where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{C}ontx$ and $\mathbb{M}em$ respectively represent the set of possible locations, instructions, contexts, and memory states, and $D \triangleq \{\mathcal{M}, \mathcal{K}\}$ the set of possible decisions. $m\_pol(I_1, I_2,i_1, i_2, c, M_1, M_2)$ yields the decision with respect to $q_1$ and $q_2$:
+\begin{itemize}
+    \item $\mathcal{M}$: $q_1$ and $q_2$ should be merged according to some merge strategy and replaced by the resulting state, $q_3$;
+    \item $\mathcal{K}$: $q_1$ and $q_2$ should be kept in the queue in their current form.
+\end{itemize}
+The merge policy $m\_pol$ may then be queried to provide decisions regarding any pair of pending states, for example, while reordering the queue, or upon appending new states to it.
 
 \section{$MC_{ML}$}
+The modularization of state merging policies is achieved through the creation of a new rule-based \gls{dsl} inspired by $CS_{ML}$, named $MC_{ML}$ (Merge Conditions Modeling Language). It can be seen as an expansion of the former, with a domain shift from C/S to merge policies. We specify this new language in Section~\ref{sec:mcml_specification}, but start by explaining the additions made to the \texttt{BAP-IL} specification that make it possible.
+
+\subsection{Revised Specification of \texttt{BAP-IL} with Meta-Variables and Placeholders}
+In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, we build the following:
+
+\paragraph{Meta-Expressions} Define $\texttt{BAP}_e^{\mathbb{M}} \subset \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
+\begin{enumerate}[label=(\roman*), noitemsep]
+    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cap \overline{\mathbb{P}}$, then $e \in \texttt{BAP}_e^{\mathbb{M}}$.
+\end{enumerate}
+
+\paragraph{Placeholder Instructions} Define $\texttt{BAP}_i^{\mathbb{P}}$ as the smallest set such that:
+\begin{enumerate}[label=(\roman*), noitemsep]
+    \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^{\mathbb{P}}$;
+    \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_i^{\mathbb{P}}$;
+    \item If $e \in \texttt{BAP}_e^{\mathbb{P}}$ and $i \in \texttt{BAP}_i^{\mathbb{P}}$, then $e$ may be an expression of $i$;
+    \item If $i_1, i_2 \in \texttt{BAP}_i^{\mathbb{P}}$, then $i_1$ may appear as a sub-instruction of $i_2$ (e.g. branches of \textbf{if else} instructions).
+\end{enumerate}
+
+\paragraph{Meta-Placeholder Instructions} Define the set $\texttt{BAP}_i^{\mathbb{M}, \mathbb{P}}$ as such that:
+\begin{enumerate}[label=(\roman*), noitemsep]
+    \item If $i \in \texttt{BAP}_i^{\mathbb{M}} \cup \texttt{BAP}_i^{\mathbb{P}}$, then $i \in \texttt{BAP}_i^{\mathbb{M}, \mathbb{P}}$;
+\end{enumerate}
+
+\subsection{Language Specification} \label{sec:mcml_specification}
 % falar das possibilidades para cada campo das regras e em especial da função 'q'
 %   explicar que foi inspirada pela função com o mm nome do qce, mas com improvements
 %   explicar que aux patterns podem ou não ter o campo da expressão
-% modified bap foi expandido, agr temos placeholder expressions, etc.
-%   realçar todas as mudanças feitas aqui, ter cuidado com as substitution semantics e expression evaluation
+
+\subsection{Examples}
+% mostrar qce e veritesting especificados em MCml formal
+% na implementação mostrar com os simbolos (como na C/S; reutilizar tabela de conversão?)
 
 \section{Implementation}
 % falar da compilação (guarda-se um obj só com o score static e as coisas para calcular o runtime, não existe a arvore de resultados do csml)
 % dizer q o score static é calculado por ip (soma dos scores das instruções todas q la estejam)
     % mencionar otimização da memoization (saved_pattern_results)
 % falar sobre oq fizermos quando o endereço n esta no .bap (nao pode ser compilado)
-% falar das mudanças na priorização (in_then in waiting_for_merge)
 \subsection{Performing the Merge}
 % falar da lógica de juntar dois estados em si (o q acontece á path condition, etc.)
 % falar dos value summaries tradicionais e o problema dos ITEs quando a guard só pode ser True
 % mencionar os non-deterministic, q são fixes mas ineficientes por causa da path condition
 % dps mandar a bomba da nossa solução :) (value summaries mas com um bool sem restrições, tem o melhor das 2 opções, also falar do dummy)
-
+\subsection{Updated Priorization}
+% falar das mudanças na priorização (in_then in waiting_for_merge)
 
 %fazer resumo da integração das 2 linguagens
 %    diagrama com as classes e gramáticas, 1 para 1 entre transformers (falar do esquema dos imports e herança) e .lark; 

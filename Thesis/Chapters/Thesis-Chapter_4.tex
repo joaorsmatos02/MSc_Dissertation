@@ -105,16 +105,16 @@ In this section, we present a set of extensions and modifications to $CS_{ML}$ a
 \subsection{Modified Language Specification}
 The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, \gls{avd} uses \texttt{BAP-IL}~\cite{BIL}, which was created for the \gls{bap}~\cite{brumley2011bap} and features more complex semantics and an expanded set of instructions, being a lower level language.
 
-\subsubsection{Formal Syntax for BAP-IL with Meta-Variables and Placeholders}
+\subsubsection{Formal Specification for \texttt{BAP-IL} with Meta-Variables and Placeholders} \label{sec:bap_meta_place}
 
-Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed expressions and instructions, respectively, defined inductively by the \texttt{BAP-IL} grammar. Consider $\mathbb{M}$ and $\mathbb{P}$ as the sets of possible meta-variables and placeholders, respectively denoted by the trailing ``?'' and ``!''.
+Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed expressions and instructions/statements, respectively, defined inductively by the \texttt{BAP-IL} grammar, shown in Appendix~\ref{app:grammar}. Consider $\mathbb{M}$ and $\mathbb{P}$ as the sets of possible meta-variables and placeholders, respectively denoted by the trailing ``?'' and ``!''.
 
 \paragraph{Meta-Placeholder Expressions} Define the set $\texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
 \begin{enumerate}[label=(\roman*), noitemsep]
     \item If $e \in \texttt{BAP}_e$, then $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
     \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
     \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
-    \item If $e_1, e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $e_1$ may be a sub-expression (i.e. appear as part of) $e_2$.
+    \item If $e_1, e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $e_1$ may appear as a sub-expression (i.e. appear as part of) $e_2$.
 \end{enumerate}
 
 \paragraph{Placeholder Expressions} Define $\texttt{BAP}_e^{\mathbb{P}} \subset \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
@@ -135,17 +135,17 @@ Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed express
 
 We define two substitution functions:
 $$
-? : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad ! : \mathbb{P} \to ?
+? : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad ! : \mathbb{P} \to \; ?
 $$
-with ? denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and ! representing the bond between placeholders and the corresponding meta-variables. Their domains and counter-domains are set and reset on each rule's evaluation. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a \in \mathbb{M}, \mathbb{P}$, we write:
+with ? denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and ! representing the bond between placeholders and the corresponding meta-variables. Their domains are reset upon each rule's evaluation. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a \in \mathbb{M}, \mathbb{P}$, we write:
 $$
 a \in \text{dom(?), then } a \in \text{dom(!), with } !(a) \mapsto ?(a) \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
 $$
 This allows values matched to meta-variables during earlier pattern matches to be reused via placeholders in subsequent predicates. We define the \emph{grounding function}:
 $$
-\lfloor \Xi \rfloor_{?,!}: \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cup \texttt{BAP}_i^{\mathbb{M}} \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
+\lfloor \omega \rfloor_{?,!}: \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cup \texttt{BAP}_i^{\mathbb{M}} \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
 $$
-This function is partial, and is only defined when all meta-variables and placeholders in $\Xi$ are mapped by the substitution functions. When defined, they produce fully instantiated \texttt{BAP-IL} syntax elements.
+This function is partial, and is only defined when all meta-variables and placeholders in $\omega$ are mapped by the substitution functions. When defined, they produce fully instantiated \texttt{BAP-IL} syntax elements.
 
 \paragraph{Expression Evaluation}
 
@@ -475,7 +475,7 @@ It takes as input a valid policy in \texttt{-p}, a \texttt{BAP-IL} file in \text
 \begin{figure}[H]
     \centering
     \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/csml_warning_bw.png}
-    \caption{A warning thrown during parsing, shown on the compiler output. Warnings are only visible if the \texttt{-W} flag is passed.}
+    \caption{A warning thrown during parsing, shown on the compiler output. Warnings are only reported if the \texttt{-W} flag is passed.}
     \label{fig:csml_warning}
 \end{figure}
 
