@@ -34,7 +34,7 @@ This increased complexity of the merged state makes its execution slower than ei
 Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen to actually perform the merge.
 
 \subsection{Existing strategies}
-\subsubsection{Query Count Estimation}
+\subsubsection{Query Count Estimation} \label{sec:qce}
 Query count estimation~\cite{kuznetsov2012efficient} works by defining a similarity relation between critical information in two states. Let $q_1$ and $q_2$ be two different states, both at location $I$, with path conditions $\pi_1$ and $\pi_2$ and symbolic stacks $\sigma_1$ and $\sigma_2$, respectively. According to this heuristic, the similarity relation $\sim_{qce}$ is defined as follows:
 $$
 q_1 \sim_{qce} q_2 \equiv \forall v \in H(I): \sigma_1(v) = \sigma_2(v) \lor \vec{i} \LHD \sigma_1(v) \lor \vec{i} \LHD \sigma_2(v)
@@ -67,10 +67,10 @@ Much like with concretization, tools that implement a merging policy generally d
 
 \subsection{Modularization of Merge Policies}
 A merge policy determines if two distinct execution states $q_1$ and $q_2$ should be merged: whether they should be removed from the execution queue and replaced by a single new state $q_3$, derived from them. This decision should be made taking into account the memory contents $M = (\varphi, \sigma)$, location $I$ and current instruction $i$ of both states, but also the execution context surrounding them, $c$, providing the ability to foresee the effects of the potential merge. The policy may then be defined as a function:
-$$
-m\_pol: \mathbb{L}oc \times \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{I}nstr \times \mathbb{C}ontx \times \mathbb{M}em \times \mathbb{M}em \mapsto D
-$$
-where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{C}ontx$ and $\mathbb{M}em$ respectively represent the set of possible locations, instructions, contexts, and memory states, and $D \triangleq \{\mathcal{M}, \mathcal{K}\}$ the set of possible decisions. $m\_pol(I_1, I_2,i_1, i_2, c, M_1, M_2)$ yields the decision with respect to $q_1$ and $q_2$:
+\begin{equation}
+m\_pol: \mathbb{L}oc \times \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{I}nstr \times \verb|BAP|_i^+ \times \mathbb{M}em \times \mathbb{M}em \mapsto D \label{eq:merge_policy_func}
+\end{equation}
+where $\mathbb{L}oc$, $\mathbb{I}nstr$ and $\mathbb{M}em$ respectively represent the set of possible locations, instructions, contexts, and memory states. \texttt{BAP}$_i^+$ represents the set of instructions following the current one (context), and $D \triangleq \{\mathcal{M}, \mathcal{K}\}$ the set of possible decisions. $m\_pol(I_1, I_2,i_1, i_2, c, M_1, M_2)$ yields the decision with respect to $q_1$ and $q_2$:
 \begin{itemize}
     \item $\mathcal{M}$: $q_1$ and $q_2$ should be merged according to some merge strategy and replaced by the resulting state, $q_3$;
     \item $\mathcal{K}$: $q_1$ and $q_2$ should be kept in the queue in their current form.
@@ -102,9 +102,39 @@ In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, 
 \end{enumerate}
 
 \subsection{Language Specification} \label{sec:mcml_specification}
+The principle behind $MC_{ML}$ is the usage of various \emph{patterns} to form a policy capable of providing verdicts. The composition of these patterns corresponds to the computation of the previously defined $m\_pol$~\ref{eq:merge_policy_func} function. 
+
+\smallskip
+We define three distinct types of patterns: static, runtime and auxiliary, with the presence two of the static and runtime patterns being obligatory, and the auxiliary patterns being optional. The mandatory patterns produce a score based on the input provided, with the merge being advised if the sum of these scores is below a fixed threshold. Just like previously seen, each of the predicates in these patterns benefits from the possible use of Wildcards, which always match.
+
+\subsubsection{Static Pattern}
+The static pattern reasons over the static portion of the static context made available to the policy, with its rules taking the form:
+$$
+\psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{la} \Rightarrow D_s
+$$
+
+with $\psi_{loc}$, $\psi_{ins}$, and $\psi_{exp}$ respectively behaving precisely as the location, instruction and expression predicates defined in Section~\ref{sec:guard_predicates}.
+
+\paragraph{Look-Ahead Predicate}
+The look-ahead predicate corresponds to a logical boolean operation between numeric expressions which may contain calls to the $q$ function, evaluating to the result of this operation. The function $q: I \times \eta \mapsto \mathbb{Q}$ maps an auxiliary pattern call from the set of defined auxiliary patterns $\eta$ to the upcoming execution context, obtaining a rational score through the sum of the outputs. This function corresponds to an adaptation of its homonym presented in Section~\ref{sec:qce}.
+
+% definir q
+
+\paragraph{Static Decision}
+
+\subsubsection{Auxiliary Patterns}
+\subsubsection{Runtime Pattern}
+\subsubsection{Merge Condition}
+
 % falar das possibilidades para cada campo das regras e em especial da função 'q'
 %   explicar que foi inspirada pela função com o mm nome do qce, mas com improvements
 %   explicar que aux patterns podem ou não ter o campo da expressão
+
+\subsection{Usage}
+Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents, instead simply attributing a score to the input information based on its own characteristics.
+
+\smallskip
+Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by using it to independently attribute scores to each and subsequently comparing them through some custom procedure.
 
 \subsection{Examples}
 % mostrar qce e veritesting especificados em MCml formal
@@ -116,6 +146,7 @@ In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, 
     % mencionar otimização da memoization (saved_pattern_results)
 % falar sobre oq fizermos quando o endereço n esta no .bap (nao pode ser compilado)
 \subsection{Performing the Merge}
+% dizer que só consideramos para merge quando estão no mesmo ip e têm a mesma estrutura na heap
 % falar da lógica de juntar dois estados em si (o q acontece á path condition, etc.)
 % falar dos value summaries tradicionais e o problema dos ITEs quando a guard só pode ser True
 % mencionar os non-deterministic, q são fixes mas ineficientes por causa da path condition
