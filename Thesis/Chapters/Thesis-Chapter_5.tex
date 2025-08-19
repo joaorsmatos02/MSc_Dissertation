@@ -47,9 +47,9 @@ where $V$ denotes the set of all variables in the program. These values are esti
 $$
 q(I', c) = 
 \begin{cases}
-    \beta \cdot q(succ(I'), c) + \beta q(I'', c) + c(I', e) & instr(I') = \text{ if } (e) \text{ goto } I''\\
-    0 & instr(I') = \text{ halt}\\
-    q(succ(I'), c) & \text{ otherwise}
+    \beta \cdot q(succ(I'), c) + \beta q(I'', c) + c(I', e) & \text{if } instr(I') = \text{ if } (e) \text{ goto } I''\\
+    0 & \text{if } instr(I') = \text{ halt}\\
+    q(succ(I'), c) & \text{otherwise}
 \end{cases}
 $$
 with $succ(I) = I + sz(I)$ representing the next instruction pointer and $instr(I)$ the instruction at the given location. $Q_{add}(I, v)$ and $Q_t(I)$ are then computed as follows:
@@ -116,19 +116,53 @@ $$
 with $\psi_{loc}$, $\psi_{ins}$, and $\psi_{exp}$ respectively behaving precisely as the location, instruction and expression predicates defined in Section~\ref{sec:guard_predicates}.
 
 \paragraph{Look-Ahead Predicate}
-The look-ahead predicate corresponds to a logical boolean operation between numeric expressions which may contain calls to the $q$ function, evaluating to the result of this operation. The function $q: I \times \eta \mapsto \mathbb{Q}$ maps an auxiliary pattern call from the set of defined auxiliary patterns $\eta$ to the upcoming execution context, obtaining a rational score through the sum of the outputs. This function corresponds to an adaptation of its homonym presented in Section~\ref{sec:qce}.
+The look-ahead predicate corresponds to a logical boolean operation between numeric expressions which may contain calls to the $q$ function, evaluating to the result of this operation. The function $q: \mathbb{L}oc \times \eta \mapsto \mathbb{Q}$ maps an auxiliary pattern call from the set of defined auxiliary patterns $\eta$ to the upcoming execution context, obtaining a rational score through the sum of the outputs. This function corresponds to an adaptation of its homonym presented in Section~\ref{sec:qce}. It is defined as follows:
 
-% definir q
+$$
+q(I, p, r) = 
+\begin{cases}
+    0 & \text{if } instr(I) = \text{ halt} \lor r \leq 0\\
+    \beta \cdot q(succ(I), p, r-1) + \beta q(I', p, r-1) + p(I) & \text{if } instr(I) = \text{if } (e) \text{ goto } I'\\
+    \kappa \cdot \beta \cdot q(succ(I), p, r-1) + \beta q(I', p, r-1) + p(I) & \text{if } instr(I) = \text{ while } (e) \text{ goto } I'\\
+    p(I) & \text{if } instr(I) = \text{ jmp } \alpha \land \alpha \notin \mathbb{L}oc\\
+    q(I', p, r-1) + p(I) & \text{if } instr(I) = \text{ jmp } I'\\
+    q(succ(I), p, r-1) + p(I) & \text{otherwise}
+\end{cases}
+$$
+
+with the pattern $p$ being queried with the instructions following the current $I$ and according to the program's control flow, up to a predetermined \emph{reach} parameter, $r$. Whenever the control flow between two branchs is uncertain, both are followed and the uncertainty of their results is compensated through $\beta$. In the event an indirect jump instruction is reached, the computation is stopped, as the function cannot infer any possible jump destination with a relevant degree of confidence. Similarly, upon encountering an unbounded loop instruction, a fixed maximum number of iterations, $\kappa$ is assumed, with the reach parameter $r$ being adjusted according to the size of each iteration.
 
 \paragraph{Static Decision}
 
+If all preditates of a rule are matched, a static decision is defined and performed. The static decision may consist of a numeric expression, possibly containing further calls to the $q$ function, whose result is added to the score of the static pattern. Alternatively, instead of adjusting the score, the static decision could be of the form:
+$$
+!x \succ \; ?y
+$$
+Saving the contents of a previously matched $x$ placeholder into a special meta-variable $y$. The meta-variables used in the static decisions must not be matched in the rule, instead acting as as a list of contents of matched placeholders, that can be expanded when matching a rule. These lists will be accessible in the runtime pattern, and may be useful to save critical instructions and expressions to be checked later.
+
 \subsubsection{Auxiliary Patterns}
+
+The auxiliary patterns may be used for intermediate operations through the $q$ function. Their rules may take the form:
+$$
+\psi_{loc} :: \psi_{ins\_pl} :: \psi_{exp} :: \psi_{sf} \Rightarrow D_a
+$$
+or, optionally, the expression predicate $\psi_{exp}$ may be omitted:
+$$
+\psi_{loc} :: \psi_{ins\_pl} :: \psi_{sf} \Rightarrow D_a
+$$
+with the pattern being called once per instruction, instead of once for each instruction present in it. The $\psi_{loc}$ and $\psi_{exp}$ predicates correspond to the location and expression predicates defined previously, and $D_a$ corresponds to a simple numerical operation, without further $q$ calls.
+
+\paragraph{Arguments}
+Auxiliary patterns may or may not receive arguments in the form of previously matched meta-variables whose corresponding placeholders become available for use in all of its rules.
+
+\paragraph{Instruction Predicate}
+The instruction predicate of auxiliary patterns, $\psi_{ins\_pl}$ behaves similarly to the previously described instruction predicates $\psi_{ins}$, but exists in the domain of \texttt{BAP}$_i^{\mathbb{M, P}}$. It is then allowed to reference the values passed as arguments.
+
+\paragraph{Static Function Predicate}
+The static function predicate corresponds to a call to some externally defined function.
+
 \subsubsection{Runtime Pattern}
 \subsubsection{Merge Condition}
-
-% falar das possibilidades para cada campo das regras e em especial da função 'q'
-%   explicar que foi inspirada pela função com o mm nome do qce, mas com improvements
-%   explicar que aux patterns podem ou não ter o campo da expressão
 
 \subsection{Usage}
 Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents, instead simply attributing a score to the input information based on its own characteristics.
