@@ -105,64 +105,124 @@ In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, 
 The principle behind $MC_{ML}$ is the usage of various \emph{patterns} to form a policy capable of providing verdicts. The composition of these patterns corresponds to the computation of the previously defined $m\_pol$~\ref{eq:merge_policy_func} function. 
 
 \smallskip
-We define three distinct types of patterns: static, runtime and auxiliary, with the presence two of the static and runtime patterns being obligatory, and the auxiliary patterns being optional. The mandatory patterns produce a score based on the input provided, with the merge being advised if the sum of these scores is below a fixed threshold. Just like previously seen, each of the predicates in these patterns benefits from the possible use of Wildcards, which always match.
+We define three distinct types of patterns: static, runtime and auxiliary, with the presence two of the static and runtime patterns being obligatory, and the auxiliary patterns being optional. The specification of each pattern is prefixed by the string ``pattern \{name\}'', where \{name\} must be ``static'' and ``runtime'', respectively for the static and runtime patterns, and unique for every pattern. The mandatory patterns produce a score based on the input provided, with the merge being advised if the sum of these scores is below a fixed threshold. Just like previously seen, each of the predicates in these patterns benefits from the possible use of wildcards, which always match, and are suffixed by a \emph{default} rule, in the event no other rule matches.
 
 \subsubsection{Static Pattern}
-The static pattern reasons over the static portion of the static context made available to the policy, with its rules taking the form:
+The static pattern reasons over the static portion of the execution context made available to the policy, with its rules taking the form:
 $$
 \psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{la} \Rightarrow D_s
 $$
 
-with $\psi_{loc}$, $\psi_{ins}$, and $\psi_{exp}$ respectively behaving precisely as the location, instruction and expression predicates defined in Section~\ref{sec:guard_predicates}.
+with $\psi_{loc}$, $\psi_{ins}$, and $\psi_{exp}$ behaving precisely as the location, instruction and expression predicates defined in Section~\ref{sec:guard_predicates}, respectively.
 
 \paragraph{Look-Ahead Predicate}
-The look-ahead predicate corresponds to a logical boolean operation between numeric expressions which may contain calls to the $q$ function, evaluating to the result of this operation. The function $q: \mathbb{L}oc \times \eta \mapsto \mathbb{Q}$ maps an auxiliary pattern call from the set of defined auxiliary patterns $\eta$ to the upcoming execution context, obtaining a rational score through the sum of the outputs. This function corresponds to an adaptation of its homonym presented in Section~\ref{sec:qce}. It is defined as follows:
+The look-ahead predicate $\psi_{la}$ ia a logical boolean expression of the form:
 
 $$
-q(I, p, r) = 
+\psi_{la} \triangleq o \; \chi \; o
+$$
+
+where $o$ represents a numeric operation, possibly involcing calls to the $q$ function and $\chi \in \{<, >, =, \neq\}$, matching iff the logical expression evaluates to \emph{True}. The function $q: \mathbb{L}oc \times C \times \mathbb{N} \mapsto \mathbb{Q}$ maps a call $c \in C$ to a defined auxiliary pattern, to the upcoming execution context, obtaining a rational score through the sum of the outputs. This function corresponds to an adaptation of its homonym presented in Section~\ref{sec:qce}, and is defined as follows:
+
+$$
+q(I, c, r) = 
 \begin{cases}
-    0 & \text{if } instr(I) = \text{ halt} \lor r \leq 0\\
-    \beta \cdot q(succ(I), p, r-1) + \beta q(I', p, r-1) + p(I) & \text{if } instr(I) = \text{if } (e) \text{ goto } I'\\
-    \kappa \cdot \beta \cdot q(succ(I), p, r-1) + \beta q(I', p, r-1) + p(I) & \text{if } instr(I) = \text{ while } (e) \text{ goto } I'\\
-    p(I) & \text{if } instr(I) = \text{ jmp } \alpha \land \alpha \notin \mathbb{L}oc\\
-    q(I', p, r-1) + p(I) & \text{if } instr(I) = \text{ jmp } I'\\
-    q(succ(I), p, r-1) + p(I) & \text{otherwise}
+    0 & \text{if } instr(I) = \text{halt} \lor r \leq 0\\
+    \beta \cdot q(succ(I), c, r-1) + \beta q(I', c, r-1) + c(I) & \text{if } instr(I) = \text{if } (e) \text{ goto } I'\\
+    \kappa \cdot \beta \cdot q(succ(I), c, r-1) + \beta q(I', c, r-1) + c(I) & \text{if } instr(I) = \text{while } (e) \text{ goto } I'\\
+    c(I) & \text{if } instr(I) = \text{jmp } \alpha \land \alpha \notin \mathbb{L}oc\\
+    q(I', c, r-1) + c(I) & \text{if } instr(I) = \text{jmp } I'\\
+    q(succ(I), c, r-1) + c(I) & \text{otherwise}
 \end{cases}
 $$
 
-with the pattern $p$ being queried with the instructions following the current $I$ and according to the program's control flow, up to a predetermined \emph{reach} parameter, $r$. Whenever the control flow between two branchs is uncertain, both are followed and the uncertainty of their results is compensated through $\beta$. In the event an indirect jump instruction is reached, the computation is stopped, as the function cannot infer any possible jump destination with a relevant degree of confidence. Similarly, upon encountering an unbounded loop instruction, a fixed maximum number of iterations, $\kappa$ is assumed, with the reach parameter $r$ being adjusted according to the size of each iteration.
+with the pattern specified in $c$ being queried with the instructions following the current $I$ and according to the program's control flow, up to a predetermined \emph{reach} parameter, $r$. Whenever the control flow between two branches is uncertain, both are followed and the uncertainty of their results is compensated through $\beta$. In the event an indirect jump instruction is reached, the computation is stopped, as the function cannot infer any possible jump destination with a relevant degree of confidence. Similarly, upon encountering an unbounded loop instruction, a fixed maximum number of iterations, $\kappa$ is assumed, with the reach parameter $r$ being adjusted according to the size of each iteration. For instance:
+$$
+\psi_{la} \triangleq q(A(!_\square)) = \frac{1}{2}
+$$
+matches if the call to the auxiliary pattern $A$, with the current expression as an argument, returns the value $\frac{1}{2}$.
 
 \paragraph{Static Decision}
 
-If all preditates of a rule are matched, a static decision is defined and performed. The static decision may consist of a numeric expression, possibly containing further calls to the $q$ function, whose result is added to the score of the static pattern. Alternatively, instead of adjusting the score, the static decision could be of the form:
+The static decision $D_s$ may consist of a rational numeric expression, possibly containing further calls to the $q$ function, whose result is added to the score of the static pattern. Alternatively, the static decision could be of the form:
 $$
-!x \succ \; ?y
+D_s \triangleq \; !x \succ \; ?y
 $$
-Saving the contents of a previously matched $x$ placeholder into a special meta-variable $y$. The meta-variables used in the static decisions must not be matched in the rule, instead acting as as a list of contents of matched placeholders, that can be expanded when matching a rule. These lists will be accessible in the runtime pattern, and may be useful to save critical instructions and expressions to be checked later.
+saving the contents of a previously matched $x$ meta-variable (accessed through the $!x$ placeholder) into a special meta-variable $?y$. The meta-variables used in the static decisions must not be matched in the rule, instead acting as as a list of contents of matched placeholders, that can be expanded when matching a rule.
 
 \subsubsection{Auxiliary Patterns}
 
 The auxiliary patterns may be used for intermediate operations through the $q$ function. Their rules may take the form:
 $$
-\psi_{loc} :: \psi_{ins\_pl} :: \psi_{exp} :: \psi_{sf} \Rightarrow D_a
+\psi_{loc} :: \psi_{ins\_pl} :: \psi_{exp} :: \psi_{sc} \Rightarrow D_a
 $$
 or, optionally, the expression predicate $\psi_{exp}$ may be omitted:
 $$
-\psi_{loc} :: \psi_{ins\_pl} :: \psi_{sf} \Rightarrow D_a
+\psi_{loc} :: \psi_{ins\_pl} :: \psi_{sc} \Rightarrow D_a
 $$
-with the pattern being called once per instruction, instead of once for each instruction present in it. The $\psi_{loc}$ and $\psi_{exp}$ predicates correspond to the location and expression predicates defined previously, and $D_a$ corresponds to a simple numerical operation, without further $q$ calls.
+with the pattern being called once per instruction, instead of once for each instruction present in it. The $\psi_{loc}$ and $\psi_{exp}$ predicates correspond to the location and expression predicates defined previously, and $D_a$ corresponds to a simple numerical operation, without further $q$ calls. A call $c \in C$ to an auxiliary pattern $p \in \eta$ is formalized as:
+$$
+c: \mathbb{L}oc \times \eta \times \text{dom}(!)^* \mapsto \mathbb{Q}
+$$
+with $\text{dom}(!)^* = \text{dom}(!)^+ \cup \emptyset$ representing any number of placeholders previously matched in the static pattern.
 
 \paragraph{Arguments}
-Auxiliary patterns may or may not receive arguments in the form of previously matched meta-variables whose corresponding placeholders become available for use in all of its rules.
+If any placeholders from the static pattern are passed on the call to an auxiliary pattern, these are interpreted as \emph{arguments}. Arguments are received by the pattern declaration and permanently augment the domains of the subtitution functions ? and ! within its execution.
 
 \paragraph{Instruction Predicate}
-The instruction predicate of auxiliary patterns, $\psi_{ins\_pl}$ behaves similarly to the previously described instruction predicates $\psi_{ins}$, but exists in the domain of \texttt{BAP}$_i^{\mathbb{M, P}}$. It is then allowed to reference the values passed as arguments.
+The instruction predicate in auxiliary patterns is a meta-placeholder instruction $\psi_{ins\_pl} \in \texttt{BAP}_i^{\mathbb{M, P}}$. It is computed similarly to the previously described instruction predicate $\psi_{ins}$, but exists in the domain of \texttt{BAP}$_i^{\mathbb{M, P}}$, allowing the specified instruction to include placholders, as well as meta-variables.
 
-\paragraph{Static Function Predicate}
-The static function predicate corresponds to a call to some externally defined function.
+\paragraph{Static Check Predicate}
+The static check predicate $\psi_{sc}$ performs a custom check on the context of the associated pattern, similarly to the previously defined memory predicate $\psi_{mem}$. The functions $\mathcal{F}$ usable on $\psi_{sc}$ have the following domains:
+
+$$
+\mathcal{F}: \mathbb{L}oc \times \mathbb{L}oc \times \mu \times \nu \mapsto \{True, False\}
+$$
+
+where $\nu \subset \texttt{BAP}_i$ and $\mu \subset \texttt{BAP}_i$ corresponds to the set of instructions iterated over between the location of the static pattern and the current location, respectively the first and second $\mathbb{L}oc$ arguments.
 
 \subsubsection{Runtime Pattern}
+The runtime pattern reasons over the dynamic context provided to the policy, directly comparing $q_1$ and $q_2$. It consists of rules with the form:
+$$
+\psi_{name} :: \psi_{cont} :: \psi_{rf} \Rightarrow D_r
+$$
+with $D_r \in \mathbb{Q}$. Let $\Sigma_1$ and $\Sigma_2$ represent the alphabets of $q_1$ and $q_2$, respectively. The runtime pattern is queried for every element in $\Sigma_1 \cup \Sigma_2$. In this pattern, the distinguished placeholder $!_\square$ is not mapped, being replaced by 3 new special placeholders:
+\begin{itemize}
+    \item $!n \in \Sigma_1 \cup \Sigma_2$ is mapped to the name of the current variable;
+    \item $!c1$ and $!c2$ contain the value associated to the current variable, respectively in $q_1$ and $q_2$.
+\end{itemize}
+
+\paragraph{Name Predicate}
+The name predicate $\psi_{name}$ allows for the matching of the current variable's name. It may assume the form:
+$$
+\psi_{name} \triangleq \langle var \rangle
+$$
+where $var$ represents any valid \texttt{BAP-IL} variable name. It is said to be matched iff $!n$ evaluates to the specified string. Alternatively, $\psi_{name}$ may be specified as:
+$$
+\psi_{name} \triangleq \; !n \prec \; !y
+$$
+with $!y$ being a placeholder previously saved through the static decision of a rule in the static pattern. In this form, the predicate is matched iff a variable with the name specified in $!n$ is an element of $!y$, or is a sub-expression of an element of $!y$.
+
+\paragraph{Content Predicate}
+The content predicate $\psi_{cont}$ compares the values associated to the current variable between $q_1$ and $q_2$. It takes the form:
+$$
+\psi_{cont} \triangleq c \; \chi \; c
+$$
+with $c \in \{!c1, !c2\} \cup \mathbb{Q}$ and $\chi \in \{<, >, =, \neq\}$. $\psi_{cont}$ is matched iff the operation is evaluated to \emph{True}.
+
+\paragraph{Memory Comparison Predicate}
+The memory comparison predicate $\psi_{mc}$ directly compares the $q_1$ and $q_2$ execution states, similarly to the previouly defined function-based predicates $\psi_{mem}$ and $\psi_{sc}$. In this instance, the functions $\mathcal{F}$ usable in $\psi_{mc}$ are defined as:
+$$
+\mathcal{F}: \mathbb{M}em \times \mathbb{M}em \times \nu \mapsto \{True, False\}
+$$
+where $\nu \subset \texttt{BAP}_e$, also taking both memory objects as arguments.
+
 \subsubsection{Merge Condition}
+The \emph{merge condition} is the only non-pattern construct in $MC_{ML}$. It is declared as:
+$$
+\text{mc} := n
+$$
+with $n$ determining the bound score of the policy. The merge decision $\mathcal{M}$ is returned if, and only if, the sum of the scores output by the static and runtime patterns does not exceed $n$. If the sum is greater than $n$, then $\mathcal{K}$ is returned.
 
 \subsection{Usage}
 Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents, instead simply attributing a score to the input information based on its own characteristics.
@@ -172,9 +232,10 @@ Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by 
 
 \subsection{Examples}
 % mostrar qce e veritesting especificados em MCml formal
-% na implementação mostrar com os simbolos (como na C/S; reutilizar tabela de conversão?)
+% dps na implementação mostrar com os simbolos (como na C/S; reutilizar tabela de conversão?)
 
 \section{Implementation}
+% mencionar que quando o padrão não recebe args os parenteses são opcionais
 % falar da compilação (guarda-se um obj só com o score static e as coisas para calcular o runtime, não existe a arvore de resultados do csml)
 % dizer q o score static é calculado por ip (soma dos scores das instruções todas q la estejam)
     % mencionar otimização da memoization (saved_pattern_results)
@@ -183,12 +244,11 @@ Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by 
 % dizer que só consideramos para merge quando estão no mesmo ip e têm a mesma estrutura na heap
 % falar da lógica de juntar dois estados em si (o q acontece á path condition, etc.)
 % falar dos value summaries tradicionais e o problema dos ITEs quando a guard só pode ser True
-% mencionar os non-deterministic, q são fixes mas ineficientes por causa da path condition
-% dps mandar a bomba da nossa solução :) (value summaries mas com um bool sem restrições, tem o melhor das 2 opções, also falar do dummy)
+% mencionar os non-deterministic, q resolvem o problema dos conditionals e com time dimension permitem distinguir os estados base (explicar desfasamento entre o if do z3 e oq nós queremos, uma guarda poder ser true só significa que é um valor possivel)
 \subsection{Updated Priorization}
 % falar das mudanças na priorização (in_then in waiting_for_merge)
 
-%fazer resumo da integração das 2 linguagens
+%no final fazer resumo da integração das 2 linguagens
 %    diagrama com as classes e gramáticas, 1 para 1 entre transformers (falar do esquema dos imports e herança) e .lark; 
 %       esquema com parser (lark), interpreters, compilers
 %    partes comuns extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);

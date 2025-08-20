@@ -162,11 +162,11 @@ A guard $\psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{mem}$ dictates that the
 \paragraph{Location Predicate} 
 The location predicate $\psi_{loc}$ allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is evaluated with the instruction pointer value $I \in \mathbb{L}oc$ at the current expression $e$ and is matched if and only if: 
 $$
-(\psi_{loc} = \gamma \land I = \gamma) \quad \lor \quad (\psi_{loc} = [\gamma_1..\gamma_2] \land \gamma_1 \leq I \leq \gamma_2)
+(\psi_{loc} \triangleq \gamma \land I = \gamma) \quad \lor \quad (\psi_{loc} \triangleq [\gamma_1..\gamma_2] \land \gamma_1 \leq I \leq \gamma_2)
 $$
 For example:
 $$
-\psi_{loc} = \texttt{0x80342387} \quad\quad \psi_{loc} = [\texttt{0x80342387}..\texttt{0x80382746}]
+\psi_{loc} \triangleq \texttt{0x80342387} \quad\quad \psi_{loc} \triangleq [\texttt{0x80342387}..\texttt{0x80382746}]
 $$
 are valid location predicates. The first one matches when the current instruction pointer is \texttt{0x80342387}, and the second one matches if the instruction pointer $I$ is within the range \texttt{0x80342387} $\leq I \leq$ \texttt{0x80382746}.
 
@@ -177,7 +177,7 @@ $$
 $$
 and the substitution is well-scoped in the sense that $\text{dom}(?) \subseteq FV(\psi_{ins})$, where $FV(\psi_{ins})$ denotes the set of (free) meta-variables occurring in $\psi_{ins}$, and $\text{codom}(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the grounding of $\psi_{ins}$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
 $$
-\psi_{ins} = \langle~?\star :=~?a~\rangle
+\psi_{ins} \triangleq \langle~?\star :=~?a~\rangle
 $$
 This pattern matches any assignment instruction, regardless of the assigned variable name, and binds the right-hand side expression to the meta-variable $a$. The assigned variable is matched by the anonymous meta-variable $?\star$, whose value is ignored. The matched expression is made available to later predicates via the placeholder $!a$, which references the value bound to $a$ by $?$, enabling subsequent predicates to reuse the captured sub-expression.
 
@@ -191,7 +191,7 @@ An expression predicate is defined as $\psi_{exp} \in \texttt{BAP}_e^{\mathbb{M}
 
 For example:
 $$
-\psi_{exp} = \langle\; \texttt{b:Imm<0x20>} + {!a} \; \rangle
+\psi_{exp} \triangleq \langle\; \texttt{b:Imm<0x20>} + {!a} \; \rangle
 $$
 matches an expression $e$ if it is the sum of the immediate value $\texttt{b:Imm<0x20>}$ and the expression previously bound to the meta-variable $?a$ (referenced here via the placeholder $!a$).
 
@@ -207,16 +207,16 @@ with $\chi \in \{\preceq, \prec\}$ and at least 2 $\psi$ elements. Each $\psi_i$
 \end{itemize}
 For example:
 $$
-\psi_{exp} = {!_\square} \preceq~?\star - ?\star \prec {!i}
+\psi_{exp} \triangleq {!_\square} \preceq~?\star - ?\star \prec {!i}
 $$
 matches when the previously bound expression $!i$ contains a subtraction as a strict subterm, and the current expression (represented by the distinguished placeholder $!_\square$) is itself either equal to or a subterm of that subtraction.
 
 \paragraph{Memory Predicate} 
 The memory predicate $\psi_{mem}$ captures dynamic constraints based on the memory state during symbolic execution. It takes the form:
 $$
-\psi_{mem} = \mathcal{F}(\nu)
+\psi_{mem} \triangleq \mathcal{F}(\nu)
 $$
-where $\nu \subset \texttt{BAP}_e^{\mathbb{P}}$ is set of expressions, possibly with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \to \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
+where $\nu \subset \texttt{BAP}_e^{\mathbb{P}}$ is set of expressions, possibly with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \mapsto \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
 \begin{itemize}
     \item The current memory state $S \in \mathbb{M}em$ is provided;
     \item The expressions in $\nu$ are instantiated to concrete \texttt{BAP-IL} expressions via placeholder substitution: $e' = \{\lfloor e \rfloor_{!,?} \text{ for each } e \in \nu \}$;
@@ -225,7 +225,7 @@ where $\nu \subset \texttt{BAP}_e^{\mathbb{P}}$ is set of expressions, possibly 
 
 For example:
 $$
-\psi_{mem} = is\_sym(!e)
+\psi_{mem} \triangleq is\_sym(!e)
 $$
 matches if the function $is\_sym$, when given the current memory state $M$ and the expression previously bound to meta-variable $e$ (accessed via $!e$) as input, evaluates to $True$.
 
