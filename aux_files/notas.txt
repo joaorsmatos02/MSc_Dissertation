@@ -18,7 +18,6 @@ Notas para escrita, referência futura
 -----------------------------------------------
 
 ver comentários nos .tex
-symbolic stack -> symbolic store
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python
 

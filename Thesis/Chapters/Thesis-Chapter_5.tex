@@ -35,7 +35,7 @@ Given the necessity to balance the tradeoffs in state merging, the decision of i
 
 \subsection{Existing strategies}
 \subsubsection{Query Count Estimation} \label{sec:qce}
-Query count estimation~\cite{kuznetsov2012efficient} works by defining a similarity relation between critical information in two states. Let $q_1$ and $q_2$ be two different states, both at location $I$, with path conditions $\pi_1$ and $\pi_2$ and symbolic stacks $\sigma_1$ and $\sigma_2$, respectively. According to this heuristic, the similarity relation $\sim_{qce}$ is defined as follows:
+Query count estimation~\cite{kuznetsov2012efficient} works by defining a similarity relation between critical information in two states. Let $q_1$ and $q_2$ be two different states, both at location $I$, with path conditions $\pi_1$ and $\pi_2$ and symbolic stores $\sigma_1$ and $\sigma_2$, respectively. According to this heuristic, the similarity relation $\sim_{qce}$ is defined as follows:
 $$
 q_1 \sim_{qce} q_2 \equiv \forall v \in H(I): \sigma_1(v) = \sigma_2(v) \lor \vec{i} \LHD \sigma_1(v) \lor \vec{i} \LHD \sigma_2(v)
 $$
