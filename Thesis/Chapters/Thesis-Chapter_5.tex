@@ -68,9 +68,9 @@ Much like with concretization, tools that implement a merging policy generally d
 \subsection{Modularization of Merge Policies}
 A merge policy determines if two distinct execution states $q_1$ and $q_2$ should be merged: whether they should be removed from the execution queue and replaced by a single new state $q_3$, derived from them. This decision should be made taking into account the memory contents $M = (\varphi, \sigma)$, location $I$ and current instruction $i$ of both states, but also the execution context surrounding them, $c$, providing the ability to foresee the effects of the potential merge. The policy may then be defined as a function:
 \begin{equation}
-m\_pol: \mathbb{L}oc \times \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{I}nstr \times \verb|BAP|_i^+ \times \mathbb{M}em \times \mathbb{M}em \mapsto D \label{eq:merge_policy_func}
+m\_pol: \mathbb{L}oc \times \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{I}nstr \times \mathbb{C}ont \times \mathbb{M}em \times \mathbb{M}em \mapsto D \label{eq:merge_policy_func}
 \end{equation}
-where $\mathbb{L}oc$, $\mathbb{I}nstr$ and $\mathbb{M}em$ respectively represent the set of possible locations, instructions, contexts, and memory states. \texttt{BAP}$_i^+$ represents the set of instructions following the current one (context), and $D \triangleq \{\mathcal{M}, \mathcal{K}\}$ the set of possible decisions. $m\_pol(I_1, I_2,i_1, i_2, c, M_1, M_2)$ yields the decision with respect to $q_1$ and $q_2$:
+where $\mathbb{L}oc$, $\mathbb{I}nstr$ and $\mathbb{M}em$ respectively represent the set of possible locations, instructions, contexts, and memory states. $\mathbb{C}ont \subset \mathbb{I}nstr$ represents the set of instructions following the current one, i.e. the context, and $D \triangleq \{\mathcal{M}, \mathcal{K}\}$ the set of possible decisions. $m\_pol(I_1, I_2,i_1, i_2, c, M_1, M_2)$ yields the decision with respect to $q_1$ and $q_2$:
 \begin{itemize}
     \item $\mathcal{M}$: $q_1$ and $q_2$ should be merged according to some merge strategy and replaced by the resulting state, $q_3$;
     \item $\mathcal{K}$: $q_1$ and $q_2$ should be kept in the queue in their current form.
@@ -108,9 +108,9 @@ The principle behind $MC_{ML}$ is the usage of various \emph{patterns} to form a
 
 Auxiliary patterns provide reusable, parameterized rule schemas that can be queried by the static pattern. They serve as intermediate computations, returning rational scores used in determining static decisions. An auxiliary pattern may be formalized as a function:
 $$
-ap: \mathbb{L}oc \times \mathbb{I}ns \times (\mathbb{E}xp \cup \{\varnothing\}) \times Arg \mapsto \mathbb{Q}
+ap: \mathbb{L}oc \times \mathbb{I}ns \times (\mathbb{E}xp \cup \{\varnothing\}) \times (Arg \cup \{\varnothing\}) \mapsto \mathbb{Q}
 $$
-with $Arg \subset \texttt{BAP}_i^{\mathbb{M,P}} \cup \texttt{BAP}_e^{\mathbb{M,P}} \cup \emptyset$, mapping \texttt{BAP-IL} expressions and instructions with optional placeholders to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
+with $Arg \subset \texttt{BAP}_i^{\mathbb{M,P}} \cup \texttt{BAP}_e^{\mathbb{M,P}}$, mapping \texttt{BAP-IL} expressions and instructions with optional placeholders to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
 $$
 \psi_{loc} :: \psi_{ins\_pl} :: (\psi_{exp} \cup \{\varnothing\}) :: \psi_{sc} \Rightarrow D_a
 $$
