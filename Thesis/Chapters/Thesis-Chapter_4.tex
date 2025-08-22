@@ -107,7 +107,7 @@ The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{dav
 
 \subsubsection{Formal Specification for \texttt{BAP-IL} with Meta-Variables and Placeholders} \label{sec:bap_meta_place}
 
-Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed expressions and instructions/statements, respectively, defined inductively by the \texttt{BAP-IL} grammar, shown in Appendix~\ref{app:grammar}. Consider $\mathbb{M}$ and $\mathbb{P}$ as the sets of possible meta-variables and placeholders, respectively denoted by the trailing ``?'' and ``!''.
+Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed expressions and instructions/statements, respectively, defined inductively by the \texttt{BAP-IL} grammar, shown in Appendix~\ref{app:grammar}. Consider $\mathbb{M}$ and $\mathbb{P}$ as the sets of possible meta-variables and placeholders, which are respectively identified by the initial ``?'' and ``!'' symbols, followed by the given name.
 
 \paragraph{Meta-Placeholder Expressions} Define the set $\texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
 \begin{enumerate}[label=(\roman*), noitemsep]
@@ -127,7 +127,7 @@ Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed express
 \begin{enumerate}[label=(\roman*), noitemsep]
     \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^{\mathbb{M}}$;
     \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_i^{\mathbb{M}}$;
-    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cap \overline{\texttt{BAP}_e^{\mathbb{P}}}$ and $i \in \texttt{BAP}_i^{\mathbb{M}}$, then $e$ may be an expression of $i$;
+    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cap \overline{\texttt{BAP}_e^{\mathbb{P}}}$ and $i \in \texttt{BAP}_i^{\mathbb{M}}$, then $e$ may appear as a sub-expression of $i$;
     \item If $i_1, i_2 \in \texttt{BAP}_i^{\mathbb{M}}$, then $i_1$ may be a sub-instruction of $i_2$ (e.g. bodies of \textbf{while} instructions).
 \end{enumerate}
 
@@ -135,15 +135,15 @@ Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed express
 
 We define two substitution functions:
 $$
-? : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad ! : \mathbb{P} \to \; ?
+\iqm : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad \iexcl : \mathbb{P} \to \; ?
 $$
-with ? denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and ! representing the bond between placeholders and the corresponding meta-variables. Their domains are reset upon each rule's evaluation. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a \in \mathbb{M}, \mathbb{P}$, we write:
+with $\iqm$ denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and $\iexcl$ representing the bond between placeholders and the corresponding meta-variables. When a meta-variable $?x$ is encountered, this is interpreted as an expansion of the domain of $\iqm$, mapping the meta-variable with the relevant portion of the input. Conversely, when $!x$ is found, the domain of $\iqm$ is simply accessed, with the image of $?x$ being retrieved. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a \in \mathbb{M}, \mathbb{P}$, we write:
 $$
-a \in \text{dom(?), then } a \in \text{dom(!), with } !(a) \mapsto ?(a) \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
+?a \in \text{dom}(\iqm), \text{ then } !a \in \text{dom}(\iexcl), \text{ with } \iexcl(!a) \mapsto \iqm(?a) \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
 $$
-This allows values matched to meta-variables during earlier pattern matches to be reused via placeholders in subsequent predicates. We define the \emph{grounding function}:
+allowing values matched to meta-variables during earlier pattern matches to be reused via placeholders in subsequent predicates. The domains of these functions are reset upon each rule's evaluation. We further define the \emph{grounding function}:
 $$
-\lfloor \omega \rfloor_{?,!}: \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cup \texttt{BAP}_i^{\mathbb{M}} \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
+\lfloor \omega \rfloor_{\iqm,\iexcl}: \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cup \texttt{BAP}_i^{\mathbb{M}} \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
 $$
 This function is partial, and is only defined when all meta-variables and placeholders in $\omega$ are mapped by the substitution functions. When defined, they produce fully instantiated \texttt{BAP-IL} syntax elements.
 
@@ -153,14 +153,14 @@ Let $\mathcal{M}$ denote the set of memory states, and $e \in \texttt{BAP}_e$ be
 $$
 \llbracket e \rrbracket_m : \texttt{BAP}_e \times \mathcal{M} \to \mathbb{V}
 $$
-where $\mathbb{V}$ is the set of values (e.g., bitvectors). Note that because the evaluation function is only defined when $e$ is fully grounded, the substitution semantics must be applied previously: $\llbracket x \rrbracket_m \equiv \llbracket \lfloor x \rfloor_{?,!} \rrbracket_m$. This part of the notation is omitted for brevity.
+where $\mathbb{V}$ is the set of values (e.g., bitvectors). Note that because the evaluation function is only defined when $e$ is fully grounded, the substitution semantics must be applied previously: $\llbracket x \rrbracket_m \equiv \llbracket \lfloor x \rfloor_{\iqm,\iexcl} \rrbracket_m$. This part of the notation is omitted for brevity.
 
 \subsubsection{Guard Predicates} \label{sec:guard_predicates}
 
-A guard $\psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{mem}$ dictates that the corresponding decision is applicable in the provided context, iff all the $\psi$ predicates are matched simultaneously.
+A guard $\psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{mem}$ dictates that the corresponding decision is applicable in the provided context, if, and only if, all the $\psi$ predicates are matched.
 
 \paragraph{Location Predicate} 
-The location predicate $\psi_{loc}$ allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is evaluated with the instruction pointer value $I \in \mathbb{L}oc$ at the current expression $e$ and is matched if and only if: 
+The location predicate $\psi_{loc}$ allows for the specification of a single address $loc$ or a range of addresses $[loc..loc]$. It is evaluated with the instruction pointer value $I \in \mathbb{L}oc$ at the current expression $e$ and is matched iff: 
 $$
 (\psi_{loc} \triangleq \gamma \land I = \gamma) \quad \lor \quad (\psi_{loc} \triangleq [\gamma_1..\gamma_2] \land \gamma_1 \leq I \leq \gamma_2)
 $$
@@ -173,20 +173,20 @@ are valid location predicates. The first one matches when the current instructio
 \paragraph{Instruction Predicate} 
 An instruction predicate is a meta-instruction $\psi_{ins} \in \texttt{BAP}_i^{\mathbb{M}}$, which may contain meta-variables representing parts of the instruction structure. It is evaluated against a concrete instruction $i \in \texttt{BAP}_i$. We say that $i$ \emph{matches} $\psi_{ins}$ if there exists a substitution function
 $$
-? : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{ins} \rfloor_{?,!} = i
+\iqm : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{ins} \rfloor_{\iqm,\iexcl} = i
 $$
-and the substitution is well-scoped in the sense that $\text{dom}(?) \subseteq FV(\psi_{ins})$, where $FV(\psi_{ins})$ denotes the set of (free) meta-variables occurring in $\psi_{ins}$, and $\text{codom}(?) \subseteq parts(i)$, i.e., the range of $?$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the grounding of $\psi_{ins}$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
+and the substitution is well-scoped in the sense that $\text{dom}(\iqm) \subseteq FV(\psi_{ins})$, where $FV(\psi_{ins})$ denotes the set of (free) meta-variables occurring in $\psi_{ins}$, and $\text{codom}(\iqm) \subseteq \text{parts}(i)$, i.e., the counterdomain of $\iqm$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the grounding of $\psi_{ins}$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
 $$
 \psi_{ins} \triangleq \langle~?\star :=~?a~\rangle
 $$
-This pattern matches any assignment instruction, regardless of the assigned variable name, and binds the right-hand side expression to the meta-variable $a$. The assigned variable is matched by the anonymous meta-variable $?\star$, whose value is ignored. The matched expression is made available to later predicates via the placeholder $!a$, which references the value bound to $a$ by $?$, enabling subsequent predicates to reuse the captured sub-expression.
+This pattern matches any assignment instruction, regardless of the assigned variable name, and binds the right-hand side expression to the meta-variable $?a$. The assigned variable is matched by the anonymous meta-variable $?\star$, whose value is ignored. The matched expression is made available to later predicates via the placeholder $!a$, which references the value bound to $?a$ by $\iqm$, enabling subsequent predicates to reuse the captured sub-expression.
 
 \paragraph{Expression Predicate} 
 An expression predicate is defined as $\psi_{exp} \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, i.e., a \texttt{BAP-IL} expression that may include meta-variables and placeholders. It is evaluated against the current expression $e \in \texttt{BAP}_e$ under analysis. The predicate is said to match if the following conditions are satisfied:
 \begin{itemize}
-    \item A substitution $! : \mathbb{P} \to ?$ is in scope, mapping all placeholders in $\psi_{exp}$ to previously bound meta-variables (those occurring in $\text{dom}(?)$);
-    \item The substitution $?$ can be extended, if necessary, to include bindings from meta-variables in $\psi_{exp}$ to subterms of $e$;
-    \item When both substitutions are applied, the fully instantiated expression matches: $\lfloor \psi_{exp} \rfloor_{?,!} = e$.
+    \item A substitution $\iexcl : \mathbb{P} \to \iqm$ is in scope, mapping all placeholders in $\psi_{exp}$ to previously bound meta-variables (those occurring in $\text{dom}(\iqm)$);
+    \item The substitution $\iqm$ can be extended, if necessary, to include bindings from meta-variables in $\psi_{exp}$ to subterms of $e$;
+    \item When both substitutions are applied, the fully instantiated expression matches: $\lfloor \psi_{exp} \rfloor_{\iqm,\iexcl} = e$.
 \end{itemize}
 
 For example:
@@ -203,7 +203,7 @@ $$
 with $\chi \in \{\preceq, \prec\}$ and at least 2 $\psi$ elements. Each $\psi_i$ is an expression predicate as above, with the restriction that the rightmost term $\psi_n$ must not contain meta-variables to anchor the evaluation. In this context, as an exception, it can be useful to save the expression last matched by $?\star$, as it may provide context in future elements of the chain. The chain is evaluated from right to left and matches if:
 \begin{itemize}
     \item Substitutions are valid for all expressions in the chain;
-    \item $e_i \prec e_{i+1}$ (is a strict subterm) or $e_i \preceq e_{i+1}$ (is non-strict subterm), as specified, with $e_i = \lfloor \psi_i \rfloor_{?,!}$ and $e_{i+1} = \lfloor \psi_{i+1} \rfloor_{?,!}$ for each adjacent pair $(\psi_i, \psi_{i+1})$.
+    \item $e_i \prec e_{i+1}$ (is a strict subterm) or $e_i \preceq e_{i+1}$ (is non-strict subterm), as specified, with $e_i = \lfloor \psi_i \rfloor_{\iqm,\iexcl}$ and $e_{i+1} = \lfloor \psi_{i+1} \rfloor_{\iqm,\iexcl}$ for each adjacent pair $(\psi_i, \psi_{i+1})$.
 \end{itemize}
 For example:
 $$
@@ -219,7 +219,7 @@ $$
 where $\nu \subset \texttt{BAP}_e^{\mathbb{P}}$ is set of expressions, possibly with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \mapsto \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
 \begin{itemize}
     \item The current memory state $S \in \mathbb{M}em$ is provided;
-    \item The expressions in $\nu$ are instantiated to concrete \texttt{BAP-IL} expressions via placeholder substitution: $e' = \{\lfloor e \rfloor_{!,?} \text{ for each } e \in \nu \}$;
+    \item The expressions in $\nu$ are instantiated to concrete \texttt{BAP-IL} expressions via placeholder substitution: $e' = \{\lfloor e \rfloor_{\iqm,\iexcl} \text{ for each } e \in \nu \}$;
     \item The predicate matches iff $\mathcal{F}(M, e') = True$.
 \end{itemize}
 
@@ -235,7 +235,7 @@ matches if the function $is\_sym$, when given the current memory state $M$ and t
 The set of possible decisions is defined as $ D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\} $, where each decision specifies an outcome when a rule is matched.
 
 \paragraph{Concretization}  
-The concretization decision $\mathcal{C}$ indicates that the current expression $ e $, if symbolic, should be replaced by a concrete value $v \in \mathbb{V}$, where $\mathbb{V}$ is the ordered set of values of $e$ satisfying the current path condition $\pi$. By default, if $\mathcal{C}$ is used without modifiers, the symbolic engine may choose $v \in \mathbb{V}$ non-deterministically. Optional domain modifiers refine the selection strategy:
+The concretization decision $\mathcal{C}$ indicates that the current expression $e$, if symbolic, should be replaced by a concrete value $v \in \mathbb{V}$, where $\mathbb{V}$ is the ordered set of values of $e$ satisfying the current path condition $\pi$. By default, if $\mathcal{C}$ is used without modifiers, the symbolic engine may choose $v \in \mathbb{V}$ non-deterministically. Optional domain modifiers refine the selection strategy:
 \begin{itemize}
     \item $\mathcal{C}[\text{min}]$: select $\min \mathbb{V}$,
     \item $\mathcal{C}[\text{max}]$: select $\max \mathbb{V}$,
