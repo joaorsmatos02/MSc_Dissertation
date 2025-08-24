@@ -105,30 +105,31 @@ In this section, we present a set of extensions and modifications to $CS_{ML}$ a
 \subsection{Modified Language Specification}
 The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, \gls{avd} uses \texttt{BAP-IL}~\cite{BIL}, which was created for the \gls{bap}~\cite{brumley2011bap} and features more complex semantics and an expanded set of instructions, being a lower level language.
 
-\subsubsection{Formal Specification for \texttt{BAP-IL} with Meta-Variables and Placeholders} \label{sec:bap_meta_place}
+\subsubsection{Formal Specification of \texttt{BAP-IL} with Meta-Variables and Placeholders} \label{sec:bap_meta_place}
 
 Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed expressions and instructions/statements, respectively, defined inductively by the \texttt{BAP-IL} grammar, shown in Appendix~\ref{app:grammar}. Consider $\mathbb{M}$ and $\mathbb{P}$ as the sets of possible meta-variables and placeholders, which are respectively identified by the initial ``?'' and ``!'' symbols, followed by the given name.
 
-\paragraph{Meta-Placeholder Expressions} Define the set $\texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
+\paragraph{Meta-Placeholder Expressions} Define the set $\texttt{BAP}_e^\mathbb{M,P}$ as the smallest set such that:
 \begin{enumerate}[label=(\roman*), noitemsep]
-    \item If $e \in \texttt{BAP}_e$, then $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
-    \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
-    \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$;
-    \item If $e_1, e_2 \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, then $e_1$ may appear as a sub-expression (i.e. appear as part of) $e_2$.
+    \item If $e \in \texttt{BAP}_e$, then $e \in \texttt{BAP}_e^\mathbb{M,P}$;
+    \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_e^\mathbb{M,P}$;
+    \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_e^{\mathbb{M, P}}$;
+    \item If $e_1, e_2 \in \texttt{BAP}_e^\mathbb{M,P}$, then $e_1$ may appear as a sub-expression (i.e. appear as part of) $e_2$.
 \end{enumerate}
 
-\paragraph{Placeholder Expressions} Define $\texttt{BAP}_e^{\mathbb{P}} \subset \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
+\paragraph{Placeholder Expressions} Define $\texttt{BAP}_e^{\mathbb{P}} \subset \texttt{BAP}_e^\mathbb{M,P}$ as the smallest set such that:
 
 \begin{enumerate}[label=(\roman*), noitemsep]
-    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cap \overline{\mathbb{M}}$, then $e \in \texttt{BAP}_e^{\mathbb{P}}$.
+    \item If $e \in \texttt{BAP}_e^\mathbb{M,P} \cap \overline{\mathbb{M}}$, then $e \in \texttt{BAP}_e^{\mathbb{P}}$.
 \end{enumerate}
 
-\paragraph{Meta-Instructions} Define $\texttt{BAP}_i^{\mathbb{M}}$ as the smallest set such that:
+\paragraph{Meta-Placeholder Instructions} Define $\texttt{BAP}_i^{\mathbb{M, P}}$ as the smallest set such that:
 \begin{enumerate}[label=(\roman*), noitemsep]
-    \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^{\mathbb{M}}$;
-    \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_i^{\mathbb{M}}$;
-    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cap \overline{\texttt{BAP}_e^{\mathbb{P}}}$ and $i \in \texttt{BAP}_i^{\mathbb{M}}$, then $e$ may appear as a sub-expression of $i$;
-    \item If $i_1, i_2 \in \texttt{BAP}_i^{\mathbb{M}}$, then $i_1$ may be a sub-instruction of $i_2$ (e.g. bodies of \textbf{while} instructions).
+    \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^{\mathbb{M, P}}$;
+    \item If $M \in \mathbb{M}$, then $M \in \texttt{BAP}_i^{\mathbb{M, P}}$;
+    \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_i^{\mathbb{M, P}}$;
+    \item If $e \in \texttt{BAP}_e^\mathbb{M,P}$ and $i \in \texttt{BAP}_i^\mathbb{M,P}$, then $e$ may appear as a sub-expression of $i$;
+    \item If $i_1, i_2 \in \texttt{BAP}_i^\mathbb{M,P}$, then $i_1$ may be a sub-instruction of $i_2$ (e.g. bodies of \textbf{while} instructions).
 \end{enumerate}
 
 \paragraph{Substitution Semantics}
@@ -137,13 +138,13 @@ We define two substitution functions:
 $$
 \iqm : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad \iexcl : \mathbb{P} \to \; ?
 $$
-with $\iqm$ denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and $\iexcl$ representing the bond between placeholders and the corresponding meta-variables. When a meta-variable $?x$ is encountered, this is interpreted as an expansion of the domain of $\iqm$, mapping the meta-variable with the relevant portion of the input. Conversely, when $!x$ is found, the domain of $\iqm$ is simply accessed, with the image of $?x$ being retrieved. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a \in \mathbb{M}, \mathbb{P}$, we write:
+with $\iqm$ denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and $\iexcl$ representing the bond between placeholders and the corresponding meta-variables. When a meta-variable $?x$ is encountered, this is interpreted as an expansion of the domain of $\iqm$, mapping the meta-variable with the relevant portion of the input. Conversely, when $!x$ is found, the domain of $\iqm$ is simply accessed, with the image of $?x$ being retrieved. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a$ such that $?a\in \mathbb{M}$, we write:
 $$
 ?a \in \text{dom}(\iqm), \text{ then } !a \in \text{dom}(\iexcl), \text{ with } \iexcl(!a) \mapsto \iqm(?a) \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
 $$
 allowing values matched to meta-variables during earlier pattern matches to be reused via placeholders in subsequent predicates. The domains of these functions are reset upon each rule's evaluation. We further define the \emph{grounding function}:
 $$
-\lfloor \omega \rfloor_{\iqm,\iexcl}: \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cup \texttt{BAP}_i^{\mathbb{M}} \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
+\lfloor \omega \rfloor_{\iqm,\iexcl}: \texttt{BAP}_e^\mathbb{M,P} \cup \texttt{BAP}_i^\mathbb{M,P} \mapsto \texttt{BAP}_e \cup \texttt{BAP}_i
 $$
 This function is partial, and is only defined when all meta-variables and placeholders in $\omega$ are mapped by the substitution functions. When defined, they produce fully instantiated \texttt{BAP-IL} syntax elements.
 
@@ -171,7 +172,7 @@ $$
 are valid location predicates. The first one matches when the current instruction pointer is \texttt{0x80342387}, and the second one matches if the instruction pointer $I$ is within the range \texttt{0x80342387} $\leq I \leq$ \texttt{0x80382746}.
 
 \paragraph{Instruction Predicate} 
-An instruction predicate is a meta-instruction $\psi_{ins} \in \texttt{BAP}_i^{\mathbb{M}}$, which may contain meta-variables representing parts of the instruction structure. It is evaluated against a concrete instruction $i \in \texttt{BAP}_i$. We say that $i$ \emph{matches} $\psi_{ins}$ if there exists a substitution function
+An instruction predicate is a meta-instruction $\psi_{ins} \in \texttt{BAP}_i^\mathbb{M,P}$, which may contain meta-variables and the distinguished placeholder $!_\square$ representing parts of the instruction structure. It is evaluated against a concrete instruction $i \in \texttt{BAP}_i$. We say that $i$ \emph{matches} $\psi_{ins}$ if there exists a substitution function
 $$
 \iqm : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{ins} \rfloor_{\iqm,\iexcl} = i
 $$
@@ -182,7 +183,7 @@ $$
 This pattern matches any assignment instruction, regardless of the assigned variable name, and binds the right-hand side expression to the meta-variable $?a$. The assigned variable is matched by the anonymous meta-variable $?\star$, whose value is ignored. The matched expression is made available to later predicates via the placeholder $!a$, which references the value bound to $?a$ by $\iqm$, enabling subsequent predicates to reuse the captured sub-expression.
 
 \paragraph{Expression Predicate} 
-An expression predicate is defined as $\psi_{exp} \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$, i.e., a \texttt{BAP-IL} expression that may include meta-variables and placeholders. It is evaluated against the current expression $e \in \texttt{BAP}_e$ under analysis. The predicate is said to match if the following conditions are satisfied:
+An expression predicate is defined as $\psi_{exp} \in \texttt{BAP}_e^\mathbb{M,P}$, i.e., a \texttt{BAP-IL} expression that may include meta-variables and placeholders. It is evaluated against the current expression $e \in \texttt{BAP}_e$ under analysis. The predicate is said to match if the following conditions are satisfied:
 \begin{itemize}
     \item A substitution $\iexcl : \mathbb{P} \to \iqm$ is in scope, mapping all placeholders in $\psi_{exp}$ to previously bound meta-variables (those occurring in $\text{dom}(\iqm)$);
     \item The substitution $\iqm$ can be extended, if necessary, to include bindings from meta-variables in $\psi_{exp}$ to subterms of $e$;

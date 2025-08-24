@@ -80,24 +80,19 @@ The merge policy $m\_pol$ may then be queried to provide decisions regarding any
 \section{$MC_{ML}$}
 The modularization of state merging policies is achieved through the creation of a new rule-based \gls{dsl} inspired by $CS_{ML}$, named $MC_{ML}$ (Merge Conditions Modeling Language). It can be seen as an expansion of the former, with a domain shift from C/S to merge policies. We specify this new language in Section~\ref{sec:mcml_specification}, but start by explaining the additions made to the \texttt{BAP-IL} specification that make it possible.
 
-\subsection{Revised Specification of \texttt{BAP-IL} with Meta-Variables and Placeholders}
-In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, we build the following:
-
-\paragraph{Placeholder Instructions} Define $\texttt{BAP}_i^{\mathbb{P}}$ as the smallest set such that:
-\begin{enumerate}[label=(\roman*), noitemsep]
-    \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^{\mathbb{P}}$;
-    \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_i^{\mathbb{P}}$;
-    \item If $e \in \texttt{BAP}_e^{\mathbb{P}}$ and $i \in \texttt{BAP}_i^{\mathbb{P}}$, then $e$ may be an expression of $i$;
-    \item If $i_1, i_2 \in \texttt{BAP}_i^{\mathbb{P}}$, then $i_1$ may appear as a sub-instruction of $i_2$ (e.g. branches of \textbf{if else} instructions).
-\end{enumerate}
-
-\paragraph{Meta-Placeholder Instructions} Define the set $\texttt{BAP}_i^{\mathbb{M}, \mathbb{P}}$ as such that:
-\begin{enumerate}[label=(\roman*), noitemsep]
-    \item If $i \in \texttt{BAP}_i^{\mathbb{M}} \cup \texttt{BAP}_i^{\mathbb{P}}$, then $i \in \texttt{BAP}_i^{\mathbb{M}, \mathbb{P}}$;
-\end{enumerate}
-
 \subsection{Language Specification} \label{sec:mcml_specification}
 The principle behind $MC_{ML}$ is the usage of various \emph{patterns} to form a policy capable of providing verdicts. The composition of these patterns corresponds to the computation of the previously defined $m\_pol$~\ref{eq:merge_policy_func} function. We define three distinct types of patterns: static, runtime and auxiliary, with the presence two of the static and runtime patterns being obligatory, and the auxiliary patterns being optional. The specification of each pattern is prefixed by the string ``pattern \{name\}'', where \{name\} must be ``static'' and ``runtime'', respectively for the static and runtime patterns, and unique for every pattern. The mandatory patterns produce a score based on the input provided, with the merge being advised if the sum of these scores is below a fixed threshold. As previously established, each of the predicates in these patterns benefits from the possible use of wildcards, which always match. Additionally, every pattern is terminated by a \emph{default} rule, in the event no other rule matches.
+
+\subsubsection{Revised Specification of \texttt{BAP-IL} with Meta-Variables and Placeholders}
+In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, we build the following:
+
+\paragraph{Placeholder Instructions} Define $\texttt{BAP}_i^\mathbb{P} \subset \texttt{BAP}_i^\mathbb{M,P}$ as the smallest set such that:
+\begin{enumerate}[label=(\roman*), noitemsep]
+    \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^\mathbb{P}$;
+    \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_i^\mathbb{P}$;
+    \item If $e \in \texttt{BAP}_e^\mathbb{P}$ and $i \in \texttt{BAP}_i^\mathbb{P}$, then $e$ may be an expression of $i$;
+    \item If $i_1, i_2 \in \texttt{BAP}_i^\mathbb{P}$, then $i_1$ may appear as a sub-instruction of $i_2$ (e.g. branches of \textbf{if else} instructions).
+\end{enumerate}
 
 \subsubsection{Auxiliary Patterns}
 
@@ -105,11 +100,11 @@ Auxiliary patterns provide reusable, parameterized rule schemas that can be quer
 $$
 ap: \mathbb{L}oc \times \mathbb{I}ns \times (\mathbb{E}xp \cup \{\varnothing\}) \times (Arg \cup \{\varnothing\}) \mapsto \mathbb{Q}
 $$
-with $Arg \subset \texttt{BAP}_i^{\mathbb{P}} \cup \texttt{BAP}_e^{\mathbb{P}}$, mapping \texttt{BAP-IL} expressions and instructions with optional placeholders to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
+with $Arg \subset \texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P}$, mapping \texttt{BAP-IL} expressions and instructions with optional placeholders to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
 $$
-\psi_{loc} :: \psi_{ins\_pl} :: (\psi_{exp} \cup \{\varnothing\}) :: \psi_{sc} \Rightarrow D_a
+\psi_{loc} :: \psi_{ins} :: (\psi_{exp} \cup \{\varnothing\}) :: \psi_{sc} \Rightarrow D_a
 $$
-optionally, omitting the expression predicate. If $\psi_{exp}$ is not present in the rules, then $ap$ must also not receive an $\mathbb{E}xp$ argument and, exceptionally, the distinguished placeholder $!_\square$ which usually gives access to the current expression, is not available for use in the rules. The $\psi_{loc}$ and $\psi_{exp}$ predicates correspond to the location and expression predicates defined previously, and $D_a$ corresponds to a simple numerical operation.
+optionally, omitting the expression predicate. If $\psi_{exp}$ is not present in the rules, then $ap$ must also not receive an $\mathbb{E}xp$ argument and, exceptionally, the distinguished placeholder $!_\square$ which usually gives access to the current expression, is not available for use in said rules. The $\psi_{loc}$, $\psi_{ins}$ and  $\psi_{exp}$ predicates correspond to the location, instruction and expression predicates defined previously, and $D_a$ corresponds to a simple numerical operation.
 
 \paragraph{Arguments}
 If $Arg \neq \emptyset$, then:
@@ -117,9 +112,6 @@ $$
 \forall a \in Arg: a \in \text{codom}(\iqm) \text{ such that } \iqm(?x) = a
 $$
 for some unique value of $x$ for each $a$, defined in the pattern declaration. These meta-variables are unique, in the sense that they can be used in all rules of the pattern.
-
-\paragraph{Instruction Predicate}
-The instruction predicate in auxiliary patterns is a meta-placeholder instruction $\psi_{ins\_pl} \in \texttt{BAP}_i^{\mathbb{M, P}}$. It is computed similarly to the previously described instruction predicate $\psi_{ins}$, but exists in the domain of \texttt{BAP}$_i^{\mathbb{M, P}}$, allowing the specified instruction to include placeholders, as well as meta-variables.
 
 \paragraph{Static Check Predicate}
 The static check predicate $\psi_{sc}$ performs a custom check on the context of the associated pattern, similarly to the previously defined memory predicate $\psi_{mem}$. The functions $\mathcal{F}$ usable on $\psi_{sc}$ have the following domains:
