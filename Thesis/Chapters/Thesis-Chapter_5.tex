@@ -212,15 +212,88 @@ $$
 with $n$ determining the bound score of the policy. The merge decision $\mathcal{M}$ is returned if, and only if, the sum of the scores output by the static and runtime patterns does not exceed $n$. If the sum is greater than $n$, then $\mathcal{K}$ is returned.
 
 \subsection{Usage}
-Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents, instead simply attributing a score to the input information based on its own characteristics.
+Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents, instead simply attributing a score to the input information based on its own characteristics. The language was designed around being able to statically attribute a score to a given location, then dynamically compare 2 states at that location to determine if they should be merged.
 
 \smallskip
 Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by using it to independently attribute scores to each and subsequently comparing them through some custom procedure.
 
 \subsection{Examples}
-% mostrar qce e veritesting especificados em MCml formal
-    % algoritmo formal do depends_on tb
-% dps na implementação mostrar com os simbolos (como na C/S; reutilizar tabela de conversão?)
+Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count estimation~\cite{kuznetsov2012efficient} policies could be expressed in $MC_{ML}$ as follows:
+
+\begin{figure}[h!]
+    \begin{minipage}[c]{0.35\textwidth}
+        \centering
+        \begingroup
+        %\addtolength{\jot}{-.3em}
+        \begin{align*}
+        &//\text{ Veritesting}\\
+        &mc := 0 \\[1ex]
+        &\text{pattern } A: \\
+        &* :: \langle\; \textbf{jmp}\; ??'?? \;\rangle :: * \Rightarrow 0 \\
+        &* :: \langle\; \textbf{jmp}\; ?? \;\rangle :: * \Rightarrow 1 \\
+        &\text{default} \Rightarrow 0 \\[1ex]
+        &\text{pattern } static: \\
+        &\text{default} \Rightarrow q(A) \\[1ex]
+        &\text{pattern } runtime: \\
+        &\text{default} \Rightarrow 0
+        \end{align*}
+        \endgroup
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{0.65\textwidth}
+        \centering
+        \begingroup
+        %\addtolength{\jot}{-.3em}
+        \begin{align*}
+            &//\text{ Query Count Estimation}\\
+            &mc := 0 \\[1ex]
+            &\text{pattern } add(?c):\\
+            &* :: * :: depends\_on\_var(!c) \Rightarrow 1\\
+            &\text{default} \Rightarrow 0\\[1ex]
+            &\text{pattern } t:\\
+            &\text{default} \Rightarrow 1 \\[1ex]
+            &\text{pattern } static:\\
+            &* :: * :: \langle\, ?\star:\textbf{imm}<\;?\star> \rangle :: q(add(!_\square)) > 0.5 * q(t) \Rightarrow \; !_\square \succ ?H\\
+            &\text{default} \Rightarrow 0 \\[1ex]
+            &\text{pattern } runtime:\\
+            &!n \prec\; !H :: \; !c1 =\; !c2 :: * \Rightarrow 0\\
+            &!n \prec\; !H :: * :: is\_sym(!c1) \Rightarrow 0\\
+            &!n \prec\; !H :: * :: is\_sym(!c2) \Rightarrow 0\\
+            &!n \prec\; !H :: * :: * \Rightarrow 1\\
+            &\text{default} \Rightarrow 0
+        \end{align*}
+        \endgroup
+    \end{minipage}
+\end{figure}
+
+In veritesting, for each code location, the upcoming context is scanned for indirect jumps. The merge is advised if none is found withing the specified \emph{reach}.
+
+\smallskip
+Query count estimation is presented with $\alpha = 0.5$ in this example. It works by comparing the number of upcoming instructions within reach to the number of instructions that depend on each variable at every location. The external $is_sym$ function is trivially defined, and $depends\_on\_var$ may be computed as follows:
+
+\begin{center}
+    \begin{minipage}{.7\textwidth}
+        \begin{algorithm}[H]
+            \caption{Variable dependence check}
+            \KwIn{a starting variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$}
+            \KwOut{True if $i_n$ depends on $v$, False otherwise}
+            $D \gets \{v\}$ \tcp{set of dependent variables}
+            \For{$(addr, ins) \in B[1:]$}{ % skip $i_0$
+                \If{$ins$ is an assignment $x \gets e$}{
+                    \If{$e$ contains some variable in $D$}{
+                        $D \gets D \cup \{x\}$ \;
+                    }
+                }
+            }
+            \For{$expr \in \text{expressions}(i_n)$}{
+                \If{$expr$ contains some variable in $D$}{
+                    \KwRet{True}
+                }
+            }
+            \KwRet{False}
+        \end{algorithm}
+    \end{minipage}
+\end{center}
 
 \section{Implementation}
 % mencionar que quando o padrão não recebe args os parenteses são opcionais
