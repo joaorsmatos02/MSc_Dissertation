@@ -83,13 +83,8 @@ The modularization of state merging policies is achieved through the creation of
 \subsection{Revised Specification of \texttt{BAP-IL} with Meta-Variables and Placeholders}
 In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, we build the following:
 
-\paragraph{Meta-Expressions} Define $\texttt{BAP}_e^{\mathbb{M}} \subset \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}}$ as the smallest set such that:
-\begin{enumerate}[label=(\roman*), noitemsep]
-    \item If $e \in \texttt{BAP}_e^{\mathbb{M}, \mathbb{P}} \cap \overline{\mathbb{P}}$, then $e \in \texttt{BAP}_e^{\mathbb{M}}$.
-\end{enumerate}
-
 \paragraph{Placeholder Instructions} Define $\texttt{BAP}_i^{\mathbb{P}}$ as the smallest set such that:
-\begin{enumerate}[label=(\roman*), noitemsep]
+\begin{enumerate}[flabel=(\roman*), noitemsep]
     \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^{\mathbb{P}}$;
     \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_i^{\mathbb{P}}$;
     \item If $e \in \texttt{BAP}_e^{\mathbb{P}}$ and $i \in \texttt{BAP}_i^{\mathbb{P}}$, then $e$ may be an expression of $i$;
@@ -110,7 +105,7 @@ Auxiliary patterns provide reusable, parameterized rule schemas that can be quer
 $$
 ap: \mathbb{L}oc \times \mathbb{I}ns \times (\mathbb{E}xp \cup \{\varnothing\}) \times (Arg \cup \{\varnothing\}) \mapsto \mathbb{Q}
 $$
-with $Arg \subset \texttt{BAP}_i^{\mathbb{M,P}} \cup \texttt{BAP}_e^{\mathbb{M,P}}$, mapping \texttt{BAP-IL} expressions and instructions with optional placeholders to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
+with $Arg \subset \texttt{BAP}_i^{\mathbb{P}} \cup \texttt{BAP}_e^{\mathbb{P}}$, mapping \texttt{BAP-IL} expressions and instructions with optional placeholders to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
 $$
 \psi_{loc} :: \psi_{ins\_pl} :: (\psi_{exp} \cup \{\varnothing\}) :: \psi_{sc} \Rightarrow D_a
 $$
