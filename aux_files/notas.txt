@@ -3,15 +3,13 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-adicionar distinção entre notação de vars e words (:.)
-    veritesting com instr = jmp ??:.?? allowed e outras não (i.e. permite jmps para endereços fixos)
 csml deveria permitir o distinguished placeholder no predicado da instrução?
     atualizar extensão + doc
-parsing utils -> interpreting utils (refactor)
 
 testar csml com politicas do paper (do paper: dart com taint, Mayhem; outros: KLEE e angr)
 testar merge na svcomp (comparar com e sem o esquema de priorização do in_then para mais merges)
     no merge + always merge + veritesting + qce (ajustar reach, alfa, beta, kappa) (ver se o qce guarda e verifica as vars bem)
+voltar a correr cgc agr com o abbr_z3? (só test, time não é afetado)
 
 eventualmente:
     escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
