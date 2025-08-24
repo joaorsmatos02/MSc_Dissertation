@@ -84,7 +84,7 @@ The modularization of state merging policies is achieved through the creation of
 In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, we build the following:
 
 \paragraph{Placeholder Instructions} Define $\texttt{BAP}_i^{\mathbb{P}}$ as the smallest set such that:
-\begin{enumerate}[flabel=(\roman*), noitemsep]
+\begin{enumerate}[label=(\roman*), noitemsep]
     \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^{\mathbb{P}}$;
     \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_i^{\mathbb{P}}$;
     \item If $e \in \texttt{BAP}_e^{\mathbb{P}}$ and $i \in \texttt{BAP}_i^{\mathbb{P}}$, then $e$ may be an expression of $i$;
@@ -109,10 +109,10 @@ with $Arg \subset \texttt{BAP}_i^{\mathbb{P}} \cup \texttt{BAP}_e^{\mathbb{P}}$,
 $$
 \psi_{loc} :: \psi_{ins\_pl} :: (\psi_{exp} \cup \{\varnothing\}) :: \psi_{sc} \Rightarrow D_a
 $$
-optionally, omitting the expression predicate. If $\psi_{exp}$ is not present in the rules, then $ap$ must also not receive an $\mathbb{E}xp$ argument. The $\psi_{loc}$ and $\psi_{exp}$ predicates correspond to the location and expression predicates defined previously, and $D_a$ corresponds to a simple numerical operation.
+optionally, omitting the expression predicate. If $\psi_{exp}$ is not present in the rules, then $ap$ must also not receive an $\mathbb{E}xp$ argument and, exceptionally, the distinguished placeholder $!_\square$ which usually gives access to the current expression, is not available for use in the rules. The $\psi_{loc}$ and $\psi_{exp}$ predicates correspond to the location and expression predicates defined previously, and $D_a$ corresponds to a simple numerical operation.
 
 \paragraph{Arguments}
-If $Arg \nsubseteq \emptyset$, then:
+If $Arg \neq \emptyset$, then:
 $$
 \forall a \in Arg: a \in \text{codom}(\iqm) \text{ such that } \iqm(?x) = a
 $$
@@ -227,6 +227,7 @@ Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by 
 
 \subsection{Examples}
 % mostrar qce e veritesting especificados em MCml formal
+    % algoritmo formal do depends_on tb
 % dps na implementação mostrar com os simbolos (como na C/S; reutilizar tabela de conversão?)
 
 \section{Implementation}
