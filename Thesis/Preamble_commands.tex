@@ -72,7 +72,7 @@
 % Package 'subfigure' allows to place figures within figures with own caption. 
 % For each of the subfigures use the command \subfigure.
 \usepackage{graphicx}
-\usepackage[hang,small,bf,tight]{subfigure}
+%\usepackage[hang,small,bf,tight]{subfigure} % outdated
 %
 % -----------------------------------------------------------------------------
 % PACKAGE caption:
@@ -364,10 +364,10 @@
 \setcounter{secnumdepth} {5}
 \setcounter{tocdepth} {2}
 \renewcommand{\thesubsubsection}{\thesubsection.\Alph{subsubsection}}
-\renewcommand{\subfigtopskip}{0.3 cm}
-\renewcommand{\subfigbottomskip}{0.2 cm}
-\renewcommand{\subfigcapskip}{0.3 cm}
-\renewcommand{\subfigcapmargin}{0.2 cm}
+%\renewcommand{\subfigtopskip}{0.3 cm}
+%\renewcommand{\subfigbottomskip}{0.2 cm}
+%\renewcommand{\subfigcapskip}{0.3 cm}
+%\renewcommand{\subfigcapmargin}{0.2 cm}
 %
 % -----------------------------------------------------------------------------
 % PACKAGE minitoc:
@@ -654,6 +654,7 @@
 \usepackage{titlesec}
 \usepackage[most]{tcolorbox}
 \usepackage{ wasysym }
+\usepackage{subcaption}
 
 \lstdefinestyle{mystyle}{
 	basicstyle=\ttfamily\footnotesize,

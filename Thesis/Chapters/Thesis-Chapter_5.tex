@@ -218,63 +218,77 @@ Since we are interested in studying precise state merging, $MC_{ML}$ is primaril
 Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by using it to independently attribute scores to each and subsequently comparing them through some custom procedure.
 
 \subsection{Examples}
-Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count estimation~\cite{kuznetsov2012efficient} policies could be expressed in $MC_{ML}$ as follows:
+Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count estimation~\cite{kuznetsov2012efficient} policies could be expressed in $MC_{ML}$ as presented in Figure~\ref{fig:mcml-policies}.
 
+%\setlength{\fboxsep}{1em}
 \begin{figure}[h!]
-    \begin{minipage}[c]{0.35\textwidth}
+    \centering
+    % Left figure
+    \begin{subfigure}[c]{.28\textwidth}
         \centering
-        \begingroup
-        %\addtolength{\jot}{-.3em}
-        \begin{align*}
-        &//\text{ Veritesting}\\
-        &mc := 0 \\[1ex]
-        &\text{pattern } A: \\
-        &* :: \langle\; \textbf{jmp}\; ??'?? \;\rangle :: * \Rightarrow 0 \\
-        &* :: \langle\; \textbf{jmp}\; ?? \;\rangle :: * \Rightarrow 1 \\
-        &\text{default} \Rightarrow 0 \\[1ex]
-        &\text{pattern } static: \\
-        &\text{default} \Rightarrow q(A) \\[1ex]
-        &\text{pattern } runtime: \\
-        &\text{default} \Rightarrow 0
-        \end{align*}
-        \endgroup
-    \end{minipage}%
+        \fbox{%
+            \begin{minipage}{\textwidth}
+            $\begin{array}{l}
+                mc := 0 \\
+                \\
+                \text{pattern } A: \\
+                * :: \langle\; \textbf{jmp}\; ??'?? \;\rangle :: * \Rightarrow 0 \\
+                * :: \langle\; \textbf{jmp}\; ?? \;\rangle :: * \Rightarrow 1 \\
+                \text{default} \Rightarrow 0 \\
+                \\
+                \text{pattern } static: \\
+                \text{default} \Rightarrow q(A) \\
+                \\
+                \text{pattern } runtime: \\
+                \text{default} \Rightarrow 0
+            \end{array}$
+            \end{minipage}
+        }
+        \caption{Veritesting}
+        \label{fig:veritesting}
+    \end{subfigure}
     \hfill
-    \begin{minipage}[c]{0.65\textwidth}
+    % Right figure
+    \begin{subfigure}[c]{.63\textwidth}
         \centering
-        \begingroup
-        %\addtolength{\jot}{-.3em}
-        \begin{align*}
-            &//\text{ Query Count Estimation}\\
-            &mc := 0 \\[1ex]
-            &\text{pattern } add(?c):\\
-            &* :: * :: depends\_on\_var(!c) \Rightarrow 1\\
-            &\text{default} \Rightarrow 0\\[1ex]
-            &\text{pattern } t:\\
-            &\text{default} \Rightarrow 1 \\[1ex]
-            &\text{pattern } static:\\
-            &* :: * :: \langle\, ?\star:\textbf{imm}<\;?\star> \rangle :: q(add(!_\square)) > 0.5 * q(t) \Rightarrow \; !_\square \succ ?H\\
-            &\text{default} \Rightarrow 0 \\[1ex]
-            &\text{pattern } runtime:\\
-            &!n \prec\; !H :: \; !c1 =\; !c2 :: * \Rightarrow 0\\
-            &!n \prec\; !H :: * :: is\_sym(!c1) \Rightarrow 0\\
-            &!n \prec\; !H :: * :: is\_sym(!c2) \Rightarrow 0\\
-            &!n \prec\; !H :: * :: * \Rightarrow 1\\
-            &\text{default} \Rightarrow 0
-        \end{align*}
-        \endgroup
-    \end{minipage}
+        \fbox{%
+            \begin{minipage}{\textwidth}
+            $\begin{array}{l}
+                mc := 0 \\
+                \\
+                \text{pattern } add(?c):\\
+                * :: * :: depends\_on\_var(!c) \Rightarrow 1\\
+                \text{default} \Rightarrow 0\\
+                \\
+                \text{pattern } t:\\
+                \text{default} \Rightarrow 1 \\
+                \\
+                \text{pattern } static:\\
+                * :: * :: \langle\, ?\star:\textbf{imm}<\;?\star> \rangle :: q(add(!_\square)) > 0.5 * q(t) \Rightarrow \; !_\square \succ\; ?H\\
+                \text{default} \Rightarrow 0 \\
+                \\
+                \text{pattern } runtime:\\
+                !n \prec\; !H :: \; !c1 =\; !c2 :: * \Rightarrow 0\\
+                !n \prec\; !H :: * :: is\_sym(!c1) \Rightarrow 0\\
+                !n \prec\; !H :: * :: is\_sym(!c2) \Rightarrow 0\\
+                !n \prec\; !H :: * :: * \Rightarrow 1\\
+                \text{default} \Rightarrow 0
+            \end{array}$
+            \end{minipage}
+        }
+        \caption{Query Count Estimation}
+        \label{fig:query-count}
+    \end{subfigure}
+    \caption{Different merge policies expressed in $MC_{ML}$.}
+    \label{fig:mcml-policies}
 \end{figure}
 
-In veritesting, for each code location, the upcoming context is scanned for indirect jumps. The merge is advised if none is found withing the specified \emph{reach}.
-
-\smallskip
-Query count estimation is presented with $\alpha = 0.5$ in this example. It works by comparing the number of upcoming instructions within reach to the number of instructions that depend on each variable at every location. The external $is_sym$ function is trivially defined, and $depends\_on\_var$ may be computed as follows:
+In veritesting, for each code location, the upcoming context is scanned for indirect jumps, with the merge being advised if none is found withing the specified \emph{reach}. Query count estimation is presented with $\alpha = 0.5$ in this example. It selects the ``hot'' variables at every location by comparing the number of upcoming instructions within reach, obtained through the auxiliary pattern $t$, to the number of instructions that depend on each variable at the current location, through $add$. Then, the runtime pattern compares the values of these variables on the states being tested for a possible merge. It is only advised if all of these variables have the same value between states, or are symbolic in at least one of them. The external $is_sym$ function is trivially defined, and $depends\_on\_var$ may be computed as shown in Algorithm~\ref{alg:depends_on}.
 
 \begin{center}
     \begin{minipage}{.7\textwidth}
         \begin{algorithm}[H]
-            \caption{Variable dependence check}
+            \caption{Variable dependence check} \label{alg:depends_on}
             \KwIn{a starting variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$}
             \KwOut{True if $i_n$ depends on $v$, False otherwise}
             $D \gets \{v\}$ \tcp{set of dependent variables}
