@@ -257,7 +257,7 @@ $$
     \max(\mathrm{dom}(\sigma)) + 1 & \text{otherwise}
 \end{cases}
 $$
-Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instruction pointer to that instruction's size, in bytes. To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents. The computation begins from the initial instruction of the program, $I = I_0$, with an empty alphabet $\Sigma = \{\}$, empty memory mappings $\varphi$, $\sigma$ and with $\pi = true$.  
+Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instruction pointer to that instruction's size, in bytes. To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents. The computation begins from the initial instruction of the program, $I = I_0$, with an empty alphabet $\Sigma = \emptyset$, empty memory mappings $\varphi$, $\sigma$ and with $\pi = true$.  
 \medskip
 
 \begin{mdframed}
@@ -384,8 +384,7 @@ angr                        &    writes      &  yes    \\ \hline
 
 Symbolic execution is part of a broader set of methodologies in program analysis. In this section, we go over some complementary concepts that enhance or intersect with this field of study.
 
-\subsection{Instrumentation}
-
+\paragraph*{Instrumentation}
 \emph{Instrumentation} involves the insertion of monitoring or analysis code into a program to observe its behavior during execution. It is widely used in debugging, performance profiling, and testing to collect detailed runtime information. There are two types of instrumentation:
 \begin{itemize}
     \item \textbf{Static instrumentation}: modifies the program before execution (e.g., by altering the binary or source code).
@@ -393,8 +392,7 @@ Symbolic execution is part of a broader set of methodologies in program analysis
 \end{itemize}
 Instrumentation is crucial for enabling techniques like symbolic execution and fuzzing, as it helps track coverage, monitor state transitions, or identify critical program points.
 
-\subsection{Fuzzing} \label{sec:fuzzing}
-
+\paragraph*{Fuzzing} \label{sec:fuzzing}
 \emph{Fuzzing} is an automated software testing technique that generates and feeds random or semi-random inputs to a program to identify vulnerabilities, such as crashes or memory errors. There are two main types: 
 \begin{itemize}
     \item \textbf{Black-box fuzzing}: treats the program as a black box and does not require knowledge of its internals.
@@ -402,8 +400,7 @@ Instrumentation is crucial for enabling techniques like symbolic execution and f
 \end{itemize}
 Coverage-guided fuzzing, like AFL~\cite{fioraldi2023dissecting}, combines lightweight instrumentation with input mutation to maximize code coverage. Fuzzing complements symbolic execution by quickly testing straightforward paths while symbolic execution can focus on deeper, more complex execution paths.
 
-\subsection{Model Checking}
-
+\paragraph*{Model Checking}
 \emph{Model checking} is a formal verification technique that systematically explores all possible states of a program or system to verify properties such as correctness or safety. By representing the program as a state-transition system, model checking algorithms exhaustively analyze state spaces to detect violations of specified properties. While powerful, model checking also faces challenges with scalability due to the state explosion problem.
 
 \smallskip

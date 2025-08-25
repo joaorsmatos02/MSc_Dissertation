@@ -88,10 +88,7 @@ In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, 
 
 \paragraph{Placeholder Instructions} Define $\texttt{BAP}_i^\mathbb{P} \subset \texttt{BAP}_i^\mathbb{M,P}$ as the smallest set such that:
 \begin{enumerate}[label=(\roman*), noitemsep]
-    \item If $i \in \texttt{BAP}_i$, then $i \in \texttt{BAP}_i^\mathbb{P}$;
-    \item If $P \in \mathbb{P}$, then $P \in \texttt{BAP}_i^\mathbb{P}$;
-    \item If $e \in \texttt{BAP}_e^\mathbb{P}$ and $i \in \texttt{BAP}_i^\mathbb{P}$, then $e$ may be an expression of $i$;
-    \item If $i_1, i_2 \in \texttt{BAP}_i^\mathbb{P}$, then $i_1$ may appear as a sub-instruction of $i_2$ (e.g. branches of \textbf{if else} instructions).
+    \item If $i \in \texttt{BAP}_i^\mathbb{M,P} \cap \overline{\mathbb{M}}$, then $i \in \texttt{BAP}_i^\mathbb{P}$;
 \end{enumerate}
 
 \subsubsection{Auxiliary Patterns}
@@ -176,7 +173,7 @@ $$
 with $D_r \in \mathbb{Q}$. Let $\Sigma_1$ and $\Sigma_2$ represent the alphabets of $q_1$ and $q_2$, respectively. The runtime pattern is queried for every element in $\Sigma_1 \cup \Sigma_2$. In this pattern, the distinguished placeholder $!_\square$ is not mapped, being replaced by 3 new special placeholders:
 \begin{itemize}
     \item $!n \in \Sigma_1 \cup \Sigma_2$ is mapped to the name of the current variable;
-    \item $!c1$ and $!c2$ contain the value associated to the current variable, respectively in $q_1$ and $q_2$.
+    \item $!c_1$ and $!c_2$ contain the value associated to the current variable, respectively in $q_1$ and $q_2$.
 \end{itemize}
 
 \paragraph{Name Predicate}
@@ -195,10 +192,10 @@ The content predicate $\psi_{cont}$ compares the values associated to the curren
 $$
 \psi_{cont} \triangleq c \; \chi \; c
 $$
-with $c \in \{!c1, !c2\} \cup \mathbb{Q}$ and $\chi \in \{<, >, =, \neq\}$. $\psi_{cont}$ is matched iff the operation is evaluated to \emph{True}.
+with $c \in \{!c_1, !c_2\} \cup \mathbb{Q}$ and $\chi \in \{<, >, =, \neq\}$. $\psi_{cont}$ is matched iff the operation is evaluated to \emph{True}.
 
 \paragraph{Memory Comparison Predicate}
-The memory comparison predicate $\psi_{mc}$ directly compares the $q_1$ and $q_2$ execution states, similarly to the previouly defined function-based predicates $\psi_{mem}$ and $\psi_{sc}$. In this instance, the functions $\mathcal{F}$ usable in $\psi_{mc}$ are defined as:
+The memory comparison predicate $\psi_{rf}$ directly compares the $q_1$ and $q_2$ execution states, similarly to the previouly defined function-based predicates $\psi_{mem}$ and $\psi_{sc}$. In this instance, the functions $\mathcal{F}$ usable in $\psi_{rf}$ are defined as:
 $$
 \mathcal{F}: \mathbb{M}em \times \mathbb{M}em \times \nu \mapsto \{True, False\}
 $$
@@ -268,9 +265,9 @@ Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count
                 \text{default} \Rightarrow 0 \\
                 \\
                 \text{pattern } runtime:\\
-                !n \prec\; !H :: \; !c1 =\; !c2 :: * \Rightarrow 0\\
-                !n \prec\; !H :: * :: is\_sym(!c1) \Rightarrow 0\\
-                !n \prec\; !H :: * :: is\_sym(!c2) \Rightarrow 0\\
+                !n \prec\; !H :: \; !c_1 =\; !c_2 :: * \Rightarrow 0\\
+                !n \prec\; !H :: * :: is\_sym(!c_1) \Rightarrow 0\\
+                !n \prec\; !H :: * :: is\_sym(!c_2) \Rightarrow 0\\
                 !n \prec\; !H :: * :: * \Rightarrow 1\\
                 \text{default} \Rightarrow 0
             \end{array}$
@@ -292,7 +289,7 @@ In veritesting, for each code location, the upcoming context is scanned for indi
             \KwIn{a starting variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$}
             \KwOut{True if $i_n$ depends on $v$, False otherwise}
             $D \gets \{v\}$ \tcp{set of dependent variables}
-            \For{$(addr, ins) \in B[1:]$}{ % skip $i_0$
+            \For{$(addr, ins) \in B[1:]$}{
                 \If{$ins$ is an assignment $x \gets e$}{
                     \If{$e$ contains some variable in $D$}{
                         $D \gets D \cup \{x\}$ \;
@@ -310,6 +307,49 @@ In veritesting, for each code location, the upcoming context is scanned for indi
 \end{center}
 
 \section{Implementation}
+
+In this section we describe the implementation of $MC_{ML}$. Similarly to $CS_{ML}$, it is comprised of a parsing stage, as well as an interpreter and compiler for its policies. Then, we discuss the integration of these policies into \gls{avd}.
+
+\subsection{Parsing}
+The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\ref{sec:csml_parsing}, similarly being composed of the syntax and semantic checks, followed by a transformation step. On this instance, the grammar used in parsing is shown in Figure~\ref{fig:mcml_grammar}.
+
+\begin{figure}[h!]
+    \[
+    \fbox{%
+      $\begin{array}{rl}
+          \text{policy}           & ::= \text{statement}^+ \\
+          \text{statement}        & ::= \text{mc } \;|\; \text{ pattern\_aux } \;|\; \text{ pattern\_static } \;|\; \text{ pattern\_runtime } \\
+          \text{mc}               & ::= \text{mc := int} \\
+          \text{pattern\_aux}     & ::= \text{pattern name args: aux\_rules} \\
+          \text{pattern\_static}  & ::= \text{pattern static: static\_rules} \\
+          \text{pattern\_runtime} & ::= \text{pattern runtime: runtime\_rules} \\
+          \\
+          \text{aux\_rules}       & ::= \text{aux\_rule}^* \; \text{default} \\
+          \text{aux\_rule}        & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr}? :: \psi_{sc} \Rightarrow \text{num} \\
+          \text{default}          & ::= \text{default} \Rightarrow \text{num} \\
+          \psi_{sc}               & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
+          \\
+          \text{static\_rules}    & ::= \text{static\_rule}^* \; \text{static\_default} \\
+          \text{static\_rule}     & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{la} \Rightarrow \text{static\_dec} \\
+          \text{static\_default}  & ::= \text{default} \Rightarrow \text{static\_dec} \\
+          \text{static\_dec}      & ::= \text{save\_in} \;|\; \text{q\_call\_op} \\
+          \text{save\_in}         & ::= \mathbb{P} \succ \mathbb{M}\\
+          \text{q\_call\_op}      & ::= \text{q\_call} \;|\; \text{num} \;|\; \text{q\_call\_op num\_op q\_call\_op} \\
+          \text{q\_call}           & ::= \text{q(pattern}((\texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P})^*)) \\
+          \psi_{la}               & ::= \text{q\_call\_op op q\_call\_op} \;|\; *\\
+          \\
+          \text{runtime\_rules}   & ::= \text{runtime\_rule}^* \text{ default} \\
+          \text{runtime\_rule}    & ::= \psi_{name} :: \psi_{cont} :: \psi_{rf} \Rightarrow \text{num} \\
+          \psi_{name}             & ::= \; !n \prec \mathbb{P} \;|\; \langle \text{var} \rangle \;|\; * \\
+          \psi_{cont}             & ::= \; !c_x \text{ op } !c_y  \;|\; * \\
+          \psi_{rf}               & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
+      \end{array}$%
+    }
+    \]
+    \caption{Representation of the grammar used to parse the $MC_{ML}$ language. Some symbols already shared with the $CS_{ML}$ grammar~\ref{fig:csml_grammar} were omitted.}
+    \label{fig:mcml_grammar}
+\end{figure}
+
 % mencionar que quando o padrão não recebe args os parenteses são opcionais
 % falar da compilação (guarda-se um obj só com o score static e as coisas para calcular o runtime, não existe a arvore de resultados do csml)
 % dizer q o score static é calculado por ip (soma dos scores das instruções todas q la estejam)
@@ -323,9 +363,11 @@ In veritesting, for each code location, the upcoming context is scanned for indi
 \subsection{Updated Priorization}
 % falar das mudanças na priorização (in_then in waiting_for_merge)
 
+\section{DSL Summary}
 %no final fazer resumo da integração das 2 linguagens
 %    diagrama com as classes e gramáticas, 1 para 1 entre transformers (falar do esquema dos imports e herança) e .lark; 
 %       esquema com parser (lark), interpreters, compilers
 %    partes comuns extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
 %    ambas continuam a funcionar independentemente (podemos só usar uma se quisermos)
 %    talvez dizer tb as flags dos compilers a afins, como na framework de testes
+% tb fiz syntax highlighter e linter para o vscode que suporta csml e mcml

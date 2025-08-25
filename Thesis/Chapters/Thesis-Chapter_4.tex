@@ -68,14 +68,14 @@ $CS_{ML}$~\cite{david2016specification,david2016deobfuscation} (Concretization a
 \smallskip
 A $CS_{ML}$ policy is an ordered set of rules, each with the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:
 $$
-\psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}}
+\psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{\text{mem}}
 $$
 Each predicate can either match its target through a form of pattern matching or be a wildcard $*$, which always matches. Predicates are evaluated left-to-right, with later predicates are only being checked if all previous ones match, and rules are evaluated in order, with the first matching rule selected. If no rule matches, a final $default$ rule provides fallback behavior.
 
 \begin{itemize}
-    \item $\psi_{\text{loc}}$ checks the program location, matching either an exact address or a range $[loc..loc]$;
-    \item $\psi_{\text{ins}}$ matches the current instruction using structural pattern matching;
-    \item $\psi_{\text{expr}}$ matches the expression, either exactly or by checking subterm relationships (using $\preceq$ for subterm, or $\prec$ for strict subterm);
+    \item $\psi_{loc}$ checks the program location, matching either an exact address or a range $[loc..loc]$;
+    \item $\psi_{ins}$ matches the current instruction using structural pattern matching;
+    \item $\psi_{expr}$ matches the expression, either exactly or by checking subterm relationships (using $\preceq$ for subterm, or $\prec$ for strict subterm);
     \item $\psi_{\text{mem}}$ inspects the runtime memory state, enabling guards to react to current values.
 \end{itemize}
 
@@ -310,7 +310,7 @@ Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} i
 
 In this section, we describe the implementation of the revised $CS_{ML}$. We first describe the parsing stage, as well as the intepreter and compiler created for the language, and then discuss the integration of the new path predicate computation algorithm into \gls{avd}.
 
-\subsection{Parsing}
+\subsection{Parsing} \label{sec:csml_parsing}
 The parsing of $CS_{ML}$ policies was facilitated through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. This step is subdivided into 3 stages, as outlined in the following sections.
 
 \subsubsection{Syntax}
@@ -322,7 +322,7 @@ When performing syntatic analysis, the policy is split into tokens according to 
       $\begin{array}{rl}
           \text{policy}        & ::= \text{rules} \;? \; \text{default} \\
           \text{rules}         & ::= \text{rule}^+ \\
-          \text{rule}          & ::= \psi_{\text{loc}} :: \psi_{\text{ins}} :: \psi_{\text{expr}} :: \psi_{\text{mem}} \Rightarrow \text{dec} \\
+          \text{rule}          & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem} \Rightarrow \text{dec} \\
           \text{default}       & ::= \text{default} \Rightarrow \text{dec} \\
           \text{dec}           & ::= \text{concretize} \;|\; \text{simbolize} \;|\; \text{propagate} \\
           \\
@@ -333,13 +333,13 @@ When performing syntatic analysis, the policy is split into tokens according to 
           \text{val}           & ::= \text{min} \;|\; \text{max} \;|\; \text{avg} \\
           \text{range}         & ::= \texttt{BAP}_e^\mathbb{P} \;|\; \texttt{BAP}_e^\mathbb{P} .. \texttt{BAP}_e^\mathbb{P} \\
           \\
-          \psi_{\text{loc}}    & ::= \text{loc} \;|\; [\text{loc} \ldots \text{loc}] \;|\; * \\
-          \psi_{\text{ins}}    & ::= \langle \texttt{BAP}_i^\mathbb{M} \rangle \;|\; * \\
-          \psi_{\text{expr}}   & ::= \langle \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \rangle \;|\; \text{subterm} \;|\; \text{strict\_subterm} \;|\; * \\
-          \psi_{\text{mem}}    & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
+          \psi_{loc}              & ::= \text{loc} \;|\; [\text{loc} .. \text{loc}] \;|\; * \\
+          \psi_{ins}           & ::= \langle \texttt{BAP}_i^\mathbb{M,P} \rangle \;|\; * \\
+          \psi_{expr}          & ::= \langle \texttt{BAP}_e^{\mathbb{M,P}} \rangle \;|\; \text{subterm} \;|\; \text{strict\_subterm} \;|\; * \\
+          \psi_{mem}           & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
           \\
-          \text{subterm}       & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \prec \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
-          \text{strict\_subterm} & ::= (\text{strict\_subterm} \;|\; \text{subterm} \;|\; \texttt{BAP}_e^{\mathbb{M},\mathbb{P}}) \preceq \texttt{BAP}_e^{\mathbb{M},\mathbb{P}} \\
+          \text{subterm}       & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M,P}}) \prec \texttt{BAP}_e^{\mathbb{M,P}} \\
+          \text{strict\_subterm} & ::= (\text{strict\_subterm} \;|\; \text{subterm} \;|\; \texttt{BAP}_e^{\mathbb{M,P}}) \preceq \texttt{BAP}_e^{\mathbb{M,P}} \\
       \end{array}$%
     }
     \]
