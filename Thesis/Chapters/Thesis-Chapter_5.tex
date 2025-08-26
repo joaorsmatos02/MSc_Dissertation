@@ -283,7 +283,7 @@ Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count
         \caption{Query Count Estimation}
         \label{fig:query-count}
     \end{subfigure}
-    \caption{Different merge policies expressed in $MC_{ML}$. In veritesting, the $??'??$ construct represents a \texttt{BAP-IL} integer, differing from the original grammar as explained at the end of Section~\ref{sec:csml_syntax}.}
+    \caption{Different merge policies expressed in $MC_{ML}$. In veritesting, the ``$??'??$'' construct represents a \texttt{BAP-IL} integer, differing from the original grammar as explained at the end of Section~\ref{sec:csml_syntax}.}
     \label{fig:mcml-policies}
 \end{figure}
 
@@ -479,7 +479,14 @@ Finally, merged state can be defined as $q_m = (\Sigma_m, I_1, \varphi_1, \sigma
 \end{center}
 
 \subsection{Updated Priorization}
-% falar das mudanças na priorização (in_then e waiting_for_merge)
+When lifting a program into \texttt{BAP-IL}, the original \texttt{if-else} statements are usually converted into an instruction:
+$$
+\mathbf{if} (expr) \; \mathbf{jmp} \; addr \; \mathbf{else} \; ()
+$$
+where the $\mathbf{jmp} addr$ statement represents the jump to the \texttt{else} branch, this \textbf{if} statement being followed by the \texttt{then} branch. Identifying the end of the \texttt{else} branch is not trivial, but the \texttt{then} branch is always terminated by an unconditional jump to it.
+
+\smallskip
+Since these statements are prime locations for state merging, to increase the number potential merges in \gls{avd}, its state priorization strategy suffered some small changes. When branching in these conditions, the state following the overarching \texttt{then} branch is prioritized, until the end of the branch. When it exits the \texttt{if} statement, it is then deprioritized to allow the state following the \texttt{else} branch to catch up to it. These two states will meet at the instruction following the \texttt{if-else}, allowing the policy to dictate if they should be merged.
 
 \section{Summary}
 % mencionar que ambas são externas
