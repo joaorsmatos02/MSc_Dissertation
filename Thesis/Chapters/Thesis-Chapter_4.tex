@@ -313,7 +313,7 @@ In this section, we describe the implementation of the revised $CS_{ML}$. We fir
 \subsection{Parsing} \label{sec:csml_parsing}
 The parsing of $CS_{ML}$ policies was facilitated through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. This step is subdivided into 3 stages, as outlined in the following sections.
 
-\subsubsection{Syntax}
+\subsubsection{Syntax} \label{sec:csml_syntax}
 When performing syntatic analysis, the policy is split into tokens according to a grammar, creating an \gls{ast} in the process.
 
 \begin{figure}[h!]
@@ -443,8 +443,9 @@ Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of 
 The compilation process uses the interpreter logic to define $\lambda$ for each expression. It underwent small modifications to optionally delay the reception of the memory state and, in this case, to return the adequate chain of functions to call along with the respective arguments, instead of a decision.
 
 \subsubsection{The \texttt{.ccsml} Format} \label{sec:ccsml_format}
-The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective memory function chain. Each tree is then stored in a \texttt{Dict} structure that maps each address to the respective result tree.
+The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective memory function chain. Each tree is then stored in a \texttt{dict} structure that maps each address to the respective result tree.
 
+\smallskip
 \begin{wrapfigure}{r}{.5\textwidth}
     \centering
     \input{Schemes/ccsml.tex}
@@ -457,11 +458,11 @@ For large programs, the complete collection of results may occupy a substantial 
 \smallskip
 To load a \texttt{.ccsml} file, the last eight bytes are read to determine the position of the serialized object within the file. After deserialization, the \texttt{CompiledCSml} object provides interfaces for traversing the result tree and executing the final match. It also manages dynamic chunk loading through a cache of configurable size, thereby optimizing both memory consumption and runtime performance. The cache maintains several chunks in memory, employing a \gls{lru} replacement strategy when capacity is exceeded. On a cache hit, a standby subprocess preloads the next adjacent chunk in parallel. On a cache miss, the required chunk is loaded immediately, while the adjacent chunk is concurrently preloaded. 
 
-\subsubsection{The compiler}
+\subsubsection{The compiler} \label{sec:csml_compiler}
 The compiler developed for $CS_{ML}$ is able to pre-compute the decisions for every expression as described in Section~\ref{sec:compilation}, storing this data in the \texttt{.ccsml} format, as seen in Section~\ref{sec:ccsml_format}. Its flag specification is as follows:
 
-\begin{verbatim}
-    csml_compiler.py [-h] [-p P] [-b B] [-o O] [--mem-file MEM_FILE]
+\begin{verbatim} 
+    csml_compiler.py [-h] [-p P] [-b B] [-o O] [--mem-file MEM_FILE] 
                         [--mem-class MEM_CLASS] [-W] [--workers WORKERS]
 \end{verbatim}
 

@@ -68,9 +68,9 @@ Much like with concretization, tools that implement a merging policy generally d
 \subsection{Modularization of Merge Policies}
 A merge policy determines if two distinct execution states $q_1$ and $q_2$ should be merged: whether they should be removed from the execution queue and replaced by a single new state $q_3$, derived from them. This decision should be made taking into account the memory contents $M = (\varphi, \sigma)$, location $I$ and current instruction $i$ of both states, but also the execution context surrounding them, $c$, providing the ability to foresee the effects of the potential merge. The policy may then be defined as a function:
 \begin{equation}
-m\_pol: \mathbb{L}oc \times \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{I}nstr \times \mathbb{C}ont \times \mathbb{M}em \times \mathbb{M}em \mapsto D \label{eq:merge_policy_func}
+m\_pol: \mathbb{L}oc^2 \times \mathbb{I}nstr^2 \times \mathbb{E}xpr^2 \times \mathbb{C}ont^2 \times \mathbb{M}em^2 \mapsto D \label{eq:merge_policy_func}
 \end{equation}
-where $\mathbb{L}oc$, $\mathbb{I}nstr$ and $\mathbb{M}em$ respectively represent the set of possible locations, instructions, contexts, and memory states. $\mathbb{C}ont \subset \mathbb{I}nstr$ represents the set of instructions following the current one, i.e. the context, and $D \triangleq \{\mathcal{M}, \mathcal{K}\}$ the set of possible decisions. $m\_pol(I_1, I_2,i_1, i_2, c, M_1, M_2)$ yields the decision with respect to $q_1$ and $q_2$:
+where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{M}em$ respectively represent the set of possible locations, instructions, expressions, and memory states. $\mathbb{C}ont \subset \mathbb{I}nstr$ represents the set of instructions following the current one, i.e. the execution context, and $D \triangleq \{\mathcal{M}, \mathcal{K}\}$ the set of possible decisions. $m\_pol(I_{1;2},i_{1;2}, e_{1;2}, c_{1;2}, M_{1;2})$ yields the decision with respect to $q_1$ and $q_2$:
 \begin{itemize}
     \item $\mathcal{M}$: $q_1$ and $q_2$ should be merged according to some merge strategy and replaced by the resulting state, $q_3$;
     \item $\mathcal{K}$: $q_1$ and $q_2$ should be kept in the queue in their current form.
@@ -161,7 +161,7 @@ matches if the call to auxiliary pattern $A$ with arguments $!x_1$ and $!x_2$ re
 
 The static decision $D_s$ may be a rational numeric expression, potentially including further calls to $q$, whose result contributes to the static pattern score. Alternatively, it may save matched placeholders into special meta-variables:
 \[
-D_s \triangleq !x \succ ?y
+D_s \triangleq \; !x \succ \; ?y
 \]
 where the contents of a previously matched meta-variable $x$ (accessed via $!x$) are stored into $?y$. Meta-variables in static decisions are not matched directly by the rule but act as containers for placeholders, which can be expanded during rule evaluation.
 
@@ -276,7 +276,7 @@ Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count
         \caption{Query Count Estimation}
         \label{fig:query-count}
     \end{subfigure}
-    \caption{Different merge policies expressed in $MC_{ML}$.}
+    \caption{Different merge policies expressed in $MC_{ML}$. In veritesting, the $??'??$ construct represents a \texttt{BAP-IL} integer, differing from the original grammar as explained at the end of Section~\ref{sec:csml_syntax}.}
     \label{fig:mcml-policies}
 \end{figure}
 
@@ -311,7 +311,7 @@ In veritesting, for each code location, the upcoming context is scanned for indi
 In this section we describe the implementation of $MC_{ML}$. Similarly to $CS_{ML}$, it is comprised of a parsing stage, as well as an interpreter and compiler for its policies. Then, we discuss the integration of these policies into \gls{avd}.
 
 \subsection{Parsing}
-The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\ref{sec:csml_parsing}, similarly being composed of the syntax and semantic checks, followed by a transformation step. On this instance, the grammar used in parsing is shown in Figure~\ref{fig:mcml_grammar}.
+The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\ref{sec:csml_parsing}, similarly being composed of the syntax and semantic checks, followed by a transformation step, achieved through the \texttt{Lark} library~\cite{lark}. On this instance, the grammar used in parsing is shown in Figure~\ref{fig:mcml_grammar}.
 
 \begin{figure}[h!]
     \[
@@ -320,10 +320,11 @@ The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\
           \text{policy}           & ::= \text{statement}^+ \\
           \text{statement}        & ::= \text{mc } \;|\; \text{ pattern\_aux } \;|\; \text{ pattern\_static } \;|\; \text{ pattern\_runtime } \\
           \text{mc}               & ::= \text{mc := int} \\
-          \text{pattern\_aux}     & ::= \text{pattern name args: aux\_rules} \\
+          \text{pattern\_aux}     & ::= \text{pattern name args?: aux\_rules} \\
           \text{pattern\_static}  & ::= \text{pattern static: static\_rules} \\
           \text{pattern\_runtime} & ::= \text{pattern runtime: runtime\_rules} \\
           \\
+          \text{args}             & ::= (\mathbb{M} (, \mathbb{M})^*) \\
           \text{aux\_rules}       & ::= \text{aux\_rule}^* \; \text{default} \\
           \text{aux\_rule}        & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr}? :: \psi_{sc} \Rightarrow \text{num} \\
           \text{default}          & ::= \text{default} \Rightarrow \text{num} \\
@@ -335,7 +336,7 @@ The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\
           \text{static\_dec}      & ::= \text{save\_in} \;|\; \text{q\_call\_op} \\
           \text{save\_in}         & ::= \mathbb{P} \succ \mathbb{M}\\
           \text{q\_call\_op}      & ::= \text{q\_call} \;|\; \text{num} \;|\; \text{q\_call\_op num\_op q\_call\_op} \\
-          \text{q\_call}           & ::= \text{q(pattern}((\texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P})^*)) \\
+          \text{q\_call}          & ::= \text{q(pattern}((\texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P})^*)?) \\
           \psi_{la}               & ::= \text{q\_call\_op op q\_call\_op} \;|\; *\\
           \\
           \text{runtime\_rules}   & ::= \text{runtime\_rule}^* \text{ default} \\
@@ -346,16 +347,63 @@ The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\
       \end{array}$%
     }
     \]
-    \caption{Representation of the grammar used to parse the $MC_{ML}$ language. Some symbols already shared with the $CS_{ML}$ grammar~\ref{fig:csml_grammar} were omitted.}
+    \caption{Representation of the grammar used to parse the $MC_{ML}$ language. Some symbols are shared with the $CS_{ML}$ grammar~\ref{fig:csml_grammar} and were omitted.}
     \label{fig:mcml_grammar}
 \end{figure}
 
-% mencionar que quando o padrão não recebe args os parenteses são opcionais
-% falar da compilação (guarda-se um obj só com o score static e as coisas para calcular o runtime, não existe a arvore de resultados do csml)
-% dizer q o score static é calculado por ip (soma dos scores das instruções todas q la estejam)
-    % mencionar otimização da memoization (saved_pattern_results)
-% falar sobre oq fizermos quando o endereço n esta no .bap (nao pode ser compilado)
+The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii} are still valid for \texttt{BAP-IL} and $MC_{ML}$ respectively, with the added mapping between the ``is in'' operator $\succ$ and \texttt{>-} on the latter. For instance, the veritesting policy defined in Figure~\ref{fig:veritesting} could be typed as:
+
+\begin{verbatim}
+    mc := 0
+
+    pattern A:
+    * :: <jmp ??'??> :: * -> 0
+    * :: <jmp ??> :: * -> 1
+    default -> 0 // a low score is given if there are no indirect jumps next to it
+
+    pattern static:
+    default -> q(A)
+
+    pattern runtime:
+    default -> 0
+\end{verbatim}
+
+\subsection{Interpretation and Compilation}
+The interpreter developed for $MC_{ML}$ computes the $m\_pol$~\ref{eq:merge_policy_func} function, similarly to how the $CS_{ML}$ interpreter computes $pol$~\ref{eq:policy_function}. Both runtime and static check functions are likewise externally defined and provided to the interpreter upon its creation. To improve performance, the implementation of the $q$ function makes use of memoization for results of auxiliary pattern calls, avoiding repeated identical executions.
+
+\smallskip
+To facilitate compilation, $m\_pol$ was subdivided in two functions:
+\begin{equation}
+    m\_pol_s: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{C}ont \mapsto (\mathbb{Q}, \iqm, \iexcl)
+\end{equation}
+\begin{equation}
+    m\_pol_r: \mathbb{M}em^2 \times \mathbb{Q} \times \iqm \times \iexcl \mapsto D
+\end{equation}
+where $m\_pol = m\_pol_r \circ m\_pol_s^2$. $m\_pol_s$ corresponds to the static portion of the policy, attribuing a score based on the static context and additionally returing a pair of substitution function, reflecting the meta-variable contents stored as part of the static pattern decisions $D_s$. Then, $m\_pol_r$ takes this output as well as the two memory states being tested and returns the adequate decision $D \in \{\mathcal{M,K}\}$. 
+
+\smallskip
+\begin{wrapfigure}{r}{.5\textwidth}
+    \centering
+    \input{Schemes/mccml.tex}
+    \caption{\texttt{.mccml} file structure. The file type is identifiable by its unique magic number, depicting ``MCCML''.}
+    \label{fig:mccml}
+\end{wrapfigure}  
+
+When compiling an $MC_{ML}$ policy, static results are computed for each program location thorugh $m\_pol_s$, corresponding to the sum of the scores obtained for each instruction and expression in them. These results are saved in a \texttt{MCmlRuntimeInterpreter} object, which contains the necessary methods for computing $m\_pol_r$ and provide a decision at runtime. A mapping between program locations and the corresponding objects is saved in a \texttt{dict} structure in a \texttt{CompiledMCml} object, which provides the same cache structure explained in Section~\ref{sec:compilation}. This resulting object is then saved in a \texttt{.mccml} file, whose structure is shown in Figure~\ref{fig:mccml}, which is loaded and used during symbolic execution, similarly to \texttt{.ccml} files, as seen in Section~\ref{sec:ccsml_format}.
+
+\smallskip
+The compiler developed for $MC_{ML}$ has the following flag specification:
+
+\begin{verbatim}
+    mcml_compiler.py [-h] [-p P] [-b B] [-o O] [--stat-file STAT_FILE]
+                        [--stat-class STAT_CLASS] [--run-file RUN_FILE]
+                        [--run-class RUN_CLASS] [-W] [--workers WORKERS]
+\end{verbatim}
+
+with most flags being shared with the $CS_{ML}$ compiler presented in Section~\ref{sec:csml_compiler}, except for the addition of separate parameters for runtime and static check function classes.
+
 \subsection{Performing the Merge}
+% falar sobre oq fizermos quando o endereço n esta no .bap (nao pode ser compilado)
 % dizer que só consideramos para merge quando estão no mesmo ip e têm a mesma estrutura na heap
 % falar da lógica de juntar dois estados em si (o q acontece á path condition, etc.)
 % falar dos value summaries tradicionais e o problema dos ITEs quando a guard só pode ser True

@@ -17,6 +17,7 @@ eventualmente:
 Notas para escrita, referência futura
 -----------------------------------------------
 
+meter gramáticas completas do mcml e csml no appendix?
 ver comentários nos .tex
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python
