@@ -423,11 +423,11 @@ $$
 
 $$
 \pi_m \triangleq 
-   \Big( \wedge_{r \in r_a} r \Big)
+   \Big( \bigwedge_{r \in r_a} r \Big)
    \;\land\;
-   \Big( \wedge_{r \in extra} r \Big)
+   \Big( \bigwedge_{r \in extra} r \Big)
    \;\land\;
-   \Big( \wedge_{r \in extra_1} r \;\oplus\; \wedge_{r \in extra_2} r \Big)
+   \Big( \bigwedge_{r \in extra_1} r \;\oplus\; \bigwedge_{r \in extra_2} r \Big)
 $$
 
 \paragraph{Symbolic Store} To merge symbolic stores we explored the possibility of using value summaries~\cite{sen2015multise}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction which leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used on \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true, means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
@@ -483,7 +483,7 @@ When lifting a program into \texttt{BAP-IL}, the original \texttt{if-else} state
 $$
 \mathbf{if} (expr) \; \mathbf{jmp} \; addr \; \mathbf{else} \; ()
 $$
-where the $\mathbf{jmp} addr$ statement represents the jump to the \texttt{else} branch, this \textbf{if} statement being followed by the \texttt{then} branch. Identifying the end of the \texttt{else} branch is not trivial, but the \texttt{then} branch is always terminated by an unconditional jump to it.
+where the $\mathbf{jmp} \; addr$ statement represents the jump to the \texttt{else} branch, this \textbf{if} statement being followed by the \texttt{then} branch. Identifying the end of the \texttt{else} branch is not trivial, but the \texttt{then} branch is always terminated by an unconditional jump to it.
 
 \smallskip
 Since these statements are prime locations for state merging, to increase the number potential merges in \gls{avd}, its state priorization strategy suffered some small changes. When branching in these conditions, the state following the overarching \texttt{then} branch is prioritized, until the end of the branch. When it exits the \texttt{if} statement, it is then deprioritized to allow the state following the \texttt{else} branch to catch up to it. These two states will meet at the instruction following the \texttt{if-else}, allowing the policy to dictate if they should be merged.
