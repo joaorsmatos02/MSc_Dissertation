@@ -208,6 +208,13 @@ $$
 $$
 with $n$ determining the bound score of the policy. The merge decision $\mathcal{M}$ is returned if, and only if, the sum of the scores output by the static and runtime patterns does not exceed $n$. If the sum is greater than $n$, then $\mathcal{K}$ is returned.
 
+\subsubsection{Characterization}
+An $MC_{ML}$ pattern is considered \emph{well-defined} if its rules are well-typed and use meta-variables, placeholders and auxiliary patterns consistently, according to the pattern type. An $MC_{ML}$ policy is well-defined if it contains a merge condition, static and runtime patterns. A state merging policy is well-defined if all its rules are well-defined, it is deterministic (no ambiguous overlaps), and total (produces a decision for any input).
+
+\begin{property}[soundness]
+    A set of well-defined $MC_{ML}$ rules defines a well-defined merge policy.
+\end{property}
+
 \subsection{Usage}
 Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents, instead simply attributing a score to the input information based on its own characteristics. The language was designed around being able to statically attribute a score to a given location, then dynamically compare 2 states at that location to determine if they should be merged.
 
@@ -403,15 +410,79 @@ The compiler developed for $MC_{ML}$ has the following flag specification:
 with most flags being shared with the $CS_{ML}$ compiler presented in Section~\ref{sec:csml_compiler}, except for the addition of separate parameters for runtime and static check function classes.
 
 \subsection{Performing the Merge}
-% falar sobre oq fizermos quando o endereço n esta no .bap (nao pode ser compilado)
-% dizer que só consideramos para merge quando estão no mesmo ip e têm a mesma estrutura na heap
-% falar da lógica de juntar dois estados em si (o q acontece á path condition, etc.)
-% falar dos value summaries tradicionais e o problema dos ITEs quando a guard só pode ser True
-% mencionar os non-deterministic, q resolvem o problema dos conditionals e com time dimension permitem distinguir os estados base (explicar desfasamento entre o if do z3 e oq nós queremos, uma guarda poder ser true só significa que é um valor possivel)
-\subsection{Updated Priorization}
-% falar das mudanças na priorização (in_then in waiting_for_merge)
 
-\section{DSL Summary}
+During symbolic execution, the merge policy is queried whenever a new memory is appended to the execution queue, between pairs of states at the same instruction pointer. Additionally, two states are only considered if they share the same heap allocation structure, which greatly simplifies the execution of the merged state (i.e., formally, $\varphi_1 = \varphi_2 \land I_1 = I_2$). In the event some program location is not present on the program's \texttt{BAP-IL} file and thus could not be compiled, only the runtime score is considered in the decision (i.e. the static score is assumed to be 0).
+
+\paragraph{Alphabet} When two states $q_1$ and $q_2$ are selected for being merged, the alphabet $\Sigma_m$ of the merged state $q_m$ is defined as:
+
+$$
+\Sigma_m = \Sigma_1 \cup \Sigma_2
+$$
+
+\paragraph{Path Condition} To merge the path condition, the most recent common ancestor between the two states, $q_a$, is obtained. Let $r_x$ represent the set of restrictions in the path condition $\pi_x$ of state $q_x$. Two auxiliar restriction sets are created from the set of restrictions in the path conditions in these sets $diff_1 = r_1 \cap \overline{r_a}$ and $diff_2 = r_1 \cap \overline{r_a}$. Then, 3 new sets are obtained: $extra = diff_1 \cap diff_2$, $extra_1 = diff_1 \cap extra$ and $extra_2 = diff_2 \cap extra$, which corresponding to the extra restrictions present in both states, the ones exclusive to $q_1$ and the ones only in $q_2$, respectively, when compared to $q_a$. The path condition of the new merged state $q_m$ can then be defined:
+
+$$
+\pi_m \triangleq 
+   \Big( \wedge_{r \in r_a} r \Big)
+   \;\land\;
+   \Big( \wedge_{r \in extra} r \Big)
+   \;\land\;
+   \Big( \wedge_{r \in extra_1} r \;\oplus\; \wedge_{r \in extra_2} r \Big)
+$$
+
+\paragraph{Symbolic Store} To merge symbolic stores we explored the possibility of using value summaries~\cite{sen2015multise}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction which leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used on \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true, means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
+
+\smallskip
+To solve the first issue, we implemented non-deterministic value summaries with a \emph{time dimension}~\cite{steinhoefel2020precise}. When merging the value of some address $addr$, with $\sigma_1(addr) = x$ and $\sigma_2(addr) = y$, an auxiliary symbolic variable $t_{addr}$ (the time dimension of $addr$) is created and its values are bound to each state's restricions: $\pi_m = \pi_m \land ((t_{addr} \doteq 1 \land \bigwedge_{r \in extra_1} r) \lor (t_{addr} \doteq 2 \land \bigwedge_{r \in extra_2} r))$. Then, the following value summary is created for $addr$ and added to $\sigma_m(addr)$:
+
+$$
+\sigma_m(addr) = \{(t_{addr} \doteq 1 | x), (t_{addr} \doteq 2 | y)\}
+$$
+
+which ensures every possible value is considered by the solver, regardless of their order. To solve the second issue, we create an unconstrained symbolic variable $dummy_{addr}$, which is put in the final \texttt{else} branch, without a guard. Then, a final restriction is added to the path condition: $\pi_m = \pi_m \land \sigma_m(addr) \neq dummy_{addr}$, ensuring its domain of values is not extended and that all possible values are guarded.
+
+\smallskip
+Finally, merged state can be defined as $q_m = (\Sigma_m, I_1, \varphi_1, \sigma_m, \pi_m)$. This process can be visualized in Algorithm~\ref{alg:merge_states}.
+
+\begin{center}
+    \begin{minipage}{.9\textwidth}
+    \begin{algorithm}[H]
+      \caption{Merge of two symbolic states} \label{alg:merge_states}
+      \KwIn{$q_1=(\Sigma_1,I_1,\varphi_1,\sigma_1,\pi_1),\;q_2=(\Sigma_2,I_2,\varphi_2,\sigma_2,\pi_2)$}
+      \KwOut{$q_m=(\Sigma_m,I_1,\varphi_1,\sigma_m,\pi_m)$}
+      
+      \If{$I_1\neq I_2$ or $\varphi_1\neq \varphi_2$}{\KwRet{Not mergeable}}
+      
+      $\Sigma_m \gets \Sigma_1 \cup \Sigma_2$ \;
+      $q_a \gets \text{common ancestor}(q_1,q_2)$; $r_a\gets \text{restrictions}(\pi_a)$ \;
+      $diff_i \gets \text{restrictions}(\pi_i)\setminus r_a,\; i=1,2$ \;
+      $extra\gets diff_1\cap diff_2$; $extra_i\gets diff_i\setminus extra$ \;
+      $\pi_m \gets (\bigwedge r_a)\land(\bigwedge extra)\land((\bigwedge extra_1)\oplus(\bigwedge extra_2))$ \;
+      
+      initialize $\sigma_m$ \;
+      \ForEach{$addr \in \text{dom}(\sigma_1)\cup\text{dom}(\sigma_2)$}{
+        \uIf{$addr \in \text{dom}(\sigma_1)\cap\text{dom}(\sigma_2)$}{
+          $x\gets\sigma_1(addr),\;y\gets\sigma_2(addr)$ \;
+          \uIf{$x\equiv y$}{$\sigma_m(addr)\gets x$}
+          \Else{
+            fresh $t_{addr},dummy_{addr}$ \;
+            $\sigma_m(addr)\gets\{(t_{addr}{=}1\mid x),(t_{addr}{=}2\mid y),(\text{true}\mid dummy_{addr})\}$ \;
+            $\pi_m \gets \pi_m \land ((t_{addr}{=}1\land\bigwedge extra_1)\lor(t_{addr}{=}2\land\bigwedge extra_2)) \land (\sigma_m(addr)\neq dummy_{addr})$
+          }
+        }
+        \uElseIf{$addr \in \text{dom}(\sigma_1)$}{$\sigma_m(addr)\gets\sigma_1(addr)$}
+        \Else{$\sigma_m(addr)\gets\sigma_2(addr)$}
+      }
+      \KwRet{$q_m=(\Sigma_m,I_1,\varphi_1,\sigma_m,\pi_m)$}
+    \end{algorithm}
+    \end{minipage}
+\end{center}
+
+\subsection{Updated Priorization}
+% falar das mudanças na priorização (in_then e waiting_for_merge)
+
+\section{Summary}
+% mencionar que ambas são externas
 %no final fazer resumo da integração das 2 linguagens
 %    diagrama com as classes e gramáticas, 1 para 1 entre transformers (falar do esquema dos imports e herança) e .lark; 
 %       esquema com parser (lark), interpreters, compilers
