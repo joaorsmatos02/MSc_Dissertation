@@ -499,7 +499,7 @@ where \texttt{--interpret-result} takes the \texttt{.ccsml} file path and \textt
 Although the use of compiled policies greatly reduces the overhead in the symbolic execution process, it is still necessary to use the interpreter in some cases. This is because, in some cases, a small set of instructions may not be present in the \texttt{BAP-IL} file and, as such, decisions relative to them cannot be compiled. In these cases, the interpreter must still be used to calculate the decisions at runtime.
 
 
-\subsection{Integration into AVD}
+\subsection{Integration Into AVD}
 
 \gls{avd} initially applied concretization on both reads and writes whenever the address in question was evaluated to a symbolic value. When storing a value, the destination address was concretized to a single, randomly chosen value that satisfied $\pi$. In the case of loads, a set of up to 100 address possibilities $\mathbb{A}$ was considered, augmenting the path predicate with:
 $$

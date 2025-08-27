@@ -425,7 +425,8 @@ with the output showing the static score of the provided address, as well as the
     \label{fig:mcml_interpret}
 \end{figure}
 
-\subsection{Performing the Merge}
+\subsection{Integration Into AVD}
+\subsubsection{Performing the Merge}
 
 During symbolic execution, the merge policy is queried whenever a new memory is appended to the execution queue, between pairs of states at the same instruction pointer. Additionally, two states are only considered if they share the same heap allocation structure, which greatly simplifies the execution of the merged state (i.e., formally, $\varphi_1 = \varphi_2 \land I_1 = I_2$). In the event some program location is not present on the program's \texttt{BAP-IL} file and thus could not be compiled, only the runtime score is considered in the decision (i.e. the static score is assumed to be 0).
 
@@ -493,7 +494,7 @@ Finally, merged state can be defined as $q_m = (\Sigma_m, I_1, \varphi_1, \sigma
     \end{minipage}
 \end{center}
 
-\subsection{Updated Priorization}
+\subsubsection{Updated Priorization}
 When lifting a program into \texttt{BAP-IL}, the original \texttt{if-else} statements are usually converted into an instruction:
 $$
 \mathbf{if} (expr) \; \mathbf{jmp} \; addr \; \mathbf{else} \; ()
@@ -503,12 +504,13 @@ where the $\mathbf{jmp} \; addr$ statement represents the jump to the \texttt{el
 \smallskip
 Since these statements are prime locations for state merging, to increase the number potential merges in \gls{avd}, its state priorization strategy suffered some small changes. When branching in these conditions, the state following the overarching \texttt{then} branch is prioritized, until the end of the branch. When it exits the \texttt{if} statement, it is then deprioritized to allow the state following the \texttt{else} branch to catch up to it. These two states will meet at the instruction following the \texttt{if-else}, allowing the policy to dictate if they should be merged.
 
-\section{Summary}
-% mencionar que ambas são externas
+\subsubsection{Summary}
+The implementations of $CS_{ML}$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in Figure~.
+
 %no final fazer resumo da integração das 2 linguagens
 %    diagrama com as classes e gramáticas, 1 para 1 entre transformers (falar do esquema dos imports e herança) e .lark; 
 %       esquema com parser (lark), interpreters, compilers
 %    partes comuns extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
 %    ambas continuam a funcionar independentemente (podemos só usar uma se quisermos)
-%    talvez dizer tb as flags dos compilers a afins, como na framework de testes
-% tb fiz syntax highlighter e linter para o vscode que suporta csml e mcml
+
+Despite the shared components, is is possible to modify or port just one of the languages and the process is straightforward. Policy files are easily selected through the global \emph{config} file and their compilation and usage is done completely automatically by the engine. To further aid in the development, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \emph{linting} and \emph{syntax highlight} support to both \texttt{.csml} and \texttt{.mcml} files.
