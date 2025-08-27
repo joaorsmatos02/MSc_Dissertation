@@ -25,7 +25,7 @@ I_3 &= ite(b, I_1, I_2), \\
 \pi_3 &= (b \land \pi_1) \;\lor\; (\neg b \land \pi_2)
 \end{align*}
 
-with $q_3 = (\Sigma_3, I_3, \pi_3, \varphi_3, \sigma_3)$ capable of replacing $q_1$ and $q_2$ without any loss of precision. The common theme regarding precise state merging is that the merged state is more complex than the states it originated from. This is unavoidable as the new state must combine the paths taken by each of them, as well as encoding the symbolic expressions on either of the ancestors. More often than not, this results in a more complex path condition and symbolic memory contents.
+with $q_3 = (\Sigma_3, I_3, \pi_3, \varphi_3, \sigma_3)$ capable of replacing $q_1$ and $q_2$ without any loss of precision. The common theme regarding precise state merging is that the merged state is more complex than the states it originated from. This is unavoidable as the new state must combine the paths taken by each of them, as well as encoding the symbolic expressions on either of the ancestors. More often than not, this results in a more complex path predicate and symbolic memory contents.
 
 \smallskip
 This increased complexity of the merged state makes its execution slower than either of the states it originated from, with increased solver times. Merging may be worthwhile, but only in scenarios where this merged state, altough slower, is still executed faster than the sum of its parents' times. The technique, thus, represents a tradeoff between a lower number of more complex states and a higher number of simpler ones.
@@ -35,7 +35,7 @@ Given the necessity to balance the tradeoffs in state merging, the decision of i
 
 \subsection{Existing strategies}
 \subsubsection{Query Count Estimation} \label{sec:qce}
-Query count estimation~\cite{kuznetsov2012efficient} works by defining a similarity relation between critical information in two states. Let $q_1$ and $q_2$ be two different states, both at location $I$, with path conditions $\pi_1$ and $\pi_2$ and symbolic stores $\sigma_1$ and $\sigma_2$, respectively. According to this heuristic, the similarity relation $\sim_{qce}$ is defined as follows:
+Query count estimation~\cite{kuznetsov2012efficient} works by defining a similarity relation between critical information in two states. Let $q_1$ and $q_2$ be two different states, both at location $I$, with path predicates $\pi_1$ and $\pi_2$ and symbolic stores $\sigma_1$ and $\sigma_2$, respectively. According to this heuristic, the similarity relation $\sim_{qce}$ is defined as follows:
 $$
 q_1 \sim_{qce} q_2 \equiv \forall v \in H(I): \sigma_1(v) = \sigma_2(v) \lor \vec{i} \LHD \sigma_1(v) \lor \vec{i} \LHD \sigma_2(v)
 $$
@@ -419,7 +419,7 @@ $$
 \Sigma_m = \Sigma_1 \cup \Sigma_2
 $$
 
-\paragraph{Path Condition} To merge the path condition, the most recent common ancestor between the two states, $q_a$, is obtained. Let $r_x$ represent the set of restrictions in the path condition $\pi_x$ of state $q_x$. Two auxiliar restriction sets are created from the set of restrictions in the path conditions in these sets $diff_1 = r_1 \cap \overline{r_a}$ and $diff_2 = r_1 \cap \overline{r_a}$. Then, 3 new sets are obtained: $extra = diff_1 \cap diff_2$, $extra_1 = diff_1 \cap extra$ and $extra_2 = diff_2 \cap extra$, which corresponding to the extra restrictions present in both states, the ones exclusive to $q_1$ and the ones only in $q_2$, respectively, when compared to $q_a$. The path condition of the new merged state $q_m$ can then be defined:
+\paragraph{Path Predicate} To merge the path predicate, the most recent common ancestor between the two states, $q_a$, is obtained. Let $r_x$ represent the set of restrictions in the path predicate $\pi_x$ of state $q_x$. Two auxiliar restriction sets are created from the set of restrictions in the path predicates in these sets $diff_1 = r_1 \cap \overline{r_a}$ and $diff_2 = r_1 \cap \overline{r_a}$. Then, 3 new sets are obtained: $extra = diff_1 \cap diff_2$, $extra_1 = diff_1 \cap extra$ and $extra_2 = diff_2 \cap extra$, which corresponding to the extra restrictions present in both states, the ones exclusive to $q_1$ and the ones only in $q_2$, respectively, when compared to $q_a$. The path predicate of the new merged state $q_m$ can then be defined:
 
 $$
 \pi_m \triangleq 
@@ -433,13 +433,13 @@ $$
 \paragraph{Symbolic Store} To merge symbolic stores we explored the possibility of using value summaries~\cite{sen2015multise}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction which leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used on \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true, means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
 
 \smallskip
-To solve the first issue, we implemented non-deterministic value summaries with a \emph{time dimension}~\cite{steinhoefel2020precise}. When merging the value of some address $addr$, with $\sigma_1(addr) = x$ and $\sigma_2(addr) = y$, an auxiliary symbolic variable $t_{addr}$ (the time dimension of $addr$) is created and its values are bound to each state's restricions: $\pi_m = \pi_m \land ((t_{addr} \doteq 1 \land \bigwedge_{r \in extra_1} r) \lor (t_{addr} \doteq 2 \land \bigwedge_{r \in extra_2} r))$. Then, the following value summary is created for $addr$ and added to $\sigma_m(addr)$:
+To solve the first issue, we implemented non-deterministic value summaries with a \emph{time dimension}~\cite{steinhoefel2020precise}. When merging the value of some address $addr$, with $\sigma_1(addr) = x$ and $\sigma_2(addr) = y$, $x \neq y$, an auxiliary symbolic variable $t_{addr}$ (the time dimension of $addr$) is created and its values are bound to each state's restricions: $\pi_m = \pi_m \land ((t_{addr} \doteq 1 \land \bigwedge_{r \in extra_1} r) \lor (t_{addr} \doteq 2 \land \bigwedge_{r \in extra_2} r))$. Then, the following value summary is created for $addr$ and added to $\sigma_m(addr)$:
 
 $$
 \sigma_m(addr) = \{(t_{addr} \doteq 1 | x), (t_{addr} \doteq 2 | y)\}
 $$
 
-which ensures every possible value is considered by the solver, regardless of their order. To solve the second issue, we create an unconstrained symbolic variable $dummy_{addr}$, which is put in the final \texttt{else} branch, without a guard. Then, a final restriction is added to the path condition: $\pi_m = \pi_m \land \sigma_m(addr) \neq dummy_{addr}$, ensuring its domain of values is not extended and that all possible values are guarded.
+which ensures every possible value is considered by the solver, regardless of their order. To solve the second issue, we create an unconstrained symbolic variable $dummy_{addr}$, which is put in the final \texttt{else} branch, without a guard. Then, a final restriction is added to the path predicate: $\pi_m = \pi_m \land \sigma_m(addr) \neq dummy_{addr}$, ensuring its domain of values is not extended and that all possible values are guarded.
 
 \smallskip
 Finally, merged state can be defined as $q_m = (\Sigma_m, I_1, \varphi_1, \sigma_m, \pi_m)$. This process can be visualized in Algorithm~\ref{alg:merge_states}.

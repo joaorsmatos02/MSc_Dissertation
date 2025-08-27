@@ -17,10 +17,8 @@ eventualmente:
 Notas para escrita, referência futura
 -----------------------------------------------
 
-path predicate/condition
 5.2.1 e 5.4.3C deveriam ir para o related work?
 meter gramáticas completas do mcml e csml no appendix?
-ver comentários nos .tex
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python
 

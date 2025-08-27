@@ -30,7 +30,7 @@ The complexity of fully simulating the execution of an x86 binary where every po
 
 \subsection{Concretization}
 
-Concretization refers to the effective replacement of symbolic values by concrete values. A symbolic executor is said to make use of concretization if, at certain points of the execution, it makes use of one or more functions $\mathcal{C}: sym \mapsto \{0,1\}^*$ to replace symbolic vectors with concrete values. Let $x$ be a variable in scope with $x := s$, where $s$ is a symbolic value, and $\mathcal{R} \subseteq \pi$ the current set of restrictions over $x$ in the path condition. When concretizing $x$, the return of $\mathcal{C}(s)$ must be such that $\mathcal{R}[x := \mathcal{C}(s)] \in SAT$. In broader terms:
+Concretization refers to the effective replacement of symbolic values by concrete values. A symbolic executor is said to make use of concretization if, at certain points of the execution, it makes use of one or more functions $\mathcal{C}: sym \mapsto \{0,1\}^*$ to replace symbolic vectors with concrete values. Let $x$ be a variable in scope with $x := s$, where $s$ is a symbolic value, and $\mathcal{R} \subseteq \pi$ the current set of restrictions over $x$ in the path predicate. When concretizing $x$, the return of $\mathcal{C}(s)$ must be such that $\mathcal{R}[x := \mathcal{C}(s)] \in SAT$. In broader terms:
 $$
 \mathcal{C}(s) = v: (x = v) \land \bigwedge_{f \in \pi} \in SAT
 $$
@@ -236,7 +236,7 @@ matches if the function $is\_sym$, when given the current memory state $M$ and t
 The set of possible decisions is defined as $ D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\} $, where each decision specifies an outcome when a rule is matched.
 
 \paragraph{Concretization}  
-The concretization decision $\mathcal{C}$ indicates that the current expression $e$, if symbolic, should be replaced by a concrete value $v \in \mathbb{V}$, where $\mathbb{V}$ is the ordered set of values of $e$ satisfying the current path condition $\pi$. By default, if $\mathcal{C}$ is used without modifiers, the symbolic engine may choose $v \in \mathbb{V}$ non-deterministically. Optional domain modifiers refine the selection strategy:
+The concretization decision $\mathcal{C}$ indicates that the current expression $e$, if symbolic, should be replaced by a concrete value $v \in \mathbb{V}$, where $\mathbb{V}$ is the ordered set of values of $e$ satisfying the current path predicate $\pi$. By default, if $\mathcal{C}$ is used without modifiers, the symbolic engine may choose $v \in \mathbb{V}$ non-deterministically. Optional domain modifiers refine the selection strategy:
 \begin{itemize}
     \item $\mathcal{C}[\text{min}]$: select $\min \mathbb{V}$,
     \item $\mathcal{C}[\text{max}]$: select $\max \mathbb{V}$,
@@ -256,7 +256,7 @@ The propagation decision $\mathcal{P}$ specifies that the value of the current e
 \begin{itemize}
     \item $\mathcal{P}[\xi, \zeta]$, where $\xi \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \xi \rrbracket_m$ and $\zeta$ works as specified for $\mathcal{S}$. Each of these restrictions can be omitted individually.
 \end{itemize}
-If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value of a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq \text{dom}(\lfloor e \rfloor_{!,?})$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $\mathcal{P}[\xi]$ corresponds to augmenting the path condition $\pi$ with:
+If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value of a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq \text{dom}(\lfloor e \rfloor_{!,?})$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $\mathcal{P}[\xi]$ corresponds to augmenting the path predicate $\pi$ with:
 $$
 \pi \leftarrow \pi \land \bigvee_{v \in \mathbb{V}} (e = v)
 $$
@@ -501,7 +501,7 @@ Although the use of compiled policies greatly reduces the overhead in the symbol
 
 \subsection{Integration into AVD}
 
-\gls{avd} initially applied concretization on both reads and writes whenever the address in question was evaluated to a symbolic value. When storing a value, the destination address was concretized to a single, randomly chosen value that satisfied $\pi$. In the case of loads, a set of up to 100 address possibilities $\mathbb{A}$ was considered, augmenting the path condition with:
+\gls{avd} initially applied concretization on both reads and writes whenever the address in question was evaluated to a symbolic value. When storing a value, the destination address was concretized to a single, randomly chosen value that satisfied $\pi$. In the case of loads, a set of up to 100 address possibilities $\mathbb{A}$ was considered, augmenting the path predicate with:
 $$
 \pi \leftarrow \bigvee_{a \in \mathbb{A}} (addr = a \land x = \sigma(a))
 $$
