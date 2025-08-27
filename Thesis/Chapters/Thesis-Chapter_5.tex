@@ -261,11 +261,12 @@ Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count
                 mc := 0 \\
                 \\
                 \text{pattern } add(?c):\\
-                * :: * :: depends\_on\_var(!c) \Rightarrow 1\\
+                * :: \langle \textbf{if }(?e) \; ?\star \; \textbf{else} \; ?\star \rangle :: depends\_on\_var(!c, !e) \Rightarrow 1\\
                 \text{default} \Rightarrow 0\\
                 \\
                 \text{pattern } t:\\
-                \text{default} \Rightarrow 1 \\
+                * :: \langle \textbf{if }(?\star) \; ?\star \; \textbf{else} \; ?\star \rangle :: * \Rightarrow 1\\
+                \text{default} \Rightarrow 0\\
                 \\
                 \text{pattern } static:\\
                 * :: * :: \langle\, ?\star:\textbf{imm}<\;?\star> \rangle :: q(add(!_\square)) > 0.5 * q(t) \Rightarrow \; !_\square \succ\; ?H\\
@@ -287,23 +288,23 @@ Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count
     \label{fig:mcml-policies}
 \end{figure}
 
-In veritesting, for each code location, the upcoming context is scanned for indirect jumps, with the merge being advised if none is found withing the specified \emph{reach}. Query count estimation is presented with $\alpha = 0.5$ in this example. It selects the ``hot'' variables at every location by comparing the number of upcoming instructions within reach, obtained through the auxiliary pattern $t$, to the number of instructions that depend on each variable at the current location, through $add$. Then, the runtime pattern compares the values of these variables on the states being tested for a possible merge. It is only advised if all of these variables have the same value between states, or are symbolic in at least one of them. The external $is_sym$ function is trivially defined, and $depends\_on\_var$ may be computed as shown in Algorithm~\ref{alg:depends_on}.
+In veritesting, for each code location, the upcoming context is scanned for indirect jumps, with the merge being advised if none is found withing the specified \emph{reach}. Query count estimation is presented with $\alpha = 0.5$ in this example. It selects the ``hot'' variables at every location by comparing the number of upcoming conditionals within reach, obtained through the auxiliary pattern $t$, to the number of conditional expressions that depend on each variable at the current location, through $add$. Then, the runtime pattern compares the values of the selected variables on the states being tested for a possible merge. It is only advised if all of these variables have the same value between states, or are symbolic in at least one of them. The external $is_sym$ function is trivially defined, and $depends\_on\_var$ may be computed as shown in Algorithm~\ref{alg:depends_on}.
 
 \begin{center}
     \begin{minipage}{.7\textwidth}
         \begin{algorithm}[H]
             \caption{Variable dependence check} \label{alg:depends_on}
-            \KwIn{a starting variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$}
-            \KwOut{True if $i_n$ depends on $v$, False otherwise}
+            \KwIn{a starting variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$, an expression $E$}
+            \KwOut{True if $E$ depends on $v$, False otherwise}
             $D \gets \{v\}$ \tcp{set of dependent variables}
-            \For{$(addr, ins) \in B[1:]$}{
+            \For{$(addr, ins) \in B[0:n-1]$}{
                 \If{$ins$ is an assignment $x \gets e$}{
                     \If{$e$ contains some variable in $D$}{
                         $D \gets D \cup \{x\}$ \;
                     }
                 }
             }
-            \For{$expr \in \text{expressions}(i_n)$}{
+            \For{$expr \in \text{expressions}(E)$}{
                 \If{$expr$ contains some variable in $D$}{
                     \KwRet{True}
                 }
@@ -375,6 +376,8 @@ The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{t
     default -> 0
 \end{verbatim}
 
+New semantic checks were added to find and report $MC_{ML}$ specific errors and warnings in these policies, for instance, checking if all mandatory patterns were defined, no names were repeated, arguments were passed and used consistently, among others.
+
 \subsection{Interpretation and Compilation}
 The interpreter developed for $MC_{ML}$ computes the $m\_pol$~\ref{eq:merge_policy_func} function, similarly to how the $CS_{ML}$ interpreter computes $pol$~\ref{eq:policy_function}. Both runtime and static check functions are likewise externally defined and provided to the interpreter upon its creation. To improve performance, the implementation of the $q$ function makes use of memoization for results of auxiliary pattern calls, avoiding repeated identical executions.
 
@@ -396,7 +399,7 @@ where $m\_pol = m\_pol_r \circ m\_pol_s^2$. $m\_pol_s$ corresponds to the static
     \label{fig:mccml}
 \end{wrapfigure}  
 
-When compiling an $MC_{ML}$ policy, static results are computed for each program location thorugh $m\_pol_s$, corresponding to the sum of the scores obtained for each instruction and expression in them. These results are saved in a \texttt{MCmlRuntimeInterpreter} object, which contains the necessary methods for computing $m\_pol_r$ and provide a decision at runtime. A mapping between program locations and the corresponding objects is saved in a \texttt{dict} structure in a \texttt{CompiledMCml} object, which provides the same cache structure explained in Section~\ref{sec:compilation}. This resulting object is then saved in a \texttt{.mccml} file, whose structure is shown in Figure~\ref{fig:mccml}, which is loaded and used during symbolic execution, similarly to \texttt{.ccml} files, as seen in Section~\ref{sec:ccsml_format}.
+When compiling an $MC_{ML}$ policy, static results are computed for each program location thorugh $m\_pol_s$, corresponding to the sum of the scores obtained for each instruction and expression in them. These results are saved in a \texttt{MCmlRuntimeInterpreter} object, which contains the necessary methods for computing $m\_pol_r$ and provide a decision at runtime. A mapping between program locations and the corresponding objects is saved in a \texttt{dict} structure in a \texttt{CompiledMCml} object, which provides the same cache structure explained in Section~\ref{sec:compilation}. This resulting object is then saved in a \texttt{.mccml} file, whose structure is shown in Figure~\ref{fig:mccml}, which is loaded and used during symbolic execution, similarly to \texttt{.ccsml} files, as seen in Section~\ref{sec:ccsml_format}.
 
 \smallskip
 The compiler developed for $MC_{ML}$ has the following flag specification:
@@ -407,7 +410,20 @@ The compiler developed for $MC_{ML}$ has the following flag specification:
                         [--run-class RUN_CLASS] [-W] [--workers WORKERS]
 \end{verbatim}
 
-with most flags being shared with the $CS_{ML}$ compiler presented in Section~\ref{sec:csml_compiler}, except for the addition of separate parameters for runtime and static check function classes.
+with most flags being shared with the $CS_{ML}$ compiler presented in Section~\ref{sec:csml_compiler}, except for the addition of separate parameters for runtime and static check function classes. These results may also be interpreted:
+
+\begin{verbatim}
+    mcml_compiled.py [-h] [--interpret-result INTERPRET_RESULT] [-a A]
+\end{verbatim}
+
+with the output showing the static score of the provided address, as well as the saved \texttt{BAP-IL} content mapping, as shown in figure~\ref{fig:mcml_interpret}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/mccml.png}
+    \caption{Interpretation of a compiled \texttt{.mccml} file, at address \texttt{0x80492f1}.}
+    \label{fig:mcml_interpret}
+\end{figure}
 
 \subsection{Performing the Merge}
 
@@ -470,8 +486,7 @@ Finally, merged state can be defined as $q_m = (\Sigma_m, I_1, \varphi_1, \sigma
             $\pi_m \gets \pi_m \land ((t_{addr}{=}1\land\bigwedge extra_1)\lor(t_{addr}{=}2\land\bigwedge extra_2)) \land (\sigma_m(addr)\neq dummy_{addr})$
           }
         }
-        \uElseIf{$addr \in \text{dom}(\sigma_1)$}{$\sigma_m(addr)\gets\sigma_1(addr)$}
-        \Else{$\sigma_m(addr)\gets\sigma_2(addr)$}
+        \ElseIf{$addr \in \text{dom}(\sigma_i)$}{$\sigma_m(addr)\gets\sigma_i(addr)$}
       }
       \KwRet{$q_m=(\Sigma_m,I_1,\varphi_1,\sigma_m,\pi_m)$}
     \end{algorithm}
