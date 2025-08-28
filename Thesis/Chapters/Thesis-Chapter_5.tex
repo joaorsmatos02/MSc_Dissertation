@@ -31,7 +31,7 @@ with $q_3 = (\Sigma_3, I_3, \pi_3, \varphi_3, \sigma_3)$ capable of replacing $q
 This increased complexity of the merged state makes its execution slower than either of the states it originated from, with increased solver times. Merging may be worthwhile, but only in scenarios where this merged state, altough slower, is still executed faster than the sum of its parents' times. The technique, thus, represents a tradeoff between a lower number of more complex states and a higher number of simpler ones.
 
 \section{Merge Policies}
-Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen to actually perform the merge.
+Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen to actually perform the merge. We first discuss some of the strategies presented in Section~\ref{sec:merging} in greater detail, then justify the need for an external policy mechanism and formalize it.
 
 \subsection{Existing strategies}
 \subsubsection{Query Count Estimation} \label{sec:qce}
@@ -293,7 +293,7 @@ In veritesting, for each code location, the upcoming context is scanned for indi
 \begin{center}
     \begin{minipage}{.7\textwidth}
         \begin{algorithm}[H]
-            \caption{Variable dependence check} \label{alg:depends_on}
+            \caption{depends\_on\_var} \label{alg:depends_on}
             \KwIn{a starting variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$, an expression $E$}
             \KwOut{True if $E$ depends on $v$, False otherwise}
             $D \gets \{v\}$ \tcp{set of dependent variables}
@@ -344,18 +344,20 @@ The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\
           \text{static\_dec}      & ::= \text{save\_in} \;|\; \text{q\_call\_op} \\
           \text{save\_in}         & ::= \mathbb{P} \succ \mathbb{M}\\
           \text{q\_call\_op}      & ::= \text{q\_call} \;|\; \text{num} \;|\; \text{q\_call\_op num\_op q\_call\_op} \\
+          \text{num\_op}          & ::= + \; | - | \times | \div |\; \% \\
           \text{q\_call}          & ::= \text{q(pattern}((\texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P})^*)?) \\
           \psi_{la}               & ::= \text{q\_call\_op op q\_call\_op} \;|\; *\\
           \\
           \text{runtime\_rules}   & ::= \text{runtime\_rule}^* \text{ default} \\
           \text{runtime\_rule}    & ::= \psi_{name} :: \psi_{cont} :: \psi_{rf} \Rightarrow \text{num} \\
           \psi_{name}             & ::= \; !n \prec \mathbb{P} \;|\; \langle \text{var} \rangle \;|\; * \\
-          \psi_{cont}             & ::= \; !c_x \text{ op } !c_y  \;|\; * \\
+          \psi_{cont}             & ::= \; !c_x \text{ bool\_op } !c_y  \;|\; * \\
+          \text{bool\_op}         & ::= \; > | < | = | \neq \\
           \psi_{rf}               & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
       \end{array}$%
     }
     \]
-    \caption{Representation of the grammar used to parse the $MC_{ML}$ language. Some symbols are shared with the $CS_{ML}$ grammar~\ref{fig:csml_grammar} and were omitted.}
+    \caption{Grammar used to parse the $MC_{ML}$ language. Some symbols are shared with the $CS_{ML}$ grammar~\ref{fig:csml_grammar} and were omitted.}
     \label{fig:mcml_grammar}
 \end{figure}
 
@@ -447,7 +449,7 @@ $$
    \Big( \bigwedge_{r \in extra_1} r \;\oplus\; \bigwedge_{r \in extra_2} r \Big)
 $$
 
-\paragraph{Symbolic Store} To merge symbolic stores we explored the possibility of using value summaries~\cite{sen2015multise}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction which leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used on \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true, means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
+\paragraph{Symbolic Store} To merge symbolic stores we explored the possibility of using value summaries~\cite{sen2015multise}, as introduced in Section~\ref{sec:history}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction which leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used on \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true, means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
 
 \smallskip
 To solve the first issue, we implemented non-deterministic value summaries with a \emph{time dimension}~\cite{steinhoefel2020precise}. When merging the value of some address $addr$, with $\sigma_1(addr) = x$ and $\sigma_2(addr) = y$, $x \neq y$, an auxiliary symbolic variable $t_{addr}$ (the time dimension of $addr$) is created and its values are bound to each state's restricions: $\pi_m = \pi_m \land ((t_{addr} \doteq 1 \land \bigwedge_{r \in extra_1} r) \lor (t_{addr} \doteq 2 \land \bigwedge_{r \in extra_2} r))$. Then, the following value summary is created for $addr$ and added to $\sigma_m(addr)$:
@@ -504,7 +506,7 @@ where the $\mathbf{jmp} \; addr$ statement represents the jump to the \texttt{el
 \smallskip
 Since these statements are prime locations for state merging, to increase the number potential merges in \gls{avd}, its state priorization strategy suffered some small changes. When branching in these conditions, the state following the overarching \texttt{then} branch is prioritized, until the end of the branch. When it exits the \texttt{if} statement, it is then deprioritized to allow the state following the \texttt{else} branch to catch up to it. These two states will meet at the instruction following the \texttt{if-else}, allowing the policy to dictate if they should be merged.
 
-\subsubsection{Summary}
+\subsection{Summary}
 The implementations of $CS_{ML}$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in Figure~.
 
 %no final fazer resumo da integração das 2 linguagens
@@ -513,4 +515,4 @@ The implementations of $CS_{ML}$ and $MC_{ML}$ are external to \gls{avd} and eas
 %    partes comuns extraidas para evitar repetição (talvez tirar parte do bap modificado da secção do csml, é uma coisa comum a ambas);
 %    ambas continuam a funcionar independentemente (podemos só usar uma se quisermos)
 
-Despite the shared components, is is possible to modify or port just one of the languages and the process is straightforward. Policy files are easily selected through the global \emph{config} file and their compilation and usage is done completely automatically by the engine. To further aid in the development, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \emph{linting} and \emph{syntax highlight} support to both \texttt{.csml} and \texttt{.mcml} files.
+Despite the shared components, is is possible to modify or port just one of the languages and the process is straightforward. Policy files are easily selected through the global \emph{config} file and their compilation and usage is done completely automatically by the engine. To further aid in the development of policies using these languages, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \gls{linting} and syntax highlight support to both \texttt{.csml} and \texttt{.mcml} files.

@@ -63,7 +63,7 @@ The policy function $pol$ is queried prior to each expression's analysis, and it
 
 \subsection{\texorpdfstring{$CS_{ML}$}{CSML}}
 % é mesmo este o nome?
-$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} (Concretization and Symbolization Modeling Language) is a \emph{rule-based} \gls{ast} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It allows users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
+$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} (Concretization and Symbolization Modeling Language), as introduced in Section~\ref{sec:history}, is a \emph{rule-based} \gls{ast} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It allows users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
 
 \smallskip
 A $CS_{ML}$ policy is an ordered set of rules, each with the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:
@@ -343,7 +343,7 @@ When performing syntatic analysis, the policy is split into tokens according to 
       \end{array}$%
     }
     \]
-    \caption{Representation of the grammar used to parse the modified $CS_{ML}$ language.}
+    \caption{Grammar used to parse the modified $CS_{ML}$ language.}
     \label{fig:csml_grammar}
 \end{figure}
 

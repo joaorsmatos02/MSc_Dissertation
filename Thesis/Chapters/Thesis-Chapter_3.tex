@@ -19,7 +19,7 @@ In this chapter, we review the work that has shaped this field, focusing on foun
 
 We begin with a general overview of the evolution of symbolic execution, observing the strategies employed to mitigate these issues. Then, we focus on the symbolic execution engine that will serve as the basis for our work, as well as the relevant features of symbolic execution studied in further chapters.
 
-\section{Historical Overview} % a history of symbolic execution
+\section{Historical Overview} \label{sec:history} % a history of symbolic execution
 
 James C. King pioneered the work in this area, introducing symbolic execution as a technique bridging the gap between program testing, which validates correctness for specific inputs, and formal proofs, which verify correctness for all inputs~\cite{king1976symbolic}. The idea of analyzing a program using arbitrary symbols as input was first presented, as well as several fundamental concepts that remain central to the field today, including computation states, path predicates, and the symbolic execution tree: a graph where branching corresponds to \verb|if| statements in the program.
 

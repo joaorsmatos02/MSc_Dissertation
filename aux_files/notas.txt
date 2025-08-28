@@ -8,17 +8,13 @@ testar merge na svcomp (comparar com e sem o esquema de priorização do in_then
     no merge + always merge + veritesting + qce (ajustar reach, alfa, beta, kappa) (ver se o qce guarda e verifica as vars bem)
 voltar a correr cgc agr com o abbr_z3? (só test, time não é afetado)
 
-eventualmente:
-    escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
-        also documentação técnica das linguagens
-    tentar simplificar gramáticas
+eventualmente escrever descrições (docs) para as funções todas das DSLs e dos testes (e atualizar existentes)
 
 -----------------------------------------------
 Notas para escrita, referência futura
 -----------------------------------------------
 
-5.2.1 e 5.4.3C deveriam ir para o related work?
-meter gramáticas completas do mcml e csml no appendix?
+rever related work
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python
 
