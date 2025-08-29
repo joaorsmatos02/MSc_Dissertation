@@ -20,7 +20,7 @@ The conjunction of whose should provide a good overview of the capabilities of t
 
 \subsection{Test Binaries}
 
-Since the manufacturing of test cases is beyond our scope, the binaries selected for testing are a collection of programs originally developed for the \gls{cgc} and \gls{svcomp}. These programs are designed to test various aspects of symbolic execution engines, including their ability to handle complex control flow, data structures, and various types of vulnerabilities. \gls{cgc} binaries have \gls{pov} files associated with them, which can be used to generate inputs and traces for \gls{avd} to follow, testing this aspect of the engine. Complementarily, \gls{svcomp} binaries are shorter and simpler, being more suitable for a fully symbolic analysis.
+Since the manufacturing of test cases is beyond our scope, the binaries selected for testing are a collection of programs originally developed for the \gls{cgc}~\cite{CGCCORPUS} and \gls{svcomp}~\cite{svcomp} competitions. These programs are designed to test various aspects of symbolic execution engines, including their ability to handle complex control flow, data structures, and various types of vulnerabilities. \gls{cgc} binaries have \gls{pov} files associated with them, which can be used to generate inputs and traces for \gls{avd} to follow, testing this aspect of the engine. Complementarily, \gls{svcomp} binaries are shorter and simpler, being more suitable for a fully symbolic analysis.
 
 \section{Test Specification}
 \subsection{Cyber Grand Challenge}
@@ -40,7 +40,7 @@ $$
 meaning $S$ performing symbolic execution of $b$ with concrete input $i$ analyzes the path with trace $t$, where $i$ and $t$ are an input and a trace obtained from a \gls{pov} $p \in \varsigma$, respectively. If $t$ is not produced, then there is a fault in $S$.
 
 \subsection{Software Verification Competition}
-\gls{svcomp} binaries~\cite{svcomp-repo} are simpler, more akin to individual test cases for different scenarios, such as infinite loops, handling of floating point operations, memory allocations, etc. An \gls{svcomp} test is a pair $(b, \vartheta)$, where $b$ is the test program and $\vartheta$ is a \texttt{.yml} file containing information about $b$. This includes whether the program should be compiled in 32 or 64 bits, and the relevant properties to verify, as well as the respective expected verdicts, among other information. As of the latest edition of the competition, there are 6 different properties that are eligible for verification~\cite{svcomp-rules} (although most tests only contain expected verdicts for a subset of them), as seen in table~\ref{table:properties}.
+\gls{svcomp} binaries~\cite{svcomp-repo} are simpler, more akin to individual test cases for different scenarios, such as infinite loops, handling of floating point operations, memory allocations, etc. An \gls{svcomp} test is a pair $(b, \vartheta)$, where $b$ is the test program and $\vartheta$ is a \texttt{.yml} file containing information about $b$. This includes whether the program should be compiled in 32 or 64 bits, and the relevant properties to verify, as well as the respective expected verdicts, among other information. As of the latest edition of the competition, there are 6 different properties that are eligible for verification~\cite{svcomp} (although most tests only contain expected verdicts for a subset of them), as seen in table~\ref{table:properties}.
 
 \begin{table}[h!]
     \centering

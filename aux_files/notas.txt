@@ -14,7 +14,6 @@ eventualmente escrever descrições (docs) para as funções todas das DSLs e do
 Notas para escrita, referência futura
 -----------------------------------------------
 
-rever related work
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python
 

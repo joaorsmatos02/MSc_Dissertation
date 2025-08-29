@@ -334,7 +334,7 @@ In Example~\ref{alg:validate_array}, the choice of concretization strategy impac
 To complement the trade-offs involved in concretization, symbolic execution engines may employ \emph{state merging} to reduce the number of paths that must be explored. State merging aims to control path explosion by combining multiple execution states into a single one that represents all of them. This allows the engine to avoid redundant exploration of similar paths while maintaining symbolic precision.
 
 \smallskip
-In Example~\ref{alg:validate_array}, the \textbf{if} conditions on Lines~\ref{alg:if1} and~\ref{alg:if2}, as well as the \textbf{return} statement, could be statically merged into a single \textbf{ite} expression:
+In Example~\ref{alg:validate_array}, the \textbf{if} conditions on Lines~\ref{alg:if1} and~\ref{alg:if2}, as well as the \textbf{return} statement, could be merged into a single \textbf{ite} expression:
 
 $$
 \textbf{ite}(x[y{-}1] \bmod 2 = 0 \land x[z{-}1] \bmod 2 = 0,~\textbf{return }1,~\textbf{return }0)

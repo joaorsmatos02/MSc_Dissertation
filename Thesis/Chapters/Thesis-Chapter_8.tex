@@ -17,3 +17,17 @@
 %Terceiro, num cenário real, da aos users a capacidade de alterar diretamente a scope da execução através da edição de 1 so ficheiro, com grande precisão. Útil para equilibrar requisitos de tempo (deadlines) sem comprometer demasiado a execução.
 
 %Por último, temos tbm a plataforma de testes, q ajuda bué
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% o principal desafio foi implementar este sistema com overhead baixo o suficiente para valer a pena
+
+% exploramos 2 formas complementares de controlar a explosão de estados
+    % estas técnicas implicam compromise entre tempo/memória necessária e completude, mas nós permitimos fazer fine tuning consoante necessidades
+    % bonus: é self-contained, fácil de pegar e implementar em qualquer executor simbólico
+
+% mencionar interpreters, compilers e extensões do vscode
+% mencionar tb adições gerais ao avd:
+%    floats (intrinsics no geral); 
+%    output de progresso no FollowPOV
+%    handling de sinais

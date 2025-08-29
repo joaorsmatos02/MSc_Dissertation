@@ -7,36 +7,19 @@
 % The following line allows to ref this chapter
 \label{chap:intro}
 
-% executores simbolicos geralmente prendem-se a um design hard-coded
-% isto é limitante porque não permite explorar diferentes abordagens de exploração de estados
-% o nosso objetivo é ter uma execução mais flexivel, parametrizada por politicas facilmente configuráveis que exprimem o quão completa deve ser a exploração de estados
-% o principal desafio é implementar este sistema com overhead baixo o suficiente para valer a pena
+\vspace{4em}
 
-% exploramos 2 formas complementares de controlar a explosão de estados
-    % estas técnicas implicam compromise entre tempo/memória necessária e completude, mas nós permitimos fazer fine tuning consoante necessidades
-    % bonus: é self-contained, fácil de pegar e implementar em qualquer executor simbólico
+Since its introduction in 1978, the x86 instruction set has become one of the most frequently used in the world. Over the years, it has seen upgrades from its initial 16-bit support to more modern 32-bit and 64-bit (x86\_64) versions, with millions of programs written and compiled as binaries across these versions. Concurrently with this development, we have witnessed a rise in concerns over the security of computer programs. According to the National Vulnerability Database~\cite{nvd}, in 2024 alone, almost 40,000 vulnerabilities were reported in high-profile applications: a number that has grown consistently in recent years. This trend underscores the urgent need for effective tools to identify and mitigate security flaws before they can be exploited.
 
-% para além disso criámos uma framework de testes (que tb é fácil de implementar em outras ferramentas)
+\smallskip
+The introduction of symbolic execution as a tool to inspect code and identify security failures was revolutionary, and although it went underused for decades, has seen a resurgence in more recent times.  At its core, symbolic execution involves executing a program with symbolic inputs instead of concrete values. These symbolic inputs represent the full range of possible values, allowing the analysis to cover many potential program states in a single execution. By systematically exploring all feasible paths of a program, symbolic execution can identify edge cases, detect vulnerabilities, and even generate inputs that trigger specific behaviors, such as crashes or security violations. Unfortunately, as powerful as the technique is, it is not without flaws. Programs are evermore complex and run under more abstract conditions, leading to exponentially increasing analysis times and memory consumption, as well as difficulties in running them in isolation.
 
-% mencionar interpreters, compilers e extensões do vscode
-% mencionar tb adições gerais ao avd:
-%    floats (intrinsics no geral); 
-%    output de progresso no FollowPOV
-%    handling de sinais
+\smallskip
+The biggest limitation of symbolic execution is that of path explosion: the exponential increase of possible execution states to consider. This is a problem inherent to the philosophy of complete exploration at the core of symbolic execution, and one whose effects only tend to worsen as programs get bigger and more complex. Two main strategies have been proposed an utilized to mitigate this issue however: concretization and state merging. Concretization reduces de search space \emph{a priory}, by intentionally replacing symbolic values with concrete counterparts, compromising the broadness of the execution for a performance gain. State merging reduces the search space \emph{a posteriori}, merging different states into a single one for exploration. This technique does not necessarily interfere with the completeness of the execution, but must be carefully balanced as merged states, although less in numbers, are more complex, which may result in increased execution times.
 
+\smallskip
+It has been shown that these methods help make symbolic execution feasible in the real world, and various sophisticated heuristics have been described to help apply them adequately. Despite this, symbolic execution tools usually implement a single hard-coded strategy, which makes it difficult and unreliable to study and compare their effects directly. Furthermore, virtually no modern tool performs a fully  complete symbolic execution without any concretization, meaning it is always possible that some interesting properties are not found. Ideally, the execution should be flexible and easily configurable, allowing for adjustments in how complete the state exploration should be. An effort in modularizing concretization policies has been done in the form of $CS_{ML}$\cite{david2016specification}: a rule-based language for specifying concretization policies that, although simple, is powerful enough to encode the main policies found in the literature. The ideal presented is that of an execution that is parameterized by an external concretization policy, which can be easily adjusted. 
 
-% notas professor
+\paragraph*{Our Contributions} In this work, we implement a slightly modified version of $CS_{ML}$ in \gls{avd}, our symbolic execution engine. Additionally, we also present a new language aimed at the specification of state merging policies: $MC_{ML}$, which, to the best of our knowledge, is the first language ever designed for this domain. Complementarily, we describe the state merging process added to \gls{avd}, which up to this point had no support for this technique. Finally, a test framework for symbolic execution engines is also described and implemented for use with our tool, enabling us to evaluate our work using benchmarks from the \gls{svcomp}~\cite{svcomp} and \gls{cgc}~\cite{CGCCORPUS} competitions.
 
-%- Qual é o problema
-%  - há problemas com concretização e merge; diferentes ferramentas aplicam diferentes políticas; comparação entre políticas é feita entre diferentes ferramentas pelo que não sabemos se o delta vem da política ou da tool
-%- O que foi feito até agora/o que se sabe sobre ele
-%  - existe o CSML que é uma base para a concretização, mas não existe nada para merge
-%- O que é que não funciona como motivação para o teu estudo
-%  - não sabemos se o delta vem da política ou da tool
-%- O que vais estudar
-%  - implementar uma DSL para especificação de políticas de concretização e merge
-%- Como vais estudar
-%  - implementar tudo no AVD
-%- Como pretendes avaliar
-%  - falar da criação de uma framework de testes
-%  - quais os datasets que usas para avaliar
+\paragraph*{Document Layout} This document is organized as follows: in Chapter~\ref{chap:back} we provide an illustrative example and establish the relevant concepts that serve as a basis for this work. Chapter~\ref{chap:related} reviews the evolution of symbolic execution since its inception, focusing on the current state of modern memory models, emphasizing their structure and features. In Chapters~\ref{chap:CSP}~and~\ref{chap:state_merging} we go over our specification and implementation of $CS_{ML}$ and $MC_{ML}$, respectively. Chapters~\ref{chap:test_framework}~and~\ref{chap:evaluation} respectively present the testing framework as well as the results it measured, along with a discussion of said results. Finally, Chapter~\ref{chap:conclusion} presents our concluding remarks.
