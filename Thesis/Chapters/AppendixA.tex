@@ -34,17 +34,18 @@ $
     & \mid\quad \textbf{ite}~e_1~e_2~e_3 &&\text{-- if } e_1 \text{ then } e_2 \text{ else } e_3 \\
     & \mid\quad \textbf{extract} : nat_1 : nat_2 [e] &&\text{-- extract or extend bitvector } e \\
     & \mid\quad e_1 @ e_2 &&\text{-- concatenate bitvector } e_1 \text{ to } e_2 \\
-    & \mid\quad [e_1/var] e_2 &\text{M} & \text{-- the substitution of } e_1 \text{ for } var \text{ in } e_2
-\end{array}
-$
-
-$
-\begin{array}{rlll}
+    & \mid\quad [e_1/var] e_2 &\text{M} & \text{-- the substitution of } e_1 \text{ for } var \text{ in } e_2\\
+    \\
     var ::= & id : type  &\text{S} & \\ 
     \\
     bop ::= & aop && \text{-- arithmetic operators} \\
            & \mid\quad lop && \text{-- logical operators} \\
     \\
+\end{array}
+$
+
+$
+\begin{array}{rlll}
     aop ::= & + && \text{-- plus} \\
            & \mid\quad - && \text{-- minus} \\
            & \mid\quad * && \text{-- times} \\
@@ -79,17 +80,18 @@ $
     \\
     type, t ::= & \textbf{imm}<sz> && \text{-- immediate of size } sz \\
             & \mid\quad \textbf{mem}<sz_1,sz_2> && \text{-- memory with address size } sz_1 \text{ and element size } sz_2 \\
-            & \mid\quad type(v) &\text{M} & \text{-- a function that computes the type of a value}
+            & \mid\quad type(v) &\text{M} & \text{-- a function that computes the type of a value} \\
+    \\
+    word, w ::= & num : nat &\text{M}& \\
+        & \mid\quad (w) &\text{S}& \\
+        & \mid\quad 1 : nat &\text{S}& \\
+        & \mid\quad \textbf{true} &\text{S}& \text{-- sugar for 1:1} \\
+        & \mid\quad \textbf{false} &\text{S}& \text{-- sugar for 0:1}
 \end{array}
 $
 
 $
 \begin{array}{rlll}
-    word, w ::= & num : nat &\text{M}& \\
-        & \mid\quad (w) &\text{S}& \\
-        & \mid\quad 1 : nat &\text{S}& \\
-        & \mid\quad \textbf{true} &\text{S}& \text{-- sugar for 1:1} \\
-        & \mid\quad \textbf{false} &\text{S}& \text{-- sugar for 0:1} \\
         & \mid\quad w_1~\overset{bv}{+}~w_2 &\text{S}& \text{-- plus} \\
         & \mid\quad w_1~\overset{bv}{-}~w_2 &\text{S}& \text{-- minus} \\
         & \mid\quad w_1~\overset{bv}{*}~w_2 &\text{S}& \text{-- times} \\
