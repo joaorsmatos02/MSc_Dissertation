@@ -236,8 +236,9 @@ Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count
                 mc := 0 \\
                 \\
                 \text{pattern } A: \\
-                * :: \langle\; \textbf{jmp}\; ??'?? \;\rangle :: * \Rightarrow 0 \\
-                * :: \langle\; \textbf{jmp}\; ?? \;\rangle :: * \Rightarrow 1 \\
+                * :: \langle\; \textbf{jmp}\; ?\star'?\star \;\rangle :: * \Rightarrow 0 \\
+                * :: \langle\; \textbf{jmp}\; ?\star \;\rangle :: * \Rightarrow 1 \\
+                * :: \langle\; \textbf{special }(?\star) \;\rangle :: * \Rightarrow 1 \\
                 \text{default} \Rightarrow 0 \\
                 \\
                 \text{pattern } static: \\
@@ -369,7 +370,9 @@ The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{t
     pattern A:
     * :: <jmp ??'??> :: * -> 0
     * :: <jmp ??> :: * -> 1
-    default -> 0 // a low score is given if there are no indirect jumps next to it
+    * :: <special (??)> :: * -> 1
+    default -> 0 
+    // a low score is given if there are no indirect jumps or specials next to it
 
     pattern static:
     default -> q(A)
