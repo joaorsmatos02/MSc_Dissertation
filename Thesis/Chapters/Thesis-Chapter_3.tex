@@ -61,7 +61,7 @@ Godefroid and Patrice~\cite{godefroid2007compositional} expanded on DART, propos
 \smallskip
 \begin{custombar}[frametitle=EXE]
     \baselineskip 18pt
-    EXE~\cite{cadar2008exe} introduced a \emph{constraint independence} optimization that exploits the fact that the set of constraints can frequently be divided into multiple independent subsets of constraints. A pair of constraints is considered independent if it does not share operands, allowing it to be separated into different formulas. This allows EXE to more easily identify and discard irrelevant constraints and to scope solver calls to only the relevant portions of the path predicate, also caching previous results to minimize calls to the solver.
+    EXE~\cite{cadar2008exe} introduced a \emph{constraint independence} optimization that exploits the fact that the set of constraints can frequently be divided into multiple independent subsets of constraints. A pair of constraints is considered independent if it does not share operands, allowing it to be separated into different formulae. This allows EXE to more easily identify and discard irrelevant constraints and to scope solver calls to only the relevant portions of the path predicate, also caching previous results to minimize calls to the solver.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -249,7 +249,7 @@ Low-level analysis tools are usually created to work over a higher level represe
 \end{figure}
 
 \subsection{Path Predicate Computation} \label{sec:path_predicate}
-\gls{avd} computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The path predicate computation semantics are similar to a concrete execution, differing only by the existance of logical formulas replacing the concrete values. To describe the semantics used in \gls{avd}, we will make use of the symbolic state notation previously defined in Section~\ref{sec:sym_state}, along with some additions. The \emph{alloc} function is defined as follows:
+\gls{avd} computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The path predicate computation semantics are similar to a concrete execution, differing only by the existance of logical formulae replacing the concrete values. To describe the semantics used in \gls{avd}, we will make use of the symbolic state notation previously defined in Section~\ref{sec:sym_state}, along with some additions. The \emph{alloc} function is defined as follows:
 $$
 \text{alloc}(var) =
 \begin{cases}

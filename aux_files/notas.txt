@@ -3,6 +3,8 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
+perguntar sobre página no final
+
 testar csml com politicas do paper (do paper: dart com taint, Mayhem; outros: KLEE e angr)
 testar merge na svcomp (comparar com e sem o esquema de priorização do in_then para mais merges)
     no merge + always merge + veritesting + qce (ajustar reach, alfa, beta, kappa) (ver se o qce guarda e verifica as vars bem)
