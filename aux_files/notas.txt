@@ -3,7 +3,7 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-perguntar sobre página no final
+perguntar sobre página no final e mudança de título
 
 testar csml com politicas do paper (do paper: dart com taint, Mayhem; outros: KLEE e angr)
 testar merge na svcomp (comparar com e sem o esquema de priorização do in_then para mais merges)
