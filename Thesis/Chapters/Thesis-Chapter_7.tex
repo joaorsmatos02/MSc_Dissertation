@@ -43,6 +43,11 @@ As previously mentioned, the testing framework supports the \gls{cgc} and \gls{s
 
 To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of \gls{avd} and on the modified version with $CS_{ML}$ and $MC_{ML}$, running on policies identic to the original built-ins (such as the original C/S policy depicted in Section~\ref{policy:avd_formal}). 
 
+\smallskip
+In this context, the computation is precisely the same between the different versions, with equal coverage and correctness results. The interesting aspects are the differences in total and execution times, as well as memory usage.
+
+% TODO: mostrar gráfico de barras (box plot?) de tempo total e execução e outro com a memória usada
+
 \begin{custombar}[
     frametitle={
       \begin{minipage}[t]{\linewidth}
