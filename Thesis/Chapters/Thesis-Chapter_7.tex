@@ -46,7 +46,72 @@ To evaluate the performance overhead of using external C/S and state merging pol
 \smallskip
 In this context, the computation is precisely the same between the different versions, with equal coverage and correctness results. The interesting aspects are the differences in total and execution times, as well as memory usage.
 
-% TODO: mostrar gráfico de barras (box plot?) de tempo total e execução e outro com a memória usada
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=12cm,
+        height=8cm,
+        ybar,
+        bar width=12pt,
+        symbolic x coords={total1, exec1, spacer, total2, exec2},
+        xtick=data,
+        xticklabels={
+            \shortstack{Total}, 
+            \shortstack{Execution}, 
+            , % spacer tick left empty
+            \shortstack{Total}, 
+            \shortstack{Execution}
+        },
+        ymin=0, ymax=10,
+        ylabel={Time (hours)},
+        axis lines=left,
+        enlarge x limits=0.2,
+        legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1},
+        cycle list={
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black}
+        },
+        after end axis/.append code={
+            \draw [solid, black, line width=1pt] 
+                (rel axis cs:0.5,0) -- (rel axis cs:0.5,0.4);
+            % titles above each section
+            \node at (rel axis cs:0.25,0.9) {\gls{cgc}};
+            \node at (rel axis cs:0.75,0.9) {\gls{svcomp}};
+        }
+    ]
+
+    % Plot data
+    \addplot+[pattern=dots] coordinates {
+        (total1,3) 
+        (exec1,5) 
+        (spacer,0)
+        (total2,7) 
+        (exec2,7)
+    };
+    \addplot+[pattern=north east lines] coordinates {
+        (total1,4) 
+        (exec1,2) 
+        (spacer,0)
+        (total2,6) 
+        (exec2,7)
+    };
+    \addplot+[pattern=crosshatch] coordinates {
+        (total1,6) 
+        (exec1,8) 
+        (spacer,0)
+        (total2,5) 
+        (exec2,7)
+    };
+
+    \legend{Baseline, $CS_{ML}$, $CS_{ML} + MC_{ML}$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Total and execution time comparisons between baseline \gls{avd} and the modified versions with $CS_{ML}$ and $MC_{ML}$ running the original policies. Total time includes the \texttt{BAP-IL} lift, \gls{dsl} compilation(s), testing and run times (as well as input and trace generation times for \gls{cgc}). Execution time only includes the actual run time.}
+  \label{fig:datasets}
+\end{figure}
+
 
 \begin{custombar}[
     frametitle={
