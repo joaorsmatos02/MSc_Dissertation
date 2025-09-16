@@ -63,7 +63,7 @@ In this context, the computation is precisely the same between the different ver
             \shortstack{Total}, 
             \shortstack{Execution}
         },
-        ymin=0, ymax=10,
+        ymin=0, ymax=750,
         ylabel={Time (hours)},
         axis lines=left,
         enlarge x limits=0.2,
@@ -74,7 +74,7 @@ In this context, the computation is precisely the same between the different ver
             {fill=white, draw=black}
         },
         after end axis/.append code={
-            \draw [solid, black, line width=1pt] 
+            \draw [solid, black, line width=0.5pt] 
                 (rel axis cs:0.5,0) -- (rel axis cs:0.5,0.4);
             % titles above each section
             \node at (rel axis cs:0.25,0.9) {\gls{cgc}};
@@ -84,34 +84,83 @@ In this context, the computation is precisely the same between the different ver
 
     % Plot data
     \addplot+[pattern=dots] coordinates {
-        (total1,3) 
-        (exec1,5) 
+        (total1,603.4) 
+        (exec1,61.5) 
         (spacer,0)
-        (total2,7) 
-        (exec2,7)
+        (total2,459.5) 
+        (exec2,203.6)
     };
     \addplot+[pattern=north east lines] coordinates {
-        (total1,4) 
-        (exec1,2) 
+        (total1,628.5) 
+        (exec1,73.2) 
         (spacer,0)
-        (total2,6) 
-        (exec2,7)
+        (total2,484.4) 
+        (exec2,208.8)
     };
     \addplot+[pattern=crosshatch] coordinates {
-        (total1,6) 
-        (exec1,8) 
+        (total1,0) % missing mcml cgc results
+        (exec1,0) 
         (spacer,0)
-        (total2,5) 
-        (exec2,7)
+        (total2,494) 
+        (exec2,215.1)
     };
 
     \legend{Baseline, $CS_{ML}$, $CS_{ML} + MC_{ML}$}
     \end{axis}
   \end{tikzpicture}
-  \caption{Total and execution time comparisons between baseline \gls{avd} and the modified versions with $CS_{ML}$ and $MC_{ML}$ running the original policies. Total time includes the \texttt{BAP-IL} lift, \gls{dsl} compilation(s), testing and run times (as well as input and trace generation times for \gls{cgc}). Execution time only includes the actual run time.}
-  \label{fig:datasets}
+  \caption{Total and execution time comparisons (rounded to nearest decimal) between baseline \gls{avd} and the modified versions with $CS_{ML}$ and $MC_{ML}$ running the original policies. Total time includes the \texttt{BAP-IL} lift, \gls{dsl} compilation(s), testing and run times (as well as input and trace generation times for \gls{cgc}). Execution time only includes the actual run time.}
+  \label{fig:graph_added_time}
 \end{figure}
 
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+          %width=12cm,
+          %height=8cm,
+          ybar,
+          bar width=12pt,
+          symbolic x coords={ram1, ram2},
+          xtick=data,
+          xticklabels={
+              \gls{cgc}, 
+              \gls{svcomp}
+          },
+          ymin=0, ymax=800,
+          ylabel={MegaBytes (MB)},
+          axis lines=left,
+          enlarge x limits=0.4,
+          legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1},
+          cycle list={
+              {fill=white, draw=black},
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+          }
+          after end axis/.append code={
+            \draw [solid, black, line width=1pt] 
+                (rel axis cs:0.5,0) -- (rel axis cs:0.5,0.4);
+        }
+      ]
+  
+      \addplot+[pattern=dots] coordinates {
+          (ram1,445.9) 
+          (ram2,691.7)
+      };
+      \addplot+[pattern=north east lines] coordinates {
+          (ram1,325) 
+          (ram2,707.8)
+      };
+      \addplot+[pattern=crosshatch] coordinates {
+          (ram1,0) % missing mcml cgc results
+          (ram2,701.1)
+      };
+  
+      \legend{Baseline, $CS_{ML}$, $CS_{ML} + MC_{ML}$}
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Average maximum memory usage per challenge between baseline \gls{avd} and the modified versions with $CS_{ML}$ and $MC_{ML}$ running the original policies.}
+    \label{fig:datasets}
+  \end{figure}
 
 \begin{custombar}[
     frametitle={
