@@ -7,23 +7,6 @@
 % The following line allows to ref this chapter
 \label{chap:evaluation}
 
-% 2 secções: csml e merge (merge com politica original do avd)
-% no merge espera-se que o numero de instruções unicas executadas seja igual mas o numero total seja menor quando há merges
-
-% cgc antes e depois do csml com a mesma politica (ligeiramente mais lento)
-% svcomp antes e depois do csml com a mesma politica (ligeiramente mais lento)
-% cgc com outras politicas (igual pq só segue o trace)
-% svcomp com outras politicas (melhor)
-
-% mostrar scores da svcomp para todos os casos (32 p true positive, ...)
-% falar dos tempos de compilação mcml e csml (mencionar q foi com 2 threads)
-% mostrar o melhor resultado possivel para alguns desafios (melhor mcml + csml) e comparar com versão antiga
-
-% ver comentários na conclusão tb (chapter 8)
-
-% https://en.wikipedia.org/wiki/Survival_analysis
-% https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator
-
 In this chapter we evaluate the externalization of C/S and state merging policies using the test framework described in Chapter~\ref{chap:test_framework}. We establish three research questions to guide our evaluation:
 \begin{itemize}
     \item \textbf{RQ1:} What is the added performance overhead of using external C/S and state merging policies compared to using built-in policies?
@@ -37,7 +20,7 @@ To achieve an even testing ground, the baseline results were obtained using a ve
 
 \subsection{Datasets}
 
-As previously mentioned, the testing framework supports the \gls{cgc} and \gls{svcomp} challenge sets, which were used for this evaluation. Some challenges were excluded due to incompatibilities with \texttt{BAP-IL}, usage of features unsupported by \gls{avd} (such as reading from sources other than \texttt{SDTIN}), among other reasons. In total, 186 \gls{cgc} challenges (compiled using the included \texttt{Makefile}) and 7941 \gls{svcomp} challenges (compiled to 64 bits for better \texttt{BAP-IL} support) were considered. The \gls{cgc} challenges were executed for each of their respective \glspl{pov}, with \gls{avd} following the trace with a timeout of 5 hours per execution, and \gls{svcomp} challenges were limited to 5 minutes of runtime before being timed out.
+As previously mentioned, the testing framework supports the \gls{cgc} and \gls{svcomp} challenge sets, which were used for this evaluation. Some challenges were excluded due to incompatibilities with \texttt{BAP-IL}, usage of features unsupported by \gls{avd} (such as reading from sources other than \texttt{SDTIN}), among other reasons. In total, 181 \gls{cgc} challenges (compiled using the included \texttt{Makefile}) and 7941 \gls{svcomp} challenges (compiled to 64 bits for better \texttt{BAP-IL} support) were considered. The \gls{cgc} challenges were executed for each of their respective \glspl{pov}, with \gls{avd} following the trace with a timeout of 5 hours per execution, and \gls{svcomp} challenges were limited to 5 minutes of runtime before being timed out.
 
 \section{Measuring Performance Overhead (RQ1)}
 
@@ -173,4 +156,16 @@ In this context, the computation is precisely the same between the different ver
 \end{custombar}
 
 \section{Comparing Policies (RQ2)}
+% comparar politicas de mcml e csml individualmente (correção e performance)
+
+% no merge espera-se que o numero de instruções unicas executadas seja igual mas o numero total seja menor quando há merges
+
+% mostrar scores da svcomp para todos os casos (32 p true positive, ...)
+% falar dos tempos de compilação mcml e csml (mencionar q foi com 2 threads)
+% mostrar o melhor resultado possivel para alguns desafios (melhor mcml + csml) e comparar com versão antiga
+
+% https://en.wikipedia.org/wiki/Survival_analysis
+% https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator
+
 \section{Optimizing Results (RQ3)}
+% testar juntar as melhores e correr
