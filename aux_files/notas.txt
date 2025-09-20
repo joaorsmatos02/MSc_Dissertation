@@ -3,7 +3,9 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
+correr com policies de mais algumas tools? (mayhem, angr) -> meter no graph com o dart e dps adaptive sozinha
 voltar a correr cgc com abbr_z3
+
 atualizar parte do interpret_log no doc (e fazer commit do codigo)
 perguntar sobre página no final e mudança de título
 verificar notação e formatação
