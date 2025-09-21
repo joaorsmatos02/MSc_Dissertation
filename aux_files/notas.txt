@@ -3,10 +3,13 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-correr com policies de mais algumas tools? (mayhem, angr) -> meter no graph com o dart e dps adaptive sozinha
-voltar a correr cgc com abbr_z3
+correr cgc com abbr_z3
+correr veritesting_jmp e qce com reach alto
+correr politica combinada final
 
 atualizar parte do interpret_log no doc (e fazer commit do codigo)
+mostrar coverage do avd default
+
 perguntar sobre página no final e mudança de título
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python

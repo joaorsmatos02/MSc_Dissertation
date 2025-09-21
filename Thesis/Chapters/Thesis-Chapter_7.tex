@@ -248,7 +248,7 @@ For $CS_{ML}$ we start by analysing the two extremes of total concretization and
     \label{fig:total_concretization_propagation}
 \end{figure}
 
-We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is on a considerably higher magitude (notice the logarithmic scale in this graph), with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as one might expect, indicating that many of the explored paths share a significant portion of their execution. For reference, the average number of paths explored on the baseline version is 49.1, with 18280.5 total instructions executed of which 162.4 are unique, putting this policy in the middle of both of these.
+We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is on a considerably higher magitude (notice the logarithmic scale in this graph), with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as one might expect, indicating that many of the explored paths share a significant portion of their execution.
 
 \subsubsection{Partial Policies}
 
@@ -357,7 +357,7 @@ These policies all perform similarly in terms of execution time, with the PP* po
 
 \subsubsection{Other Policies}
 
-Finally, we evaluate two slightly different policies. The first is the policy used in a different symbolic execution engine, DART~\cite{godefroid2005dart}, which concretizes bith read and write addresses, and part of non-linear arithmetic operations (e.g. multiplication). The second is a unique, adaptive policy created for this work. It applies the original \gls{avd} policy, but switches to total concretization after the first minute of the execution, in an attempt to finish executing the paths created previously and avoiding timeouts. Despite its uniqueness, it still only depends on the program and memory state, making it deterministic. The results of these policies are presented in Figure~\ref{fig:other_policies}.
+Finally, we evaluate two slightly different policies. The first is the policy used in a different symbolic execution engine, DART~\cite{godefroid2005dart}, which concretizes both read and write addresses, as well as part of non-linear arithmetic operations (e.g., multiplication). This policy was chosen because, unlike the more common PC or CP variations employed by most other engines, it represents a distinct approach to concretization, offering a valuable point of comparison. The second is an adaptive policy created for this work. It applies the original \gls{avd} policy but switches to total concretization after the first minute of execution, in an attempt to finish executing the paths created previously and avoid timeouts. Despite its uniqueness, it still only depends on the program and memory state, making it deterministic. The results of these policies are presented in Figure~\ref{fig:other_policies}.
 
 \begin{figure}[ht]
   \centering
@@ -454,17 +454,29 @@ Given that these policies represent extremes in coverage, it is expected that th
 \begin{tabular}{|c||c|c|c|c|c|}
 \hline
 \backslashbox{Policy}{Results} & True Positives & True Negatives & False Positives & False Negatives & Timeouts \\ \hline \hline
-Total Concretization        & 1122/183/32 &  20/5919/0 & 101/47/2 & 0/922/2 & 381    \\ \hline
-Total Propagation        & 0 &  0 & 0 & 0 & 0    \\ \hline
+Total Concretization        & 32/1122/183 &  0/20/5919 & 2/101/47 & 2/0/922 & 381    \\ \hline
+Total Propagation        & 9/804/231 &  0/25/4790 &  2/46/35 & 0/0/399 & 2281    \\ \hline
+CP                       & 9/805/227 & 0/25/4785 & 2/46/35 & 0/1/399 & 2288    \\ \hline
+PC                       & 9/838/233 & 0/28/4798 & 2/55/35 & 0/2/401 & 2231   \\ \hline
+PP*                      & 9/804/232 & 0/34/4838 & 2/47/35 & 0/47/403 & 2175   \\ \hline
+DART                     & 9/923/212 & 0/31/4873 & 2/67/27 & 0/16/456 & 1892   \\ \hline
+Adaptive                 & 33/946/526 & 0/55/5713 & 2/59/56 & 0/105/490 & 724   \\ \hline \hline
+\gls{avd} Default        & 9/836/205 & 0/43/4761 & 2/55/27 & 0/99/403 & 2082 \\ \hline
 \end{tabular}
-\caption{Correctness results for the different C/S policies evaluated. Timeouts are treated as unknown results and are placed in a separate column. The 3 values in each cell respectively represent the results for the \texttt{mem-safety}, \texttt{unreach-call} and \texttt{mem-cleanup} categories of \gls{svcomp}.}
+\caption{Correctness results for the different C/S policies evaluated. Timeouts are treated as unknown results and are placed in a separate column. The 3 values in each cell respectively represent the results for the \texttt{mem-cleanup}, \texttt{mem-safety} and \texttt{unreach-call} categories of \gls{svcomp}.}
 \label{tbl:policy_correctess}
 \end{table}
 
+% TODO survival analysis para escolher a melhor
 % https://en.wikipedia.org/wiki/Survival_analysis
 % https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator
 
 \subsection{State Merging Policies}
+
+Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occour and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctess, it can be misleading, so we will focus on execution time and number of instructions executed.
+
+\subsubsection{Total Policies}
+Akin to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the no merging policy (i.e. the original \gls{avd} policy depicted in Figure~\ref{fig:graph_added_time}). Thes results are presented in Figure%~\ref{fig:mcml_total_no_merge}.
 
 \section{Optimizing Results (RQ3)}
 % testar juntar as melhores e correr
