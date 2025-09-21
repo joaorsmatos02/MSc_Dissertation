@@ -13,7 +13,7 @@ In this chapter, we review the work that has shaped this field, focusing on foun
 \begin{itemize}
     \item Memory: how are memory accesses to pointers, arrays, or other complex objects handled?
     \item Environment: how does the engine handle interactions with files and other software?
-    \item State space explosion: how does symbolic execution deal with the exponential number of paths?
+    \item Path explosion: how does symbolic execution deal with the exponential number of paths?
     \item Constraint solving: how can the time spent on solver queries be minimized?
 \end{itemize}
 
@@ -93,7 +93,7 @@ The notion of summary was further expanded by Godefroid et al.~\cite{godefroid20
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Efficient State Merging}
-Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization seen in KLEE. The authors introduced two new developments to mitigate the state space explosion. First, \emph{Query count estimation} consists of a process to statically estimate each symbolic variable's impact on solver queries following a potential merge point, by calculating the number of times it will appear in said queries, with two states being merged when differing variables are not expected to appear often in the futures. Then, \emph{dynamic state merging} is introduced, a technique that \emph{``explores paths independently of each other and uses a similarity metric to identify on-the-fly opportunities for merging''}. Both methods are employed and states are merged when the result promises that it would be advantageous.
+Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization seen in KLEE. The authors introduced two new developments to mitigate path explosion. First, \emph{Query count estimation} consists of a process to statically estimate each symbolic variable's impact on solver queries following a potential merge point, by calculating the number of times it will appear in said queries, with two states being merged when differing variables are not expected to appear often in the futures. Then, \emph{dynamic state merging} is introduced, a technique that \emph{``explores paths independently of each other and uses a similarity metric to identify on-the-fly opportunities for merging''}. Both methods are employed and states are merged when the result promises that it would be advantageous.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -401,7 +401,7 @@ Instrumentation is crucial for enabling techniques like symbolic execution and f
 Coverage-guided fuzzing, like AFL~\cite{fioraldi2023dissecting}, combines lightweight instrumentation with input mutation to maximize code coverage. Fuzzing complements symbolic execution by quickly testing straightforward paths while symbolic execution can focus on deeper, more complex execution paths.
 
 \paragraph*{Model Checking}
-\emph{Model checking} is a formal verification technique that systematically explores all possible states of a program or system to verify properties such as correctness or safety. By representing the program as a state-transition system, model checking algorithms exhaustively analyze state spaces to detect violations of specified properties. While powerful, model checking also faces challenges with scalability due to the state explosion problem.
+\emph{Model checking} is a formal verification technique that systematically explores all possible states of a program or system to verify properties such as correctness or safety. By representing the program as a state-transition system, model checking algorithms exhaustively analyze state spaces to detect violations of specified properties. While powerful, model checking also faces challenges with scalability due to the path explosion problem.
 
 \smallskip
 It is closely related to symbolic execution, as both techniques explore execution paths; however, model checking focuses more on exhaustive analysis, while symbolic execution uses constraint solving to scale better in certain scenarios. There has been research on using model checkers to perform symbolic execution, like Khurshid et al.~\cite{khurshid2003generalized} described, defining a \emph{``source to source translation to instrument a program, which enables standard model checkers to perform symbolic execution of the program''}

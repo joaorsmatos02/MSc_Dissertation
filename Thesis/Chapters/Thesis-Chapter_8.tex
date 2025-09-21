@@ -7,30 +7,22 @@
 % The following line allows to ref this chapter
 \label{chap:conclusion}
 
-% deve ser quase uma continuação da intro, ver as notas q estão lá tb
-% só o processo de extrair e formalizar este tipo de politicas já é interessante e leva-nos a pensar de outra forma sobre a execução simbólica
+\vspace{4em}
 
-%Primeiro de tudo, este trabalho permitiu ter uma plataforma que consegue comparar diretamente os efeitos de diferentes políticas na execução simbólica (fazer um survey) e houve resultados inesperados
+Symbolic execution is perhaps one of the most interesting concepts in program analysis, and the theory of computation as a whole. It is rooted in the idea of exploring a program's execution paths to exhaustion, gathering information about its behaviour. It could, in theory, detect all possible bugs, and prove the absence of others. It is also an excellent case study of how theory and practice can diverge in computing. Though it can be formalized in a mere dozen lines of pseudocode, its practical implementation is, as we have seen, fraught with challenges that severely undermine its theoretical guarantees. We could build the theoretical symbolic executor that explores all paths of any program, but it would be so inefficient as to be useless.
 
-%Segundo, apesar de certas políticas serem piorarem alguns desafios, a flexibilidade das trocar com estas dsl's torna isso num non-issue, o importante é saber qual usar em qual set de desafios
+\smallskip
+Despite its near 5 decade long history and still currently active research, the main challenges in this field remain largely the same. Of these, we have studied the one of path explosion: how can the exponential growth in the number of paths be contained, without sacrificing too much of the theoretical guarantees of symbolic execution? More specifically, we explored two techniques to tackle this problem: concretization and state merging. 
 
-%Terceiro, num cenário real, da aos users a capacidade de alterar diretamente a scope da execução através da edição de 1 so ficheiro, com grande precisão. Útil para equilibrar requisitos de tempo (deadlines) sem comprometer demasiado a execução.
+\smallskip
+Our contributions include the formalization and implementation of the externalization of these factors in the execution, as opposed to the traditional hard coding of policies. We did so through the pre-existing $CS_{ML}$ and our new $MC_{ML}$ \glspl{dsl}, which allow the user to define, in a high level language, how and when to concretize symbolic values and merge states, respectively. Interpreters and compilers were designed and implemented for both of these languages, along with a new file structure for their compilation results. We further supported them through the creation of syntax highlighting grammars and language servers capable of providing real time \gls{linting}. Additionally, we described and implemented a testing framework for symbolic executors, which can perform a significant amount of tests from the \gls{cgc} and \gls{svcomp} competitions in a systematic and reproducible manner, and was used to evaluate out work. Finally, some general improvements were made to the \gls{avd} symbolic executor, including support for floating point operations, better signal handling and output formatting.
 
-%Por último, temos tbm a plataforma de testes, q ajuda bué
+\smallskip
+Results show that concretizing more means less timeouts and therefore a higher count of valid results. This goes both ways, with more positive and negative results. The catch is that the probability of getting an incorrect result also increases with concretization, as less paths are explored. In the context of these competitions, where time is limited, it may be worth applying more aggressive concretization policies that can yield more results overall. Meanwhile, in a real world scenario, where correctness is paramount, more conservative policies are advisable, which constitutes an interesting use case for our work, beyond simply surveying different techniques.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\smallskip
+Regarding state merging, the bottom line is not so clear cut. In theory, the coverage and subsequent expected correctness are unchanged but, as we saw, reckless merging can severely harm performance, while other policies improve it. Further testing is needed, but it may well be the case that competitions such as \gls{svcomp} do not really benefit from the experimentation potential of external merge policies. Instead, given that exploration is unchanged through state merging and the only variable is execution time, an optimal policy which always beats the others in this fixed set of challenges may exist. Still, looking at individual challenges, we can see that different policies do considerably improve some tests and worsen others, which, in our opinion, justifies this work.
 
-% o principal desafio foi implementar este sistema com overhead baixo o suficiente para valer a pena
+Yet, our main achievement with this work, the added option to tweak the scope of the execution to appraise requirements, is qualitative and cannot be captured by traditional quantitative statistics. We could, of course, hard code any of these policies and guarantee (although marginally) better results, but doing so would mean the loss of this flexibility. The main challenge was implementing this flexible system in a way that the overhead introduced with it was low enough that it was still worth it.
 
-% exploramos 2 formas complementares de controlar a explosão de estados
-    % estas técnicas implicam compromise entre tempo/memória necessária e completude, mas nós permitimos fazer fine tuning consoante necessidades
-    % bonus: é self-contained, fácil de pegar e implementar em qualquer executor simbólico
-
-% mencionar interpreters, compilers e extensões do vscode
-% mencionar tb adições gerais ao avd:
-%    floats (intrinsics no geral); 
-%    output de progresso no FollowPOV
-%    handling de sinais
-
-% future work: expandir csml para tb conseguir usar a função q e ver o que vem a seguir
-% seria util pq por exemplo quando há um free, há stores lá dentro que não são regulados pela politica agr, há casos em que isso leva a timeouts
+\paragraph*{Future Work} There are various options for future work. For one, there are many other possibly interesting policies that can be expresses in these languages, which we did not test due to time constrains. It is also likely that $CS_{ML}$ could be improved through the addition of the ``look ahead'' mechanism developed for $MC_{ML}$. We witnessed cases where concretization-sensitive operations, such as memory stores, were performed inside \textbf{special} operations and directly depended on values defined in the previous instructions. $CS_{ML}$ cannot regulate these operations directly, as they are akin to external calls, but it is possible that a similar mechanism could be used to improve performance in these cases. Finally, it could also be interesting to extend this philosophy of externalization to other aspects of symbolic execution such as state pruning or memory partitioning.
