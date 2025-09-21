@@ -8,7 +8,6 @@ correr veritesting_jmp e qce com reach alto
 correr politica combinada final
 
 atualizar parte do interpret_log no doc (e fazer commit do codigo)
-mostrar coverage do avd default (ao lado da parte da ram?)
 
 perguntar sobre página no final e mudança de título
 verificar notação e formatação

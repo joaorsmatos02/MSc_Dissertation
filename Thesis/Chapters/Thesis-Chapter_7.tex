@@ -161,6 +161,57 @@ Having determined the added performance overhead of using external policies, we 
 
 \subsection{C/S Policies}
 
+Before evaluating the different C/S policies, we first present the coverage results of the original \gls{avd} policy (replicated in $CS_{ML}$), to serve as a basis for comparison. These results are summarized in Figure~\ref{fig:avd_coverage}.
+
+\begin{figure}
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            xmode=log,
+            log origin=infty,
+            height=6cm,
+            width=10cm,
+            xbar,
+            symbolic y coords={paths,instr},
+            ytick=data,
+            yticklabels={\shortstack{Paths\\Explored}, \shortstack{Instructions\\(Total/Unique)}},
+            xlabel={Count (Average)},
+            axis y line*=left,
+            axis x line*=bottom,
+            enlarge y limits=0.7,
+            yticklabel style={anchor=east, xshift=-5pt},
+            y dir=reverse,
+            cycle list={
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+            },
+            extra y ticks={paths,instr},
+            extra y tick labels={
+                \shortstack{Paths\\Explored},
+                \shortstack{Instructions\\(Total/Unique)}
+            }
+          ]
+          
+    
+        % paths = single centered bar
+        \addplot+[pattern=grid, bar width=12pt, bar shift=0pt]
+          coordinates { (49.1,paths) };
+    
+        % instr total = shifted right
+        \addplot+[pattern=grid, bar width=12pt, bar shift=5pt]
+          coordinates { (19280.5,instr) };
+    
+        % instr unique = shifted left (narrower)
+        \addplot+[pattern=grid, bar width=6pt, bar shift=-6pt]
+          coordinates { (162.4,instr) };
+    
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Average number of paths explored and number of total/unique instructions executed per challenge when using the original \gls{avd} C/S policy. In the inctructions plot, the thicker bars represent total instructions executed, while the thinner bars represent unique instructions executed.}
+    \label{fig:avd_coverage}
+\end{figure}
+
+
 \subsubsection{Total Policies}
 
 For $CS_{ML}$ we start by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found in the path predicate computation, is expected to have the best possible  performance and worst coverage. In theory, this policy should correspond exactly to a single concrete execution of each binary, with a single explored path. On the other hand, the total propagation policy, which never concretizes and instead propagates all symbolic values, is expected to show the worst performance and best coverage, as it should explore all possible paths in the binary. These results are presented in Figure~\ref{fig:total_concretization_propagation}.
