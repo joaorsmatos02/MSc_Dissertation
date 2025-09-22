@@ -161,7 +161,7 @@ Having determined the added performance overhead of using external policies, we 
 
 \subsection{C/S Policies}
 
-Before evaluating the different C/S policies, we first present the coverage results of the original \gls{avd} policy (replicated in $CS_{ML}$), to serve as a basis for comparison. These results are summarized in Figure~\ref{fig:avd_coverage}.
+Before evaluating the different C/S policies, we first present the coverage results of the original \gls{avd} policy replicated in $CS_{ML}$, to serve as a basis for comparison. These are summarized in Figure~\ref{fig:avd_coverage}.
 
 \begin{figure}
     \centering
@@ -174,7 +174,7 @@ Before evaluating the different C/S policies, we first present the coverage resu
             xbar,
             symbolic y coords={paths,instr},
             ytick=data,
-            yticklabels={\shortstack{Paths\\Explored}, \shortstack{Instructions\\(Total/Unique)}},
+            yticklabels={\shortstack{ }, \shortstack{ }},
             xlabel={Count (Average)},
             axis y line*=left,
             axis x line*=bottom,
@@ -194,20 +194,20 @@ Before evaluating the different C/S policies, we first present the coverage resu
           
     
         % paths = single centered bar
-        \addplot+[pattern=grid, bar width=12pt, bar shift=0pt]
+        \addplot+[pattern=crosshatch, bar width=12pt, bar shift=0pt]
           coordinates { (49.1,paths) };
     
         % instr total = shifted right
-        \addplot+[pattern=grid, bar width=12pt, bar shift=5pt]
+        \addplot+[pattern=crosshatch, bar width=12pt, bar shift=5pt]
           coordinates { (19280.5,instr) };
     
         % instr unique = shifted left (narrower)
-        \addplot+[pattern=grid, bar width=6pt, bar shift=-6pt]
+        \addplot+[pattern=crosshatch, bar width=6pt, bar shift=-6pt]
           coordinates { (162.4,instr) };
     
         \end{axis}
     \end{tikzpicture}
-    \caption{Average number of paths explored and number of total/unique instructions executed per challenge when using the original \gls{avd} C/S policy. In the inctructions plot, the thicker bars represent total instructions executed, while the thinner bars represent unique instructions executed.}
+    \caption{Average number of paths explored and number of total/unique instructions executed per challenge when using the original \gls{avd} C/S policy replicated in $CS_{ML}$. In the inctructions plot, the thicker bars represent total instructions executed, while the thinner bars represent unique instructions executed.}
     \label{fig:avd_coverage}
 \end{figure}
 
@@ -355,8 +355,8 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
             symbolic x coords={paths, instr},
             xtick=data,
             xticklabels={
-                \shortstack{Paths\\Explored},
-                \shortstack{Instructions\\(Total/Unique)}
+                \shortstack{ },
+                \shortstack{ }
             },
             ylabel={Count (Average)},
             axis y line*=left,
@@ -527,7 +527,74 @@ Adaptive                 & 33/946/526 & 0/55/5713 & 2/59/56 & 0/105/490 & 724   
 Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occour and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctess, it can be misleading, so we will focus on execution time and number of instructions executed.
 
 \subsubsection{Total Policies}
-Akin to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the no merging policy (i.e. the original \gls{avd} policy depicted in Figure~\ref{fig:graph_added_time}). Thes results are presented in Figure%~\ref{fig:mcml_total_no_merge}.
+Akin to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the no merging policy (i.e. the original \gls{avd} policy running through $CS_{ML}$ depicted in Figures~\ref{fig:graph_added_time}~and~\ref{fig:avd_coverage}). These results are presented in Figure%~\ref{fig:mcml_total_no_merge}.
+
+\begin{figure}[ht]
+  \centering
+  % --- First plot ---
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[ 
+          height=6cm,
+          ybar,
+          bar width=12pt,
+          symbolic x coords={time},
+          xtick=data,
+          xticklabels={Execution Time},
+          ymin=0, ymax=250,
+          ylabel={Time (hours)},
+          axis y line*=left,
+          axis x line*=bottom,
+          enlarge x limits=0.4,
+          cycle list={
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+          },
+          legend to name=sharedlegend,
+          legend style={legend columns=-1, /tikz/every even column/.append style={column sep=1em}}
+      ]
+        \addplot+[pattern=north east lines] coordinates {(time,233.8)};
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}%
+  \hfill
+  % --- Second plot ---
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+          ymode=log,
+          log origin=infty,
+          height=6cm,
+          ybar,
+          bar width=12pt,
+          symbolic x coords={paths, instr},
+          xtick=data,
+          xticklabels={\shortstack{Instructions\\(Total/Unique)}},
+          ylabel={Count (Average)},
+          axis y line*=left,
+          axis x line*=bottom,
+          enlarge x limits=0.6,
+          cycle list={
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+          },
+      ]
+      
+        \addplot+[pattern=north east lines, bar shift=-7pt] coordinates {
+            (instr,37836.6)
+        };
+        \addplot+[pattern=north east lines, bar width=6pt, bar shift=-16pt] coordinates { % unique
+            (instr,96)
+        };
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+
+  \caption{Average execution time, number of paths explored and number of total/unique instructions executed per challenge when employing a total merging policy.}
+  \label{fig:mcml_total_no_merge}
+\end{figure}
 
 \section{Optimizing Results (RQ3)}
 % testar juntar as melhores e correr
