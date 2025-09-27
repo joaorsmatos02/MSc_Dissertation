@@ -7,8 +7,6 @@ correr cgc baseline e csml avd_default com abbr_z3 (só --test)
 correr veritesting_jmp com reach alto
 correr politica combinada final
 
-atualizar print do interpret_log no doc
-
 perguntar sobre página no final e mudança de título
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python
