@@ -67,22 +67,22 @@ In this context, the computation is precisely the same between the different ver
 
     % Plot data
     \addplot+[pattern=dots] coordinates {
-        (total1,603.4) 
+        (total1,603.4) % rerun
         (exec1,61.5) 
         (spacer,0)
         (total2,459.5) 
         (exec2,203.6)
     };
     \addplot+[pattern=north east lines] coordinates {
-        (total1,628.5) 
+        (total1,628.5) % rerun
         (exec1,73.2) 
         (spacer,0)
         (total2,484.4) 
         (exec2,208.8)
     };
     \addplot+[pattern=crosshatch] coordinates {
-        (total1,0) % missing mcml cgc results
-        (exec1,0) 
+        (total1,562.1)
+        (exec1,76.7) 
         (spacer,0)
         (total2,494) 
         (exec2,215.1)
@@ -130,11 +130,11 @@ In this context, the computation is precisely the same between the different ver
           (ram2,691.7)
       };
       \addplot+[pattern=north east lines] coordinates {
-          (ram1,325) 
+          (ram1,325) % rerun
           (ram2,707.8)
       };
       \addplot+[pattern=crosshatch] coordinates {
-          (ram1,0) % missing mcml cgc results
+          (ram1,524.9)
           (ram2,701.1)
       };
   
@@ -152,7 +152,8 @@ In this context, the computation is precisely the same between the different ver
       \end{minipage}
     }
   ]
-      aaaaa teste teste
+      \baselineskip 18pt
+      From the data gathered, we can conclude that the additions of $CS_{ML}$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to \gls{avd}. This overhead is generally more pronounced with the introduction of $CS_{ML}$ likely due to its more invasive nature in the path-predicate computation. It is also more concerning with regads to execution time, given that memory consumption, although increased, is still relatively low.
 \end{custombar}
 
 \section{Comparing Policies (RQ2)}
@@ -237,7 +238,7 @@ For $CS_{ML}$ we start by analysing the two extremes of total concretization and
                 {fill=white, draw=black},
                 {fill=white, draw=black}
             },
-            legend to name=sharedlegend,
+            legend to name=sharedlegend1,
             legend style={legend columns=-1, /tikz/every even column/.append style={column sep=1em}}
         ]
           \addplot+[pattern=dots] coordinates {(time,66.3)};
@@ -291,7 +292,7 @@ For $CS_{ML}$ we start by analysing the two extremes of total concretization and
     % shared legend
     \par\vspace{0.5em}
     \NoHyper
-    \ref{sharedlegend}
+    \ref{sharedlegend1}
     \endNoHyper
 
     \caption{Average execution time, number of paths explored and number of total/unique instructions executed per challenge when using total concretization and total propagation C/S policies.}
@@ -327,7 +328,7 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
                   {fill=white, draw=black},
                   {fill=white, draw=black}
               },
-              legend to name=sharedlegend,
+              legend to name=sharedlegend2,
               legend style={
                   legend columns=-1,
                   /tikz/every even column/.append style={column sep=1em}
@@ -396,7 +397,7 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
   % Shared legend
   \par\vspace{0.5em}
   \NoHyper
-      \ref{sharedlegend}
+      \ref{sharedlegend2}
   \endNoHyper
 
   \caption{Average execution time, number of paths explored and number of total/unique instructions executed per challenge when using the CP, PC and PP* C/S policies.}
@@ -431,7 +432,7 @@ Finally, we evaluate two slightly different policies. The first is the policy us
               {fill=white, draw=black},
               {fill=white, draw=black}
           },
-          legend to name=sharedlegend,
+          legend to name=sharedlegend3,
           legend style={legend columns=-1, /tikz/every even column/.append style={column sep=1em}}
       ]
         \addplot+[pattern=dots] coordinates {(time,194.1)};
@@ -485,7 +486,7 @@ Finally, we evaluate two slightly different policies. The first is the policy us
   % shared legend
   \par\vspace{0.5em}
   \NoHyper
-  \ref{sharedlegend}
+  \ref{sharedlegend3}
   \endNoHyper
 
   \caption{Average execution time, number of paths explored and number of total/unique instructions executed per challenge when using the DART~\cite{godefroid2005dart} and adaptive C/S policies.}
@@ -588,7 +589,7 @@ Akin to the previous section, we start by evaluating the extreme of total mergin
               {fill=white, draw=black},
               {fill=white, draw=black}
           },
-          legend to name=sharedlegend,
+          legend to name=sharedlegend4,
           legend style={legend columns=-1, /tikz/every even column/.append style={column sep=1em}}
       ]
         \addplot+[pattern=north east lines] coordinates {(time,233.8)};
@@ -639,11 +640,11 @@ We can see that total merging results in a higher execution time than the origin
 
 \subsubsection{Literature Policies}
 
-Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and two variations of veritesting~\cite{avgerinos2014enhancing}, one that only considers indirect jumps as ``hard'' instructions and other that also considers \textbf{special} calls (veritesting$^s$). Results are presented in Figures~\ref{fig:mcml_policies_r10} and~\ref{fig:mcml_policies_r100}.
+Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and two variations of veritesting~\cite{avgerinos2014enhancing}, one that only considers indirect jumps as ``hard'' instructions and other that also considers \textbf{special} calls (veritesting$^s$). Results are presented in Figure~\ref{fig:mcml_policies_lit}.
 
 \begin{figure}[ht]
   \centering
-  % --- First plot ---
+  % --- Top row: r=10 ---
   \begin{minipage}{0.48\textwidth}
       \centering
       \begin{tikzpicture}
@@ -663,7 +664,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and two v
                   {fill=white, draw=black},
                   {fill=white, draw=black}
               },
-              legend to name=sharedlegend,
+              legend to name=sharedlegend5,
               legend style={
                   legend columns=-1,
                   /tikz/every even column/.append style={column sep=1em}
@@ -677,7 +678,6 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and two v
       \end{tikzpicture}
   \end{minipage}%
   \hfill
-  % --- Second plot ---
   \begin{minipage}{0.48\textwidth}
       \centering
       \begin{tikzpicture}
@@ -703,7 +703,6 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and two v
                 {pattern=crosshatch, draw=black}
             },
         ]
-    
             \addplot+[pattern=dots] coordinates {
               (total,41919)
               (unique,125.2)
@@ -716,22 +715,105 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and two v
               (total,45380.4)
               (unique,91.4)
             };
-    
         \end{axis}
     \end{tikzpicture}    
-    
+  \end{minipage}
+
+  % --- Bottom row: r=100 ---
+  \vspace{1em}
+  \begin{minipage}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+          \begin{axis}[ 
+              height=6cm,
+              ybar,
+              bar width=12pt,
+              symbolic x coords={time},
+              xtick=data,
+              xticklabels={Execution Time},
+              ymin=0, ymax=300,
+              ylabel={Time (hours)},
+              axis y line*=left,
+              axis x line*=bottom,
+              enlarge x limits=0.4,
+              cycle list={
+                  {fill=white, draw=black},
+                  {fill=white, draw=black}
+              }
+          ]
+              \addplot+[pattern=dots]              coordinates {(time,0)};
+              \addplot+[pattern=north east lines]   coordinates {(time,209)};
+              \addplot+[pattern=crosshatch]         coordinates {(time,0)};
+          \end{axis}
+      \end{tikzpicture}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+            ymode=log,
+            log origin=infty,
+            height=6cm,
+            ybar,
+            bar width=12pt,
+            symbolic x coords={total, unique},
+            xtick=data,
+            xticklabels={
+              \shortstack{Total\\Instructions},
+              \shortstack{Unique\\Instructions}
+            },
+            ylabel={Count (Average)},
+            axis y line*=left,
+            axis x line*=bottom,
+            enlarge x limits=0.5,
+            cycle list={
+                {pattern=dots, draw=black},
+                {pattern=north east lines, draw=black},
+                {pattern=crosshatch, draw=black}
+            },
+        ]
+            \addplot+[pattern=dots] coordinates {
+              (total,0)
+              (unique,0)
+            };
+            \addplot+[pattern=north east lines] coordinates {
+              (total,35908.3)
+              (unique,106.1)
+            };
+            \addplot+[pattern=crosshatch] coordinates {
+              (total,0)
+              (unique,0)
+            };
+        \end{axis}
+    \end{tikzpicture}    
   \end{minipage}
 
   % Shared legend
   \par\vspace{0.5em}
   \NoHyper
-      \ref{sharedlegend}
+      \ref{sharedlegend5}
   \endNoHyper
-  \caption{Average execution time and number of total and unique instructions executed per challenge when using query count estimation and both variations of veritesting, with $\beta = 0.5, \kappa = 2$ and $r = 10$.}
-  \label{fig:mcml_policies_r10}
+  \caption{Average execution time and number of total and unique instructions executed per challenge when using query count estimation and both variations of veritesting, with $\beta = 0.5, \kappa = 2$. Top: $r = 10$. Bottom: $r = 100$.}
+  \label{fig:mcml_policies_lit}
 \end{figure}
 
+As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 226.1 hours and an improved time of 209 hours with $r = 100$.
+
+%TODO none of the policies consistently beats baseline overall, but we suspect this is due to a great time variation between individual challenges, with very different reactions to state merging. looking at vogal-1 / some folder, ...
+
+\begin{custombar}[
+  frametitle={
+    \begin{minipage}[t]{\linewidth}
+      RQ1: \normalfont Do different policies show measurable differences across benchmarks?
+    \end{minipage}
+  }
+]
+    \baselineskip 18pt
+    Looking at these results, we can conclude that the choice of policies does measurably impact performance. Comparing to baseline, $CS_{ML}$ policies like total propagation are considerably slower while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found greater differences when inspecting individual challenges. Some policies allow challenges to complete in a fraction of the baseline time, while others see considerably worse performance.
+\end{custombar}
 
 \section{Optimizing Results (RQ3)}
 % testar juntar as melhores e correr
 % mostrar o melhor resultado possivel tb para alguns desafios em concreto e comparar com versão antiga
+

@@ -3,11 +3,11 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-correr cgc com abbr_z3
-correr veritesting_jmp e qce com reach alto
+correr cgc baseline e csml avd_default com abbr_z3 (só --test)
+correr veritesting_jmp com reach alto
 correr politica combinada final
 
-atualizar parte do interpret_log no doc (e fazer commit do codigo)
+atualizar print do interpret_log no doc
 
 perguntar sobre página no final e mudança de título
 verificar notação e formatação
