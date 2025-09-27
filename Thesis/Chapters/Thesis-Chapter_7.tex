@@ -518,10 +518,6 @@ Adaptive                 & 33/946/526 & 0/55/5713 & 2/59/56 & 0/105/490 & 724   
 \label{tbl:policy_correctess}
 \end{table}
 
-% TODO survival analysis para escolher a melhor
-% https://en.wikipedia.org/wiki/Survival_analysis
-% https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator
-
 \subsection{State Merging Policies}
 
 Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occour and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctess, it can be misleading, so we will focus on execution time and number of instructions executed. We start by presenting the coverage results of the original \gls{avd} policy (no merging)replicated in $MC_{ML}$, to serve as a basis for comparison. These are summarized in Figure~\ref{fig:avd_mcml_coverage}.
@@ -816,4 +812,9 @@ As can be seen, the performance of these policies varies with the chosen $r$ par
 \section{Optimizing Results (RQ3)}
 % testar juntar as melhores e correr
 % mostrar o melhor resultado possivel tb para alguns desafios em concreto e comparar com versão antiga
+
+% TODO survival analysis para escolher a melhor de csml? -> o nosso ponto é que não há politicas melhores nem piores, só mais e menos completas ptt maybe não faz sentido
+  % talvez usar só aqui para comparar o baseline com o nosso "otimo"
+% https://en.wikipedia.org/wiki/Survival_analysis
+% https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator
 
