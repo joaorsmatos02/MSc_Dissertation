@@ -7,7 +7,8 @@ correr cgc baseline e csml avd_default com abbr_z3 (só --test)
 correr veritesting_jmp com reach alto
 correr politica combinada final
 
-perguntar sobre página no final e mudança de título
+perguntar sobre página no final, mudança de título e resumo 10 pag.
+perguntar se o prof pode rever pelo menos a intro, resultados e conclusão
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python
 
