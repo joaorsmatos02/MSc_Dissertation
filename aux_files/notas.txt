@@ -3,8 +3,7 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-correr cgc baseline e csml avd_default com abbr_z3 (só --test)
-correr veritesting_jmp com reach alto
+correr cgc baseline com abbr_z3 (só --test)
 correr politica combinada final
 
 perguntar sobre página no final, mudança de título e resumo 10 pag.
