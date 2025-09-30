@@ -784,7 +784,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
   \label{fig:mcml_policies_lit}
 \end{figure}
 
-As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 226.1 hours and an improved time of 209 hours with $r = 100$.
+As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 226.1 hours and an improved time of 209 hours with $r = 100$. On the top plots, we can see that execution times are similar, but veritesting is beaten slightly in the total number of instructions and by a considerable margin in the count of unique ones. In contrast, with $r = 100$, QCE actually shows worse performance, while veritesting is improved, now beating it significantly in execution time and by a slight marging in the number of unique instructions.
 
 %TODO none of the policies consistently beats baseline overall, but we suspect this is due to a great time variation between individual challenges, with very different reactions to state merging. looking at vogal-1 / some folder, ...
 
