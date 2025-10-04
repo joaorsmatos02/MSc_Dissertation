@@ -307,7 +307,7 @@ A concretization strategy concerns deciding \emph{when and how to concretize sym
 In this strategy, concretization occurs every time memory is accessed: on both read and write operations. This reduces the number of explored paths significantly, improving performance, but at the cost of completeness.
 
 \begin{itemize}
-    \item[--] \textbf{KLEE}~\cite{cadar2008klee} performs address concretization by creating a branch for each memory object that could be accessed, effectively reducing symbolic access to one or more concrete ones per execution path.
+    \item[--] \textbf{KLEE}~\cite{cadar2008klee} performs address concretization by creating a branch for each memory object they may point to.
 \end{itemize}
 
 \paragraph*{Concretize on writes only}
@@ -347,10 +347,9 @@ This reduces the number of explored paths from five to three, avoiding unnecessa
     \item[--] \textbf{Veritesting}~\cite{avgerinos2014enhancing} classifies statements into ``easy'' and ``hard'', where the former are straightforward to analyze and the latter include indirect jumps, system calls or other complex operations. Merging is advised for sequences of easy statements, while hard statements explored symbolically per-path.
 \end{itemize}
 
-Effective merging also depends memory modeling strategies, as well as runtime conditions. Various approaches have been proposed:
+Effective merging further depends on a strategy to perform the merge itself, which may or may not result in a loss of precision. Various approaches have been proposed:
 
 \begin{itemize}
-    %\item[--] \textbf{Kuznetsov et al.}~\cite{kuznetsov2012efficient} suggest merging states when they are similar (e.g., one is a predecessor of another) and their successors are likely to converge.
     \item[--] \textbf{Sen et al.}~\cite{sen2015multise} introduce a variable-to-value mapping model, allowing efficient representation and merging of multiple possible variable assignments.
     \item[--] \textbf{angr}~\cite{shoshitaishvili2016state} merges states by comparing their memory contents; differing objects are abstracted using \textbf{ite} expressions to encode possible values.
 \end{itemize}

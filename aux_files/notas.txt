@@ -9,7 +9,6 @@ correr politica combinada final
  - mudança de título 
  - tipo de letra
  - (sem) nomes na capa
- - resumo 10 pag.
 
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python

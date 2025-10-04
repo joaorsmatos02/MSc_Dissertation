@@ -46,6 +46,10 @@
 %%
 \documentclass[acmtog,nonacm]{acmart}
 %%
+\usepackage{float}
+\usepackage[linesnumbered,ruled]{algorithm2e}
+\SetNlSty{}{}{:} % format numbering in algorithms
+%%
 %% \BibTeX command to typeset BibTeX logo in the docs
 \AtBeginDocument{%
   \providecommand\BibTeX{{%
@@ -187,16 +191,131 @@
 \maketitle
 
 \section{Introduction}
-i
+Since its introduction in 1978, the x86 instruction set has become one of the most widely used, with millions of binaries compiled across its 16, 32, and 64-bit variants. As software complexity has grown, so too have security concerns: in 2024 alone, nearly 40,000 vulnerabilities were reported in major applications~\cite{nvd}. This highlights the need for tools that can detect flaws before they are exploited.
+
+Symbolic execution, which analyzes programs by exploring paths with symbolic inputs, is a powerful technique for vulnerability detection. However, its practical use is hindered by the path explosion problem, where the number of execution states grows exponentially with program complexity. Two major mitigation strategies exist: concretization, which restricts exploration by replacing symbolic values with concrete ones, and state merging, which reduces states by merging them into a single, yet more complex representation. Both approaches improve scalability but require careful balance.
+
+In practice, symbolic execution tools typically implement fixed strategies, limiting flexibility and comparative study. To address this, we extend the AVD symbolic execution engine with a modular approach. Specifically, we integrate a modified version of the rule-based concretization language $CS_{ML}$, and we introduce $MC_{ML}$, the first language for specifying state merging policies, to the best of our knowledge. We also add state merging support to AVD, and develop a dedicated test framework, enabling systematic evaluation using SV-COMP and CGC benchmarks.
+
+\section{Background}
+Symbolic execution is a program analysis technique that systematically explores program behaviors by treating inputs as \emph{symbolic values} rather than fixed concrete data. Instead of running the program once with given inputs, a symbolic execution engine explores all feasible execution paths, deriving logical constraints that characterize the conditions under which each path may occur. This enables systematic detection of errors, test generation, and reasoning about vulnerabilities.  
+
+Let $P$ be a finite program with input vector $v$. A symbolic execution engine $S$ replaces $v$ with symbolic variables, representing all possible valuations of $v$ simultaneously. As $P$ executes symbolically, $S$ maintains a \emph{path predicate} $\pi_\rho$, a logical formula representing the conditions under which execution follows path $\rho$.  
+
+At each branch instruction, $S$ consults an SMT solver to check feasibility: if both conditions ($\pi \land c$ and $\pi \land \lnot c$) are satisfiable, execution forks. Thus, every feasible path corresponds to a satisfiable path predicate:
+\[
+\pi_\rho = \bigwedge_{j=1}^{n} c(l_j),
+\]
+where $c(l_j)$ encodes the constraint introduced by instruction $l_j$.  
+
+A symbolic \emph{state} is defined as a tuple $q = (\Sigma, I, \varphi, \sigma, \pi)$, including the instruction pointer $I$, the path predicate $\pi$, and memory abstractions ($\varphi$ for heap, $\sigma$ for store). This state encodes all information required to continue execution along a path.  
+
+\begin{algorithm}[h]
+    \caption{Symbolic Execution Algorithm}
+    \KwIn{program $P$ with finite set of paths $\Pi^P$}
+    \KwOut{set of pairs $(\vec{i}, \rho)$ such that $P(\vec{i})$ covers $\rho$}
+    $res \gets \emptyset$\;
+    $queue \gets q_0$\;
+    \While{$queue \neq \emptyset$}{
+        choose $q_\rho \in queue$\;
+        $queue \gets queue \setminus \{q_\rho\}$\;
+        compute path predicate $\pi_{\rho}$\;
+        $\vec{i} \gets \text{solve}(\pi_{\rho})$\;
+        \If{$\pi_\rho$ is satisfiable}{
+            $res \gets res \cup \{(\vec{i}, \rho)\}$\;
+        }
+    }
+    \KwRet{$res$}\;
+\end{algorithm}
+
+This algorithm systematically explores all feasible paths of $P$. At each step, it computes the current path predicate, queries a solver for satisfiability, and records concrete inputs $\vec{i}$ that realize the path.  
+
+One of the main limitations of symbolic execution is \emph{path explosion}: the exponential growth of execution paths due to branching. While naive exploration quickly becomes infeasible, modern engines mitigate this using heuristics, solver optimizations, state merging, and bounded exploration.  
+
+Despite this challenge, symbolic execution has proven highly effective in practice. Applications include:  
+\begin{itemize}
+    \item \textbf{Bug detection:} discovering executions that violate invariants or cause crashes.  
+    \item \textbf{Vulnerability discovery:} identifying paths where security policies are violated.  
+    \item \textbf{Test generation:} producing concrete inputs that exercise deep program paths.  
+    \item \textbf{Verification:} reasoning about completeness of execution across all feasible paths.  
+\end{itemize}  
+
+Although the general \emph{halting problem} is undecidable, symbolic execution engines operate under finite resources. Since memory and instruction sets are bounded, engines can detect recurring states and prune infinite loops through bounded exploration. This guarantees that the symbolic execution process itself always terminates, even if some program paths do not.  
+
+\section{Related Work}
+Over the years, various strategies have been conceived to mitigate path explosion, with concretization and state merging being two of the most popular.
+
+\subsection{Concretization}
+
+Concretization decides \emph{when and how symbolic values are replaced with concrete ones}. Over-concretization reduces paths but may miss behaviors; under-concretization preserves precision but can be infeasible. Common strategies include:
+
+\paragraph*{Concretize on reads and writes}  
+All memory accesses are concretized, reducing paths but lowering completeness.  
+\begin{itemize}
+    \item \textbf{KLEE}~\cite{cadar2008klee} concretizes addresses per memory object they may point to, simplifying execution.
+\end{itemize}
+
+\paragraph*{Concretize on writes only}  
+Writes are concretized while reads remain symbolic.  
+\begin{itemize}
+    \item \textbf{MAYHEM}~\cite{cha2012unleashing}, \textbf{angr}~\cite{shoshitaishvili2016state}, and \textbf{AVD}~\cite{nuno2019automatic} follow this approach.
+\end{itemize}
+
+\paragraph*{Fully symbolic}  
+All accesses remain symbolic, maximizing coverage but risking severe path explosion.  
+\begin{itemize}
+    \item \textbf{MemSight}~\cite{borzacchiello2019memory} uses symbolic-to-data mappings and \texttt{ITE} expressions to represent all possible values.
+\end{itemize}
+
+\subsection{State Merging}
+
+State merging reduces path explosion by combining multiple execution states into one using conditional expressions. Proper merging reduces redundant exploration while maintaining symbolic precision, while poor merging can increase solver complexity. Some techniques that attempt to predict the impact of state merging include:
+
+\begin{itemize}
+    \item \textbf{Query count estimation}~\cite{kuznetsov2012efficient} predicts merge impact by estimating solver queries.
+    \item \textbf{Veritesting}~\cite{avgerinos2014enhancing} merges sequences of ``easy'' statements, leaving complex ones symbolic.
+\end{itemize}
+
+It is also necessary to define a merging strategy to actually perform the merge, after the relevant memory states are selected.
+
+\subsection{Summary}
+
+Table~\ref{tbl:policies} shows the concretization and merging policies of popular tools.
+
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[h]
+\centering
+\begin{tabular}{|c||c|c|}
+\hline
+Tool & Concretization & Merging \\ \hline \hline
+DART & reads \& writes & no \\ 
+EXE & reads \& writes & no \\ 
+KLEE & reads \& writes & yes \\ 
+S$^2$E & reads \& writes & no \\ 
+MAYHEM & writes & no \\ 
+BINSEC/SE & reads \& writes & no \\ 
+angr & writes & yes \\ 
+AVD & writes & no \\ \hline
+\end{tabular}
+\caption{Memory policies of symbolic execution tools.}
+\label{tbl:policies}
+\end{table}
+
+\section{Conclusion}
+Symbolic execution illustrates both the power and the limitations of program analysis: while theoretically capable of exhaustively exploring all program behaviors, its practical use is severely constrained by path explosion. In this work, we focused on mitigating this issue through concretization and state merging and, more importantly, on externalizing these strategies so they can be flexibly configured rather than hard-coded.
+
+Our contributions include extending the AVD symbolic execution engine with support for modular concretization and merging policies via the DSLs $CS_{ML}$ and $MC_{ML}$, the latter being the first language for specifying state merging strategies. We further developed supporting infrastructure, such as interpreters, compilers, and a test framework that enables systematic evaluation on benchmarks from SV-COMP and CGC. Results confirm that concretization offers performance gains at the cost of completeness, while merging can yield mixed outcomes depending on the chosen policy.
+
+The main achievement lies in enabling symbolic execution to be tailored to different use cases—favoring speed in time-limited competition settings or completeness in real-world verification scenarios. Looking ahead, future work includes exploring additional policies, enhancing $CS_{ML}$ with mechanisms inspired by $MC_{ML}$, and automating policy selection based on program characteristics.
 
 %%
 %% The acknowledgments section is defined using the "acks" environment
 %% (and NOT an unnumbered section). This ensures the proper
 %% identification of the section in the article metadata, and the
 %% consistent spelling of the heading.
-\begin{acks}
-To Robert, for the bagels and explaining CMYK and color spaces.
-\end{acks}
+% \begin{acks}
+% To Robert, for the bagels and explaining CMYK and color spaces.
+% \end{acks}
 
 %%
 %% The next two lines define the bibliography style to be used, and
@@ -207,11 +326,11 @@ To Robert, for the bagels and explaining CMYK and color spaces.
 
 %%
 %% If your work has an appendix, this is the place to put it.
-\appendix
+% \appendix
 
-\section{a}
+% \section{a}
 
-a
+% a
 
 \end{document}
 \endinput
