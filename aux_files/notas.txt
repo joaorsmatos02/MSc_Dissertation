@@ -10,6 +10,10 @@ correr politica combinada final
  - tipo de letra
  - (sem) nomes na capa
 
+adicionar info sobre predicados no resumo
+esquema da path predicate computation no merge?
+ver TODOs na evaluation
+
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python
 

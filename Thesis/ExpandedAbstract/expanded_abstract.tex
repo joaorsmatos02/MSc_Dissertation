@@ -48,6 +48,7 @@
 %%
 \usepackage{float}
 \usepackage[linesnumbered,ruled]{algorithm2e}
+\usepackage{caption}
 \SetNlSty{}{}{:} % format numbering in algorithms
 %% simbolos ? e ! para funções de placeholders e metavars
 \DeclareMathSymbol{\qm}{\mathalpha}{operators}{"3F}
@@ -312,13 +313,15 @@ Symbolic execution of binaries faces an inherent combinatorial explosion due to 
 
 Concretization reduces path explosion by enforcing feasible values consistent with path predicates. For instance, when a symbolic pointer is known to point within a specific stack frame, concretizing the offset can prevent the engine from exploring thousands of impossible addresses. Symbolization, on the other hand, enables reasoning about unknown inputs, system calls, or external functions, allowing the engine to maintain generality in computations that depend on unknown data. Propagation, the default operation, maintains expressions symbolically without approximation, preserving generality but not reducing the search space. 
 
+\subsection{Concretization Policies}
+
 In conventional symbolic engines, decisions to concretize, symbolize, or propagate values are often hard-coded, limiting flexibility. Hard-coded rules cannot easily adapt to different binary structures or specific analysis goals. To address this, we introduce a modular framework where \emph{concretization/symbolization (C/S) policies} are formally specified as functions:
 
 \[
 pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{M}em \mapsto D
 \]
 
-Here, $D = \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$, representing concretization, symbolization, and propagation, respectively. Policies are applied dynamically during execution, enabling flexible and programmable approximations tailored to the current program context. This separation of concerns allows symbolic execution engines to optimize exploration without modifying the core engine.
+where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{M}em$ respectly represent the set of possible locations, instructions, expressions, and memory states of the domain the symbolic engine operates in, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Policies are applied dynamically during execution, enabling flexible and programmable approximations tailored to the current program context. This separation of concerns allows symbolic execution engines to optimize exploration without modifying the core engine.
 
 \subsection{\texorpdfstring{$CS_{ML}$}{CSML}: A Rule-Based Policy Language}
 
@@ -340,7 +343,7 @@ This rule identifies assignments to memory locations based on a symbolic offset 
 
 \noindent Propagate limited load addresses to control symbolic explosion in memory operations:  
 \[
-* :: \langle ?a \rangle :: (?? [!!, ??] : ??) \preceq !a :: * \Rightarrow \mathcal{P}[100]
+* :: \langle ?a \rangle :: (?\star [!_\square, ?\star] : ?\star) \preceq !a :: * \Rightarrow \mathcal{P}[100]
 \]
 Here, the rule propagates symbolic values for memory loads but bounds the propagation to 100 steps, preventing unbounded growth in path predicates while still allowing symbolic reasoning for frequently accessed addresses.
 
@@ -354,6 +357,21 @@ We extend $CS_{ML}$ to support \texttt{BAP-IL}, the intermediate language used i
     \item Bounded propagation: $\mathcal{P}[n;x..y]$, which controls symbolic explosion by limiting propagation to a finite number of steps in a specified address range.
     \item Full \texttt{BAP-IL} instruction and expression support, excluding purely functional memory updates, which are rare in binary code and often do not require special handling.
 \end{itemize}
+
+\subsubsection*{Path Predicate Computation}
+
+Let $\Delta = \sigma \circ \varphi$ and $e$ denote an expression. The path predicate computation algorithm (denoted by $\vdash_{cs^\bullet}$) is extended to query $pol$ during expression evaluation:
+
+\[
+\Delta, e \vdash_{cs^\bullet} 
+\begin{cases}
+v, \pi \land (e=v) & \text{if } d = \mathcal{C} \\
+fresh, true & \text{if } d = \mathcal{S} \\
+x, \pi & \text{if } d = \mathcal{P} 
+\end{cases}
+\]
+
+This decouples symbolic reasoning from policy specification, allowing precise control over approximations and reducing path explosion while preserving soundness in the generated path predicates.
 
 \subsection{Implementation}
 
@@ -376,22 +394,6 @@ cmpl\_pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \mapsto (\mat
 \]
 
 This allows static context to be pre-matched, returning a lambda function for dynamic memory evaluation. The compiled format (\texttt{.ccsml}) stores decision chains efficiently, enabling fast symbolic execution with minimal runtime overhead.
-
-\subsubsection*{Path Predicate Computation}
-
-The path predicate computation algorithm is extended to query $pol$ during expression evaluation:
-
-\[
-\Delta, e \vdash_{cs^\bullet} 
-\begin{cases}
-v, \pi \land (e=v) & \text{if } d = \mathcal{C} \\
-fresh, true & \text{if } d = \mathcal{S} \\
-x, \pi & \text{if } d = \mathcal{P} 
-\end{cases}
-\quad d = pol(I,i,e,M)
-\]
-
-This decouples symbolic reasoning from policy specification, allowing precise control over approximations and reducing path explosion while preserving soundness in the generated path predicates.
 
 \subsection{Conclusion}
 
@@ -430,42 +432,44 @@ m\_pol: \mathbb{L}oc^2 \times \mathbb{I}nstr^2 \times \mathbb{E}xpr^2 \times \ma
 where $\mathbb{C}ont \subset \mathbb{I}nstr$ represents the set of instructions following the current one, i.e. the execution context. It decides whether to merge states ($\mathcal{M}$) or keep them ($\mathcal{K}$).
 
 \subsection{\texorpdfstring{$MC_{ML}$}{MCML}}
-$MC_{ML}$ (\emph{Merge Conditions Modeling Language}) modularizes merge policies using rule-based patterns:
+$MC_{ML}$ (Merge Conditions Modeling Language) is our rule-based DSL for specifying state merging policies in symbolic execution. It extends concepts from $CS_{ML}$ but focuses on merge decisions instead of concretization policies. Similarly, the language is structured around pattern-matching, but instead of a single chain of rules, we define 3 types of rule chains (patterns) which coexist in the same policy. More precisely:
 
-\begin{itemize}
-    \item \textbf{Static patterns:} Assign scores to code locations using auxiliary patterns.
-    \item \textbf{Runtime patterns:} Compare dynamic states $q_1$ and $q_2$.
-    \item \textbf{Auxiliary patterns:} Parameterized, reusable computations returning scores.
-\end{itemize}
+\begin{enumerate}
+    \item \textbf{Static patterns} reason about compile-time information and attribute scores based on program structure;
+    \item \textbf{Runtime patterns} compare dynamic execution states, such as variable values and memory contents;
+    \item \textbf{Auxiliary patterns} are optional reusable rule schemas, returning rational scores that can be queried by static patterns.
+\end{enumerate}
 
-A merge condition (`mc := n`) triggers merging if the sum of static and runtime scores $\leq n$.
+Each pattern is composed of rules with predicates over program locations, instructions, and expressions, possibly using meta-variables and placeholders. There is also limited communication between patterns: auxiliary patterns may receive arguments when called from the static pattern, which can also save meta-variables later accessible by the runtime pattern
 
-\subsection{Examples}
-%Figure~\ref{fig:mcml-policies} shows $MC_{ML}$ representations of veritesting and query count estimation. Static patterns assign scores based on context; runtime patterns compare selected variables and memory states.
+The mandatory static and runtime patterns yield scores, which are summed to reach a decision. Then, a merge condition must also be specified, defining a threshold: if the sum of static and runtime pattern scores is below this bound, merging is advised; otherwise, it is rejected.
 
-\subsection{Implementation}
-\subsection{Parsing}
-$MC_{ML}$ policies are parsed via \texttt{Lark}, with syntax and semantic checks similar to $CS_{ML}$. The grammar is shown in Figure%~\ref{fig:mcml_grammar}.
+The key design idea is modularity: static patterns provide a base score per location, while runtime patterns refine the decision by comparing actual state values. This allows precise, customizable state merging while keeping the language expressive and consistent.
 
-\subsection{Interpretation and Compilation}
-The interpreter computes $m\_pol$, using memoization for auxiliary pattern results. For compilation:
+\subsubsection*{Example}
+The veritesting~\cite{avgerinos2014enhancing} policy may be specified in $MC_{ML}$ like so:
+\begin{center}
+\fbox{%
+$\begin{array}{l}
+   mc := 0 \\
+   \\
+   \text{pattern } A: \\
+   * :: \langle \textbf{jmp}\; ?\star'?\star \rangle :: * \Rightarrow 0 \\
+   * :: \langle \textbf{jmp}\; ?\star \rangle :: * \Rightarrow 1 \\
+   * :: \langle \textbf{special }(?\star) \rangle :: * \Rightarrow 1 \\
+   \text{default} \Rightarrow 0 \\
+   \\
+   \text{pattern } static: \\
+   \text{default} \Rightarrow q(A) \\
+   \\
+   \text{pattern } runtime: \\
+   \text{default} \Rightarrow 0
+\end{array}$%
+}
+\captionof{figure}{The veritesting policy expressed in $MC_{ML}$}
+\end{center}
 
-\[
-m\_pol_s: \text{static context} \to (\mathbb{Q}, \iqm, \iexcl), \quad
-m\_pol_r: \text{memories} \times (\mathbb{Q}, \iqm, \iexcl) \to D
-\]
 
-Results are saved in \texttt{.mccml} files %(Figure~\ref{fig:mccml}), enabling runtime decisions.
-
-\subsection{Integration into AVD}
-\paragraph{Merge Execution}  
-States are merged only if they share instruction pointer and heap layout. Alphabet, path predicate, and symbolic stores are merged carefully using \emph{time-dimension} summaries to preserve all possible values.  
-
-\paragraph{Prioritization}  
-During branching, the then-branch is prioritized to maximize merge opportunities, allowing the else-branch to catch up.
-
-\subsection{Summary}
-$MC_{ML}$ and $CS_{ML}$ share components but are independent and portable. Policies can be compiled and interpreted automatically. A VS Code extension supports linting and syntax highlighting for \texttt{.csml} and \texttt{.mcml} files.
 
 \section{Testing Framework}
 \section{Evaluation}
