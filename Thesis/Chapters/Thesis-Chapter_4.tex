@@ -68,15 +68,15 @@ $CS_{ML}$~\cite{david2016specification,david2016deobfuscation} (Concretization a
 \smallskip
 A $CS_{ML}$ policy is an ordered set of rules, each with the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:
 $$
-\psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{\text{mem}}
+\psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem}
 $$
 Each predicate can either match its target through a form of pattern matching or be a wildcard $*$, which always matches. Predicates are evaluated left-to-right, with later predicates are only being checked if all previous ones match, and rules are evaluated in order, with the first matching rule selected. If no rule matches, a final $default$ rule provides fallback behavior.
 
 \begin{itemize}
     \item $\psi_{loc}$ checks the program location, matching either an exact address or a range $[loc..loc]$;
     \item $\psi_{ins}$ matches the current instruction using structural pattern matching;
-    \item $\psi_{expr}$ matches the expression, either exactly or by checking subterm relationships (using $\preceq$ for subterm, or $\prec$ for strict subterm);
-    \item $\psi_{\text{mem}}$ inspects the runtime memory state, enabling guards to react to current values.
+    \item $\psi_{expr}$ matches the expression, either through structural pattern matching or by checking subterm relationships (using $\preceq$ for subterm, or $\prec$ for strict subterm);
+    \item $\psi_{mem}$ inspects the runtime memory state, enabling guards to react to current values.
 \end{itemize}
 
 $CS_{ML}$ supports limited information flow between predicates through \emph{meta-variables} (e.g., $?e$) and \emph{placeholders} (e.g., $!e$). A meta-variable matches any term and binds it, making it accessible in subsequent predicates via its corresponding placeholder. The anonymous meta-variable $?\star$ discards the match result, and the distinguished placeholder $!_\square$ always refers to the expression currently under evaluation.
