@@ -34,7 +34,7 @@ In this context, the computation is precisely the same between the different ver
   \begin{tikzpicture}
     \begin{axis}[
         width=12cm,
-        height=8cm,
+        height=6cm,
         ybar,
         bar width=12pt,
         symbolic x coords={total1, exec1, spacer, total2, exec2},
@@ -100,7 +100,7 @@ In this context, the computation is precisely the same between the different ver
     \begin{tikzpicture}
       \begin{axis}[
           width=8cm,
-          %height=8cm,
+          height=6cm,
           ybar,
           bar width=12pt,
           symbolic x coords={ram1, ram2},
@@ -170,7 +170,7 @@ Before evaluating the different C/S policies, we first present the coverage resu
         \begin{axis}[
             xmode=log,
             log origin=infty,
-            height=6cm,
+            height=5cm,
             width=10cm,
             xbar,
             symbolic y coords={paths,instr},
@@ -223,7 +223,7 @@ For $CS_{ML}$ we start by analysing the two extremes of total concretization and
       \centering
       \begin{tikzpicture}
         \begin{axis}[ 
-            height=6cm,
+            height=5cm,
             ybar,
             bar width=12pt,
             symbolic x coords={time},
@@ -255,7 +255,7 @@ For $CS_{ML}$ we start by analysing the two extremes of total concretization and
         \begin{axis}[
             ymode=log,
             log origin=infty,
-            height=6cm,
+            height=5cm,
             ybar,
             bar width=12pt,
             symbolic x coords={paths, instr},
@@ -313,7 +313,7 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
       \centering
       \begin{tikzpicture}
           \begin{axis}[ 
-              height=6cm,
+              height=5cm,
               ybar,
               bar width=12pt,
               symbolic x coords={time},
@@ -349,7 +349,7 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
         \begin{axis}[
             ymode=log,
             log origin=infty,
-            height=6cm,
+            height=5cm,
             ybar,
             bar width=12pt,
             symbolic x coords={paths, instr},
@@ -417,7 +417,7 @@ Finally, we evaluate two slightly different policies. The first is the policy us
     \centering
     \begin{tikzpicture}
       \begin{axis}[ 
-          height=6cm,
+          height=5cm,
           ybar,
           bar width=12pt,
           symbolic x coords={time},
@@ -449,7 +449,7 @@ Finally, we evaluate two slightly different policies. The first is the policy us
       \begin{axis}[
           ymode=log,
           log origin=infty,
-          height=6cm,
+          height=5cm,
           ybar,
           bar width=12pt,
           symbolic x coords={paths, instr},
@@ -528,7 +528,7 @@ Moving to the evaluation of state merging policies, the original \gls{avd} concr
       \begin{axis}[
           xmode=log,
           log origin=infty,
-          height=6cm,
+          height=5cm,
           width=10cm,
           xbar,
           symbolic y coords={total,unique},
@@ -570,7 +570,7 @@ Akin to the previous section, we start by evaluating the extreme of total mergin
     \centering
     \begin{tikzpicture}
       \begin{axis}[ 
-          height=6cm,
+          height=5cm,
           ybar,
           bar width=12pt,
           symbolic x coords={time},
@@ -600,7 +600,7 @@ Akin to the previous section, we start by evaluating the extreme of total mergin
       \begin{axis}[
         ymode=log,
         log origin=infty,
-        height=6cm,
+        height=5cm,
         ybar,
         bar width=12pt,
         symbolic x coords={total, unique},
@@ -645,7 +645,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
       \centering
       \begin{tikzpicture}
           \begin{axis}[ 
-              height=6cm,
+              height=5cm,
               ybar,
               bar width=12pt,
               symbolic x coords={time},
@@ -679,7 +679,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
         \begin{axis}[
             ymode=log,
             log origin=infty,
-            height=6cm,
+            height=5cm,
             ybar,
             bar width=12pt,
             symbolic x coords={total, unique},
@@ -716,7 +716,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
       \centering
       \begin{tikzpicture}
           \begin{axis}[ 
-              height=6cm,
+              height=5cm,
               ybar,
               bar width=12pt,
               symbolic x coords={time},
@@ -744,7 +744,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
         \begin{axis}[
             ymode=log,
             log origin=infty,
-            height=6cm,
+            height=5cm,
             ybar,
             bar width=12pt,
             symbolic x coords={total, unique},
@@ -784,9 +784,62 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
   \label{fig:mcml_policies_lit}
 \end{figure}
 
-As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 226.1 hours and an improved time of 209 hours with $r = 100$. On the top plots, we can see that execution times are similar, but veritesting is beaten slightly in the total number of instructions and by a considerable margin in the count of unique ones. In contrast, with $r = 100$, QCE actually shows worse performance, while veritesting is improved, now beating it significantly in execution time and by a slight marging in the number of unique instructions.
+As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 226.1 hours and an improved time of 209 hours with $r = 100$, which beats the time of 215 hours achieved when running the no merge policy. On the top plots, we can see that execution times are similar, but veritesting is beaten slightly in the total number of instructions and by a considerable margin in the count of unique ones. In contrast, with $r = 100$, QCE actually shows worse performance, while veritesting is improved, now beating it significantly in execution time and by a slight marging in the number of unique instructions.
 
-%TODO none of the policies consistently beats baseline overall, but we suspect this is due to a great time variation between individual challenges, with very different reactions to state merging. looking at vogal-1 / some folder, ...
+\smallskip
+None of the tests beat baseline overall, but looking closely at the results we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=10cm,
+        height=6cm,
+        ybar,
+        bar width=12pt,
+        symbolic x coords={memsafety,ntdrivers,list-ext-properties},
+        xtick=data,
+        xticklabels={
+          \texttt{memsafety-ext},
+          \texttt{ntdrivers},
+          \texttt{list-ext-properties}
+        },
+        ymin=0, ymax=3000,
+        ylabel={Time (minutes)},
+        axis lines=left,
+        enlarge x limits=0.2,
+        legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1},
+        cycle list={
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black}
+        }
+    ]
+
+    % Plot data
+    \addplot+[pattern=dots] coordinates {
+        (memsafety,1221.4)
+        (ntdrivers,761.9)
+        (list-ext-properties,1801.1)
+    };
+    \addplot+[pattern=north east lines] coordinates {
+        (memsafety,1221.3)
+        (ntdrivers,913.1)
+        (list-ext-properties,1822.1)
+    };
+    \addplot+[pattern=crosshatch] coordinates {
+        (memsafety,636.7)
+        (ntdrivers,2505.7)
+        (list-ext-properties,899.1)
+    };
+
+
+    \legend{Baseline, No merge, QCE}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Execution time comparisons between baseline and merging with the query count estmation strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets show very different reactions to state merging, with drastic improvements and time losses.}
+  \label{fig:mcml_compare_folders}
+\end{figure}
 
 \begin{custombar}[
   frametitle={
