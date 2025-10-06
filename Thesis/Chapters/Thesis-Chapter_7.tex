@@ -804,7 +804,7 @@ None of the tests beat baseline overall, but looking closely at the results we c
           \texttt{ntdrivers},
           \texttt{list-ext-properties}
         },
-        ymin=0, ymax=3000,
+        ymin=0, ymax=50,
         ylabel={Time (minutes)},
         axis lines=left,
         enlarge x limits=0.2,
@@ -818,26 +818,26 @@ None of the tests beat baseline overall, but looking closely at the results we c
 
     % Plot data
     \addplot+[pattern=dots] coordinates {
-        (memsafety,1221.4)
-        (ntdrivers,761.9)
-        (list-ext-properties,1801.1)
+        (memsafety,20.4)
+        (ntdrivers,12.7)
+        (list-ext-properties,30)
     };
     \addplot+[pattern=north east lines] coordinates {
-        (memsafety,1221.3)
-        (ntdrivers,913.1)
-        (list-ext-properties,1822.1)
+        (memsafety,20.4)
+        (ntdrivers,15.2)
+        (list-ext-properties,30.4)
     };
     \addplot+[pattern=crosshatch] coordinates {
-        (memsafety,636.7)
-        (ntdrivers,2505.7)
-        (list-ext-properties,899.1)
+        (memsafety,10.6)
+        (ntdrivers,41.8)
+        (list-ext-properties,15)
     };
 
 
     \legend{Baseline, No merge, QCE}
     \end{axis}
   \end{tikzpicture}
-  \caption{Execution time comparisons between baseline and merging with the query count estmation strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets show very different reactions to state merging, with drastic improvements and time losses.}
+  \caption{Execution time comparisons between baseline and merging with the query count estimation strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets show very different reactions to state merging, with drastic improvements and time losses.}
   \label{fig:mcml_compare_folders}
 \end{figure}
 
@@ -849,7 +849,7 @@ None of the tests beat baseline overall, but looking closely at the results we c
   }
 ]
     \baselineskip 18pt
-    Looking at these results, we can conclude that the choice of policies does measurably impact performance. Comparing to baseline, $CS_{ML}$ policies like total propagation are considerably slower while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found greater differences when inspecting individual challenges. Some policies allow challenges to complete in a fraction of the baseline time, while others see considerably worse performance.
+    Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses from one set to the other, suggesting the existence of a policy that can capture these gains without the more negative results.
 \end{custombar}
 
 \section{Optimizing Results (RQ3)}
