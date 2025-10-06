@@ -667,7 +667,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
               }
           ]
               \addplot+[pattern=dots]              coordinates {(time,227.3)};
-              \addplot+[pattern=north east lines]         coordinates {(time,226.1)};
+              \addplot+[pattern=north east lines]         coordinates {(time,235.6)};
               \legend{QCE, Veritesting}
           \end{axis}
       \end{tikzpicture}
@@ -703,8 +703,8 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
               (unique,125.2)
             };
             \addplot+[pattern=north east lines] coordinates {
-              (total,39918.6)
-              (unique,93.7)
+              (total,40324.6)
+              (unique,93.1)
             };
         \end{axis}
     \end{tikzpicture}    
@@ -733,7 +733,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
               }
           ]
               \addplot+[pattern=dots]              coordinates {(time,229.2)};
-              \addplot+[pattern=north east lines]   coordinates {(time,209)};
+              \addplot+[pattern=north east lines]   coordinates {(time,222.2)};
           \end{axis}
       \end{tikzpicture}
   \end{minipage}%
@@ -768,8 +768,8 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
               (unique,103.8)
             };
             \addplot+[pattern=north east lines] coordinates {
-              (total,35908.3)
-              (unique,106.1)
+              (total,40077.1)
+              (unique,104.7)
             };
         \end{axis}
     \end{tikzpicture}    
@@ -784,10 +784,10 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
   \label{fig:mcml_policies_lit}
 \end{figure}
 
-As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 226.1 hours and an improved time of 209 hours with $r = 100$, which beats the time of 215 hours achieved when running the no merge policy. On the top plots, we can see that execution times are similar, but veritesting is beaten slightly in the total number of instructions and by a considerable margin in the count of unique ones. In contrast, with $r = 100$, QCE actually shows worse performance, while veritesting is improved, now beating it significantly in execution time and by a slight marging in the number of unique instructions.
+As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 235.6 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.3 to 229.2 hours of runtime. 
 
 \smallskip
-None of the tests beat baseline overall, but looking closely at the results we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
+None of these beats baseline overall, but looking closely at the results we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
 
 \begin{figure}[ht]
   \centering

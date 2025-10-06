@@ -4,8 +4,6 @@ Próximos passos
 -----------------------------------------------
 
 correr cgc baseline com abbr_z3 (só --test)
-voltar a correr os que deram erro no veritesting (só --time)
-correr politica combinada final (só --time)
 
  - mudança de título 
  - tipo de letra
