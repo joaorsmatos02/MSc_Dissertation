@@ -201,7 +201,7 @@
 Since its introduction in 1978, the x86 instruction set has become one of the most widely used, with millions of binaries compiled across its 16, 32, and 64-bit variants. As software complexity has grown, so too have security concerns: in 2024 alone, nearly 40,000 vulnerabilities were reported in major applications~\cite{nvd}. This highlights the need for tools that can detect flaws before they are exploited.
 
 \smallskip
-Symbolic execution, which analyzes programs by exploring paths with symbolic inputs, is a powerful technique for vulnerability detection. However, its practical use is hindered by the path explosion problem, where the number of execution states grows exponentially with program complexity. Two major mitigation strategies exist: concretization, which restricts exploration by replacing symbolic values with concrete ones, and state merging, which reduces states by merging them into a single, yet more complex representation. Both approaches improve scalability but require careful balance.
+Symbolic execution is a powerful technique for vulnerability detection, analyzing programs by exploring their paths through symbolic inputs. However, its practical use is hindered by, among others, the path explosion problem, where the number of execution states grows exponentially with program complexity. Two major mitigation strategies exist: concretization, which restricts exploration by replacing symbolic values with concrete ones, and state merging, which reduces states by merging them into a single, yet more complex representation. Both approaches improve scalability but require careful balance.
 
 \smallskip
 In practice, symbolic execution tools typically implement fixed strategies, limiting flexibility and comparative study. To address this, we extend the AVD symbolic execution engine with a modular approach. Specifically, we integrate a modified version of the rule-based concretization language $CS_{ML}$, and we introduce $MC_{ML}$, the first language for specifying state merging policies, to the best of our knowledge. We also add state merging support to AVD, and develop a dedicated test framework, enabling systematic evaluation using SV-COMP and CGC benchmarks.
@@ -672,7 +672,7 @@ Each POV analysis is bounded by a 5-hour timeout, ensuring comparability between
 Layer 2 provides the two previously described main testing modes:
 
 \paragraph*{Performance Testing.}
-Handled by \texttt{time\_execution.py}, this mode executes symbolic analysis without instrumentation to measure runtime, memory usage, explored paths, and coverage. It optionally performs pre-processing steps (lifting, compilation) and reports unimplemented engine paths (“TODO”s).
+Handled by \texttt{time\_execution.py}, this mode executes symbolic analysis without instrumentation to measure runtime, memory usage, explored paths, and coverage.
 
 \paragraph*{Correctness Testing.}
 Implemented in \texttt{find\_fault.py}, this mode cross-validates symbolic and concrete traces:
@@ -694,7 +694,7 @@ The corresponding \texttt{.yml} file provides expected verdicts for comparison. 
 
 \subsubsection*{Layer 3: Orchestration}
 
-The top layer, \texttt{run\_all.py}, automates large-scale testing by orchestrating both correctness and performance runs. It accepts simultaneous execution of CGC and SV-COMP suites, with property categories specified via the \texttt{--svcomp} flag (e.g., \texttt{--svcomp=mu} for \texttt{memsafety} and \texttt{unreach-call}). Thread counts, concurrency limits, and resource quotas are configurable in the shared configuration file.
+The top layer, \texttt{run\_all.py}, automates large-scale testing by orchestrating both correctness and performance runs. It accepts simultaneous execution of CGC and SV-COMP suites, with property categories specified via the \texttt{--svcomp} flag (e.g., \texttt{--svcomp=mu} for \texttt{memsafety} and \texttt{unreach-call}). Thread counts and resource quotas are configurable in the shared configuration file.
 
 A text-based user interface (TUI) provides live monitoring of active tasks, test queues, and system resource usage. Tests can be paused, resumed (\texttt{--resume}), or selectively re-run, enabling long-term campaigns and incremental evaluation.
 
