@@ -520,7 +520,7 @@ Adaptive                 & 33/946/526 & 0/55/5713 & 2/59/56 & 0/105/490 & 724   
 
 \subsection{State Merging Policies}
 
-Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occour and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctess, it can be misleading, so we will focus on execution time and number of instructions executed. We start by presenting the coverage results of the original \gls{avd} policy (no merging)replicated in $MC_{ML}$, to serve as a basis for comparison. These are summarized in Figure~\ref{fig:avd_mcml_coverage}.
+Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occur, and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctess, it can be misleading, so we will focus on execution time and number of instructions executed. We start by presenting the coverage results of the original \gls{avd} policy (no merging)replicated in $MC_{ML}$, to serve as a basis for comparison. These are summarized in Figure~\ref{fig:avd_mcml_coverage}.
 
 \begin{figure}
   \centering
@@ -561,7 +561,7 @@ Moving to the evaluation of state merging policies, the original \gls{avd} concr
 \end{figure}
 
 \subsubsection{Total Policies}
-Akin to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the no merging policy (i.e. the original \gls{avd} policy running through $CS_{ML}$ depicted in Figures~\ref{fig:graph_added_time}~and~\ref{fig:avd_mcml_coverage}). These results are presented in Figure~\ref{fig:mcml_total_merge}.
+Akin to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the no merging policy (i.e., the original \gls{avd} policy running through $CS_{ML}$ depicted in Figures~\ref{fig:graph_added_time}~and~\ref{fig:avd_mcml_coverage}). These results are presented in Figure~\ref{fig:mcml_total_merge}.
 
 \begin{figure}[ht]
   \centering
@@ -628,11 +628,11 @@ Akin to the previous section, we start by evaluating the extreme of total mergin
     \end{tikzpicture}
   \end{minipage}
 
-  \caption{Average execution time, number of paths explored and number of total/unique instructions executed per challenge when employing a total merging policy.}
+  \caption{Average execution time, number of paths explored, and number of total/unique instructions executed per challenge when employing a total merging policy.}
   \label{fig:mcml_total_merge}
 \end{figure}
 
-We can see that total merging results in a higher execution time than the original \gls{avd} no-merging policy (233.8 vs 215.1 hours). Interestingly, though the number of unique instructions is similar, the average number of total instructions executed is considerably higher, (37836.6 vs 21536.6), which might happening because some challenges that would timeout without merging are able to complete their execution when merging is used. The high number of instructions executed in these challenges can therefore be propely counted, while others with a low number of instructions now timeout and cannot be counted, skewing the results.
+We can see that total merging results in a higher execution time than the original \gls{avd} no-merging policy (233.8 vs 215.1 hours). Interestingly, though the number of unique instructions is similar, the average number of total instructions executed is considerably higher (37836.6 vs 21536.6), which might happen because some challenges that would timeout without merging can complete their execution when merging is used. The high number of instructions executed in these challenges can therefore be properly counted, while others with a low number of instructions now timeout and cannot be counted, skewing the results.
 
 \subsubsection{Literature Policies}
 
@@ -787,7 +787,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
 As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 235.6 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.3 to 229.2 hours of runtime. 
 
 \smallskip
-None of these beats baseline overall, but looking closely at the results we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
+None of these beats baseline overall, but looking closely at the results we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
 
 \begin{figure}[ht]
   \centering

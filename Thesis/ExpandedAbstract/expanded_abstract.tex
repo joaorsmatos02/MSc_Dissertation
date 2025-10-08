@@ -222,16 +222,23 @@ where $c(l_j)$ encodes the constraint introduced by instruction $l_j$.
 \smallskip
 A symbolic \emph{state} is defined as a tuple $q = (\Sigma, I, \varphi, \sigma, \pi)$, including the instruction pointer $I$, the path predicate $\pi$, and memory abstractions ($\varphi$ for heap, $\sigma$ for store). This state encodes all information required to continue execution along a path.  
 
-\begin{algorithm}[h]
-    \caption{Symbolic Execution Algorithm}
-    \KwIn{program $P$ with finite set of paths $\Pi^P$}
-    \KwOut{set of pairs $(\vec{i}, \rho)$ such that $P(\vec{i})$ covers $\rho$}
+\begin{algorithm}
+    \caption{Symbolic Execution Algorithm} 
+    \label{alg:sym_exec}
+    \KwIn{a program $P$ with finite set of paths $\Pi^P$}
+    \KwOut{a set of pairs $(\vec{i}, \rho)$ such that $P(\vec{i})$ covers $\rho$}
     $res \gets \emptyset$\;
-    $queue \gets q_0$\;
+    $queue \gets \{q_0\}$\;
     \While{$queue \neq \emptyset$}{
         choose $q_\rho \in queue$\;
         $queue \gets queue \setminus \{q_\rho\}$\;
-        compute path predicate $\pi_{\rho}$\;
+        \While{$q_\rho$ is not finished}{
+            step $q_\rho$\;
+            \If{$q_\rho$ branched}{
+                $branches \gets new \; branches \; of \; q_\rho$\;
+                $queue \gets queue \cup branches$\;
+            }
+        }
         $\vec{i} \gets \text{solve}(\pi_{\rho})$\;
         \If{$\pi_\rho$ is satisfiable}{
             $res \gets res \cup \{(\vec{i}, \rho)\}$\;
