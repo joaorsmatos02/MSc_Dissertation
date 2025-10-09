@@ -235,8 +235,7 @@ A symbolic \emph{state} is defined as a tuple $q = (\Sigma, I, \varphi, \sigma, 
         \While{$q_\rho$ is not finished}{
             step $q_\rho$\;
             \If{$q_\rho$ branched}{
-                $branches \gets new \; branches \; of \; q_\rho$\;
-                $queue \gets queue \cup branches$\;
+                $queue \gets queue \cup new \; branches \; of \; q_\rho$\;
             }
         }
         $\vec{i} \gets \text{solve}(\pi_{\rho})$\;
