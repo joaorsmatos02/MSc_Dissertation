@@ -10,9 +10,7 @@ correr cgc baseline com abbr_z3 (só --test)
  - (sem) nomes na capa
 
 precision e recall
-no merge nos resultados do merge (4 graficos)
-para os sets que o merge melhorou:
-    baseline | no merge mcml + avd default csml | adaptive csml | veritesting 100 | adaptive + veritesting 100
+sem merge nos resultados do merge (4 graficos)
 
 esquema da path predicate computation no merge?
 ver TODOs na evaluation

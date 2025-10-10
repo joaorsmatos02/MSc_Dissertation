@@ -860,15 +860,149 @@ The last goal of our evaluation is to determine the effects of combining non-def
 
 % como já vimos o merge melhora alguns e piora outros, vamos analizar so os que melhora para ver se combina bem com o csml (adaptive)
 
-% grafico com:
 % array-cav19
 % array-industry-pattern
 % array-lopstr16
-%     array-memsafety
-%     hardness-nfm22
-%     loop-acceleration
-%     memsafety-ext
-%     nla-digbench-scaling
+
+\begin{figure}[ht]
+  \centering
+
+  % --- Top plot: array, loop, mem ---
+  \begin{minipage}{0.9\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        height=5cm,
+        width=13cm,
+        ybar,
+        bar width=10pt,
+        symbolic x coords={arr, loop, mem},
+        xtick=data,
+        xticklabels={
+          \texttt{array-memsafety},
+          \texttt{loop-acceleration},
+          \texttt{memsafety-ext}
+        },
+        ylabel={Time (hours)},
+        axis lines=left,
+        ymin=0, ymax=2.5,
+        enlarge x limits=0.3,
+        legend to name=sharedlegend_final,
+        legend style={
+            legend columns=-1,
+            /tikz/every even column/.append style={column sep=1em}
+        },
+        cycle list={{
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black}
+        }}
+      ]
+
+        % Values converted: seconds / 3600
+        \addplot+[pattern=dots] coordinates {
+            (arr,1.683)
+            (loop,1.850)
+            (mem,0.339)
+        };
+
+        \addplot+[pattern=north east lines] coordinates {
+            (arr,1.839)
+            (loop,1.947)
+            (mem,0.339)
+        };
+
+        \addplot+[pattern=crosshatch] coordinates {
+            (arr,1.121)
+            (loop,1.444)
+            (mem,0.216)
+        };
+
+        \addplot+[pattern=horizontal lines] coordinates {
+            (arr,1.939)
+            (loop,1.928)
+            (mem,0.258)
+        };
+
+        \addplot+[pattern=vertical lines] coordinates {
+            (arr,1.052)
+            (loop,1.389)
+            (mem,0.139)
+        };
+
+        \legend{Baseline, Original Policies, Adaptive, Veritesting, Veritesting + Adaptive}
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+
+  \vspace{1em}
+
+  % --- Bottom plot: hardness, nla ---
+  \begin{minipage}{0.9\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        height=5cm,
+        width=9cm,
+        ybar,
+        bar width=10pt,
+        symbolic x coords={har, nla},
+        xtick=data,
+        xticklabels={
+          \texttt{hardness-nfm22},
+          \texttt{nla-digbench-scaling}
+        },
+        ylabel={Time (hours)},
+        axis lines=left,
+        ymin=0, ymax=50,
+        enlarge x limits=0.45,
+        cycle list={{
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black}
+        }}
+      ]
+
+        % Values converted: seconds / 3600
+        \addplot+[pattern=dots] coordinates {
+            (har,43.433)
+            (nla,17.192)
+        };
+
+        \addplot+[pattern=north east lines] coordinates {
+            (har,45.322)
+            (nla,17.510)
+        };
+
+        \addplot+[pattern=crosshatch] coordinates {
+            (har,39.711)
+            (nla,15.213)
+        };
+
+        \addplot+[pattern=horizontal lines] coordinates {
+            (har,49.473)
+            (nla,18.112)
+        };
+
+        \addplot+[pattern=vertical lines] coordinates {
+            (har,29.940)
+            (nla,13.738)
+        };
+
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+
+  % --- Shared legend ---
+  \par\vspace{0.5em}
+  \NoHyper
+    \ref{sharedlegend_final}
+  \endNoHyper
+
+  \caption{Execution time comparisons between baseline and various policy combinations for select test sets.}
+  \label{fig:final_subplots_hours}
+\end{figure}
+
 
 % TODO (competing risk) survival analysis para escolher a melhor de csml? -> o nosso ponto é que não há politicas melhores nem piores, só mais e menos completas ptt maybe não faz sentido
   % talvez usar só aqui para comparar o baseline com o nosso "otimo"
