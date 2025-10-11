@@ -201,7 +201,7 @@ Low-level analysis tools are usually created to work over a higher level represe
         \end{array}
     $}
     \]
-    \caption{Abbreviated version of the \texttt{BAP-IL} grammar. The full version available in Appendix~\ref{app:grammar}.}
+    \caption{Abbreviated version of the \texttt{BAP-IL} grammar~\cite{BIL}. The full version available in Appendix~\ref{app:grammar}.}
 \end{figure}
 
 \texttt{BAP-IL} has lifters for both \texttt{x86\_32} and \texttt{x86\_64} and has the advange of being bit precise and side-effect free. Memory and register contents are represented as statically sized bitvector variables, with operations representing bit-level operations performed over them. Every instruction corresponds to a single action with no side-effects, with more complex \texttt{x86} instructions often being lifted to chains of several \texttt{BAP-IL} instructions, as shown in Figure~\ref{fig:asm-bapil-hello}.
@@ -343,8 +343,8 @@ $$
 This reduces the number of explored paths from five to three, avoiding unnecessary splits in execution while increasing the complexity of the path predicate. In essence, merging creates a unified state using conditional expressions (e.g., \textbf{ite} or disjunctions) that encode the behavior of all original states. However, merging is not always beneficial: poorly chosen merges can increase solver complexity, negating the performance gains. The development of effective heuristics that estimate the impact of merging is important to ensure that doing so is beneficial.
 
 \begin{itemize}
-    \item[--] \textbf{Query count estimation}~\cite{kuznetsov2012efficient} statically approximates the impact of merging by estimating how often variables will appear in future constraint solver queries.
-    \item[--] \textbf{Veritesting}~\cite{avgerinos2014enhancing} classifies statements into ``easy'' and ``hard'', where the former are straightforward to analyze and the latter include indirect jumps, system calls or other complex operations. Merging is advised for sequences of easy statements, while hard statements explored symbolically per-path.
+    \item[--] \textbf{Query count estimation}~\cite{kuznetsov2012efficient} statically approximates the impact of merging by estimating how often symbolic variables will appear in future constraint solver queries. Merging variables that are already symbolic usually results in increased complexity, so if these variables are expected to appear often, merging is avoided.
+    \item[--] \textbf{Veritesting}~\cite{avgerinos2014enhancing} classifies statements into ``easy'' and ``hard'', where the former are straightforward to analyze and the latter include indirect jumps, system calls or other complex operations. Merging is advised for sequences of easy statements, while hard statements explored symbolically per-path, as the increased variable complexity may slow the execution.
 \end{itemize}
 
 Effective merging further depends on a strategy to perform the merge itself, which may or may not result in a loss of precision. Various approaches have been proposed:

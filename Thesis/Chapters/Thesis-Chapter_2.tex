@@ -143,21 +143,3 @@ The discovery and addressing of \emph{bugs} is important since they cause the be
     A \emph{vulnerability} is a type of \emph{bug} where the path predicate $\pi_{\rho}$, associated with the execution path $\rho \in \Pi^P$, violates a security policy.
 \end{definition}
 Programs with \emph{feasible vulnerabilities} may be exploited by malicious actors, allowing them to manipulate $P$ in unintended ways, potentially leading to unauthorized access, data theft, or system compromise. Given known execution patterns associated with a bug, symbolic execution can be systematically extended to detect inputs that traverse such paths.
-
-\section{The Halting Problem}
-
-A fundamental problem in the symbolic execution of programs concerns the decidability of path termination. Although $P$ is finite in size and the number of syntactically valid paths is therefore bounded, this does not exclude the presence of infinite paths, which may be caused by non-terminating loops or unbounded recursion. This question is closely related to the classical \emph{halting problem}~\cite{davis1958computability}, which establishes the undecidability of determining whether a Turing machine halts on a given input.
-
-\smallskip
-In contrast to the Turing model, $S$ operates under finite resources. The symbolic execution is conducted within a bounded memory space, limited by the physical architecture of the machine executing it. Let $s: \mathbb{N} \mapsto \mathbb{N}$ denote a computable function that maps the size of $P$ to the memory space (e.g., number of bits) available for its execution. Under this condition, the number of possible computation states of the symbolic execution of a path is majored by:
-$$
-2^{s(n)} \times \# I \leq 2^{cs(n)} \text{ for some } c \in \mathbb{N}
-$$
-where $2^{s(n)}$ represents the total number of memory configurations, within the space available to $P$, and $\# I$ represents the number of instructions that compose the program. 
-
-\smallskip
-Each execution step transforms the current state by modifying the instruction pointer and/or memory. Consequently, if the number of steps along a symbolic path exceeds the number of distinct states, a state must repeat. The recurrence of a symbolic state, i.e., an identical instruction pointer and memory configuration, implies that the subsequent execution will deterministically revisit the same sequence of states, thereby entering a non-terminating cycle. It follows that $S$ may detect such cycles through state-space saturation: if the execution of a path exceeds $2^{c s(n)}$ steps without termination, it can be conclusively identified as non-terminating. Thus, despite the undecidability of the general halting problem, the symbolic executor $S$, operating within bounded memory, can enforce termination by identifying and pruning infinite paths through bounded exploration.
-
-\begin{property}[termination]
-    A symbolic execution engine $S$ can always terminate its execution over a program $P$ with finite size, without loss of completeness, even if the concrete execution of a path $\rho \in \Pi^P$ is non-terminating.
-\end{property}
