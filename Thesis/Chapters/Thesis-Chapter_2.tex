@@ -113,7 +113,7 @@ A symbolic state $q_\rho$ encapsulates all data necessary to resume or continue 
         \While{$q_\rho$ is not finished}{
             step $q_\rho$\;
             \If{$q_\rho$ branched}{
-                $queue \gets queue \cup new \; branches \; of \; q_\rho$\;
+                $queue \gets queue \cup \textit{new branches of } q_\rho$\;
             }
         }
         $\vec{i} \gets \text{solve}(\pi_{\rho})$\;
