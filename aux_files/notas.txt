@@ -3,10 +3,6 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-como é que se entrega?
-numero de páginas
-mudança de título 
-
 adicionar tempo cgc baseline na tese e resumo (oq está a correr + tempo de --time)
 nome novo csml
 ajustar figura da concretização
@@ -16,6 +12,8 @@ rever tese e resumo: verificar notação, formatação e passar no grammarly
 checklist entrega:
  - tipo de letra
  - (sem) nomes na capa
+ - numero de páginas
+ - mudança de título 
  - resumo
 
 -----------------------------------------------

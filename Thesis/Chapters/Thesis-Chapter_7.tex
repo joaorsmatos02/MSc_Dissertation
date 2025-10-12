@@ -7,7 +7,7 @@
 % The following line allows to ref this chapter
 \label{chap:evaluation}
 
-In this chapter we evaluate the externalization of C/S and state merging policies using the test framework described in Chapter~\ref{chap:test_framework}. We establish three research questions to guide our evaluation:
+In this chapter, we evaluate the externalization of C/S and state merging policies using the test framework described in Chapter~\ref{chap:test_framework}. We establish three research questions to guide our evaluation:
 \begin{itemize}
     \item \textbf{RQ1:} What is the added performance overhead of using external C/S and state merging policies compared to using built-in policies?
     \item \textbf{RQ2:} Do different policies show measurable differences across benchmarks?
@@ -153,7 +153,7 @@ In this context, the computation is precisely the same between the different ver
     }
   ]
       \baselineskip 18pt
-      From the data gathered, we can conclude that the additions of $CS_{ML}$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to \gls{avd}. This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}$, likely due to its more invasive nature in the path predicate computation. It is also more concerning with regads to execution time, given that memory consumption, although increased, is still relatively low.
+      From the data gathered, we can conclude that the additions of $CS_{ML}$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to \gls{avd}. This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}$, likely due to its more invasive nature in the path predicate computation. It is also more concerning with regards to execution time, given that memory consumption, although increased, is still relatively low.
 \end{custombar}
 
 \section{Comparing Policies (RQ2)}
@@ -214,7 +214,7 @@ Before evaluating the different C/S policies, we first present the coverage resu
 
 \subsubsection{Total Policies}
 
-For $CS_{ML}$ we start by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found in the path predicate computation, is expected to have the best possible performance and worst coverage. In theory, this policy should correspond exactly to a single concrete execution of each binary, with a single explored path. On the other hand, the total propagation policy, which never concretizes and instead propagates all symbolic values, is expected to show the worst performance and best coverage, as it should explore all possible paths in the binary. These results are presented in Figure~\ref{fig:total_concretization_propagation}.
+For $CS_{ML}$, we start by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found in the path predicate computation, is expected to have the best possible performance and worst coverage. In theory, this policy should correspond exactly to a single concrete execution of each binary, with a single explored path. On the other hand, the total propagation policy, which never concretizes and instead propagates all symbolic values, is expected to show the worst performance and best coverage, as it should explore all possible paths in the binary. These results are presented in Figure~\ref{fig:total_concretization_propagation}.
 
 \begin{figure}[ht]
     \centering
@@ -299,7 +299,7 @@ For $CS_{ML}$ we start by analysing the two extremes of total concretization and
     \label{fig:total_concretization_propagation}
 \end{figure}
 
-We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is on a considerably higher magnitude (notice the logarithmic scale in this graph), with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as one might expect, indicating that many of the explored paths share a significant portion of their execution.
+We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is of a considerably higher magnitude (notice the logarithmic scale in this graph), with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as one might expect, indicating that many of the explored paths share a significant portion of their execution.
 
 \subsubsection{Partial Policies}
 
@@ -520,7 +520,7 @@ Adaptive                 & 33/946/526 & 0/55/5713 & 2/59/56 & 0/105/490 & 724   
 
 \subsection{State Merging Policies}
 
-Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occur, and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctess, it can be misleading, so we will focus on execution time and number of instructions executed. We start by presenting the coverage results of the original \gls{avd} policy (no merging)replicated in $MC_{ML}$, to serve as a basis for comparison. These are summarized in Figure~\ref{fig:avd_mcml_coverage}.
+Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occur, and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctness, it can be misleading, so we will focus on execution time and the number of instructions executed. We start by presenting the coverage results of the original \gls{avd} policy (no merging)replicated in $MC_{ML}$, to serve as a basis for comparison. These are summarized in Figure~\ref{fig:avd_mcml_coverage}.
 
 \begin{figure}
   \centering
@@ -789,7 +789,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
 As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 235.6 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.3 to 229.2 hours of runtime. 
 
 \smallskip
-None of these beats baseline overall, but looking closely at the results we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
+None of these beats baseline overall, but looking closely at the results, we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
 
 \begin{figure}[ht]
   \centering
@@ -855,7 +855,7 @@ None of these beats baseline overall, but looking closely at the results we can 
 \end{custombar}
 
 \section{Optimizing Results (RQ3)}
-The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy with $r = 100$. Choosing the fastest $CS_{ML}$ policy is less straightforward, as faster policies present more results, resultingin  more positives, but also in more negatives. To back up a choice, we compute the \emph{precision} and \emph{recall} of each policy. Precision measures the proportion of reported positives that are correct, while recall measures the proportion of true positives that were successfully identified. They are defined as:
+The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy with $r = 100$. Choosing the fastest $CS_{ML}$ policy is less straightforward, as faster policies present more results, resulting in more positives, but also in more negatives. To back up a choice, we compute the \emph{precision} and \emph{recall} of each policy. Precision measures the proportion of reported positives that are correct, while recall measures the proportion of true positives that were successfully identified. They are defined as:
 
 \[
 \text{Precision} = \frac{TP}{TP + FP}, \qquad \text{Recall} = \frac{TP}{TP + FN}.

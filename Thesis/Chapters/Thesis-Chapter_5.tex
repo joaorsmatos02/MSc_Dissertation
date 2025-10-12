@@ -252,8 +252,9 @@ q: \mathbb{L}oc \times (\mathbb{I}ns \cup \{\varnothing\}) \times (\mathbb{E}xp 
 $$
  where $AP$ is the set of defined auxiliary patterns. It maps a call to an auxiliary pattern with the arguments $Arg^*$ to the upcoming execution context, producing a rational score by aggregating outputs along the control-flow path. It is defined recursively as follows:
 
-$$
-q(I, i, e, f, a, r) =
+\[
+\makebox[\linewidth][c]{%
+$q(I, i, e, f, a, r) =
 \begin{cases}
 0 & \text{if } instr(I) = \text{halt} \lor r \leq 0\\[1mm]
 \beta \cdot q(succ(I), f, a, r-1) + \beta \cdot q(I', f, a, r-1) + f(I, i^+, e^+, a) & \text{if } instr(I) = \text{if } (x) \text{ goto } I'\\[1mm]
@@ -261,10 +262,11 @@ q(I, i, e, f, a, r) =
 f(I, i^+, e^+, a) & \text{if } instr(I) = \text{jmp } \alpha \land \alpha \notin \mathbb{L}oc\\[1mm]
 q(I', f, a, r-1) + f(I, i^+, e^+, a) & \text{if } instr(I) = \text{jmp } I'\\[1mm]
 q(succ(I), f, a, r-1) + f(I, i^+, e^+, a) & \text{otherwise}
-\end{cases}
-$$
+\end{cases}$%
+}
+\]
 
-where $f(I, i^+, e^+, a)$ should be interpreted as calling the auxiliary pattern for each instruction and expression in the current location $I$. The auxiliary pattern receives expressions if it is expression-based, otherwise only receiving instructions. On the initial $q$ call, only expressions or instructions after the provided $e$ and $i$ at location $I$ are considered, while on recursive calls the exploration starts from the beginning of the location, omitting these arguments. Branching uncertainty is weighted by $\beta$, loops are bounded by $\kappa$, and the reach parameter $r$ limits recursion depth. For example:
+where $f(I, i^+, e^+, a)$ should be interpreted as calling the auxiliary pattern for each instruction and expression in the current location $I$. The auxiliary pattern receives expressions if it is expression-based; otherwise only receiving instructions. On the initial $q$ call, only expressions or instructions after the provided $e$ and $i$ at location $I$ are considered, while on recursive calls the exploration starts from the beginning of the location, omitting these arguments. Branching uncertainty is weighted by $\beta$, loops are bounded by $\kappa$, and the reach parameter $r$ limits recursion depth. For example:
 $$
 \psi_{la} \triangleq q(A(!x_1, !x_2)) = \frac{1}{2}
 $$
@@ -308,7 +310,7 @@ $$
 with $c \in \{!c_1, !c_2\} \cup \mathbb{Q}$ and $\text{bool\_op} \in \{<, >, =, \neq\}$. $\psi_{cont}$ is matched iff the operation is evaluated to \emph{True}.
 
 \paragraph{Memory Comparison Predicate}
-The memory comparison predicate $\psi_{rf}$ directly compares the $q_1$ and $q_2$ execution states, similarly to the previouly defined function-based predicates $\psi_{mem}$ and $\psi_{sc}$. In this instance, the functions $\mathcal{F}$ usable in $\psi_{rf}$ are defined as:
+The memory comparison predicate $\psi_{rf}$ directly compares the $q_1$ and $q_2$ execution states, similarly to the previously defined function-based predicates $\psi_{mem}$ and $\psi_{sc}$. In this instance, the functions $\mathcal{F}$ usable in $\psi_{rf}$ are defined as:
 $$
 \mathcal{F}: \mathbb{M}em \times \mathbb{M}em \times \text{parts}(\texttt{BAP}_e) \mapsto \{True, False\}
 $$
@@ -322,21 +324,21 @@ $$
 with $n \in \mathbb{N}_0$ determining the bound score of the policy. The merge decision $\mathcal{M}$ is returned if, and only if, the sum of the scores output by the static and runtime patterns does not exceed $n$. If the sum is greater than $n$, then $\mathcal{K}$ is returned.
 
 \subsubsection{Characterization}
-An $MC_{ML}$ pattern is considered \emph{well-defined} if its rules are well-typed and use meta-variables, placeholders and auxiliary patterns consistently, according to the pattern type. An $MC_{ML}$ policy is well-defined if it contains a merge condition, static and runtime patterns. A state merging policy is well-defined if all its rules are well-defined, it is deterministic (no ambiguous overlaps), and total (produces a decision for any input).
+An $MC_{ML}$ pattern is considered \emph{well-defined} if its rules are well-typed and use meta-variables, placeholders, and auxiliary patterns consistently, according to the pattern type. An $MC_{ML}$ policy is well-defined if it contains a merge condition, static, and runtime patterns. A state merging policy is well-defined if all its rules are well-defined, it is deterministic (no ambiguous overlaps), and total (produces a decision for any input).
 
 \begin{property}[soundness]
     A set of well-defined $MC_{ML}$ rules defines a well-defined merge policy.
 \end{property}
 
 \subsection{Usage}
-Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents, instead simply attributing a score to the input information based on its own characteristics. The language was designed around being able to statically attribute a score to a given location, then dynamically compare 2 states at that location to determine if they should be merged.
+Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents; instead simply attributes a score to the input information based on its own characteristics. The language was designed around being able to statically attribute a score to a given location, then dynamically compare 2 states at that location to determine if they should be merged.
 
 \smallskip
 Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by using it to independently attribute scores to each and subsequently comparing them through some custom procedure.
 
 \section{Implementation}
 
-In this section we describe the implementation of $MC_{ML}$. Similarly to $CS_{ML}$, it is comprised of a parsing stage, as well as an interpreter and compiler for its policies. Then, we discuss the integration of these policies into \gls{avd}.
+In this section, we describe the implementation of $MC_{ML}$. Similarly to $CS_{ML}$, it is comprised of a parsing stage, as well as an interpreter and compiler for its policies. Then, we discuss the integration of these policies into \gls{avd}.
 
 \subsection{Parsing}
 The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\ref{sec:csml_parsing}, similarly being composed of the syntax and semantic checks, followed by a transformation step, achieved through the \texttt{Lark} library~\cite{lark}. On this instance, the grammar used in parsing is shown in Figure~\ref{fig:mcml_grammar}.
@@ -413,7 +415,7 @@ To facilitate compilation, $m\_pol$ was subdivided in two functions:
 \begin{equation}
     m\_pol_r: \mathbb{M}em^2 \times \mathbb{Q} \times \iqm \times \iexcl \mapsto D
 \end{equation}
-$m\_pol_s$ corresponds to the static portion of the policy, attribuing a score based on the static context and additionally returing a pair of substitution functions, reflecting the meta-variable contents stored as part of the static pattern decisions $D_s$. $m\_pol_r$ takes this output as well as the two memory states being tested and returns the adequate decision $D \in \{\mathcal{M,K}\}$. 
+$m\_pol_s$ corresponds to the static portion of the policy, attributing a score based on the static context and additionally returning a pair of substitution functions, reflecting the meta-variable contents stored as part of the static pattern decisions $D_s$. $m\_pol_r$ takes this output,t as well as the two memory states being tested and returns the adequate decision $D \in \{\mathcal{M,K}\}$. 
 
 \smallskip
 \begin{wrapfigure}{r}{.5\textwidth}
@@ -423,7 +425,7 @@ $m\_pol_s$ corresponds to the static portion of the policy, attribuing a score b
     \label{fig:mccml}
 \end{wrapfigure}  
 
-When compiling an $MC_{ML}$ policy, static results are computed for each program location through $m\_pol_s$, corresponding to the sum of the scores, as well as the set of saved placeholders obtained for each instruction and expression in them. These results are saved in a \texttt{MCmlRuntimeInterpreter} object, which contains the necessary methods for computing $m\_pol_r$ and provide a decision regarding each location at runtime. A mapping between program locations and the corresponding objects is saved in a \texttt{dict} structure in a \texttt{CompiledMCml} object, which provides the same cache structure explained in Section~\ref{sec:compilation}. This resulting object is then saved in a \texttt{.mccml} file, whose structure is shown in Figure~\ref{fig:mccml}, which is loaded and used during symbolic execution, similarly to \texttt{.ccsml} files, as seen in Section~\ref{sec:ccsml_format}.
+When compiling an $MC_{ML}$ policy, static results are computed for each program location through $m\_pol_s$, corresponding to the sum of the scores, as well as the set of saved placeholders obtained for each instruction and expression in them. These results are saved in a \texttt{MCmlRuntimeInterpreter} object, which contains the necessary methods for computing $m\_pol_r$ and provides a decision regarding each location at runtime. A mapping between program locations and the corresponding objects is saved in a \texttt{dict} structure in a \texttt{CompiledMCml} object, which provides the same cache structure explained in Section~\ref{sec:compilation}. This resulting object is then saved in a \texttt{.mccml} file, whose structure is shown in Figure~\ref{fig:mccml}, which is loaded and used during symbolic execution, similarly to \texttt{.ccsml} files, as seen in Section~\ref{sec:ccsml_format}.
 
 \smallskip
 The compiler developed for $MC_{ML}$ has the following flag specification:
@@ -452,7 +454,7 @@ with the output showing the static score of the provided address, as well as the
 \subsection{Integration Into AVD}
 \subsubsection{Performing the Merge}
 
-During symbolic execution, the merge policy is queried whenever a new memory is appended to the execution queue, between pairs of states at the same instruction pointer. Additionally, two states are only considered if they share the same heap allocation structure, which greatly simplifies the execution of the merged state (i.e., formally, $\varphi_1 = \varphi_2 \land I_1 = I_2$). In the event some program location is not present on the program's \texttt{BAP-IL} file and thus could not be compiled, only the runtime score is considered in the decision (i.e. the static score is assumed to be 0).
+During symbolic execution, the merge policy is queried whenever a new memory is appended to the execution queue, between pairs of states at the same instruction pointer. Additionally, two states are only considered if they share the same heap allocation structure, which greatly simplifies the execution of the merged state (i.e., formally, $\varphi_1 = \varphi_2 \land I_1 = I_2$). In the event that some program location is not present on the program's \texttt{BAP-IL} file and thus cannot be compiled, only the runtime score is considered in the decision (i.e., the static score is assumed to be 0).
 %TODO algoritmo
 
 \paragraph{Alphabet} When two states $q_1$ and $q_2$ are selected for being merged, the alphabet $\Sigma_m$ of the merged state $q_m$ is defined as:
@@ -461,7 +463,7 @@ $$
 \Sigma_m = \Sigma_1 \cup \Sigma_2
 $$
 
-\paragraph{Path Predicate} To merge the path predicate, the most recent common ancestor between the two states, $q_a$, is obtained. Let $r_x$ represent the set of restrictions in the path predicate $\pi_x$ of state $q_x$. Two auxiliar restriction sets are created from the set of restrictions in the path predicates in these sets $\textit{diff}_1 = r_1 \cap \overline{r_a}$ and $\textit{diff}_2 = r_2 \cap \overline{r_a}$. Then, 3 new sets are obtained: $\textit{extra} = \textit{diff}_1 \cap \textit{diff}_2$, $\textit{extra}_1 = \textit{diff}_1 \cap \overline{\textit{extra}}$ and $\textit{extra}_2 = \textit{diff}_2 \cap \overline{\textit{extra}}$, which corresponding to the extra restrictions present in both states, the ones exclusive to $q_1$ and the ones only in $q_2$, respectively, when compared to $q_a$. The path predic  ate of the new merged state $q_m$ can then be defined:
+\paragraph{Path Predicate} To merge the path predicate, the most recent common ancestor between the two states, $q_a$, is obtained. Let $r_x$ represent the set of restrictions in the path predicate $\pi_x$ of state $q_x$. Two auxiliary restriction sets are created from the set of restrictions in the path predicates in these sets $\textit{diff}_1 = r_1 \cap \overline{r_a}$ and $\textit{diff}_2 = r_2 \cap \overline{r_a}$. Then, 3 new sets are obtained: $\textit{extra} = \textit{diff}_1 \cap \textit{diff}_2$, $\textit{extra}_1 = \textit{diff}_1 \cap \overline{\textit{extra}}$ and $\textit{extra}_2 = \textit{diff}_2 \cap \overline{\textit{extra}}$, which corresponding to the extra restrictions present in both states, the ones exclusive to $q_1$ and the ones only in $q_2$, respectively, when compared to $q_a$. The path predicate of the new merged state $q_m$ can then be defined:
 
 $$
 \pi_m \triangleq 
@@ -472,7 +474,7 @@ $$
    \Big( \bigwedge_{r \in \textit{extra}_1} r \;\oplus\; \bigwedge_{r \in \textit{extra}_2} r \Big)
 $$
 
-\paragraph{Symbolic Store} To merge symbolic stores we explored the possibility of using value summaries~\cite{sen2015multise}, as introduced in Section~\ref{sec:history}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction which leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used in \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true, means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
+\paragraph{Symbolic Store} To merge symbolic stores, we explored the possibility of using value summaries~\cite{sen2015multise}, as introduced in Section~\ref{sec:history}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction that leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used in \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without a guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
 
 \smallskip
 To solve the first issue, we implemented non-deterministic value summaries with a \emph{time dimension}~\cite{steinhoefel2020precise}. When merging the value of some address $addr$, with $\sigma_1(addr) = x$ and $\sigma_2(addr) = y$, $x \neq y$, an auxiliary symbolic variable $t_{addr}$ (the time dimension of $addr$) is created and its values are bound to each state's restricions: $\pi_m = \pi_m \land ((t_{addr} = 1 \land \bigwedge_{r \in extra_1} r) \lor (t_{addr} = 2 \land \bigwedge_{r \in extra_2} r))$. Then, the following value summary is created for $addr$ and added to $\sigma_m(addr)$:
@@ -527,9 +529,9 @@ $$
 where the $\mathbf{jmp} \; addr$ statement represents the jump to the \texttt{else} branch, this \textbf{if} statement being followed by the \texttt{then} branch. Identifying the end of the \texttt{else} branch is not trivial, but the \texttt{then} branch is always terminated by an unconditional jump to it.
 
 \smallskip
-Since these statements are prime locations for state merging, to increase the number potential merges in \gls{avd}, its state priorization strategy suffered some small changes. When branching in these conditions, the state following the overarching \texttt{then} branch is prioritized, until the end of the branch. When it exits the \texttt{if} statement, it is then deprioritized to allow the state following the \texttt{else} branch to catch up to it. These two states will meet at the instruction following the \texttt{if-else}, allowing the policy to dictate if they should be merged.
+Since these statements are prime locations for state merging, to increase the number of potential merges in \gls{avd}, its state priorization strategy suffered some small changes. When branching in these conditions, the state following the overarching \texttt{then} branch is prioritized until the end of the branch. When it exits the \texttt{if} statement, it is then deprioritized to allow the state following the \texttt{else} branch to catch up to it. These two states will meet at the instruction following the \texttt{if-else}, allowing the policy to dictate if they should be merged.
 
 \subsection{Summary}
-The implementations of $CS_{ML}$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in the class diagram of the main components in the implementation depicted in Appendix~\ref{chapter:appendixC}. Despite the shared components, is is possible to modify or port just one of the languages and the process is straightforward. Policy files are easily selected through the global \emph{config} file and their compilation and usage is done completely automatically by the engine. To further aid in the development of policies using these languages, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \gls{linting} and syntax highlight support to both \texttt{.csml} and \texttt{.mcml} files.
+The implementations of $CS_{ML}$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in the class diagram of the main components in the implementation depicted in Appendix~\ref{chapter:appendixC}. Despite the shared components, it is possible to modify or port just one of the languages, and the process is straightforward. Policy files are easily selected through the global \emph{config} file, and their compilation and usage are done completely automatically by the engine. To further aid in the development of policies using these languages, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \gls{linting} and syntax highlight support to both \texttt{.csml} and \texttt{.mcml} files.
 
 %TODO figura
