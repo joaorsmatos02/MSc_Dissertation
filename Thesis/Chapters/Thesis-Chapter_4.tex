@@ -84,13 +84,14 @@ $CS_{ML}$ supports limited information flow between predicates of the same rule 
 \paragraph*{Examples}
 To better understand the expressiveness of $CS_{ML}$, consider the following rule from David et al.~\cite{david2016specification}:
 $$
-* :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
+* :: \langle ?\star := \texttt{esp } +\; ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
 $$
-This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. It is matched if the current instruction is an assignment of the form \verb|esp +| $e$, storing the result in some location. The rule dictates that the sub-expression $e$ should be concretized, regardless of the assignment target. It may be interpreted as targeting stack offsets in indirect memory accesses, concretizing them. Another example from the same work is:
+This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. In this instance, both the instruction and expression predicates try to \emph{match} the input (denoted by the usage of $\langle \rangle$), while the location and memory predicates are wildcards. The instruction predicate is matched if the current instruction is an assignment to any variable (denoted by $?\star$), of the result of a sum where the left side is \texttt{esp}. The expression on the right side of the sum is unrestricted and its value is captured by the meta-variable $?e$. This meta-variable is then used in the expression predicate: it is matched if the current expression under evaluation is equal to the expression captured by $?e$. The rule then dictates that this expression (the right side of the sum) should be concretized. Another example is:
 $$
-* :: \langle ?i \rangle :: (@ !_\square) \prec \langle !i \rangle :: * \Rightarrow \mathcal{C}
+* :: \langle ?i \rangle :: (!_\square \; \times\; ?\star) \prec\; !i  :: * \Rightarrow \mathcal{S}
 $$
-This rule should be read as: ``When evaluating an expression \texttt{e} (given by the special placeholder $!_\square$) such that the expression \texttt{@e} is a subterm of the current instruction (captured by the meta-variable $?i$), then $e$ should be concretized.'' The use of the special placeholder $!_\square$ allows referring directly to the expression currently under analysis, making it easier to describe rules involving surrounding syntactic context.
+
+In this instance, any instruction is matched and bound to $?i$. Then, unlike the previous example, the expression predicate checks the (strict) subterms of the matched instruction, instead of matching it directly. It looks for a multiplication where the left side is the current expression under evaluation (denoted by $!_\square$) and the right side is unrestricted (denoted by $?\star$). If such a subterm exists, the rule dictates that the current expression should be symbolized.
 
 \paragraph*{Rule Consistency and Soundness}
 A C/S policy is \emph{well-defined} if it behaves deterministically and is defined for every possible input (i.e., it is total).
@@ -245,7 +246,7 @@ The concretization decision $\mathcal{C}$ indicates that the current expression 
 \end{itemize}
 
 \paragraph{Symbolization}  
-The symbolization decision $\mathcal{S}$ introduces a new symbolic variable $s$ and binds it to the value of the current expression $e$. Without modifiers, no further restrictions are imposed on $s$. However, domain constraints may be applied in two forms:
+The symbolization decision $\mathcal{S}$ introduces a new symbolic variable $s$ and binds it to the value of the current expression $e$. Without modifiers, no further restrictions are imposed on $s$, however, domain constraints may be applied in two forms:
 \begin{itemize}
     \item $\mathcal{S}[\zeta]$: restrict $s = \llbracket \zeta \rrbracket_m$, where $\zeta \in \texttt{BAP}_e^{\mathbb{P}}$,
     \item $\mathcal{S}[\zeta_1, \zeta_2]$: restrict $s \in [\llbracket \zeta_1 \rrbracket_m, \llbracket \zeta_2 \rrbracket_m]$, where $\zeta_1, \zeta_2 \in \texttt{BAP}_e^{\mathbb{P}}$.
@@ -272,7 +273,7 @@ The language specified above allows us to express the original policy implemente
     &* \;::\; \langle \texttt{ESP}:\textbf{imm} \langle \text{0x20} \rangle :=~?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \label{rule:esp} \\
     &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default}
 \end{align}
-here, rule~\ref{rule:store} specifies that the target address in \texttt{store} operations should be concretized. Rule~\ref{rule:load} limits the propagation of the source address in \texttt{load} operations. Rule~\ref{rule:esp} denotes that only up to 2 values of \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) should be considered when it is symbolic (\gls{avd} considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
+here, in rule~\ref{rule:store}, the current instruction is saved in the $?a$ placeholder and checked for the inclusion of a \texttt{store} operation as a subterm (denoted by $mem~\textbf{with}~[addr, endian] : nat \leftarrow val$ in the \texttt{BAP-IL} syntax~\cite{BIL}, shown in Appendix~\ref{chapter:appendixA}). It then specifies that, if the current instruction ($!_\square$) under evaluation represents the target address, then should be concretized. Rule~\ref{rule:load} works similarly, this time limiting the propagation of the source address in \texttt{load} operations (denoted by $mem~[addr, endian]~:~nat$). Rule~\ref{rule:esp} denotes that when assigning a value to \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) only up to 2 values should be considered, if the new value is symbolic (\gls{avd} considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
 
 \subsection{Path Predicate Computation}
 To accommodate the usage of dynamic C/S policies, the path predicate computation algorithm presented in Section~\ref{sec:path_predicate} must be altered. Whereas such decisions are usually embedded in the evaluation operator $\vdash$ (always $\mathcal{P}$ in the general algorithm), these are now delegated to the $pol$~\eqref{eq:policy_function} function. This is achieved through $\vdash_{cs}$, which takes as input a memory state and an expression, and returns an expression as well as a formula which is appended to $\pi$, representing the constraints potentially introduced. Let $\Delta = \sigma \circ \varphi$ and $d \triangleq pol(I, i, e, M)$, then, for the expression $e$ under evaluation:
@@ -292,7 +293,7 @@ To accommodate the usage of dynamic C/S policies, the path predicate computation
 \noindent
 where \emph{fresh} denotes a new symbolic variable.  The $\vdash_{cs^\bullet}$ variant denotes the evaluation of a construct with a direct query to $pol$, while $\vdash_{cs^\circ}$ does not apply the policy directly, although it may still be applied in sub-evaluations (if any exist).
 
-\subsection{Comparison to Original Description}
+\subsection{Comparison to Original \texorpdfstring{$CS_{ML}$}{CSML}}
 The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms. For example, now the following expression predicate is accepted:
 
 $$
@@ -302,7 +303,7 @@ $$
 with the value matched by $?h$ being made available to further predicates.
 
 \smallskip
-Additionally, the concretization decision is refined by introducing domain-sensitive modifiers [min], [max], and [avg], which constrain the nondeterministic selection of values from the candidate domain $\mathbb{V}$. This enables more predictible and goal-directed symbolic reasoning, particularly useful in optimization or cost-sensitive symbolic tasks. A further refinement is introduced in the propagation operator, which now supports a bounded form $\mathcal{P}[n;x..y]$ that limits the number of propagated values to at most $n$, optionally within a specified value range $[x, y]$, or equal to some value. This unifies the quantitative bounding (e.g., $\mathcal{P}$[100]) and semantic filtering previously handled separately or inconsistently, offering precise control over symbolic explosion during analysis.
+Additionally, the concretization decision is refined by introducing domain-sensitive modifiers [min], [max], and [avg], which constrain the selection of values from the candidate domain $\mathbb{V}$. This results in more predictible choices, which may be useful in optimization or cost-sensitive contexts. A further refinement is introduced in the propagation operator, which now supports a bounded form $\mathcal{P}[n;x..y]$ that limits the number of propagated values to at most $n$, optionally within a specified value range $[x, y]$, or equal to some value. This option offers a middle ground between full propagation and concretization, balancing precision and performance. This addition makes it possible to specify the original \gls{avd} C/S policy seen in Section~\ref{policy:avd_formal}.
 
 \smallskip
 Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} in favor of \texttt{BAP-IL} as its underlying intermediate representation, a shift made to ensure compatibility with \gls{avd}. \texttt{BAP-IL} provides a richer representation, including better support for instruction-level analysis by providing a side-effect free set of instructions.
@@ -444,7 +445,7 @@ Function calls in the chain correspond to the memory predicates $\psi_{mem}$ of 
 The compilation process uses the interpreter logic to define $\lambda$ for each expression. It underwent small modifications to optionally delay the reception of the memory state and, in this case, to return the adequate chain of functions to call along with the respective arguments, instead of a decision.
 
 \subsubsection{The \texttt{.ccsml} Format} \label{sec:ccsml_format}
-The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure, where each node corresponds to an instruction or expression, the latter containing the respective memory function chain. Each tree is then stored in a \texttt{dict} structure that maps each address to the respective result tree.
+The compilation process produces results for all expressions present in the \texttt{BAP-IL} file. These results are stored in a flat tree structure: a map between ids and nodes, each with an unique id and storing the ids of adjacent nodes. This structure was chosen as it naturally reflects the nesting of instructions and expressions, and its traversal is more efficient than a regular tree. Each node corresponds to an instruction or expression, the latter containing the respective memory function chain, as depicted in Figure~\ref{fig:interpret}. Each tree is then stored in a \texttt{dict} structure that maps each address to the respective result tree.
 
 \smallskip
 \begin{wrapfigure}{R}{.5\textwidth}
@@ -493,7 +494,7 @@ where \texttt{--interpret-result} takes the \texttt{.ccsml} file path and \textt
 \begin{figure}[H]
     \centering
     \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/ccsml.png}
-    \caption{Interpretation of a compiled \texttt{.ccsml} file, at address \texttt{134513686}.}
+    \caption{Interpretation of a compiled \texttt{.ccsml} file, at address \texttt{134513686}. When a decision cannot be statically determined, the chain of memory functions to call is shown.}
     \label{fig:interpret}
 \end{figure}
 
@@ -509,8 +510,44 @@ $$
 where $addr$ represents the symbolic expression of the address, $x$ represents the value obtained from the load and $\sigma$ is the symbolic store. Furthermore, if the stack pointer became symbolic, then only its minimum and maximum possible values were considered.
 
 \smallskip
-All of these instances of concretization were removed, in favour of forking memories for each possible address for the symbolic store pointer and in \texttt{store} operations, and considering every address on \texttt{load} operations. The default mode of propagation was adopted on every instance, ensuring no extra approximation was introduced in the symbolic execution. These approximations were then delegated to a specified $CS_{ML}$ policy, which is queried upon evaluation of every expression. By default, \gls{avd} will compile the given policy (or just load it, if it is already compiled) and navigate the tree of results while executing the \texttt{BAP-IL} instructions. The results are then used to determine the decision to be taken, which is then applied to the current expression. As a fallback, if the current location was not compiled, which may happen as the \texttt{BAP-IL} file may not contain all instructions, the interpreter is used to calculate the decision at runtime.
+All of these instances of concretization were removed, in favour of forking memories for each possible address for the symbolic store pointer and in \texttt{store} operations, and considering every address on \texttt{load} operations. The default mode of propagation was adopted on every instance, ensuring no extra approximation was introduced in the symbolic execution. These approximations were then delegated to a specified $CS_{ML}$ policy, which is queried upon evaluation of every expression. By default, \gls{avd} will compile the given policy (or just load it, if it is already compiled) and navigate the tree of results while executing the \texttt{BAP-IL} instructions. The results are then used to determine the decision to be taken, which is then applied to the current expression. As a fallback, if the current location was not compiled, which may happen as the \texttt{BAP-IL} file may not contain all instructions, the interpreter is used to calculate the decision at runtime. Algorithm~\ref{alg:avd_csml} outlines the process of evaluating an expression.
 
-\input{Schemes/avd_csml.tex}
+\begin{center}
+\begin{minipage}{.7\textwidth}
+    \begin{algorithm}[H]
+    \caption{compute\_expression($I,i,e,M$)} \label{alg:avd_csml}
+    \KwIn{$I$: location, $i$: instruction, $e$: expression, $M$: memory state}
+    \KwOut{the result of evaluating $e$}
+    \uIf{$I$ is compiled in the C/S policy}{
+        move to next compiled node\;
+        $f \gets$ memory function chain for $e$\;
+        $decision \gets f(M)$\;
+    }
+    \Else{$decision \gets pol(I,i,e,M)$\;}
+    
+    \eIf{$decision$ is not $\mathcal{S}$}{
+        $result \gets$ step $e$\;
+    }{
+        $result \gets$ new symbolic variable\;
+    }
+    
+    \uIf{$decision$ is $\mathcal{C}$}{
+        $result \gets$ concrete value (per modifiers)\;
+    }
+    \uElseIf{$decision$ is $\mathcal{S}$}{
+        restrict $result$ (per modifiers)\;
+    }
+    \ElseIf{$decision$ is $\mathcal{P}$}{
+        restrict $result$ (per modifiers)\;
+    }
+    
+    \Return{$result$}
+    \end{algorithm}
+\end{minipage}
+\end{center}
+    
+    
 
 The described implementation of $CS_{ML}$ is generally independent of the symbolic engine, only requiring that the tool uses \texttt{BAP-IL} as an intermediate language and be implemented in \texttt{python} (or have a compatibility layer able to load and query a \texttt{python class}). This greatly facilitates the integration of $CS_{ML}$ into other symbolic engines, as it is possible to use the same interpreter and compiler, only needing to implement the desired memory functions (if any). Besides, this independence also facilitates future changes, as it works in parallel with the \gls{small-step} and is completely independent from the memory model. 
+
+\input{Schemes/avd_csml.tex}

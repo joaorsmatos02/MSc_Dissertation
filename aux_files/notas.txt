@@ -5,11 +5,10 @@ Próximos passos
 
 nome novo csml
 acabar resumo
-
-esquema da path predicate computation no merge?
+esquema da path predicate computation no merge
+    figura do avd final tb
 verificar notação e formatação
     talvez fazer macros para alguns termos, e.g. \python
-
 
 checklist entrega:
  - mudança de título 

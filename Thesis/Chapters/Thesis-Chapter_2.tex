@@ -15,8 +15,8 @@ In this chapter, we review some of the core concepts in symbolic execution, prov
 \begin{wrapfigure}{r}{.5\textwidth}
     \begin{algorithm}[H]
         \caption{Function  validate\_array(x,y,z)}\label{alg:validate_array}
-        \KwIn{$x$: Integer array pointer}
-        \KwIn{$y$, $z$: Integers}
+        \KwIn{$x$: integer array pointer; $y$, $z$: integers}
+        \KwOut{true if $x$ is valid, false otherwise}
          $x[y] \gets  0$\; \label{alg:w1}
          $x[z] \gets  1$\; \label{alg:w2}
         \If{ x[y] = 1}{

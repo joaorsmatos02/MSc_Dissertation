@@ -1,40 +1,40 @@
 \begin{figure}[!ht]
     \centering
-    \resizebox{.9\textwidth}{!}{%
+    \resizebox{1\textwidth}{!}{%
     \begin{circuitikz}
     \tikzstyle{every node}=[font=\large]
-    \draw  (7.75,19.25) rectangle  node {\large x86 Binary} (10.75,17.75);
-    \draw  (17.5,23.25) rectangle (29.5,16.25);
-    \draw  (12.75,19.25) rectangle  node {\large BAP Lifter} (15.75,17.75);
-    \draw [->, >=Stealth] (10.75,18.5) -- (12.75,18.5);
-    \draw [->, >=Stealth] (15.75,18.5) -- (18.25,18.5);
-    \draw  (18.25,22.5) rectangle (25.75,17);
-    \draw  (22.25,21) rectangle  node[align=center] {\large Memory \\ Queue} (25.25,19.5);
-    \draw  (18.75,19.25) rectangle  node[align=center] {\large Small-Step \\ Semantics} (22,17.75);
-    \draw  (22.25,19.25) rectangle  node {\large Summaries} (25.25,17.75);
-    \node [font=\large] at (22,21.75) {Symbolic Interpreter};
-    \draw  (26.5,22.5) rectangle  node[align=center] {\large Memory \\ Model} (28.75,20);
-    \draw  (22.25,15.25) rectangle  node {\large Z3 solver} (25.25,13.75);
-    \draw [->, >=Stealth] (25.25,20.25) -- (26.5,20.25);
-    \draw [->, >=Stealth] (26.5,20.5) -- (25.25,20.5);
-    \node [font=\LARGE] at (23.25,24) {AutoVulnDetect};
-    \draw [->, >=Stealth] (28.75,18.25) -- (31.25,18.25);
-    \node [font=\large] at (32.25,18.25) {Output};
-    \draw [->, >=Stealth] (24,15.25) -- (24,17);
-    \draw  (26.5,19.5) rectangle  node[align=center] {\large Exploit \\ Sythesizer} (28.75,17);
-    \draw  (18.75,21) rectangle  node {\large Path Prioritizer} (22,19.5);
-    \draw [->, >=Stealth] (25.75,18.25) -- (26.5,18.25);
-    \draw [->, >=Stealth] (23.5,17) -- (23.5,15.25);
-    \draw [ dashed] (12.75,21) rectangle  node[align=center] {\large Execution \\ Traces}  (15.75,19.5);
-    \draw [->, >=Stealth, dashed] (15.75,20.25) -- (18.75,20.25);
-    \draw [dashed] (9.25,20.25) -- (9.25,19.25);
-    \draw [dashed] (9.25,20.25) -- (12.75,20.25);
+    \draw  (7.75,11.75) rectangle  node {\large x86 Binary} (10.75,10.25);
+    \draw  (17.5,15.75) rectangle (29.5,8.75);
+    \draw  (12.75,11.75) rectangle  node {\large BAP Lifter} (15.75,10.25);
+    \draw [->, >=Stealth] (10.75,11) -- (12.75,11);
+    \draw [->, >=Stealth] (15.75,11) -- (18.25,11);
+    \draw  (18.25,15) rectangle (25.75,9.5);
+    \draw  (22.25,13.5) rectangle  node[align=center] {\large Memory \\ Queue} (25.25,12);
+    \draw  (18.75,11.75) rectangle  node[align=center] {\large Small-Step \\ Semantics} (22,10.25);
+    \draw  (22.25,11.75) rectangle  node {\large Summaries} (25.25,10.25);
+    \node [font=\large] at (22,14.25) {Symbolic Interpreter};
+    \draw  (26.5,15) rectangle  node[align=center] {\large Memory \\ Model} (28.75,12.5);
+    \draw  (22.25,7.75) rectangle  node {\large Z3 solver} (25.25,6.25);
+    \node [font=\LARGE] at (23.25,16.5) {AutoVulnDetect};
+    \draw [->, >=Stealth] (28.75,10.75) -- (31.25,10.75);
+    \node [font=\large] at (32.25,10.75) {Output};
+    \draw  (26.5,12) rectangle  node[align=center] {\large Exploit \\ Sythesizer} (28.75,9.5);
+    \draw  (18.75,13.5) rectangle  node {\large Path Prioritizer} (22,12);
+    \draw [->, >=Stealth] (25.75,10.75) -- (26.5,10.75);
+    \draw [ dashed] (12.75,13.5) rectangle  node[align=center] {\large Execution \\ Traces}  (15.75,12);
+    \draw [->, >=Stealth, dashed] (15.75,12.75) -- (18.75,12.75);
+    \draw [dashed] (9.25,12.75) -- (9.25,11.75);
+    \draw [dashed] (9.25,12.75) -- (12.75,12.75);
     
-    \draw [->, >=Stealth] (20.25,17.75) -- (20.25,15.25);
-    \draw [->, >=Stealth] (20.75,15.25) -- (20.75,17.75);
-    \draw  (18.75,15.25) rectangle  node {\large C/S Policy} (22,13.75);
+    \draw  (18.75,7.75) rectangle  node {\large C/S Policy} (22,6.25);
+    
+    \draw [<->, >=Stealth] (20.5,10.25) -- (20.5,7.75);
+    \draw [<->, >=Stealth] (25.25,13) -- (26.5,13);
+    \draw  (14.25,7.75) rectangle  node[align=center] {\large Memory \\ Functions} (17.5,6.25);
+    \draw [<->, >=Stealth] (17.5,7) -- (18.75,7);
+    \draw [<->, >=Stealth] (23.75,9.5) -- (23.75,7.75);
     \end{circuitikz}
     }%
-    \caption{\gls{avd} architecture with C/S policy support}
+    \caption{\gls{avd} architecture with external C/S policy support}
     \label{fig:avd_csml}
 \end{figure}

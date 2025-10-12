@@ -296,7 +296,7 @@ In veritesting, for each code location, the upcoming context is scanned for indi
         \begin{algorithm}[H]
             \caption{depends\_on\_var} \label{alg:depends_on}
             \KwIn{a starting variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$, an expression $E$}
-            \KwOut{True if $E$ depends on $v$, False otherwise}
+            \KwOut{true if $E$ depends on $v$, False otherwise}
             $D \gets \{v\}$ \tcp{set of dependent variables}
             \For{$(addr, ins) \in B[0:n-1]$}{
                 \If{$ins$ is an assignment $x \gets e$}{
