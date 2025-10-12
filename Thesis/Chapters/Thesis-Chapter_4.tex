@@ -217,9 +217,9 @@ matches when the previously bound expression $!i$ contains a subtraction as a st
 \paragraph{Memory Predicate} 
 The memory predicate $\psi_{mem}$ captures dynamic constraints based on the memory state during symbolic execution. It takes the form:
 $$
-\psi_{mem} \triangleq \mathcal{F}(\nu)
+\psi_{mem} \triangleq \mathcal{F}(\text{parts}(\texttt{BAP}_e^\mathbb{P}))
 $$
-where $\nu \subset \texttt{BAP}_e^{\mathbb{P}}$ is set of expressions, possibly with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \mapsto \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
+where $\text{parts}(\texttt{BAP}_e^\mathbb{P})$ is set of expressions, possibly with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \mapsto \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
 \begin{itemize}
     \item The current memory state $S \in \mathbb{M}em$ is provided;
     \item The expressions in $\nu$ are instantiated to concrete \texttt{BAP-IL} expressions via placeholder substitution: $e' = \{\lfloor e \rfloor_{\iqm,\iexcl} \text{ for each } e \in \nu \}$;

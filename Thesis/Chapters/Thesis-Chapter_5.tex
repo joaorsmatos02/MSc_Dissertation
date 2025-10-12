@@ -34,39 +34,58 @@ This increased complexity of the merged state makes its execution slower than ei
 Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen to actually perform the merge. We first discuss some of the strategies presented in Section~\ref{sec:merging} in greater detail, then justify the need for an external policy mechanism and formalize it.
 
 \subsection{Existing strategies}
-\subsubsection{Query Count Estimation} \label{sec:qce}
-Query count estimation~\cite{kuznetsov2012efficient} works by defining a similarity relation between critical information in two states. Let $q_1$ and $q_2$ be two different states, both at location $I$, with path predicates $\pi_1$ and $\pi_2$ and symbolic stores $\sigma_1$ and $\sigma_2$, respectively. According to this heuristic, the similarity relation $\sim_{qce}$ is defined as follows:
-$$
-q_1 \sim_{qce} q_2 \equiv \forall v \in H(I): \sigma_1(v) = \sigma_2(v) \lor \vec{i} \LHD \sigma_1(v) \lor \vec{i} \LHD \sigma_2(v)
-$$
-with $\vec{i} \LHD \sigma(v)$ meaning that variable $v$ is symbolic in $\sigma$ (depends on the input vector $\vec{i}$). $H$ denotes the set of hot variables at $I$ and is obtained by estimating how many additional queries would be made after $I$ if $v$ was made symbolic, $Q_{add}(I, v)$. If this number is larger than a fraction $\alpha$ of the total number of queries made after $I$,  $Q_t(I)$, then $v$ is added to the set:
-$$
-H(I) = \{v \in V | Q_{add}(I, v) > \alpha \cdot Q_t(I)\}
-$$
-where $V$ denotes the set of all variables in the program. These values are estimated using the $q$ function which traverses the upcoming instructions applying a \emph{lambda} function $c$, assuming each branch has a fixed probability $\beta$ when reaching conditionals:
-$$
-q(I', c) = 
+\subsubsection{\gls{qce}} \label{sec:qce}
+At the core of \gls{qce} is the function \( q(I', c) \), which estimates how many queries will be generated after a program location \( I' \).
+The function takes a cost function \( c \) that assigns a numeric cost to each instruction, and recursively explores the program’s future control flow.
+At conditional branches, each path is assumed to be taken with a fixed probability \( \beta \):
+
+\[
+q(I', c) =
 \begin{cases}
-    \beta \cdot q(succ(I'), c) + \beta q(I'', c) + c(I', e) & \text{if } instr(I') = \text{ if } (e) \text{ goto } I''\\
-    0 & \text{if } instr(I') = \text{ halt}\\
+    \beta \cdot q(succ(I'), c) + \beta \cdot q(I'', c) + c(I', e)
+        & \text{if } instr(I') = \text{if } (e) \text{ goto } I''\\[4pt]
+    0 & \text{if } instr(I') = \text{halt}\\[4pt]
     q(succ(I'), c) & \text{otherwise}
 \end{cases}
-$$
-with $succ(I) = I + sz(I)$ representing the next instruction pointer and $instr(I)$ the instruction at the given location. $Q_{add}(I, v)$ and $Q_t(I)$ are then computed as follows:
-\begin{align*}
-    &Q_{add}(I, v) = q(I, \lambda(I', e).ite((I,v) \lhd (I', e), 1, 0))\\
-    &Q_t(I) = q(I, \lambda(I', e).1)
-\end{align*}
-where $(I, v) \lhd (I', e)$ evaluates to \emph{true} if expression $e$ at location $I'$ may depend on the value of variable $v$ at location $I$. In the case of loops and recursive calls where the number of iterations cannot be statically determined, a maximum number of iterations $\kappa$ is used.
+\]
+
+where \( succ(I') = I' + sz(I') \) denotes the next instruction. When loops or recursive calls have unknown iteration counts, a maximum bound \( \kappa \) is used. Two query estimates are derived from \( q \):
+
+\[
+\begin{aligned}
+Q_{add}(I, v) &= q\big(I, \lambda(I', e). \text{ite}((I, v) \lhd (I', e), 1, 0)\big)\\[3pt]
+Q_t(I) &= q\big(I, \lambda(I', e).1\big)
+\end{aligned}
+\]
+
+\( Q_{add}(I, v) \) estimates the additional number of queries that would be made if variable \( v \) were made symbolic at location \( I \), while \( Q_t(I) \) is the total number of queries expected after \( I \).
+The predicate \( (I, v) \lhd (I', e) \) evaluates to true if the expression \( e \) at \( I' \) may depend on \( v \).
+
+\smallskip
+A variable is considered \emph{hot} if making it symbolic would substantially increase the number of future queries. Formally, the set of hot variables at location \( I \) is:
+
+\[
+H(I) = \{\, v \in \Sigma \;\mid\; Q_{add}(I, v) > \alpha \cdot Q_t(I) \,\}
+\]
+
+where \( \alpha \) is a tunable threshold controlling how sensitive the heuristic is to changes in query count. Once the hot variables have been identified, QCE defines when two states \( q_1 \) and \( q_2 \) at the same location \( I \) can be considered similar.
+Let their symbolic stores be \( \sigma_1 \) and \( \sigma_2 \).
+Then:
+
+\[
+q_1 \sim_{\text{QCE}} q_2 \;\equiv\; \forall v \in H(I):\; \sigma_1(v) = \sigma_2(v) \;\lor\; \textit{is\_sym}(\sigma_1(v)) \;\lor\; \textit{is\_sym}(\sigma_2(v))
+\]
+
+That is, two states are similar if every hot variable either has the same value in both states or is symbolic in at least one of them.
 
 \subsubsection{Veritesting}
-Veritesting~\cite{avgerinos2014enhancing} follows the same ideal, but takes a different approach. Instead of deciding dynamically when to merge, it identifies mergeable regions of code statically: straight-line sections without system calls, indirect jumps, or other ``difficult'' instructions. These regions are executed statically, with all internal branches merged into one state before symbolic execution resumes. In contrast to query count estimation, veritesting does not depend on the contents of the current states, but rather solely on the syntactic structure of the program.
+Veritesting~\cite{avgerinos2014enhancing} follows the same idea, but takes a different approach. Instead of deciding dynamically when to merge, it identifies mergeable regions of code statically: straight-line sections without system calls, indirect jumps, or other ``difficult'' instructions. These regions are executed statically, with all internal branches merged into one state before symbolic execution resumes. In contrast to query count estimation, veritesting does not depend on the contents of the current states, but rather solely on the syntactic structure of the program.
 
 \subsubsection{Discussion}
-Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This makes it impossible to directly compare complex heuristics, like query count estimation, to simpler ones such as veritesting, running on the same engine without significant effort in implementing both independently. Furthermore, it impossibilitates their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
+Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This makes it impossible to directly compare complex heuristics, like query count estimation, to simpler ones such as veritesting, running on the same engine without significant effort in implementing both independently. Furthermore, it prevents their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
 
 \subsection{Modularization of Merge Policies}
-A merge policy determines if two distinct execution states $q_1$ and $q_2$ should be merged: whether they should be removed from the execution queue and replaced by a single new state $q_3$, derived from them. This decision should be made taking into account the memory contents $M = (\varphi, \sigma)$, location $I$ and current instruction $i$ of both states, but also the execution context surrounding them, $c$, providing the ability to foresee the effects of the potential merge. The policy may then be defined as a function:
+A merge policy determines if two distinct execution states $q_1$ and $q_2$ should be merged: whether they should be removed from the execution queue and replaced by a single new state $q_3$, derived from them. This decision should be made taking into account the memory contents $M = (\varphi, \sigma)$, location $I$ and current instruction $i$ of both states, but also the execution contexts $c$ surrounding them, providing the ability to foresee the effects of the potential merge. The policy may then be defined as a function:
 \begin{equation}
 m\_pol: \mathbb{L}oc^2 \times \mathbb{I}nstr^2 \times \mathbb{E}xpr^2 \times \mathbb{C}ont^2 \times \mathbb{M}em^2 \mapsto D \label{eq:merge_policy_func}
 \end{equation}
@@ -81,148 +100,10 @@ The merge policy $m\_pol$ may then be queried to provide decisions regarding any
 The modularization of state merging policies is achieved through the creation of a new rule-based \gls{dsl} inspired by $CS_{ML}$, named $MC_{ML}$ (Merge Conditions Modeling Language). It can be seen as an expansion of the former, with a domain shift from C/S to merge policies. We specify this new language in Section~\ref{sec:mcml_specification}, but start by explaining the additions made to the \texttt{BAP-IL} specification that make it possible.
 
 \subsection{Language Specification} \label{sec:mcml_specification}
-The principle behind $MC_{ML}$ is the usage of various \emph{patterns} to form a policy capable of providing verdicts. The composition of these patterns corresponds to the computation of the previously defined $m\_pol$~\eqref{eq:merge_policy_func} function. We define three distinct types of patterns: static, runtime and auxiliary, with the presence two of the static and runtime patterns being obligatory, and the auxiliary patterns being optional. The specification of each pattern is prefixed by the string ``pattern \{name\}'', where \{name\} must be ``static'' and ``runtime'', respectively for the static and runtime patterns, and unique for every pattern. The mandatory patterns produce a score based on the input provided, with the merge being advised if the sum of these scores is below a fixed threshold. As previously established, each of the predicates in these patterns benefits from the possible use of wildcards, which always match. Additionally, every pattern is terminated by a \emph{default} rule, in the event no other rule matches.
-
-\subsubsection{Revised Specification of \texttt{BAP-IL} with Meta-Variables and Placeholders}
-In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, we build the following:
-
-\paragraph{Placeholder Instructions} Define $\texttt{BAP}_i^\mathbb{P} \subset \texttt{BAP}_i^\mathbb{M,P}$ as the smallest set such that:
-\begin{enumerate}[label=(\roman*), noitemsep]
-    \item If $i \in \texttt{BAP}_i^\mathbb{M,P} \cap \overline{\mathbb{M}}$, then $i \in \texttt{BAP}_i^\mathbb{P}$;
-\end{enumerate}
-
-\subsubsection{Auxiliary Patterns}
-
-Auxiliary patterns provide reusable, parameterized rule schemas that can be queried by the static pattern. They serve as intermediate computations, returning rational scores used in determining static decisions. An auxiliary pattern may be formalized as a function:
-$$
-ap: \mathbb{L}oc \times \mathbb{I}ns \times (\mathbb{E}xp \cup \{\varnothing\}) \times (Arg \cup \{\varnothing\}) \mapsto \mathbb{Q}
-$$
-with $Arg \subset \texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P}$, mapping \texttt{BAP-IL} expressions and instructions with optional placeholders to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
-$$
-\psi_{loc} :: \psi_{ins} :: (\psi_{exp} \cup \{\varnothing\}) :: \psi_{sc} \Rightarrow D_a
-$$
-optionally, omitting the expression predicate. If $\psi_{exp}$ is not present in the rules, then $ap$ must also not receive an $\mathbb{E}xp$ argument and, exceptionally, the distinguished placeholder $!_\square$ which usually gives access to the current expression, is not available for use in said rules. The $\psi_{loc}$, $\psi_{ins}$ and  $\psi_{exp}$ predicates correspond to the location, instruction and expression predicates defined previously, and $D_a$ corresponds to a simple numerical operation.
-
-\paragraph{Arguments}
-If $Arg \neq \emptyset$, then:
-$$
-\forall a \in Arg: a \in \text{codom}(\iqm) \text{ such that } \iqm(?x) = a
-$$
-for some unique value of $x$ for each $a$, defined in the pattern declaration. These meta-variables are unique, in the sense that they can be used in all rules of the pattern.
-
-\paragraph{Static Check Predicate}
-The static check predicate $\psi_{sc}$ performs a custom check on the context of the associated pattern, similarly to the previously defined memory predicate $\psi_{mem}$. The functions $\mathcal{F}$ usable on $\psi_{sc}$ have the following domains:
-
-$$
-\mathcal{F}: \mathbb{L}oc \times \mathbb{L}oc \times \mu \times \nu \mapsto \{True, False\}
-$$
-
-where $\nu \subset \texttt{BAP}_i$ and $\mu \subset \texttt{BAP}_i$ corresponds to the set of instructions iterated over between the location of the static pattern and the current location, respectively the first and second $\mathbb{L}oc$ arguments.
-
-\subsubsection{Static Pattern}
-
-The static pattern reasons over the static portion of the execution context made available to the policy. Its rules take the form:
-\[
-\psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{la} \Rightarrow D_s
-\]
-where $\psi_{loc}$, $\psi_{ins}$, and $\psi_{exp}$ behave as the location, instruction, and expression predicates defined in Section~\ref{sec:guard_predicates}, respectively.
-
-\paragraph{Look-Ahead Predicate}
-
-The look-ahead predicate $\psi_{la}$ is a boolean formula of the form:
-$$
-\psi_{la} \triangleq \varrho \; \chi \; \varrho
-$$
-where $\varrho$ represents a numeric operation potentially involving calls to auxiliary patterns via the $q$ function, and $\chi \in \{<, >, =, \neq\}$, matching if and only if the logical expression evaluates to \emph{True}. The $q$ function:
-$$
-q: \mathbb{L}oc \times (\mathbb{I}ns \cup \{\varnothing\}) \times (\mathbb{E}xp \cup \{\varnothing\}) \times c_{ap} \times \mathbb{N} \mapsto \mathbb{Q}
-$$
-maps a call $c_{ap} = \{ap, Arg\}$ of an auxiliary $ap$ function with argument set $Arg$ to the upcoming execution context, producing a rational score by aggregating outputs along the control-flow path. It is defined recursively as follows:
-
-$$
-q(I, i, e, c_{ap}, r) =
-\begin{cases}
-0 & \text{if } instr(I) = \text{halt} \lor r \leq 0\\[1mm]
-\beta \cdot q(succ(I), c_{ap}, r-1) + \beta \cdot q(I', c_{ap}, r-1) + c_{ap}(I, a) & \text{if } instr(I) = \text{if } (e) \text{ goto } I'\\[1mm]
-\kappa \cdot \beta \cdot q(succ(I), c_{ap}, r-1) + \beta \cdot q(I', c_{ap}, r-1) + c_{ap}(I, a) & \text{if } instr(I) = \text{while } (e) \text{ goto } I'\\[1mm]
-c_{ap}(I, a) & \text{if } instr(I) = \text{jmp } \alpha \land \alpha \notin \mathbb{L}oc\\[1mm]
-q(I', c_{ap}, r-1) + c_{ap}(I, a) & \text{if } instr(I) = \text{jmp } I'\\[1mm]
-q(succ(I), c_{ap}, r-1) + c_{ap}(I, a) & \text{otherwise}
-\end{cases}
-$$
-
-where $c_{ap}$ receives expressions $e \in \mathbb{E}xp$ if the auxiliary pattern is expression-based, otherwise, it only receives instructions $i$. On the initial $q$ call, only expressions or instructions after the provided $e$ and $i$ at location $I$ are considered. On recursive calls, the exploration starts from the beginning of the instruction, omitting these arguments. Branching uncertainty is weighted by $\beta$, loops are bounded by $\kappa$, and the reach parameter $r$ limits recursion depth. For example:
-$$
-\psi_{la} \triangleq q(A(!x_1, !x_2)) = \frac{1}{2}
-$$
-matches if the call to auxiliary pattern $A$ with arguments $!x_1$ and $!x_2$ returns $\frac{1}{2}$.
-
-\paragraph{Static Decision}
-
-The static decision $D_s$ may be a rational numeric expression, potentially including further calls to $q$, whose result contributes to the static pattern score. Alternatively, it may save matched placeholders into special meta-variables:
-\[
-D_s \triangleq \; !x \succ \; ?y
-\]
-where the contents of a previously matched meta-variable $x$ (accessed via $!x$) are stored into $?y$. Meta-variables in static decisions are not matched directly by the rule but act as containers for placeholders, which can be expanded during rule evaluation.
-
-\subsubsection{Runtime Pattern}
-The runtime pattern reasons over the dynamic context provided to the policy, directly comparing $q_1$ and $q_2$. It consists of rules with the form:
-$$
-\psi_{name} :: \psi_{cont} :: \psi_{rf} \Rightarrow D_r
-$$
-with $D_r \in \mathbb{Q}$. Let $\Sigma_1$ and $\Sigma_2$ represent the alphabets of $q_1$ and $q_2$, respectively. The runtime pattern is queried for every element in $\Sigma_1 \cup \Sigma_2$. In this pattern, the distinguished placeholder $!_\square$ is not mapped, being replaced by 3 new special placeholders:
-\begin{itemize}
-    \item $!n \in \Sigma_1 \cup \Sigma_2$ is mapped to the name of the current variable;
-    \item $!c_1$ and $!c_2$ contain the value associated to the current variable, respectively in $q_1$ and $q_2$.
-\end{itemize}
-
-\paragraph{Name Predicate}
-The name predicate $\psi_{name}$ allows for the matching of the current variable's name. It may assume the form:
-$$
-\psi_{name} \triangleq \langle var \rangle
-$$
-where $var$ represents any valid \texttt{BAP-IL} variable name. It is said to be matched iff $!n$ evaluates to the specified string. Alternatively, $\psi_{name}$ may be specified as:
-$$
-\psi_{name} \triangleq \; !n \prec \; !y
-$$
-with $!y$ being a placeholder previously saved through the static decision of a rule in the static pattern. In this form, the predicate is matched iff a variable with the name specified in $!n$ is an element of $!y$, or is a sub-expression of an element of $!y$.
-
-\paragraph{Content Predicate}
-The content predicate $\psi_{cont}$ compares the values associated to the current variable between $q_1$ and $q_2$. It takes the form:
-$$
-\psi_{cont} \triangleq c \; \chi \; c
-$$
-with $c \in \{!c_1, !c_2\} \cup \mathbb{Q}$ and $\chi \in \{<, >, =, \neq\}$. $\psi_{cont}$ is matched iff the operation is evaluated to \emph{True}.
-
-\paragraph{Memory Comparison Predicate}
-The memory comparison predicate $\psi_{rf}$ directly compares the $q_1$ and $q_2$ execution states, similarly to the previouly defined function-based predicates $\psi_{mem}$ and $\psi_{sc}$. In this instance, the functions $\mathcal{F}$ usable in $\psi_{rf}$ are defined as:
-$$
-\mathcal{F}: \mathbb{M}em \times \mathbb{M}em \times \nu \mapsto \{True, False\}
-$$
-where $\nu \subset \texttt{BAP}_e$, also taking both memory objects as arguments.
-
-\subsubsection{Merge Condition}
-The \emph{merge condition} is the only non-pattern construct in $MC_{ML}$. It is declared as:
-$$
-\text{mc} := n
-$$
-with $n$ determining the bound score of the policy. The merge decision $\mathcal{M}$ is returned if, and only if, the sum of the scores output by the static and runtime patterns does not exceed $n$. If the sum is greater than $n$, then $\mathcal{K}$ is returned.
-
-\subsubsection{Characterization}
-An $MC_{ML}$ pattern is considered \emph{well-defined} if its rules are well-typed and use meta-variables, placeholders and auxiliary patterns consistently, according to the pattern type. An $MC_{ML}$ policy is well-defined if it contains a merge condition, static and runtime patterns. A state merging policy is well-defined if all its rules are well-defined, it is deterministic (no ambiguous overlaps), and total (produces a decision for any input).
-
-\begin{property}[soundness]
-    A set of well-defined $MC_{ML}$ rules defines a well-defined merge policy.
-\end{property}
-
-\subsection{Usage}
-Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents, instead simply attributing a score to the input information based on its own characteristics. The language was designed around being able to statically attribute a score to a given location, then dynamically compare 2 states at that location to determine if they should be merged.
+The principle behind $MC_{ML}$ is the usage of various \emph{patterns} to form a policy capable of providing verdicts. The composition of these patterns corresponds to the computation of the previously defined $m\_pol$~\eqref{eq:merge_policy_func} function. We define three distinct types of patterns: static, runtime and auxiliary, with the presence of the static and runtime patterns being obligatory, and the auxiliary patterns being optional. The specification of each pattern is prefixed by the string ``pattern \{name\}'', where \{name\} must be ``static'' or ``runtime'', respectively for the static and runtime patterns, and unique for every auxiliary pattern. The mandatory patterns produce a score based on the input provided, with the merge being advised if the sum of these scores is below a fixed threshold. As previously established, each of the predicates in these patterns benefits from the possible use of wildcards, which always match. Additionally, every pattern is terminated by a \emph{default} rule, in the event no other rule matches.
 
 \smallskip
-Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by using it to independently attribute scores to each and subsequently comparing them through some custom procedure.
-
-\subsection{Examples}
-Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count estimation~\cite{kuznetsov2012efficient} policies could be expressed in $MC_{ML}$ as presented in Figure~\ref{fig:mcml-policies}.
+As an example consider the veritesting~\cite{avgerinos2014enhancing} and query count estimation~\cite{kuznetsov2012efficient} policies expressed in $MC_{ML}$ as presented in Figure~\ref{fig:mcml-policies}.
 
 %\setlength{\fboxsep}{1em}
 \begin{figure}[h!]
@@ -285,17 +166,17 @@ Interpretations of the veritesting~\cite{avgerinos2014enhancing} and query count
         \caption{Query Count Estimation}
         \label{fig:query-count}
     \end{subfigure}
-    \caption{Different merge policies expressed in $MC_{ML}$. In veritesting, the ``$?\star'?\star$'' construct represents a \texttt{BAP-IL} integer, differing from the original grammar as explained at the end of Section~\ref{sec:csml_syntax}.}
+    \caption{Different merge policies expressed in $MC_{ML}$. The ``$?\star'?\star$'' construct represents a \texttt{BAP-IL} integer, differing from the original grammar as explained at the end of Section~\ref{sec:csml_syntax}.}
     \label{fig:mcml-policies}
 \end{figure}
 
-In veritesting, for each code location, the upcoming context is scanned for indirect jumps, with the merge being advised if none is found withing the specified \emph{reach}. Query count estimation is presented with $\alpha = 0.5$ in this example. It selects the ``hot'' variables at every location by comparing the number of upcoming conditionals within reach, obtained through the auxiliary pattern $t$, to the number of conditional expressions that depend on each variable at the current location, through $add$. Then, the runtime pattern compares the values of the selected variables on the states being tested for a possible merge. It is only advised if all of these variables have the same value between states, or are symbolic in at least one of them. The external $is_sym$ function is trivially defined, and $depends\_on\_var$ may be computed as shown in Algorithm~\ref{alg:depends_on}.
+In veritesting, for each code location, the upcoming context is scanned for indirect jumps and \textbf{special} calls, with the merge being advised if none is found withing the specified \emph{reach}. Query count estimation is presented with $\alpha = 0.5$ in this example. It selects the ``hot'' variables at every location by comparing the number of upcoming conditionals within reach (pattern $t$) to the number of conditional expressions that depend on each variable at the current location (pattern $add$). Then, the runtime pattern compares the values of these ``hot'' variables on the states being tested for a possible merge. It is only advised if all of these variables have the same value between states, or are symbolic in at least one of them. The external \textit{is\_sym} function is trivially defined, and \textit{depends\_on\_var} may be computed as shown in Algorithm~\ref{alg:depends_on}.
 
 \begin{center}
     \begin{minipage}{.7\textwidth}
         \begin{algorithm}[H]
             \caption{depends\_on\_var} \label{alg:depends_on}
-            \KwIn{a starting variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$, an expression $E$}
+            \KwIn{a variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$, an expression $E$}
             \KwOut{true if $E$ depends on $v$, False otherwise}
             $D \gets \{v\}$ \tcp{set of dependent variables}
             \For{$(addr, ins) \in B[0:n-1]$}{
@@ -314,6 +195,144 @@ In veritesting, for each code location, the upcoming context is scanned for indi
         \end{algorithm}
     \end{minipage}
 \end{center}
+
+\subsubsection{Revised Specification of \texttt{BAP-IL} with Meta-Variables and Placeholders}
+In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, we build the following:
+
+\paragraph{Placeholder Instructions} Define $\texttt{BAP}_i^\mathbb{P} \subset \texttt{BAP}_i^\mathbb{M,P}$ as the smallest set such that:
+\begin{enumerate}[label=(\roman*), noitemsep]
+    \item If $i \in \texttt{BAP}_i^\mathbb{M,P} \cap \overline{\mathbb{M}}$, then $i \in \texttt{BAP}_i^\mathbb{P}$;
+\end{enumerate}
+
+\subsubsection{Auxiliary Patterns}
+
+Auxiliary patterns provide reusable, parameterized rule schemas that can be queried by the static pattern. They serve as intermediate computations, returning rational scores used in determining static decisions. An auxiliary pattern $ap$ may be formalized as a function:
+$$
+ap: \mathbb{L}oc \times \mathbb{I}ns \times (\mathbb{E}xp \cup \{\varnothing\}) \times (Arg \cup \{\varnothing\}) \mapsto \mathbb{Q}
+$$
+with $Arg \subset \texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P}$. It maps program locations \texttt{BAP-IL} instructions and, optionally, expressions to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
+$$
+\psi_{loc} :: \psi_{ins} :: (\psi_{exp} \cup \{\varnothing\}) :: \psi_{sc} \Rightarrow \mathbb{Q}
+$$
+optionally, omitting the expression predicate. If $\psi_{exp}$ is not present in the rules, then $ap$ must also not receive an $\mathbb{E}xp$ argument and, exceptionally, the distinguished placeholder $!_\square$ which usually gives access to the current expression, is not available for use in said rules. The $\psi_{loc}$, $\psi_{ins}$ and  $\psi_{exp}$ predicates correspond to the location, instruction and expression predicates defined previously.
+
+\paragraph{Arguments}
+If $Arg \neq \emptyset$, then:
+$$
+\forall a \in Arg: a \in \text{codom}(\iqm) \text{ such that } \iqm(?x) = a
+$$
+for some unique value of $x$ for each $a$, defined in the pattern declaration. These meta-variables are unique, in the sense that they can be used in all rules of the pattern.
+
+\paragraph{Static Check Predicate}
+The static check predicate $\psi_{sc}$ performs a custom check on the context of the associated pattern, similarly to the previously defined memory predicate $\psi_{mem}$. The functions $\mathcal{F}$ usable on $\psi_{sc}$ have the following domains:
+
+$$
+\mathcal{F}: \mathbb{L}oc \times \mathbb{L}oc \times \text{parts}(\texttt{BAP}_i) \mapsto \{True, False\}
+$$
+
+where $\text{parts}(\texttt{BAP}_i)$ corresponds to the set of instructions iterated over between the two locations.
+
+\subsubsection{Static Pattern}
+
+The static pattern reasons over the static portion of the execution context made available to the policy. Its rules take the form:
+\[
+\psi_{loc} :: \psi_{ins} :: \psi_{exp} :: \psi_{la} \Rightarrow D_s
+\]
+where $\psi_{loc}$, $\psi_{ins}$, and $\psi_{exp}$ behave as the location, instruction, and expression predicates defined in Section~\ref{sec:guard_predicates}, respectively.
+
+\paragraph{Look-Ahead Predicate}
+
+The look-ahead predicate $\psi_{la}$ is a boolean formula of the form:
+$$
+\psi_{la} \triangleq \varrho \; \text{bool\_op} \; \varrho
+$$
+where $\varrho$ represents a numeric operation potentially involving calls to auxiliary patterns via the $q$ function defined below, and $\text{bool\_op} \in \{<, >, =, \neq\}$, matching if and only if the logical expression evaluates to \emph{True}. The $q$ function is defined as:
+$$
+q: \mathbb{L}oc \times (\mathbb{I}ns \cup \{\varnothing\}) \times (\mathbb{E}xp \cup \{\varnothing\}) \times AP \times Arg^* \times \mathbb{N} \mapsto \mathbb{Q}
+$$
+ where $AP$ is the set of defined auxiliary patterns. It maps a call to an auxiliary pattern with the arguments $Arg^*$ to the upcoming execution context, producing a rational score by aggregating outputs along the control-flow path. It is defined recursively as follows:
+
+$$
+q(I, i, e, f, a, r) =
+\begin{cases}
+0 & \text{if } instr(I) = \text{halt} \lor r \leq 0\\[1mm]
+\beta \cdot q(succ(I), f, a, r-1) + \beta \cdot q(I', f, a, r-1) + f(I, i^+, e^+, a) & \text{if } instr(I) = \text{if } (x) \text{ goto } I'\\[1mm]
+\kappa \cdot \beta \cdot q(succ(I), f, a, r-1) + \beta \cdot q(I', f, a, r-1) + f(I, i^+, e^+, a) & \text{if } instr(I) = \text{while } (x) \text{ goto } I'\\[1mm]
+f(I, i^+, e^+, a) & \text{if } instr(I) = \text{jmp } \alpha \land \alpha \notin \mathbb{L}oc\\[1mm]
+q(I', f, a, r-1) + f(I, i^+, e^+, a) & \text{if } instr(I) = \text{jmp } I'\\[1mm]
+q(succ(I), f, a, r-1) + f(I, i^+, e^+, a) & \text{otherwise}
+\end{cases}
+$$
+
+where $f(I, i^+, e^+, a)$ should be interpreted as calling the auxiliary pattern for each instruction and expression in the current location $I$. The auxiliary pattern receives expressions if it is expression-based, otherwise only receiving instructions. On the initial $q$ call, only expressions or instructions after the provided $e$ and $i$ at location $I$ are considered, while on recursive calls the exploration starts from the beginning of the location, omitting these arguments. Branching uncertainty is weighted by $\beta$, loops are bounded by $\kappa$, and the reach parameter $r$ limits recursion depth. For example:
+$$
+\psi_{la} \triangleq q(A(!x_1, !x_2)) = \frac{1}{2}
+$$
+matches if the call to auxiliary pattern $A$ with arguments $!x_1$ and $!x_2$ returns $\frac{1}{2}$.
+
+\paragraph{Static Decision}
+
+The static decision $D_s$ may be a rational numeric expression, potentially including further calls to $q$, whose result contributes to the static pattern score. Alternatively, it may save matched placeholders into special meta-variables:
+\[
+D_s \triangleq \; !x \succ \; ?y
+\]
+where the contents of a previously matched meta-variable $x$ (accessed via $!x$) are stored into $?y$. Meta-variables in static decisions are not matched directly by the rule but act as containers for placeholders, which can be expanded during rule evaluation.
+
+\subsubsection{Runtime Pattern}
+The runtime pattern reasons over the dynamic context provided to the policy, directly comparing $q_1$ and $q_2$. It consists of rules of the form:
+$$
+\psi_{name} :: \psi_{cont} :: \psi_{rf} \Rightarrow \mathbb{Q}
+$$
+Let $\Sigma_1$ and $\Sigma_2$ represent the alphabets of $q_1$ and $q_2$, respectively. The runtime pattern is queried for every element in $\Sigma_1 \cup \Sigma_2$. In this pattern, the distinguished placeholder $!_\square$ is not mapped, being replaced by 3 new special placeholders:
+\begin{itemize}
+    \item $!n \in \Sigma_1 \cup \Sigma_2$ is mapped to the name of the current variable;
+    \item $!c_1$ and $!c_2$ contain the value associated to the current variable, respectively in $q_1$ and $q_2$.
+\end{itemize}
+
+\paragraph{Name Predicate}
+The name predicate $\psi_{name}$ allows for the matching of the current variable's name. It may assume the form:
+$$
+\psi_{name} \triangleq \langle var \rangle
+$$
+where $var$ represents any valid \texttt{BAP-IL} variable name. It is said to be matched iff $!n$ evaluates to the specified string. Alternatively, $\psi_{name}$ may be specified as:
+$$
+\psi_{name} \triangleq \; !n \prec \; !y
+$$
+with $!y$ being a placeholder previously saved through the static decision of a rule in the static pattern. In this form, the predicate is matched iff a variable with the name specified in $!n$ is an element of $!y$, or is a sub-expression of an element of $!y$.
+
+\paragraph{Content Predicate}
+The content predicate $\psi_{cont}$ compares the values associated to the current variable between $q_1$ and $q_2$. It takes the form:
+$$
+\psi_{cont} \triangleq c \; \text{bool\_op} \; c
+$$
+with $c \in \{!c_1, !c_2\} \cup \mathbb{Q}$ and $\text{bool\_op} \in \{<, >, =, \neq\}$. $\psi_{cont}$ is matched iff the operation is evaluated to \emph{True}.
+
+\paragraph{Memory Comparison Predicate}
+The memory comparison predicate $\psi_{rf}$ directly compares the $q_1$ and $q_2$ execution states, similarly to the previouly defined function-based predicates $\psi_{mem}$ and $\psi_{sc}$. In this instance, the functions $\mathcal{F}$ usable in $\psi_{rf}$ are defined as:
+$$
+\mathcal{F}: \mathbb{M}em \times \mathbb{M}em \times \text{parts}(\texttt{BAP}_e) \mapsto \{True, False\}
+$$
+taking both memory objects as arguments.
+
+\subsubsection{Merge Condition}
+The \emph{merge condition} is the only non-pattern construct in $MC_{ML}$. It is declared as:
+$$
+\text{mc} := n
+$$
+with $n \in \mathbb{N}_0$ determining the bound score of the policy. The merge decision $\mathcal{M}$ is returned if, and only if, the sum of the scores output by the static and runtime patterns does not exceed $n$. If the sum is greater than $n$, then $\mathcal{K}$ is returned.
+
+\subsubsection{Characterization}
+An $MC_{ML}$ pattern is considered \emph{well-defined} if its rules are well-typed and use meta-variables, placeholders and auxiliary patterns consistently, according to the pattern type. An $MC_{ML}$ policy is well-defined if it contains a merge condition, static and runtime patterns. A state merging policy is well-defined if all its rules are well-defined, it is deterministic (no ambiguous overlaps), and total (produces a decision for any input).
+
+\begin{property}[soundness]
+    A set of well-defined $MC_{ML}$ rules defines a well-defined merge policy.
+\end{property}
+
+\subsection{Usage}
+Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents, instead simply attributing a score to the input information based on its own characteristics. The language was designed around being able to statically attribute a score to a given location, then dynamically compare 2 states at that location to determine if they should be merged.
+
+\smallskip
+Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by using it to independently attribute scores to each and subsequently comparing them through some custom procedure.
 
 \section{Implementation}
 
@@ -394,7 +413,7 @@ To facilitate compilation, $m\_pol$ was subdivided in two functions:
 \begin{equation}
     m\_pol_r: \mathbb{M}em^2 \times \mathbb{Q} \times \iqm \times \iexcl \mapsto D
 \end{equation}
-where $m\_pol = m\_pol_r \circ m\_pol_s^2$. $m\_pol_s$ corresponds to the static portion of the policy, attribuing a score based on the static context and additionally returing a pair of substitution function, reflecting the meta-variable contents stored as part of the static pattern decisions $D_s$. Then, $m\_pol_r$ takes this output as well as the two memory states being tested and returns the adequate decision $D \in \{\mathcal{M,K}\}$. 
+$m\_pol_s$ corresponds to the static portion of the policy, attribuing a score based on the static context and additionally returing a pair of substitution functions, reflecting the meta-variable contents stored as part of the static pattern decisions $D_s$. $m\_pol_r$ takes this output as well as the two memory states being tested and returns the adequate decision $D \in \{\mathcal{M,K}\}$. 
 
 \smallskip
 \begin{wrapfigure}{r}{.5\textwidth}
@@ -404,7 +423,7 @@ where $m\_pol = m\_pol_r \circ m\_pol_s^2$. $m\_pol_s$ corresponds to the static
     \label{fig:mccml}
 \end{wrapfigure}  
 
-When compiling an $MC_{ML}$ policy, static results are computed for each program location through $m\_pol_s$, corresponding to the sum of the scores, as well as the set of saved placeholders obtained for each instruction and expression in them. These results are saved in a \texttt{MCmlRuntimeInterpreter} object, which contains the necessary methods for computing $m\_pol_r$ and provide a decision for each location at runtime. A mapping between program locations and the corresponding objects is saved in a \texttt{dict} structure in a \texttt{CompiledMCml} object, which provides the same cache structure explained in Section~\ref{sec:compilation}. This resulting object is then saved in a \texttt{.mccml} file, whose structure is shown in Figure~\ref{fig:mccml}, which is loaded and used during symbolic execution, similarly to \texttt{.ccsml} files, as seen in Section~\ref{sec:ccsml_format}.
+When compiling an $MC_{ML}$ policy, static results are computed for each program location through $m\_pol_s$, corresponding to the sum of the scores, as well as the set of saved placeholders obtained for each instruction and expression in them. These results are saved in a \texttt{MCmlRuntimeInterpreter} object, which contains the necessary methods for computing $m\_pol_r$ and provide a decision regarding each location at runtime. A mapping between program locations and the corresponding objects is saved in a \texttt{dict} structure in a \texttt{CompiledMCml} object, which provides the same cache structure explained in Section~\ref{sec:compilation}. This resulting object is then saved in a \texttt{.mccml} file, whose structure is shown in Figure~\ref{fig:mccml}, which is loaded and used during symbolic execution, similarly to \texttt{.ccsml} files, as seen in Section~\ref{sec:ccsml_format}.
 
 \smallskip
 The compiler developed for $MC_{ML}$ has the following flag specification:
@@ -434,6 +453,7 @@ with the output showing the static score of the provided address, as well as the
 \subsubsection{Performing the Merge}
 
 During symbolic execution, the merge policy is queried whenever a new memory is appended to the execution queue, between pairs of states at the same instruction pointer. Additionally, two states are only considered if they share the same heap allocation structure, which greatly simplifies the execution of the merged state (i.e., formally, $\varphi_1 = \varphi_2 \land I_1 = I_2$). In the event some program location is not present on the program's \texttt{BAP-IL} file and thus could not be compiled, only the runtime score is considered in the decision (i.e. the static score is assumed to be 0).
+%TODO algoritmo
 
 \paragraph{Alphabet} When two states $q_1$ and $q_2$ are selected for being merged, the alphabet $\Sigma_m$ of the merged state $q_m$ is defined as:
 
@@ -441,27 +461,27 @@ $$
 \Sigma_m = \Sigma_1 \cup \Sigma_2
 $$
 
-\paragraph{Path Predicate} To merge the path predicate, the most recent common ancestor between the two states, $q_a$, is obtained. Let $r_x$ represent the set of restrictions in the path predicate $\pi_x$ of state $q_x$. Two auxiliar restriction sets are created from the set of restrictions in the path predicates in these sets $diff_1 = r_1 \cap \overline{r_a}$ and $diff_2 = r_1 \cap \overline{r_a}$. Then, 3 new sets are obtained: $extra = diff_1 \cap diff_2$, $extra_1 = diff_1 \cap extra$ and $extra_2 = diff_2 \cap extra$, which corresponding to the extra restrictions present in both states, the ones exclusive to $q_1$ and the ones only in $q_2$, respectively, when compared to $q_a$. The path predicate of the new merged state $q_m$ can then be defined:
+\paragraph{Path Predicate} To merge the path predicate, the most recent common ancestor between the two states, $q_a$, is obtained. Let $r_x$ represent the set of restrictions in the path predicate $\pi_x$ of state $q_x$. Two auxiliar restriction sets are created from the set of restrictions in the path predicates in these sets $\textit{diff}_1 = r_1 \cap \overline{r_a}$ and $\textit{diff}_2 = r_2 \cap \overline{r_a}$. Then, 3 new sets are obtained: $\textit{extra} = \textit{diff}_1 \cap \textit{diff}_2$, $\textit{extra}_1 = \textit{diff}_1 \cap \overline{\textit{extra}}$ and $\textit{extra}_2 = \textit{diff}_2 \cap \overline{\textit{extra}}$, which corresponding to the extra restrictions present in both states, the ones exclusive to $q_1$ and the ones only in $q_2$, respectively, when compared to $q_a$. The path predic  ate of the new merged state $q_m$ can then be defined:
 
 $$
 \pi_m \triangleq 
    \Big( \bigwedge_{r \in r_a} r \Big)
    \;\land\;
-   \Big( \bigwedge_{r \in extra} r \Big)
+   \Big( \bigwedge_{r \in \textit{extra}} r \Big)
    \;\land\;
-   \Big( \bigwedge_{r \in extra_1} r \;\oplus\; \bigwedge_{r \in extra_2} r \Big)
+   \Big( \bigwedge_{r \in \textit{extra}_1} r \;\oplus\; \bigwedge_{r \in \textit{extra}_2} r \Big)
 $$
 
-\paragraph{Symbolic Store} To merge symbolic stores we explored the possibility of using value summaries~\cite{sen2015multise}, as introduced in Section~\ref{sec:history}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction which leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used on \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true, means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
+\paragraph{Symbolic Store} To merge symbolic stores we explored the possibility of using value summaries~\cite{sen2015multise}, as introduced in Section~\ref{sec:history}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction which leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used in \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true, means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
 
 \smallskip
-To solve the first issue, we implemented non-deterministic value summaries with a \emph{time dimension}~\cite{steinhoefel2020precise}. When merging the value of some address $addr$, with $\sigma_1(addr) = x$ and $\sigma_2(addr) = y$, $x \neq y$, an auxiliary symbolic variable $t_{addr}$ (the time dimension of $addr$) is created and its values are bound to each state's restricions: $\pi_m = \pi_m \land ((t_{addr} \doteq 1 \land \bigwedge_{r \in extra_1} r) \lor (t_{addr} \doteq 2 \land \bigwedge_{r \in extra_2} r))$. Then, the following value summary is created for $addr$ and added to $\sigma_m(addr)$:
+To solve the first issue, we implemented non-deterministic value summaries with a \emph{time dimension}~\cite{steinhoefel2020precise}. When merging the value of some address $addr$, with $\sigma_1(addr) = x$ and $\sigma_2(addr) = y$, $x \neq y$, an auxiliary symbolic variable $t_{addr}$ (the time dimension of $addr$) is created and its values are bound to each state's restricions: $\pi_m = \pi_m \land ((t_{addr} = 1 \land \bigwedge_{r \in extra_1} r) \lor (t_{addr} = 2 \land \bigwedge_{r \in extra_2} r))$. Then, the following value summary is created for $addr$ and added to $\sigma_m(addr)$:
 
 $$
-\sigma_m(addr) = \{(t_{addr} \doteq 1 | x), (t_{addr} \doteq 2 | y)\}
+\sigma_m(addr) = \{(t_{addr} = 1 | x), (t_{addr} = 2 | y)\}
 $$
 
-which ensures every possible value is considered by the solver, regardless of their order. To solve the second issue, we create an unconstrained symbolic variable $dummy_{addr}$, which is put in the final \texttt{else} branch, without a guard. Then, a final restriction is added to the path predicate: $\pi_m = \pi_m \land \sigma_m(addr) \neq dummy_{addr}$, ensuring its domain of values is not extended and that all possible values are guarded.
+which ensures every possible value is considered by the solver, regardless of their order. Guards are now bound to possible values of an auxiliary variable, which is in turn restricted in the path predicate, forcing the solver to consider all options. To solve the second issue, we create an unconstrained symbolic variable $dummy_{addr}$, which is put in the final \texttt{else} branch, without a guard. Then, a final restriction is added to the path predicate: $\pi_m = \pi_m \land \sigma_m(addr) \neq dummy_{addr}$, ensuring its domain of values is not extended and that all possible values are guarded.
 
 \smallskip
 Finally, merged state can be defined as $q_m = (\Sigma_m, I_1, \varphi_1, \sigma_m, \pi_m)$. This process can be visualized in Algorithm~\ref{alg:merge_states}.
@@ -511,3 +531,5 @@ Since these statements are prime locations for state merging, to increase the nu
 
 \subsection{Summary}
 The implementations of $CS_{ML}$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in the class diagram of the main components in the implementation depicted in Appendix~\ref{chapter:appendixC}. Despite the shared components, is is possible to modify or port just one of the languages and the process is straightforward. Policy files are easily selected through the global \emph{config} file and their compilation and usage is done completely automatically by the engine. To further aid in the development of policies using these languages, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \gls{linting} and syntax highlight support to both \texttt{.csml} and \texttt{.mcml} files.
+
+%TODO figura
