@@ -5,18 +5,17 @@ Próximos passos
 
 como é que se entrega?
 numero de páginas
+ mudança de título 
 
 adicionar tempo cgc baseline na tese e resumo (oq está a correr + tempo de --time)
-
 nome novo csml
-
-acabar resumo
+ajustar figura da concretização
 esquema da path predicate computation no merge
     figura do avd final tb
-verificar notação, formatação e grammarly
+
+rever tese e resumo: verificar notação, formatação e passar no grammarly
 
 checklist entrega:
- - mudança de título 
  - tipo de letra
  - (sem) nomes na capa
  - resumo
