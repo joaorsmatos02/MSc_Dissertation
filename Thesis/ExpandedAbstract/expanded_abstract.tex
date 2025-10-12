@@ -918,7 +918,7 @@ AVD Default         & 1050 & 4804 & 84  & 502 & 2082 \\ \hline
 \label{tbl:policy_results}
 \end{table}
 
-Moving on to the evaluation of state merging policies, the original AVD concretization was used in conjunction with the different $MC_{ML}$ policies to keep the consistency of results.
+Moving on to the evaluation of state merging policies, the original AVD concretization was used in conjunction with the different $MC_{ML}$ policies to keep the consistency of results. These are presented in Figure~\ref{fig:csml_results}.
 
 \begin{figure}
     \centering
@@ -949,9 +949,10 @@ Moving on to the evaluation of state merging policies, the original AVD concreti
       \end{axis}
     \end{tikzpicture}
   \caption{Average execution time of different state merging policies expressed in $MC_{ML}$, with $\beta = 0.5, \kappa = 2$, and $r = 100$.}
+  \label{fig:csml_results}
 \end{figure}
 
-None of these beats baseline overall, but looking closely at the results, we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results.
+None of these beats baseline overall, but looking closely at the results, we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets, such as the ones depicted in Figure~\ref{fig:mcml_compare_folders}, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results.
 
 \begin{figure}[ht]
   \centering
@@ -1004,6 +1005,97 @@ None of these beats baseline overall, but looking closely at the results, we can
 Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses from one set to the other, suggesting the existence of a policy that can capture these gains without the more negative results.
 
 \subsection{RQ3}
+
+The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy. Choosing the fastest $CS_{ML}$ policy is less straightforward, as faster policies present more results, resulting in more positives, but also in more negatives. To back up a choice, we computed the \emph{precision} and \emph{recall} of each policy, as shown in Table~\ref{tbl:policy_precision_recall}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l||c|c|}
+\hline
+Policy & Precision & Recall \\ \hline\hline
+Total Concretization & 0.965 & 0.700 \\ \hline
+Total Propagation    & 0.970 & 0.660 \\ \hline
+DART                 & 0.941 & 0.695 \\ \hline
+Adaptive             & 0.944 & 0.855 \\ \hline \hline
+AVD Default    & 0.938 & 0.685 \\ \hline
+\end{tabular}
+\caption{Average precision and recall for the evaluated C/S policies across the three SV-COMP categories tested (\texttt{mem-cleanup}, \texttt{mem-safety}, and \texttt{unreach-call}). The result data is taken from Table~\ref{tbl:policy_results}, treating timeouts as unknown results.}
+\label{tbl:policy_precision_recall}
+\end{table}
+
+As shown in Table~\ref{tbl:policy_precision_recall}, the adaptive policy achieves the best trade-off between precision and recall. While its precision is comparable to other strategies, it significantly improves recall, indicating that it can identify a larger fraction of true positives. Moreover, it shows a notable reduction in timeouts (724) compared to all other approaches (typically above 1800), and consequently an improvement in execution time, being second only to total concretization. Therefore, considering both correctness and efficiency, the adaptive policy offers the best overall performance among all evaluated strategies.
+
+\smallskip
+Since it has already been established that some test classes react negatively to merging, we focus our testing on the classes that benefit from it, as the remaining ones would be optimal following a different strategy (i.e., no merging, from the ones tested). Results are presented in Figure~\ref{fig:final_subplots_hours}.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=8cm,   % fit column width
+        height=5cm,
+        ybar,
+        bar width=8pt,
+        symbolic x coords={har, nla},
+        xtick=data,
+        xticklabels={
+          \texttt{hardness-nfm22},
+          \texttt{nla-digbench-scaling}
+        },
+        ylabel={Time (hours)},
+        axis lines=left,
+        ymin=0, ymax=50,
+        enlarge x limits=0.6,
+        cycle list={{
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black}
+        }},
+        legend style={
+              at={(0.5,-0.2)},
+              anchor=north,
+              legend columns=2,
+              /tikz/every even column/.append style={column sep=1em}
+          },
+        axis on top
+      ]
+
+        \addplot+[pattern=crosshatch dots] coordinates {
+            (har,43.433)
+            (nla,17.192)
+        };
+
+        \addplot+[pattern=north east lines] coordinates {
+            (har,45.322)
+            (nla,17.510)
+        };
+
+        \addplot+[pattern=crosshatch] coordinates {
+            (har,39.711)
+            (nla,15.213)
+        };
+
+        \addplot+[pattern=north west lines] coordinates {
+            (har,49.473)
+            (nla,18.112)
+        };
+
+        \addplot+[pattern=dots] coordinates {
+            (har,29.940)
+            (nla,13.738)
+        };
+
+        \legend{Baseline, Original Policies, Adaptive, Veritesting, Veritesting + Adaptive}
+
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Execution times for select test sets in a two-column layout.}
+    \label{fig:final_subplots_hours}
+\end{figure}
+
+The combination of the adaptive C/S policy with the veritesting merging policy, akin to the previous merging results, shows improvements in some test sets. Interestingly, even in some sets where merging alone did not improve performance, the combination of both policies resulted in better execution times. In the majority of the tests, our best results were achieved using the adaptive policy without merging, which consistently beats the baseline, but in some cases, a good merging policy can complement it, further improving execution times.
 
 \section{Conclusion}
 
