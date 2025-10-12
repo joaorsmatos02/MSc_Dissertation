@@ -245,24 +245,28 @@ The concretization decision $\mathcal{C}$ indicates that the current expression 
     \item $\mathcal{C}[\text{avg}]$: let $\omega = \lfloor (\min \mathbb{V} + \max \mathbb{V}) / 2 \rfloor$, and choose $v \in \mathbb{V} $ minimizing $ |\omega - v|$.
 \end{itemize}
 
+For instance, when concretizing variable $x$, if we have that $\pi \in $\gls{sat} iff $x \in \{0, 2, 5, 6, 13\}$, then if $\mathcal{C}[\text{min}]$ is specified, $x$ is set to $0$; if $\mathcal{C}[\text{max}]$ is specified, $x$ is set to $13$; and if $\mathcal{C}[\text{avg}]$ is specified, $x$ is set to $6$.
+
 \paragraph{Symbolization}  
 The symbolization decision $\mathcal{S}$ introduces a new symbolic variable $s$ and binds it to the value of the current expression $e$. Without modifiers, no further restrictions are imposed on $s$, however, domain constraints may be applied in two forms:
 \begin{itemize}
     \item $\mathcal{S}[\zeta]$: restrict $s = \llbracket \zeta \rrbracket_m$, where $\zeta \in \texttt{BAP}_e^{\mathbb{P}}$,
     \item $\mathcal{S}[\zeta_1, \zeta_2]$: restrict $s \in [\llbracket \zeta_1 \rrbracket_m, \llbracket \zeta_2 \rrbracket_m]$, where $\zeta_1, \zeta_2 \in \texttt{BAP}_e^{\mathbb{P}}$.
 \end{itemize}
-With these expressions being evaluated using the current placeholder mapping.
+With these expressions being evaluated using the current placeholder mapping. For example, if $\zeta \triangleq \texttt{0x20}$, then $\mathcal{S}[\zeta]$ restricts $s$ to be equal to $32$. If $\zeta_1 \triangleq \texttt{0x20}$ and $\zeta_2 \triangleq \texttt{0x7F}$, then $\mathcal{S}[\zeta_1, \zeta_2]$ restricts $s$ to be within the range $[32, 127]$. The value of $e$ is then bound to the new symbolic variable $s$.
 
 \paragraph{Propagation}  
 The propagation decision $\mathcal{P}$ specifies that the value of the current expression $e$ should be preserved in its symbolic form. No new variables are introduced, and no values are concretized. This is the default behavior in symbolic execution. A two-part domain restriction may be specified:
 \begin{itemize}
-    \item $\mathcal{P}[\xi, \zeta]$, where $\xi \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \xi \rrbracket_m$ and $\zeta$ works as specified for $\mathcal{S}$. Each of these restrictions can be omitted individually.
+    \item $\mathcal{P}[\xi; \zeta]$, where $\xi \in \texttt{BAP}_e^{\mathbb{P}} \cup \mathbb{N}_1$, limits the number of values considered for $e$ to $\llbracket \xi \rrbracket_m$ and $\zeta$ works as specified for $\mathcal{S}$. Each of these restrictions can be omitted individually.
 \end{itemize}
 If a value of $\zeta$ is specified, it is applied first and limits the domain of $e$ to be equal to the value of a specified expression or within a range of expressions. In case $\xi$ is provided, let $\mathbb{V} \subseteq \text{dom}(\lfloor e \rfloor_{!,?})$ be a randomly chosen subset of size $\llbracket \xi \rrbracket_m $. Then $\mathcal{P}[\xi]$ corresponds to augmenting the path predicate $\pi$ with:
 $$
 \pi \leftarrow \pi \land \bigvee_{v \in \mathbb{V}} (e = v)
 $$
 This restricts the symbolic domain of $e$ without concretization. Note how $\mathcal{P}[\xi = 1] \equiv \mathcal{C}$.
+
+For example, if $\xi \triangleq \texttt{100}$ and $\zeta \triangleq \texttt{[0x2B; 0xD8]}$, then $\mathcal{P}[\xi, \zeta]$ limits the symbolic domain of $e$ to at most 100 values within the range $[43, 216]$.
 
 \subsubsection{Example} \label{policy:avd_formal}
 
