@@ -538,10 +538,7 @@ All of these instances of concretization were removed, in favour of forking memo
     \uIf{$decision$ is $\mathcal{C}$}{
         $result \gets$ concrete value (per modifiers)\;
     }
-    \uElseIf{$decision$ is $\mathcal{S}$}{
-        restrict $result$ (per modifiers)\;
-    }
-    \ElseIf{$decision$ is $\mathcal{P}$}{
+    \uElseIf{$decision$ is $\mathcal{S}$ or $\mathcal{P}$}{
         restrict $result$ (per modifiers)\;
     }
     
