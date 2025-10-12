@@ -1,0 +1,25 @@
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{circuitikz}
+    \tikzstyle{every node}=[font=\Huge]
+    \draw  (5,10.75) rectangle  node {\Large chunk 1} (7.75,8.25);
+    \draw  (7.75,10.75) rectangle  node {\Large chunk 2} (10.5,8.25);
+    \draw  (10.5,10.75) rectangle  node {\Large ...} (13.25,8.25);
+    \draw  (13.25,10.75) rectangle  node {\Large chunk x} (16,8.25);
+    \draw  (5,8.25) rectangle  node {\Large \texttt{CompiledCSml} object} (16,5.75);
+    \draw (12.5,8.25) to[short] (15,8.25);
+    \draw  (5,5.75) rectangle  node {\Large offset = n + 5} (16,4.5);
+    \draw (4.5,8.25) to[short] (4,8.25);
+    \draw (4.5,5.75) to[short] (4,5.75);
+    \node [font=\Large] at (2.5,5) {8 bytes};
+    \node [font=\Large] at (2.5,9.5) {n bytes};
+    \node [font=\Large] at (2.5,7) {m bytes};
+    \draw (4.5,4.5) to[short] (4,4.5);
+    \draw (4.5,10.75) to[short] (4,10.75);
+    \draw (4,12) to[short] (4,4.5);
+    \draw  (5,12) rectangle  node {\Large magic number (\texttt{0x43 0x43 0x53 0x4D 0x4C})} (16,10.75);
+    \draw (4.5,10.75) to[short] (4,10.75);
+    \draw (4.5,12) to[short] (4,12);
+    \node [font=\Large] at (2.5,11.25) {5 bytes};
+\end{circuitikz}
+}%
