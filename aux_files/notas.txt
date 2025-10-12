@@ -3,7 +3,10 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-adicionar tempo cgc baseline (oq está a correr + tempo de --time)
+como é que se entrega?
+numero de páginas
+
+adicionar tempo cgc baseline na tese e resumo (oq está a correr + tempo de --time)
 
 nome novo csml
 

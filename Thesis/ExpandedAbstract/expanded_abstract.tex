@@ -50,6 +50,8 @@
 \usepackage{float}
 \usepackage[linesnumbered,ruled]{algorithm2e}
 \usepackage{caption}
+\usepackage{pgfplots}
+\usetikzlibrary{patterns}
 \SetNlSty{}{}{:} % format numbering in algorithms
 %% simbolos ? e ! para funções de placeholders e metavars
 \DeclareMathSymbol{\qm}{\mathalpha}{operators}{"3F}
@@ -715,13 +717,300 @@ The proposed framework provides a unified methodology for assessing symbolic exe
 
 \section{Evaluation}
 
+To evaluate our work, we established 3 research questions:
+
+\begin{itemize}
+    \item \textbf{RQ1:} What is the added performance overhead of using external C/S and state merging policies compared to using built-in policies?
+    \item \textbf{RQ2:} Do different policies show measurable differences across benchmarks?
+    \item \textbf{RQ3:} Is it possible to improve the performance of AVD by combining different C/S and state merging policies?
+\end{itemize}
+
+\subsection{RQ1}
+
+To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of AVD and on the modified version with $CS_{ML}$ and $MC_{ML}$, running on policies identical to the original built-ins.
+
+\begin{figure}[ht]
+  \centering
+
+  % --- Top plot: CGC ---
+  \begin{minipage}[t]{8cm}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        height=5cm,
+        width=8cm,
+        ybar,
+        bar width=10pt,
+        symbolic x coords={total1, exec1},
+        xtick=data,
+        xticklabels={
+          \shortstack{Total},
+          \shortstack{Execution}
+        },
+        ylabel={Time (hours)},
+        axis lines=left,
+        ymin=0, ymax=750,
+        enlarge x limits=0.6, % balanced centering
+        legend to name=sharedlegend_cgc_svcomp,
+        legend style={
+            legend columns=-1,
+            /tikz/every even column/.append style={column sep=1em}
+        },
+        cycle list={{
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black}
+        }},
+        title={\textbf{CGC}}
+      ]
+
+        % CGC data
+        \addplot+[pattern=crosshatch dots] coordinates {
+            (total1,603.4)
+            (exec1,61.5)
+        };
+
+        \addplot+[pattern=north east lines] coordinates {
+            (total1,529.6)
+            (exec1,77.3)
+        };
+
+        \addplot+[pattern=crosshatch] coordinates {
+            (total1,562.1)
+            (exec1,76.7)
+        };
+
+        \legend{Baseline, $CS_{ML}$, $CS_{ML} + MC_{ML}$}
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+
+  \vspace{1em}
+
+  % --- Bottom plot: SV-COMP ---
+  \begin{minipage}[t]{8cm}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        height=5cm,
+        width=8cm,
+        ybar,
+        bar width=10pt,
+        symbolic x coords={total2, exec2},
+        xtick=data,
+        xticklabels={
+          \shortstack{Total},
+          \shortstack{Execution}
+        },
+        ylabel={Time (hours)},
+        axis lines=left,
+        ymin=0, ymax=750,
+        enlarge x limits=0.6, % balanced centering
+        cycle list={{
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black}
+        }},
+        title={\textbf{SV-COMP}}
+      ]
+
+        % SVCOMP data
+        \addplot+[pattern=crosshatch dots] coordinates {
+            (total2,459.5)
+            (exec2,203.6)
+        };
+
+        \addplot+[pattern=north east lines] coordinates {
+            (total2,484.4)
+            (exec2,208.8)
+        };
+
+        \addplot+[pattern=crosshatch] coordinates {
+            (total2,494)
+            (exec2,215.1)
+        };
+
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+
+  % --- Shared legend ---
+  \par\vspace{0.5em}
+  \NoHyper
+    \ref{sharedlegend_cgc_svcomp}
+  \endNoHyper
+
+  \caption{Total and execution time comparisons (in hours) between baseline AVD and the modified versions with $CS_{ML}$ and $MC_{ML}$ for both CGC and SVCOMP. Total time includes the \texttt{BAP-IL} lift, DSL compilation(s), testing, and run times (as well as input and trace generation for CGC); execution time only includes actual run time.}
+  \label{fig:graph_cgc_svcomp_stacked}
+\end{figure}
+
+The additions of $CS_{ML}$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to AVD. This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}$, likely due to its more invasive nature in the path predicate computation.
+
+\subsection{RQ2}
+
+Having determined the added performance overhead of using external policies, we now turn our attention
+to evaluating the effectiveness of different C/S and state merging policies. Since CGC challenges are
+designed to be executed following a single path, they are not suitable for evaluating the impact of
+different policies. Therefore, we focus our analysis on the SV-COMP challenges, which contain an ample
+set of different scenarios with multiple execution paths.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+          height=5cm,
+          ybar,
+          bar width=10pt,
+          symbolic x coords={time},
+          xtick=data,
+          xticklabels={Execution Time},
+          ymin=0, ymax=250,
+          ylabel={Time (hours)},
+          axis y line=left,
+          axis x line=bottom,
+          enlarge x limits=0.6,
+          legend style={
+              at={(0.5,-0.2)},
+              anchor=north,
+              legend columns=2,
+              /tikz/every even column/.append style={column sep=1em}
+          },
+          cycle list={{
+              {fill=white, draw=black},
+              {fill=white, draw=black},
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+          }}
+      ]
+    
+        % --- Execution time for each policy ---
+        \addplot+[pattern=crosshatch dots] coordinates {(time,66.3)};   % Total Concretization
+        \addplot+[pattern=north east lines] coordinates {(time,225.9)}; % Total Propagation
+        \addplot+[pattern=crosshatch] coordinates {(time,194.1)};       % DART
+        \addplot+[pattern=north west lines] coordinates {(time,140.6)}; % Adaptive
+    
+        \legend{
+          Total Concretization,
+          Total Propagation,
+          DART,
+          Adaptive
+        }
+    
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Execution time of different concretization policies expressed in $CS_{ML}$.}
+\end{figure}
+
+We started by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found, and the total propagation policy, which introduces no additional approximation. We also tested the policy of the DART~\cite{godefroid2005dart} symbolic engine, which partially concretizes arithmetic operations, as well as a new policy created by us: the adaptive policy. The latter applies the original AVD policy during the first minute of execution, switching to total concretization after. The correctness results for each of these, along with the original AVD policy replicated in $CS_{ML}$ are presented in Table~\ref{tbl:policy_results}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c||c|c|c|c|c|}
+\hline
+Policy & TP & TN & FP & FN & TO \\ \hline \hline
+Total Concretization & 1337 & 5939 & 150 & 924 & 381 \\ \hline
+Total Propagation   & 1044 & 4860 & 83  & 399 & 2281 \\ \hline
+DART                & 1144 & 4904 & 96  & 472 & 1892 \\ \hline
+Adaptive            & 1505 & 5778 & 117 & 595 & 724 \\ \hline \hline
+AVD Default         & 1050 & 4804 & 84  & 502 & 2082 \\ \hline
+\end{tabular}
+\caption{Summed correctness results across all \texttt{mem-cleanup}, \texttt{mem-safety}, and \texttt{unreach-call} categories for selected C/S policies, including AVD Default. Timeouts are treated separately.}
+\label{tbl:policy_results}
+\end{table}
+
+Moving on to the evaluation of state merging policies, the original AVD concretization was used in conjunction with the different $MC_{ML}$ policies to keep the consistency of results.
+
+\begin{figure}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[ 
+          height=5cm,
+          ybar,
+          bar width=12pt,
+          symbolic x coords={time},
+          xtick=data,
+          xticklabels={Execution Time},
+          ymin=0, ymax=300,
+          ylabel={Time (hours)},
+          axis y line=left,
+          axis x line=bottom,
+          enlarge x limits=0.4,
+          cycle list={
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+          },
+          legend style={at={(0.5,-0.2)}, anchor=north, legend columns=-1} % Legend below
+      ]
+            \addplot+[pattern=crosshatch dots] coordinates {(time,233.8)};
+            \addplot+[pattern=north east lines] coordinates {(time,215.1)};
+            \addplot+[pattern=crosshatch] coordinates {(time,229.2)};
+            \addplot+[pattern=north west lines] coordinates {(time,222.2)};
+            \legend{Total Merging, No Merging, QCE, Veritesting}
+      \end{axis}
+    \end{tikzpicture}
+  \caption{Average execution time of different state merging policies expressed in $MC_{ML}$, with $\beta = 0.5, \kappa = 2$, and $r = 100$.}
+\end{figure}
+
+None of these beats baseline overall, but looking closely at the results, we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=8cm,
+        height=5cm,
+        ybar,
+        bar width=12pt,
+        symbolic x coords={memsafety,ntdrivers},
+        xtick=data,
+        xticklabels={
+          \texttt{memsafety-ext},
+          \texttt{ntdrivers},
+        },
+        ymin=0, ymax=50,
+        ylabel={Time (minutes)},
+        axis lines=left,
+        enlarge x limits=0.6,
+        legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1},
+        cycle list={
+            {fill=white, draw=black},
+            {fill=white, draw=black},
+            {fill=white, draw=black}
+        }
+    ]
+
+    % Plot data
+    \addplot+[pattern=crosshatch dots] coordinates {
+        (memsafety,20.4)
+        (ntdrivers,12.7)
+    };
+    \addplot+[pattern=north east lines] coordinates {
+        (memsafety,20.4)
+        (ntdrivers,15.2)
+    };
+    \addplot+[pattern=crosshatch] coordinates {
+        (memsafety,10.6)
+        (ntdrivers,41.8)
+    };
+
+
+    \legend{Baseline, No Merging, QCE}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Execution time comparisons between baseline and merging with the query count estimation strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets show very different reactions to state merging, with drastic improvements and time losses.}
+  \label{fig:mcml_compare_folders}
+\end{figure}
+
+Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses from one set to the other, suggesting the existence of a policy that can capture these gains without the more negative results.
+
+\subsection{RQ3}
 
 \section{Conclusion}
 
 Symbolic execution illustrates both the power and the limitations of program analysis: while theoretically capable of exhaustively exploring all program behaviors, its practical use is severely constrained by path explosion. In this work, we focused on mitigating this issue through concretization and state merging and, more importantly, on externalizing these strategies so they can be flexibly configured rather than hard-coded.
 
 \smallskip
-Our contributions include extending the AVD symbolic execution engine with support for modular concretization and merging policies via the $CS_{ML}$ and $MC_{ML}$ DSLs. We further developed supporting infrastructure, such as interpreters, compilers, and a test framework that enables systematic evaluation on benchmarks from SV-COMP and CGC. Results confirm that concretization offers performance gains at the cost of completeness, while merging can yield mixed outcomes depending on the chosen policy.
+Our contributions include extending the AVD symbolic execution engine with support for modular concretization and merging policies via the $CS_{ML}$ and $MC_{ML}$ DSLs. We further developed supporting infrastructure, including interpreters, compilers, and a test framework, that enables systematic evaluation on benchmarks from SV-COMP and CGC. Results confirm that concretization offers performance gains at the cost of completeness, while merging can yield mixed outcomes depending on the chosen policy.
 
 \smallskip
 The main achievement lies in enabling symbolic execution to be tailored to different use cases—favoring speed in time-limited competition settings or completeness in real-world verification scenarios. Looking ahead, future work includes exploring additional policies, enhancing $CS_{ML}$ with mechanisms inspired by $MC_{ML}$, and automating policy selection based on program characteristics.
