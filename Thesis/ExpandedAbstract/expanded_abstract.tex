@@ -453,7 +453,7 @@ This allows static context to be pre-matched, returning a lambda function for dy
 The revised $CS_{ML}$ and modular C/S framework provide a flexible, sound, and efficient mechanism to manage path explosion in symbolic execution. By supporting rich \texttt{BAP-IL} semantics, fine-grained policy rules, and precompiled decision structures, this approach enables scalable analysis of real-world binaries within AVD. Additionally, the design is extensible to other symbolic execution engines, allowing custom strategies for different architectures or analysis goals without modifying the core symbolic engine.
 
 \section{State Merging}
-Along with the concretization of symbolic variables, the merging of execution states is one of the main strategies to mitigate path explosion. The potential of state merging is more interesting however, since, unlike the former, merging different states into one does not necessarily equate to limiting the execution.
+Along with the concretization of symbolic variables, the merging of execution states is one of the main strategies to mitigate path explosion. The potential of state merging is more interesting, however, as merging different states into one does not necessarily equate to limiting the execution, unlike the former.
 
 \smallskip
 State merging combines execution states $q_1$ and $q_2$ into $q_3$ without losing precision, trading simpler states for fewer, more complex ones. For $q_1 = (\Sigma_1, I_1, \varphi_1, \sigma_1, \pi_1)$ and $q_2 = (\Sigma_2, I_2, \varphi_2, \sigma_2, \pi_2)$:
