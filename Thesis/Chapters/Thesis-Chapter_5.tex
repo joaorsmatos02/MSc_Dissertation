@@ -455,7 +455,6 @@ with the output showing the static score of the provided address, as well as the
 \subsubsection{Performing the Merge}
 
 During symbolic execution, the merge policy is queried whenever a new memory is appended to the execution queue, between pairs of states at the same instruction pointer. Additionally, two states are only considered if they share the same heap allocation structure, which greatly simplifies the execution of the merged state (i.e., formally, $\varphi_1 = \varphi_2 \land I_1 = I_2$). In the event that some program location is not present on the program's \texttt{BAP-IL} file and thus cannot be compiled, only the runtime score is considered in the decision (i.e., the static score is assumed to be 0).
-%TODO algoritmo
 
 \paragraph{Alphabet} When two states $q_1$ and $q_2$ are selected for being merged, the alphabet $\Sigma_m$ of the merged state $q_m$ is defined as:
 
@@ -534,4 +533,4 @@ Since these statements are prime locations for state merging, to increase the nu
 \subsection{Summary}
 The implementations of $CS_{ML}$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in the class diagram of the main components in the implementation depicted in Appendix~\ref{chapter:appendixC}. Despite the shared components, it is possible to modify or port just one of the languages, and the process is straightforward. Policy files are easily selected through the global \emph{config} file, and their compilation and usage are done completely automatically by the engine. To further aid in the development of policies using these languages, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \gls{linting} and syntax highlight support to both \texttt{.csml} and \texttt{.mcml} files.
 
-%TODO figura
+\input{Schemes/avd_csml_mcml.tex}
