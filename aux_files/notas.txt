@@ -3,10 +3,6 @@ https://sv-comp.sosy-lab.org/2025/rules.php
 Próximos passos
 -----------------------------------------------
 
-adicionar tempo cgc baseline na tese e resumo (oq está a correr + tempo de --time)
-
-rever tese e resumo: verificar notação, formatação e passar no grammarly
-
 checklist entrega:
  - tipo de letra
  - (sem) nomes na capa
@@ -30,7 +26,21 @@ Notas discussão PIC
     - Falar das comparações com o GDB, e do parser dos outputs
 
 -----------------------------------------------
-para versão final:
+para a discussão:
+-----------------------------------------------
 
-nos aux ver a coisa do emptyset
-modularizar test frameword
+diferenças entre meu csml e deles
+politicas novas que eu fiz
+temos de ter tempos sem timeouts
+numeros de instruções executadas inconsistentes -> por causa de antes não reportar nos timeouts
+temos de ter os resultados todos á mão (cuidado com cgc default)
+
+-----------------------------------------------
+para versão final:
+-----------------------------------------------
+
+(passar no grammarly)
+mudar os graficos de barras para o outro
+mudar o nome do nosso csml
+mudar parts() para \mathbb{P}
+mudar testing framework para não ter 2 layers a ligar á engine (e extrair para um ficheiro á parte as strings de output da engine que usa para fazer match)

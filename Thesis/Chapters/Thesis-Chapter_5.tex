@@ -210,7 +210,7 @@ Auxiliary patterns provide reusable, parameterized rule schemas that can be quer
 $$
 ap: \mathbb{L}oc \times \mathbb{I}ns \times (\mathbb{E}xp \cup \{\varnothing\}) \times (Arg \cup \{\varnothing\}) \mapsto \mathbb{Q}
 $$
-with $Arg \subset \texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P}$. It maps program locations \texttt{BAP-IL} instructions and, optionally, expressions to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
+with $Arg \subset \texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P}$. It maps program locations,e \texttt{BAP-IL} instructions and, optionally, expressions to rational scores. The computation of $ap$ is achieved through the processing of rules, with the form:
 $$
 \psi_{loc} :: \psi_{ins} :: (\psi_{exp} \cup \{\varnothing\}) :: \psi_{sc} \Rightarrow \mathbb{Q}
 $$
@@ -266,7 +266,7 @@ q(succ(I), f, a, r-1) + f(I, i^+, e^+, a) & \text{otherwise}
 }
 \]
 
-where $f(I, i^+, e^+, a)$ should be interpreted as calling the auxiliary pattern for each instruction and expression in the current location $I$. The auxiliary pattern receives expressions if it is expression-based; otherwise only receiving instructions. On the initial $q$ call, only expressions or instructions after the provided $e$ and $i$ at location $I$ are considered, while on recursive calls the exploration starts from the beginning of the location, omitting these arguments. Branching uncertainty is weighted by $\beta$, loops are bounded by $\kappa$, and the reach parameter $r$ limits recursion depth. For example:
+where $f(I, i^+, e^+, a)$ should be interpreted as calling the auxiliary pattern for each instruction and expression in the current location $I$. The auxiliary pattern receives expressions if it is expression-based; otherwise only receives instructions. On the initial $q$ call, only expressions or instructions after the provided $e$ and $i$ at location $I$ are considered, while on recursive calls the exploration starts from the beginning of the location, omitting these arguments. Branching uncertainty is weighted by $\beta$, loops are bounded by $\kappa$, and the reach parameter $r$ limits recursion depth. For example:
 $$
 \psi_{la} \triangleq q(A(!x_1, !x_2)) = \frac{1}{2}
 $$

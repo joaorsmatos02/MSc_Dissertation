@@ -259,8 +259,6 @@ One of the main limitations of symbolic execution is \emph{path explosion}: the 
     \item \textbf{Verification:} reasoning about completeness of execution across all feasible paths.  
 \end{itemize}  
 
-Although the general \emph{halting problem} is undecidable, symbolic execution engines operate under finite resources. Since memory and instruction sets are bounded, engines can detect recurring states and prune infinite loops through bounded exploration. This guarantees that the symbolic execution process itself always terminates, even if some program paths do not.  
-
 \section{Related Work}
 Over the years, various strategies have been conceived to mitigate path explosion, with concretization and state merging being two of the most popular.
 
@@ -376,15 +374,16 @@ A rule is well-defined if it is deterministic, type-safe, and total. Well-define
 
 \subsubsection*{Example Rules}
 
-The original description by David et al.~\cite{david2016specification} included a set of example rules:
+To better understand the expressiveness of $CS_{ML}$, consider the following rule from David et al.~\cite{david2016specification}:
 $$
-* :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
+* :: \langle ?\star := \texttt{esp } +\; ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
 $$
-This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. It is matched if the current instruction is an assignment of the form \verb|esp +| $e$, storing the result in some location. The rule dictates that the sub-expression $e$ should be concretized, regardless of the assignment target. It may be interpreted as targeting stack offsets in indirect memory accesses, concretizing them. Another example from the same work is:
+This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. In this instance, both the instruction and expression predicates try to \emph{match} the input (denoted by the usage of $\langle \rangle$), while the location and memory predicates are wildcards. The instruction predicate is matched if the current instruction is an assignment to any variable (denoted by $?\star$), of the result of a sum where the left side is \texttt{esp}. The expression on the right side of the sum is unrestricted and its value is captured by the meta-variable $?e$. This meta-variable is then used in the expression predicate: it is matched if the current expression under evaluation is equal to the expression captured by $?e$. The rule then dictates that this expression (the right side of the sum) should be concretized. Another example is:
 $$
-* :: \langle ?i \rangle :: (@ !_\square) \prec \langle !i \rangle :: * \Rightarrow \mathcal{C}
+* :: \langle ?i \rangle :: (!_\square \; \times\; ?\star) \prec\; !i  :: * \Rightarrow \mathcal{S}
 $$
-This rule should be read as: ``When evaluating an expression \texttt{e} (given by the special placeholder $!_\square$) such that the expression \texttt{@e} is a subterm of the current instruction (captured by the meta-variable $?i$), then $e$ should be concretized.'' The use of the special placeholder $!_\square$ allows referring directly to the expression currently under analysis, making it easier to describe rules involving surrounding syntactic context.
+
+In this instance, any instruction is matched and bound to $?i$. Then, unlike the previous example, the expression predicate checks the (strict) subterms of the matched instruction, instead of matching it directly. It looks for a multiplication where the left side is the current expression under evaluation (denoted by $!_\square$) and the right side is unrestricted (denoted by $?\star$). If such a subterm exists, the rule dictates that the current expression should be symbolized.
 
 \subsection{Revised \texorpdfstring{$CS_{ML}$}{CSML} for AVD}
 
@@ -401,7 +400,7 @@ Some of these updates are present in the original AVD policy, which is not expre
 \begin{align*}
     &* \;::\; \langle ?a \rangle \;::\; (?\star~\textbf{with}~[!_\square, ?\star] : ?\star \leftarrow ?\star) \preceq~!a \;::\; * \;\Rightarrow\; \mathcal{C} \\
     &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \preceq~!a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
-    &* \;::\; \langle \text{ESP}:\textbf{imm} \langle \text{0x20} \rangle :=~?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \\
+    &* \;::\; \langle \texttt{ESP}:\textbf{imm} \langle \text{0x20} \rangle :=~?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \\
     &\text{default} \;\Rightarrow\; \mathcal{P}
 \end{align*}
 
@@ -620,9 +619,9 @@ These two dimensions collectively evaluate completeness, precision, and resource
 
 Test programs are drawn from the CGC~\cite{CGCCORPUS} and SV-COMP~\cite{svcomp} benchmark suites. CGC challenges model realistic, vulnerability-prone software, with associated proof-of-vulnerability (POV) files for generating concrete inputs and traces. In contrast, SV-COMP programs are small, synthetic benchmarks designed to test specific semantic properties under symbolic analysis.
 
-\section{Test Specification}
+\subsection{Test Specification}
 
-\subsection{Cyber Grand Challenge (CGC)}
+\subsubsection{Cyber Grand Challenge (CGC)}
 
 CGC binaries, originally developed for the \texttt{DECREE} OS~\cite{cb-multios}, include multiple vulnerabilities and are representative of real-world programs. A CGC test is defined as a triple $(b, \varrho, \varsigma)$, where:
 \begin{itemize}
@@ -670,7 +669,6 @@ The first layer manages binary preparation and concrete input generation for CGC
     \item \textbf{Input generation:} uses POVs to produce exploit-triggering inputs;
     \item \textbf{Trace extraction:} executes inputs under Intel PIN~\cite{reddi2004pin} instrumentation to obtain execution traces;
     \item \textbf{Lifting and compilation:} prepares symbolic execution by lifting the binary to \texttt{BAP-IL}~\cite{brumley2011bap} and compiling engine rules;
-    \item \textbf{Analysis orchestration:} triggers symbolic execution under different heuristics (default: \texttt{FollowPOV}) with optional verbosity for detailed trace logging.
 \end{itemize}
 
 Each POV analysis is bounded by a 5-hour timeout, ensuring comparability between runs.
@@ -1013,17 +1011,17 @@ The last goal of our evaluation is to determine the effects of combining non-def
 \begin{tabular}{|l||c|c|}
 \hline
 Policy & Precision & Recall \\ \hline\hline
-Total Concretization & 0.965 & 0.700 \\ \hline
-Total Propagation    & 0.970 & 0.660 \\ \hline
-DART                 & 0.941 & 0.695 \\ \hline
-Adaptive             & 0.944 & 0.855 \\ \hline \hline
-AVD Default    & 0.938 & 0.685 \\ \hline
+Total Concretization & 0.899 & 0.591 \\ \hline
+Total Propagation    & 0.926 & 0.723 \\ \hline
+DART                 & 0.923 & 0.708 \\ \hline
+Adaptive             & 0.928 & 0.717 \\ \hline \hline
+AVD Default    & 0.926 & 0.676 \\ \hline
 \end{tabular}
 \caption{Average precision and recall for the evaluated C/S policies across the three SV-COMP categories tested (\texttt{mem-cleanup}, \texttt{mem-safety}, and \texttt{unreach-call}). The result data is taken from Table~\ref{tbl:policy_results}, treating timeouts as unknown results.}
 \label{tbl:policy_precision_recall}
 \end{table}
 
-As shown in Table~\ref{tbl:policy_precision_recall}, the adaptive policy achieves the best trade-off between precision and recall. While its precision is comparable to other strategies, it significantly improves recall, indicating that it can identify a larger fraction of true positives. Moreover, it shows a notable reduction in timeouts (724) compared to all other approaches (typically above 1800), and consequently an improvement in execution time, being second only to total concretization. Therefore, considering both correctness and efficiency, the adaptive policy offers the best overall performance among all evaluated strategies.
+As shown in Table~\ref{tbl:policy_precision_recall}, the adaptive policy achieves the best precision and a competitive recall. It shows a notable reduction in timeouts (724) compared to all other approaches (typically above 1800), and consequently an improvement in execution time, being second only to total concretization. Therefore, considering both correctness and efficiency, the adaptive policy offers the best overall performance among all evaluated strategies.
 
 \smallskip
 Since it has already been established that some test classes react negatively to merging, we focus our testing on the classes that benefit from it, as the remaining ones would be optimal following a different strategy (i.e., no merging, from the ones tested). Results are presented in Figure~\ref{fig:final_subplots_hours}.

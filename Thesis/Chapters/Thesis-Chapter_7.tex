@@ -68,7 +68,7 @@ In this context, the computation is precisely the same between the different ver
 
     % Plot data
     \addplot+[pattern=crosshatch dots] coordinates {
-        (total1,503.4) % rerun
+        (total1,503.4)
         (exec1,61.5) 
         (spacer,0)
         (total2,459.5) 
@@ -155,12 +155,12 @@ In this context, the computation is precisely the same between the different ver
     }
   ]
       \baselineskip 18pt
-      From the data gathered, we can conclude that the additions of $CS_{ML}$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to \gls{avd}. This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}$, likely due to its more invasive nature in the path predicate computation. It is also more concerning with regards to execution time, given that memory consumption, although increased, is still relatively low.
+      From the data gathered, we can conclude that the additions of $CS_{ML}$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to \gls{avd} (5.2\% increase in total time by adding $CS_{ML}$ in \gls{cgc} and 11.7\% between baseline and the version with both languages; slightly less for \gls{svcomp}). This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}$, likely due to its more invasive nature in the path predicate computation. It is also more concerning with regards to execution time, given that memory consumption, although increased, is still relatively low.
 \end{custombar}
 
 \section{Comparing Policies (RQ2)}
 
-Having determined the added performance overhead of using external policies, we now turn our attention to evaluating the effectiveness of different C/S and state merging policies. Since \gls{cgc} challenges are designed to be executed following a single path, they are not suitable for evaluating the impact of different policies. Therefore, we focus our analysis on the \gls{svcomp} challenges, which contain an ample set of different scenarios with multiple execution paths.
+Having determined the added performance overhead of using external policies, we now turn our attention to evaluating the effectiveness of different C/S and state merging policies. Since \gls{cgc} challenges are very long (and generally designed to be executed following a single path), they are not suitable for evaluating the impact of different policies. Therefore, we focus our analysis on the \gls{svcomp} challenges, which contain an ample set of different scenarios with multiple execution paths.
 
 \subsection{C/S Policies}
 
@@ -169,18 +169,21 @@ We start by presenting the overall results of the different C/S policies evaluat
 \renewcommand{\arraystretch}{1.2}
 \begin{table}[h]
 \centering
-\begin{tabular}{|r||r|r|r|r|r|}
+\begin{tabular}{|r||r|r|r|r|r|r|}
 \hline
-\backslashbox{Policy}{Results} & Execution Time (H) & Timeouts & Avg. Paths & Avg. Instructions (Unique) \\ \hline \hline
-Total Concretization           &      66.3      &  381      &     1     &   3401.2 (103.6)   \\ \hline 
-Total Propagation              &     225.9      &  2281     &    185.5   &  82727.8 (179.8)  \\ \hline
-CP                             &     225.5      &  2288     &   160.8    &  76548.9 (176.5)  \\ \hline
-PC                             &     220.1      &  2231     &   183.2    &  74588.6 (198)    \\ \hline
-PP*                            &     215.1      &  2175     &   161.2    &  77313.7 (181.5)  \\ \hline
-DART                           &     194.1      &  1892     &   63.6     &  11783.3 (169.1)  \\ \hline
-Adaptive                       &     140.6      &   724     &   54.5     &  47832.8 (175.2)  \\ \hline \hline
-\gls{avd} Default              &     208.8      &  2082     &   49.1     &  18280.5 (162.4)  \\ \hline
-Baseline                       &     203.6      &   2074    &   62.3     &  12239.0 (176.6)  \\ \hline
+\backslashbox{Policy}{Results} & Execution Time (h) & Timeouts & Avg. Paths & Avg. Instructions & Unique \\ \hline \hline
+Baseline                       &     203.6      &   2074    &   62.3     &  12239.0 & 176.6  \\ \hline
+\gls{avd} Default              &     208.8      &  2082     &   49.1     &  18280.5 & 162.4  \\ \hline
+\hline
+Total Concretization           &      66.3      &  381      &     1     &   3401.2  & 103.6   \\ \hline 
+Total Propagation              &     225.9      &  2281     &    185.5   &  82727.8 & 179.8  \\ \hline
+\hline
+CP                             &     225.5      &  2288     &   160.8    &  76548.9 & 176.5  \\ \hline
+PC                             &     220.1      &  2231     &   183.2    &  74588.6 & 198.0    \\ \hline
+PP*                            &     215.1      &  2175     &   161.2    &  77313.7 & 181.5  \\ \hline
+\hline
+DART                           &     194.1      &  1892     &   63.6     &  11783.3 & 169.1  \\ \hline
+Adaptive                       &     140.6      &   724     &   54.5     &  47832.8 & 175.2  \\ \hline
 \end{tabular}
 \caption{Results for each policy tested. \gls{avd} default refers to the original concretization policy replicated in $CS_{ML}$.}
 \label{tbl:csml_general}
@@ -223,15 +226,15 @@ For $CS_{ML}$, we start by analysing the two extremes of total concretization an
       \end{axis}
     \end{tikzpicture}
 
-    \caption{Average execution time when using total concretization and total propagation C/S policies.}
+    \caption{Execution time when using total concretization and total propagation C/S policies.}
     \label{fig:total_concretization_propagation}
 \end{figure}
 
-We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is of a considerably higher, with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as one might expect, indicating that many of the explored paths share a significant portion of their execution.
+We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is considerably higher, with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as the increase in the number of paths and average instructions, indicating that many of the explored paths share a significant portion of their execution.
 
-\subsubsection{Partial Policies}
+\subsubsection{Partial Policies} \label{sec:partial}
 
-Next, we evaluate some policies presented by David et al.~\cite{david2016specification}, more precisely the CP, PC, and PP* policies, where the first letter indicates whether read addresses are concretized (C) or propagated (P), and the second letter indicates the same for write addresses. The PP* policy is a special case of total propagation where both types of addresses are propagated, but stack registers are concretized (\texttt{RSP} and \texttt{RBP} in \texttt{x86\_64}). The results of these policies are presented in Figure~\ref{fig:paper_policies}.
+Next, we evaluate some policies presented by David et al.~\cite{david2016specification}, more precisely the CP, PC, and PP* policies, where the first letter indicates whether read addresses are concretized (C) or propagated (P), and the second letter indicates the same for write addresses. The PP* policy is a special case of total propagation in which both types of addresses are propagated, but stack registers are concretized (\texttt{RSP} and \texttt{RBP} in \texttt{x86\_64}). The results of these policies are presented in Figure~\ref{fig:paper_policies}.
 
 \begin{figure}[ht]
   \centering
@@ -272,15 +275,15 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
   \end{tikzpicture}
   %\end{minipage}%
 
-  \caption{Average execution time, number of paths explored, and number of total/unique instructions executed per challenge when using the CP, PC, and PP* C/S policies.}
+  \caption{Execution time when using the CP, PC, and PP* C/S policies.}
   \label{fig:paper_policies}
 \end{figure}
 
-These policies all perform similarly in terms of execution time, with the PP* policy showing a slight advantage. Interestingly, although the PC policy explores the most paths and unique instructions on average (though by a relatively small margin), it finished 5 hours before the CP policy. Coupled with the fact that CP executed more instructions in total, this suggests that the paths explored when concretizing write addresses instead of read addresses may spend more time in loops or other fixed instruction sequences.
+All of these policies perform similarly in terms of execution time, with the PP* policy showing a slight advantage. Interestingly, although the PC policy explores the most paths and unique instructions on average (though by a relatively small margin), it finished 5 hours before the CP policy. Coupled with the fact that CP executed more instructions in total, this suggests that the paths explored when concretizing write addresses instead of read addresses may spend more time in loops or other fixed instruction sequences.
 
 \subsubsection{Other Policies}
 
-Finally, we evaluate two slightly different policies. The first is the policy used in a different symbolic execution engine, DART~\cite{godefroid2005dart}, which concretizes both read and write addresses, as well as part of non-linear arithmetic operations (e.g., multiplication). This policy was chosen because, unlike the more common PC or CP variations employed by most other engines, it represents a distinct approach to concretization, offering a valuable point of comparison. The second is an adaptive policy created for this work. It applies the original \gls{avd} policy but switches to total concretization after the first minute of execution, in an attempt to finish executing the paths created previously and avoid timeouts. Despite its uniqueness, it still only depends on the program and memory state, making it deterministic. The results of these policies are presented in Figure~\ref{fig:other_policies}.
+Finally, we evaluate two slightly different policies. The first is the policy used in a different symbolic execution engine, DART~\cite{godefroid2005dart}, which concretizes both read and write addresses, as well as part of non-linear arithmetic operations (e.g., multiplication). This policy was chosen because, unlike the more common PC or CP variations employed by most other engines, it represents a distinct approach to concretization, offering a valuable point of comparison. The second is an adaptive policy created for this work. It applies the original \gls{avd} policy but switches to total concretization after the first minute of execution, in an attempt to finish executing the paths created previously and avoid timeouts. Despite its uniqueness, it still depends only on the program and the state of memory, making it deterministic. The results of these policies are presented in Figure~\ref{fig:other_policies}.
 
 \begin{figure}[ht]
   \centering
@@ -319,11 +322,11 @@ Finally, we evaluate two slightly different policies. The first is the policy us
   \end{tikzpicture}
   %\end{minipage}%
 
-  \caption{Average execution time, number of paths explored, and number of total/unique instructions executed per challenge when using the DART~\cite{godefroid2005dart} and adaptive C/S policies.}
+  \caption{Execution time when using the DART~\cite{godefroid2005dart} and adaptive C/S policies.}
   \label{fig:other_policies}
 \end{figure}
 
-While both are competitive, the adaptive policy shows a clear advantage in execution time, being second only to the total concretization policy represented in Figure~\ref{fig:total_concretization_propagation}. Despite exploring a relatively low number of paths on average, its strategy of executing them to completion through total concretization means the number of unique instructions executed is comparable to the other policies, and even higher than the DART policy.
+Although both are competitive, the adaptive policy shows a clear advantage in execution time, being second only to the total concretization policy represented in Figure~\ref{fig:total_concretization_propagation}. Despite exploring a relatively low number of paths on average, its strategy of executing them to completion through total concretization means that the number of unique instructions executed is comparable to the other policies and even higher than the DART policy.
 
 \subsubsection{Correctness}
 
@@ -335,43 +338,51 @@ Given that these policies represent extremes in coverage, it is expected that th
 \begin{tabular}{|c||c|c|c|c|c|c|c|}
 \hline
 \backslashbox{Policy}{Results} & TP & TN & FP & FN & TO & Precision & Recall \\ \hline \hline
+\gls{avd} Default    & 9/836/205   & 0/43/4761  & 2/55/27  & 0/99/403 & 2082 & 0.926 & 0.676 \\ \hline
+\hline
 Total Concretization & 32/1122/183 & 0/20/5919 & 2/101/47 & 2/0/922 & 381 & 0.899 & 0.591 \\ \hline
 Total Propagation    & 9/804/231   & 0/25/4790  & 2/46/35  & 0/0/399  & 2281 & 0.926 & 0.723 \\ \hline
+\hline
 CP                   & 9/805/227   & 0/25/4785  & 2/46/35  & 0/1/399  & 2288 & 0.926 & 0.722 \\ \hline
 PC                   & 9/838/233   & 0/28/4798  & 2/55/35  & 0/2/401  & 2231 & 0.921 & 0.728 \\ \hline
 PP*                  & 9/804/232   & 0/34/4838  & 2/47/35  & 0/47/403 & 2175 & 0.926 & 0.699 \\ \hline
+\hline
 DART                 & 9/923/212   & 0/31/4873  & 2/67/27  & 0/16/456 & 1892 & 0.923 & 0.708 \\ \hline
-Adaptive             & 33/946/526  & 0/55/5713  & 2/59/56  & 0/105/490 & 724 & 0.928 & 0.717 \\ \hline \hline
-\gls{avd} Default    & 9/836/205   & 0/43/4761  & 2/55/27  & 0/99/403 & 2082 & 0.926 & 0.676 \\ \hline
+Adaptive             & 33/946/526  & 0/55/5713  & 2/59/56  & 0/105/490 & 724 & 0.928 & 0.717 \\ \hline
 \end{tabular}
 \caption{Correctness results for the different C/S policies evaluated. Timeouts are treated as unknown results and are placed in a separate column. The three values in each cell respectively represent the results for the \texttt{mem-cleanup}, \texttt{mem-safety}, and \texttt{unreach-call} categories of \gls{svcomp}.}
 \label{tbl:policy_correctness}
 \end{table}
 
+As expected, total concretization has the lowest recall and number of timeouts. The policies explored in Section~\ref{sec:partial} all show similar scores, with PP* boasting the lowest number of timeouts, but also the lowest recall. Most interestingly, the adaptive policy shows the best precision of all policies tested and one of the highest recall values, while having close to one third of the timeouts of the default policy.
+
 \subsection{State Merging Policies}
 
-Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occur, and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctness, it can be misleading, so we will focus on execution time and the number of instructions executed. We start by presenting the overall results, summarized in Table~\ref{tbl:mcml_general}.
+Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies to maintain consistency of the results. Due to the previous merging of states, less branching will occur, and thus the reported number of paths explored is generally lower when merging. Although this does not affect completeness nor correctness, it can be misleading, so we will focus on execution time and the number of instructions executed. We start by presenting the overall results, summarized in Table~\ref{tbl:mcml_general}.
 
 \renewcommand{\arraystretch}{1.2}
 \begin{table}[h]
 \centering
-\begin{tabular}{|r||r|r|r|r|r|}
+\begin{tabular}{|r||r|r|r|r|r|r|}
 \hline
-\backslashbox{Policy}{Results} & Execution Time (H) & Timeouts & Avg. Instructions (Unique) \\ \hline \hline
-\gls{qce} ($r=10$)                    &   227.4      &   138.5  &   41919.0 (125.2)   \\ \hline
-\gls{qce} ($r=100$)             &   229.2    &  2337 &  37885.6 (103.8)   \\ \hline
-Veritesting ($r=10$)            &   235.5    &   2425    &  40324.6 (93.1) \\ \hline
-Veritesting ($r=100$)          &     222.2      &  2236   &  40077.1 (104.7) \\ \hline
-Total Merging                  &     233.8      &  2410    &   37836.6 (96.0)  \\ \hline \hline
-No Merging                     &     215.1      &  2194      &  21536.6 (170.8)  \\ \hline
-Baseline                       &     203.6      &   2074     &  12239.0 (176.6)  \\ \hline
+\backslashbox{Policy}{Results} & Execution Time (h) & Timeouts & Avg. Instructions & Unique \\ \hline \hline
+Baseline                       &     203.6      &   2074     &  12239.0 & 176.6  \\ \hline
+No Merging                     &     215.1      &  2194      &  21536.6 & 170.8  \\ \hline
+\hline
+Total Merging                  &     233.8      &  2410    &   37836.6  & 96.0 \\ \hline
+\hline
+\gls{qce} ($r=10$)                    &   227.4      &   138.5  &   41919.0 & 125.2   \\ \hline
+\gls{qce} ($r=100$)             &   229.2    &  2337 &  37885.6         & 103.8   \\ \hline
+\hline
+Veritesting ($r=10$)            &   235.5    &   2425    &  40324.6     & 93.1 \\ \hline
+Veritesting ($r=100$)          &     222.2      &  2236   &  40077.1    & 104.7 \\ \hline
 \end{tabular}
 \caption{Results for each policy tested. Veritesting and \gls{qce} policies were tested with  $\beta = 0.5$ and $\kappa = 2$. No merging refers to the original \gls{avd} behaviour replicated with our \glspl{dsl}.}
 \label{tbl:mcml_general}
 \end{table}
 
 \subsubsection{Total Policies}
-Akin to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the no merging policy (i.e., the original \gls{avd} policy running through $CS_{ML}$). It results in a higher execution time than the original \gls{avd} no-merging policy (233.8 vs 215.1 hours).
+Similarly to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the No Merging policy (i.e., the original \gls{avd} policy running through $CS_{ML}$). It results in a higher execution time than the original \gls{avd} no-merging policy (233.8 vs 215.1 hours).
 
 \subsubsection{Literature Policies}
 
@@ -410,14 +421,14 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
       \end{tikzpicture}
   \end{minipage}%
 
-  \caption{Average execution time and number of total and unique instructions executed per challenge when using query count estimation and veritesting, with $\beta = 0.5, \kappa = 2$.}
+  \caption{Execution time per challenge when using query count estimation and veritesting, with $\beta = 0.5, \kappa = 2$.}
   \label{fig:mcml_policies_lit}
 \end{figure}
 
-As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had an execution time of 235.6 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.3 to 229.2 hours of runtime. 
+As can be seen, the performance of these policies varies with the choice of the $r$ parameter. For instance, the Veritesting policy with $r = 10$ had an execution time of 235.5 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while Veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.4 to 229.2 hours of runtime. 
 
 \smallskip
-None of these beats baseline overall, but looking closely at the results, we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
+None of these beats the overall baseline, but looking closely at the results, we can see that there are very different reactions to state merging between sets of tests. Looking at some of the test sets, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
 
 \begin{figure}[ht]
   \centering
@@ -479,11 +490,12 @@ None of these beats baseline overall, but looking closely at the results, we can
   }
 ]
     \baselineskip 18pt
-    Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses from one set to the other, suggesting the existence of a policy that can capture these gains without the more negative results.
+    Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. 
+    The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses from one set to the other, suggesting the existence of a policy that can capture these gains without the more negative results.
 \end{custombar}
 
 \section{Optimizing Results (RQ3)}
-The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy with $r = 100$. Taking into account the previous results, we choose the adaptive C/S policy, which shows very competitive correctness, time and completeness results, along with the second lowest amount of timeouts registred.
+The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the Veritesting policy with $r = 100$. Taking into account the previous results, we choose the adaptive C/S policy, which shows very competitive correctness, execution time and completeness results, along with the second lowest amount of timeouts registered.
 
 \smallskip
 Since it has already been established that some test classes react negatively to merging, we focus our testing on the classes that benefit from it, as the remaining ones would be optimal following a different strategy (i.e., no merging, from the ones tested). Results are presented in Figure~\ref{fig:final_subplots_hours}.
@@ -641,5 +653,5 @@ Since it has already been established that some test classes react negatively to
   }
 ]
     \baselineskip 18pt
-    The combination of the adaptive C/S policy with the veritesting merging policy, akin to the previous merging results, shows improvements in some test sets. Interestingly, even in some sets where merging alone did not improve performance, the combination of both policies resulted in better execution times. In the majority of the tests, our best results were achieved using the adaptive policy without merging, which consistently beats the baseline, but in some cases, a good merging policy can complement it, further improving execution times.
+    The combination of the adaptive C/S policy with the Veritesting merging policy, akin to the previous merging results, shows improvements in some test sets. Interestingly, even in some sets where merging alone did not improve performance, the combination of both policies resulted in better execution times. In the majority of the tests, our best results were achieved using the adaptive policy without merging, which consistently beats the baseline, but in some cases, a good merging policy can complement it, further improving execution times.
 \end{custombar}
