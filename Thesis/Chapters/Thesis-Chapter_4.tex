@@ -140,7 +140,7 @@ We define two substitution functions:
 $$
 \iqm : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad \iexcl : \mathbb{P} \to \; ?
 $$
-with $\iqm$ denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and $\iexcl$ representing the bond between placeholders and the corresponding meta-variables. When a meta-variable $?x$ is encountered, this is interpreted as an expansion of the domain of $\iqm$, mapping the meta-variable with the relevant portion of the input. Conversely, when $!x$ is found, the domain of $\iqm$ is simply accessed, with the image of $?x$ being retrieved. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a$ such that $?a\in \mathbb{M}$, we write:
+with $\iqm$ denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and $\iexcl$ representing the binding between placeholders and the corresponding meta-variables. When a meta-variable $?x$ is encountered, this is interpreted as an expansion of the domain of $\iqm$, mapping the meta-variable with the relevant portion of the input. Conversely, when $!x$ is found, the domain of $\iqm$ is simply accessed, with the image of $?x$ being retrieved. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a$ such that $?a\in \mathbb{M}$, we write:
 $$
 \text{if } ?a \in \text{dom}(\iqm), \text{ then } !a \in \text{dom}(\iexcl), \text{ with } \iexcl(!a) \mapsto \iqm(?a) \in \texttt{BAP}_e \cup \texttt{BAP}_i
 $$
@@ -156,7 +156,7 @@ Let $\mathcal{M}$ denote the set of memory states, and $e \in \texttt{BAP}_e$ be
 $$
 \llbracket e \rrbracket_m : \texttt{BAP}_e \times \mathcal{M} \to \mathbb{V}
 $$
-where $\mathbb{V}$ is the set of values (e.g., bitvectors). Note that because the evaluation function is only defined when $e$ is fully grounded, the substitution semantics must be applied previously: $\llbracket x \rrbracket_m \equiv \llbracket \lfloor x \rfloor_{\iqm,\iexcl} \rrbracket_m, x \in \texttt{BAP}_e^{\mathbb{M,P}}$. This part of the notation is omitted for brevity.
+where $\mathbb{V}$ is the set of values (e.g., bitvectors). Note that because the evaluation function is only defined when $e$ is fully grounded, the substitution semantics must be applied previously: $\llbracket x \rrbracket_m \equiv \llbracket \lfloor x \rfloor_{\iqm,\iexcl} \rrbracket_m$ for $x \in \texttt{BAP}_e^{\mathbb{M,P}}$. This part of the notation is omitted for brevity.
 
 \subsubsection{Guard Predicates} \label{sec:guard_predicates}
 
@@ -523,7 +523,6 @@ All of these instances of concretization were removed, in favour of forking memo
     \KwIn{$I$: location, $i$: instruction, $e$: expression, $M$: memory state}
     \KwOut{the result of evaluating $e$}
     \uIf{$I$ is compiled in the C/S policy}{
-        move to next compiled node\;
         $f \gets$ memory function chain for $e$\;
         $decision \gets f(M)$\;
     }
