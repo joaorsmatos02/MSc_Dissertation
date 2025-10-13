@@ -35,3 +35,4 @@ Notas discussão PIC
 para versão final:
 
 nos aux ver a coisa do emptyset
+modularizar test frameword
