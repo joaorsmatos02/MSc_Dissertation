@@ -4,9 +4,7 @@ Próximos passos
 -----------------------------------------------
 
 adicionar tempo cgc baseline na tese e resumo (oq está a correr + tempo de --time)
-nome novo csml
-ajustar figura da concretização
-
+´
 rever tese e resumo: verificar notação, formatação e passar no grammarly
 
 checklist entrega:
