@@ -216,9 +216,10 @@ For $CS_{ML}$, we start by analysing the two extremes of total concretization an
               /tikz/every even column/.append style={column sep=1em}
           }
       ]
+        \addplot+[pattern=dots] coordinates {(time,208.8)};
         \addplot+[pattern=crosshatch dots] coordinates {(time,66.3)};
         \addplot+[pattern=north east lines] coordinates {(time,225.9)};
-        \legend{Total Concretization, Total Propagation}
+        \legend{\gls{avd} Default, Total Concretization, Total Propagation}
       \end{axis}
     \end{tikzpicture}
 
@@ -262,10 +263,11 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
               /tikz/every even column/.append style={column sep=1em}
           }
       ]
+          \addplot+[pattern=dots] coordinates {(time,208.8)};
           \addplot+[pattern=crosshatch dots]              coordinates {(time,225.5)};
           \addplot+[pattern=north east lines]   coordinates {(time,220.1)};
           \addplot+[pattern=crosshatch]         coordinates {(time,215.1)};
-          \legend{CP, PC, PP*}
+          \legend{\gls{avd} Default, CP, PC, PP*}
       \end{axis}
   \end{tikzpicture}
   %\end{minipage}%
@@ -309,9 +311,10 @@ Finally, we evaluate two slightly different policies. The first is the policy us
               /tikz/every even column/.append style={column sep=1em}
           }
     ]
+      \addplot+[pattern=dots] coordinates {(time,208.8)};
       \addplot+[pattern=crosshatch dots] coordinates {(time,194.1)};
       \addplot+[pattern=north east lines] coordinates {(time,140.6)};
-      \legend{DART, Adaptive}
+      \legend{\gls{avd} Default, DART, Adaptive}
     \end{axis}
   \end{tikzpicture}
   %\end{minipage}%
