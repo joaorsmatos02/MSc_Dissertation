@@ -2,3 +2,5 @@ diferenças entre meu csml e deles
 politicas novas que eu fiz
 temos de ter tempos sem timeouts
 vamos mudar o nome do nosso csml
+
+numero de instruções inconsistente -> timeout

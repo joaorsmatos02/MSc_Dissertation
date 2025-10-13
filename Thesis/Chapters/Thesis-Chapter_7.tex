@@ -68,7 +68,7 @@ In this context, the computation is precisely the same between the different ver
 
     % Plot data
     \addplot+[pattern=crosshatch dots] coordinates {
-        (total1,603.4) % rerun
+        (total1,503.4) % rerun
         (exec1,61.5) 
         (spacer,0)
         (total2,459.5) 
@@ -164,411 +164,33 @@ Having determined the added performance overhead of using external policies, we 
 
 \subsection{C/S Policies}
 
-Before evaluating the different C/S policies, we first present the coverage results of the original \gls{avd} policy replicated in $CS_{ML}$, to serve as a basis for comparison. These are summarized in Figure~\ref{fig:avd_coverage}.
+We start by presenting the overall results of the different C/S policies evaluated, summarized in Table~\ref{tbl:csml_general}.
 
-\begin{figure}
-    \centering
-    \begin{tikzpicture}
-        \begin{axis}[
-            xmode=log,
-            log origin=infty,
-            height=5cm,
-            width=10cm,
-            xbar,
-            symbolic y coords={paths,instr},
-            ytick=data,
-            yticklabels={\shortstack{ }, \shortstack{ }},
-            xlabel={Count (Average)},
-            axis y line*=left,
-            axis x line*=bottom,
-            enlarge y limits=0.7,
-            yticklabel style={anchor=east, xshift=-5pt},
-            y dir=reverse,
-            cycle list={
-              {fill=white, draw=black},
-              {fill=white, draw=black}
-            },
-            extra y ticks={paths,instr},
-            extra y tick labels={
-                \shortstack{Paths\\Explored},
-                \shortstack{Instructions\\(Total/Unique)}
-            }
-          ]
-          
-    
-        % paths = single centered bar
-        \addplot+[pattern=crosshatch, bar width=12pt, bar shift=0pt]
-          coordinates { (49.1,paths) };
-    
-        % instr total = shifted right
-        \addplot+[pattern=crosshatch, bar width=12pt, bar shift=5pt]
-          coordinates { (19280.5,instr) };
-    
-        % instr unique = shifted left (narrower)
-        \addplot+[pattern=crosshatch, bar width=6pt, bar shift=-6pt]
-          coordinates { (162.4,instr) };
-    
-        \end{axis}
-    \end{tikzpicture}
-    \caption{Average number of paths explored and number of total/unique instructions executed per challenge when using the original \gls{avd} C/S policy replicated in $CS_{ML}$. In the instructions plot, the thicker bars represent total instructions executed, while the thinner bars represent unique instructions executed.}
-    \label{fig:avd_coverage}
-\end{figure}
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[h]
+\centering
+\begin{tabular}{|r||r|r|r|r|r|}
+\hline
+\backslashbox{Policy}{Results} & Execution Time (H) & Timeouts & Avg. Paths & Avg. Instructions (Unique) \\ \hline \hline
+Total Concretization           &      66.3      &  381      &     1     &   3401.2 (103.6)   \\ \hline 
+Total Propagation              &     225.9      &  2281     &    185.5   &  82727.8 (179.8)  \\ \hline
+CP                             &     225.5      &  2288     &   160.8    &  76548.9 (176.5)  \\ \hline
+PC                             &     220.1      &  2231     &   183.2    &  74588.6 (198)    \\ \hline
+PP*                            &     215.1      &  2175     &   161.2    &  77313.7 (181.5)  \\ \hline
+DART                           &     194.1      &  1892     &   63.6     &  11783.3 (169.1)  \\ \hline
+Adaptive                       &     140.6      &   724     &   54.5     &  47832.8 (175.2)  \\ \hline \hline
+\gls{avd} Default              &     208.8      &  2082     &   49.1     &  18280.5 (162.4)  \\ \hline
+Baseline                       &     203.6      &   2074    &   62.3     &  12239.0 (176.6)  \\ \hline
+\end{tabular}
+\caption{Results for each policy tested. \gls{avd} default refers to the original concretization policy replicated in $CS_{ML}$.}
+\label{tbl:csml_general}
+\end{table}
 
 \subsubsection{Total Policies}
 
 For $CS_{ML}$, we start by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found in the path predicate computation, is expected to have the best possible performance and worst coverage. In theory, this policy should correspond exactly to a single concrete execution of each binary, with a single explored path. On the other hand, the total propagation policy, which never concretizes and instead propagates all symbolic values, is expected to show the worst performance and best coverage, as it should explore all possible paths in the binary. These results are presented in Figure~\ref{fig:total_concretization_propagation}.
 
 \begin{figure}[ht]
-    \centering
-    % --- First plot ---
-    \begin{minipage}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[ 
-            height=5cm,
-            ybar,
-            bar width=12pt,
-            symbolic x coords={time},
-            xtick=data,
-            xticklabels={Execution Time},
-            ymin=0, ymax=300,
-            ylabel={Time (hours)},
-            axis y line*=left,
-            axis x line*=bottom,
-            enlarge x limits=0.4,
-            cycle list={
-                {fill=white, draw=black},
-                {fill=white, draw=black}
-            },
-            legend to name=sharedlegend1,
-            legend style={legend columns=-1, /tikz/every even column/.append style={column sep=1em}}
-        ]
-          \addplot+[pattern=crosshatch dots] coordinates {(time,66.3)};
-          \addplot+[pattern=north east lines] coordinates {(time,225.9)};
-          \legend{Total Concretization, Total Propagation}
-        \end{axis}
-      \end{tikzpicture}
-    \end{minipage}%
-    \hfill
-    % --- Second plot ---
-    \begin{minipage}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[
-            ymode=log,
-            log origin=infty,
-            height=5cm,
-            ybar,
-            bar width=12pt,
-            symbolic x coords={paths, instr},
-            xtick=data,
-            xticklabels={\shortstack{Paths\\Explored}, \shortstack{Instructions\\(Total/Unique)}},
-            ylabel={Count (Average)},
-            axis y line*=left,
-            axis x line*=bottom,
-            enlarge x limits=0.6,
-            cycle list={
-                {fill=white, draw=black},
-                {fill=white, draw=black}
-            },
-        ]
-        
-          \addplot+[pattern=crosshatch dots, bar shift=-7pt] coordinates {
-              (paths,1)
-              (instr,3401.2)
-          };
-          \addplot+[pattern=crosshatch dots, bar width=6pt, bar shift=-16pt] coordinates { % unique
-              (instr,103.6)
-          };
-          \addplot+[pattern=north east lines, bar shift=7pt] coordinates {
-              (paths,185.5)
-              (instr,82727.8)
-          };
-          \addplot+[pattern=north east lines, bar width=6pt, bar shift=16pt] coordinates { % unique
-              (instr,179.8)
-          };
-        \end{axis}
-      \end{tikzpicture}
-    \end{minipage}
-
-    % shared legend
-    \par\vspace{0.5em}
-    \NoHyper
-    \ref{sharedlegend1}
-    \endNoHyper
-
-    \caption{Average execution time, number of paths explored, and number of total/unique instructions executed per challenge when using total concretization and total propagation C/S policies.}
-    \label{fig:total_concretization_propagation}
-\end{figure}
-
-We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is of a considerably higher magnitude (notice the logarithmic scale in this graph), with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as one might expect, indicating that many of the explored paths share a significant portion of their execution.
-
-\subsubsection{Partial Policies}
-
-Next, we evaluate some policies presented by David et al.~\cite{david2016specification}, more precisely the CP, PC, and PP* policies, where the first letter indicates whether read addresses are concretized (C) or propagated (P), and the second letter indicates the same for write addresses. The PP* policy is a special case of total propagation where both types of addresses are propagated, but stack registers are concretized (\texttt{RSP} and \texttt{RBP} in \texttt{x86\_64}). The results of these policies are presented in Figure~\ref{fig:paper_policies}.
-
-\begin{figure}[ht]
-  \centering
-
-  % --- First plot ---
-  \begin{minipage}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}
-          \begin{axis}[ 
-              height=5cm,
-              ybar,
-              bar width=12pt,
-              symbolic x coords={time},
-              xtick=data,
-              xticklabels={Execution Time},
-              ymin=0, ymax=300,
-              ylabel={Time (hours)},
-              axis y line*=left,
-              axis x line*=bottom,
-              enlarge x limits=0.4,
-              cycle list={
-                  {fill=white, draw=black},
-                  {fill=white, draw=black}
-              },
-              legend to name=sharedlegend2,
-              legend style={
-                  legend columns=-1,
-                  /tikz/every even column/.append style={column sep=1em}
-              }
-          ]
-              \addplot+[pattern=crosshatch dots]              coordinates {(time,225.5)};
-              \addplot+[pattern=north east lines]   coordinates {(time,220.1)};
-              \addplot+[pattern=crosshatch]         coordinates {(time,215.1)};
-              \legend{CP, PC, PP*}
-          \end{axis}
-      \end{tikzpicture}
-  \end{minipage}%
-  \hfill
-  % --- Second plot ---
-  \begin{minipage}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[
-            ymode=log,
-            log origin=infty,
-            height=5cm,
-            ybar,
-            bar width=12pt,
-            symbolic x coords={paths, instr},
-            xtick=data,
-            xticklabels={
-                \shortstack{ },
-                \shortstack{ }
-            },
-            ylabel={Count (Average)},
-            axis y line*=left,
-            axis x line*=bottom,
-            enlarge x limits=0.5,
-            cycle list={
-                {pattern=crosshatch dots, draw=black},
-                {pattern=north east lines, draw=black},
-                {pattern=crosshatch, draw=black}
-            },
-            extra x ticks={paths,instr},
-            extra x tick labels={
-                \shortstack{Paths\\Explored},
-                \shortstack{Instructions\\(Total/Unique)}
-            },
-        ]
-    
-            % CP (shift left)
-            \addplot+[pattern=crosshatch dots, bar shift=-14pt] coordinates {(paths,160.8)};
-            \addplot+[pattern=crosshatch dots, bar shift=-26pt] coordinates {(instr,76458.9)};
-            \addplot+[pattern=crosshatch dots, bar width=6pt, bar shift=-17pt] coordinates {(instr,176.5)}; % unique
-    
-            % PC (center)
-            \addplot+[pattern=north east lines, bar shift=0pt] coordinates {(paths,183.2)};
-            \addplot+[pattern=north east lines, bar shift=-6pt] coordinates {(instr,74588.6)};
-            \addplot+[pattern=north east lines, bar width=6pt, bar shift=3pt] coordinates {(instr,198)}; % unique
-    
-            % PP* (shift right)
-            \addplot+[pattern=crosshatch, bar shift=14pt] coordinates {(paths,161.2)};
-            \addplot+[pattern=crosshatch, bar shift=14pt] coordinates {(instr,77313.7)};
-            \addplot+[pattern=crosshatch, bar width=6pt, bar shift=23pt] coordinates {(instr,181.5)}; % unique
-    
-        \end{axis}
-    \end{tikzpicture}    
-    
-  \end{minipage}
-
-  % Shared legend
-  \par\vspace{0.5em}
-  \NoHyper
-      \ref{sharedlegend2}
-  \endNoHyper
-
-  \caption{Average execution time, number of paths explored, and number of total/unique instructions executed per challenge when using the CP, PC, and PP* C/S policies.}
-  \label{fig:paper_policies}
-\end{figure}
-
-These policies all perform similarly in terms of execution time, with the PP* policy showing a slight advantage. Interestingly, although the PC policy explores the most paths and unique instructions on average (though by a relatively small margin), it finished 5 hours before the CP policy. Coupled with the fact that CP executed more instructions in total, this suggests that the paths explored when concretizing write addresses instead of read addresses may spend more time in loops or other fixed instruction sequences.
-
-\subsubsection{Other Policies}
-
-Finally, we evaluate two slightly different policies. The first is the policy used in a different symbolic execution engine, DART~\cite{godefroid2005dart}, which concretizes both read and write addresses, as well as part of non-linear arithmetic operations (e.g., multiplication). This policy was chosen because, unlike the more common PC or CP variations employed by most other engines, it represents a distinct approach to concretization, offering a valuable point of comparison. The second is an adaptive policy created for this work. It applies the original \gls{avd} policy but switches to total concretization after the first minute of execution, in an attempt to finish executing the paths created previously and avoid timeouts. Despite its uniqueness, it still only depends on the program and memory state, making it deterministic. The results of these policies are presented in Figure~\ref{fig:other_policies}.
-
-\begin{figure}[ht]
-  \centering
-  % --- First plot ---
-  \begin{minipage}{0.48\textwidth}
-    \centering
-    \begin{tikzpicture}
-      \begin{axis}[ 
-          height=5cm,
-          ybar,
-          bar width=12pt,
-          symbolic x coords={time},
-          xtick=data,
-          xticklabels={Execution Time},
-          ymin=0, ymax=250,
-          ylabel={Time (hours)},
-          axis y line*=left,
-          axis x line*=bottom,
-          enlarge x limits=0.4,
-          cycle list={
-              {fill=white, draw=black},
-              {fill=white, draw=black}
-          },
-          legend to name=sharedlegend3,
-          legend style={legend columns=-1, /tikz/every even column/.append style={column sep=1em}}
-      ]
-        \addplot+[pattern=crosshatch dots] coordinates {(time,194.1)};
-        \addplot+[pattern=north east lines] coordinates {(time,140.6)};
-        \legend{DART, Adaptive}
-      \end{axis}
-    \end{tikzpicture}
-  \end{minipage}%
-  \hfill
-  % --- Second plot ---
-  \begin{minipage}{0.48\textwidth}
-    \centering
-    \begin{tikzpicture}
-      \begin{axis}[
-          ymode=log,
-          log origin=infty,
-          height=5cm,
-          ybar,
-          bar width=12pt,
-          symbolic x coords={paths, instr},
-          xtick=data,
-          xticklabels={\shortstack{Paths\\Explored}, \shortstack{Instructions\\(Total/Unique)}},
-          ylabel={Count (Average)},
-          axis y line*=left,
-          axis x line*=bottom,
-          enlarge x limits=0.6,
-          cycle list={
-              {fill=white, draw=black},
-              {fill=white, draw=black}
-          },
-      ]
-      
-        \addplot+[pattern=crosshatch dots, bar shift=-7pt] coordinates {
-            (paths,63.6)
-            (instr,11783.3)
-        };
-        \addplot+[pattern=crosshatch dots, bar width=6pt, bar shift=-16pt] coordinates { % unique
-            (instr,169.1)
-        };
-        \addplot+[pattern=north east lines, bar shift=7pt] coordinates {
-            (paths,54.5)
-            (instr,47832.8)
-        };
-        \addplot+[pattern=north east lines, bar width=6pt, bar shift=16pt] coordinates { % unique
-            (instr,175.2)
-        };
-      \end{axis}
-    \end{tikzpicture}
-  \end{minipage}
-
-  % shared legend
-  \par\vspace{0.5em}
-  \NoHyper
-  \ref{sharedlegend3}
-  \endNoHyper
-
-  \caption{Average execution time, number of paths explored, and number of total/unique instructions executed per challenge when using the DART~\cite{godefroid2005dart} and adaptive C/S policies.}
-  \label{fig:other_policies}
-\end{figure}
-
-While both are competitive, the adaptive policy shows a clear advantage in execution time, being second only to the total concretization policy represented in Figure~\ref{fig:total_concretization_propagation}. Despite exploring a relatively low number of paths on average, its strategy of executing them to completion through total concretization means the number of unique instructions executed is comparable to the other policies, and even higher than the DART policy.
-
-\subsubsection{Correctness}
-
-Given that these policies represent extremes in coverage, it is expected that the correctness results will vary between them. These results are summarized in Table~\ref{tbl:policy_correctess}.
-
-\renewcommand{\arraystretch}{1.2}
-\begin{table}[h]
-\centering
-\begin{tabular}{|c||c|c|c|c|c|}
-\hline
-\backslashbox{Policy}{Results} & True Positives & True Negatives & False Positives & False Negatives & Timeouts \\ \hline \hline
-Total Concretization        & 32/1122/183 &  0/20/5919 & 2/101/47 & 2/0/922 & 381    \\ \hline
-Total Propagation        & 9/804/231 &  0/25/4790 &  2/46/35 & 0/0/399 & 2281    \\ \hline
-CP                       & 9/805/227 & 0/25/4785 & 2/46/35 & 0/1/399 & 2288    \\ \hline
-PC                       & 9/838/233 & 0/28/4798 & 2/55/35 & 0/2/401 & 2231   \\ \hline
-PP*                      & 9/804/232 & 0/34/4838 & 2/47/35 & 0/47/403 & 2175   \\ \hline
-DART                     & 9/923/212 & 0/31/4873 & 2/67/27 & 0/16/456 & 1892   \\ \hline
-Adaptive                 & 33/946/526 & 0/55/5713 & 2/59/56 & 0/105/490 & 724   \\ \hline \hline
-\gls{avd} Default        & 9/836/205 & 0/43/4761 & 2/55/27 & 0/99/403 & 2082 \\ \hline
-\end{tabular}
-\caption{Correctness results for the different C/S policies evaluated. Timeouts are treated as unknown results and are placed in a separate column. The 3 values in each cell respectively represent the results for the \texttt{mem-cleanup}, \texttt{mem-safety}, and \texttt{unreach-call} categories of \gls{svcomp}.}
-\label{tbl:policy_correctess}
-\end{table}
-
-\subsection{State Merging Policies}
-
-Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occur, and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctness, it can be misleading, so we will focus on execution time and the number of instructions executed. We start by presenting the coverage results of the original \gls{avd} policy (no merging)replicated in $MC_{ML}$, to serve as a basis for comparison. These are summarized in Figure~\ref{fig:avd_mcml_coverage}.
-
-\begin{figure}
-  \centering
-  \begin{tikzpicture}
-      \begin{axis}[
-          xmode=log,
-          log origin=infty,
-          height=5cm,
-          width=10cm,
-          xbar,
-          symbolic y coords={total,unique},
-          ytick=data,
-          yticklabels={
-            \shortstack{Total\\Instructions},
-            \shortstack{Unique\\Instructions}
-          },
-          xlabel={Count (Average)},
-          axis y line*=left,
-          axis x line*=bottom,
-          enlarge y limits=0.7,
-          yticklabel style={anchor=east, xshift=-5pt},
-          y dir=reverse,
-          cycle list={
-            {fill=white, draw=black},
-            {fill=white, draw=black}
-          },
-        ]
-        
-      \addplot+[pattern=crosshatch] coordinates { 
-        (21536.6,total) 
-        (170.8,unique)
-      };
-  
-      \end{axis}
-  \end{tikzpicture}
-  \caption{Average number of total/unique instructions executed per challenge when using the original \gls{avd} C/S and merge policies replicated in $CS_{ML}$ and $MC_{ML}$.}
-  \label{fig:avd_mcml_coverage}
-\end{figure}
-
-\subsubsection{Total Policies}
-Akin to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the no merging policy (i.e., the original \gls{avd} policy running through $CS_{ML}$ depicted in Figures~\ref{fig:graph_added_time}~and~\ref{fig:avd_mcml_coverage}). These results are presented in Figure~\ref{fig:mcml_total_merge}.
-
-\begin{figure}[ht]
-  \centering
-  % --- First plot ---
-  \begin{minipage}{0.48\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[ 
@@ -587,54 +209,166 @@ Akin to the previous section, we start by evaluating the extreme of total mergin
               {fill=white, draw=black},
               {fill=white, draw=black}
           },
-          legend to name=sharedlegend4,
-          legend style={legend columns=-1, /tikz/every even column/.append style={column sep=1em}}
+          legend style={
+              at={(0.5,-0.3)},
+              anchor=north,
+              legend columns=-1,
+              /tikz/every even column/.append style={column sep=1em}
+          }
       ]
-        \addplot+[pattern=north east lines] coordinates {(time,233.8)};
+        \addplot+[pattern=crosshatch dots] coordinates {(time,66.3)};
+        \addplot+[pattern=north east lines] coordinates {(time,225.9)};
+        \legend{Total Concretization, Total Propagation}
       \end{axis}
     \end{tikzpicture}
-  \end{minipage}%
-  \hfill
-  % --- Second plot ---
-  \begin{minipage}{0.48\textwidth}
-    \centering
-    \begin{tikzpicture}
-      \begin{axis}[
-        ymode=log,
-        log origin=infty,
+
+    \caption{Average execution time when using total concretization and total propagation C/S policies.}
+    \label{fig:total_concretization_propagation}
+\end{figure}
+
+We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is of a considerably higher, with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as one might expect, indicating that many of the explored paths share a significant portion of their execution.
+
+\subsubsection{Partial Policies}
+
+Next, we evaluate some policies presented by David et al.~\cite{david2016specification}, more precisely the CP, PC, and PP* policies, where the first letter indicates whether read addresses are concretized (C) or propagated (P), and the second letter indicates the same for write addresses. The PP* policy is a special case of total propagation where both types of addresses are propagated, but stack registers are concretized (\texttt{RSP} and \texttt{RBP} in \texttt{x86\_64}). The results of these policies are presented in Figure~\ref{fig:paper_policies}.
+
+\begin{figure}[ht]
+  \centering
+
+  % --- First plot ---
+ % \begin{minipage}{0.48\textwidth}
+      %\centering
+  \begin{tikzpicture}
+      \begin{axis}[ 
+          height=5cm,
+          ybar,
+          bar width=12pt,
+          symbolic x coords={time},
+          xtick=data,
+          xticklabels={Execution Time},
+          ymin=0, ymax=300,
+          ylabel={Time (hours)},
+          axis y line*=left,
+          axis x line*=bottom,
+          enlarge x limits=0.4,
+          cycle list={
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+          },
+          legend style={
+              at={(0.5,-0.3)},
+              anchor=north,
+              legend columns=-1,
+              /tikz/every even column/.append style={column sep=1em}
+          }
+      ]
+          \addplot+[pattern=crosshatch dots]              coordinates {(time,225.5)};
+          \addplot+[pattern=north east lines]   coordinates {(time,220.1)};
+          \addplot+[pattern=crosshatch]         coordinates {(time,215.1)};
+          \legend{CP, PC, PP*}
+      \end{axis}
+  \end{tikzpicture}
+  %\end{minipage}%
+
+  \caption{Average execution time, number of paths explored, and number of total/unique instructions executed per challenge when using the CP, PC, and PP* C/S policies.}
+  \label{fig:paper_policies}
+\end{figure}
+
+These policies all perform similarly in terms of execution time, with the PP* policy showing a slight advantage. Interestingly, although the PC policy explores the most paths and unique instructions on average (though by a relatively small margin), it finished 5 hours before the CP policy. Coupled with the fact that CP executed more instructions in total, this suggests that the paths explored when concretizing write addresses instead of read addresses may spend more time in loops or other fixed instruction sequences.
+
+\subsubsection{Other Policies}
+
+Finally, we evaluate two slightly different policies. The first is the policy used in a different symbolic execution engine, DART~\cite{godefroid2005dart}, which concretizes both read and write addresses, as well as part of non-linear arithmetic operations (e.g., multiplication). This policy was chosen because, unlike the more common PC or CP variations employed by most other engines, it represents a distinct approach to concretization, offering a valuable point of comparison. The second is an adaptive policy created for this work. It applies the original \gls{avd} policy but switches to total concretization after the first minute of execution, in an attempt to finish executing the paths created previously and avoid timeouts. Despite its uniqueness, it still only depends on the program and memory state, making it deterministic. The results of these policies are presented in Figure~\ref{fig:other_policies}.
+
+\begin{figure}[ht]
+  \centering
+  % --- First plot ---
+  %\begin{minipage}{0.48\textwidth}
+    %\centering
+  \begin{tikzpicture}
+    \begin{axis}[ 
         height=5cm,
         ybar,
         bar width=12pt,
-        symbolic x coords={total, unique},
+        symbolic x coords={time},
         xtick=data,
-        xticklabels={
-          \shortstack{Total\\Instructions},
-          \shortstack{Unique\\Instructions}
-        },
-        ylabel={Count (Average)},
+        xticklabels={Execution Time},
+        ymin=0, ymax=250,
+        ylabel={Time (hours)},
         axis y line*=left,
         axis x line*=bottom,
-        enlarge x limits=0.5,
+        enlarge x limits=0.4,
         cycle list={
-            {pattern=crosshatch dots, draw=black},
-            {pattern=north east lines, draw=black},
-            {pattern=crosshatch, draw=black}
+            {fill=white, draw=black},
+            {fill=white, draw=black}
         },
+        legend style={
+              at={(0.5,-0.3)},
+              anchor=north,
+              legend columns=-1,
+              /tikz/every even column/.append style={column sep=1em}
+          }
     ]
-      
-        \addplot+[pattern=north east lines] coordinates {
-          (total,37836.6)
-          (unique,96)
-        };
-      \end{axis}
-    \end{tikzpicture}
-  \end{minipage}
+      \addplot+[pattern=crosshatch dots] coordinates {(time,194.1)};
+      \addplot+[pattern=north east lines] coordinates {(time,140.6)};
+      \legend{DART, Adaptive}
+    \end{axis}
+  \end{tikzpicture}
+  %\end{minipage}%
 
-  \caption{Average execution time, number of paths explored, and number of total/unique instructions executed per challenge when employing a total merging policy.}
-  \label{fig:mcml_total_merge}
+  \caption{Average execution time, number of paths explored, and number of total/unique instructions executed per challenge when using the DART~\cite{godefroid2005dart} and adaptive C/S policies.}
+  \label{fig:other_policies}
 \end{figure}
 
-We can see that total merging results in a higher execution time than the original \gls{avd} no-merging policy (233.8 vs 215.1 hours). Interestingly, though the number of unique instructions is similar, the average number of total instructions executed is considerably higher (37836.6 vs 21536.6), which might happen because some challenges that would timeout without merging can complete their execution when merging is used. The high number of instructions executed in these challenges can therefore be properly counted, while others with a low number of instructions now timeout and cannot be counted, skewing the results.
+While both are competitive, the adaptive policy shows a clear advantage in execution time, being second only to the total concretization policy represented in Figure~\ref{fig:total_concretization_propagation}. Despite exploring a relatively low number of paths on average, its strategy of executing them to completion through total concretization means the number of unique instructions executed is comparable to the other policies, and even higher than the DART policy.
+
+\subsubsection{Correctness}
+
+Given that these policies represent extremes in coverage, it is expected that the correctness results will vary between them. These results are summarized in Table~\ref{tbl:policy_correctness}.
+
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[h]
+\centering
+\begin{tabular}{|c||c|c|c|c|c|c|c|}
+\hline
+\backslashbox{Policy}{Results} & TP & TN & FP & FN & TO & Precision & Recall \\ \hline \hline
+Total Concretization & 32/1122/183 & 0/20/5919 & 2/101/47 & 2/0/922 & 381 & 0.899 & 0.591 \\ \hline
+Total Propagation    & 9/804/231   & 0/25/4790  & 2/46/35  & 0/0/399  & 2281 & 0.926 & 0.723 \\ \hline
+CP                   & 9/805/227   & 0/25/4785  & 2/46/35  & 0/1/399  & 2288 & 0.926 & 0.722 \\ \hline
+PC                   & 9/838/233   & 0/28/4798  & 2/55/35  & 0/2/401  & 2231 & 0.921 & 0.728 \\ \hline
+PP*                  & 9/804/232   & 0/34/4838  & 2/47/35  & 0/47/403 & 2175 & 0.926 & 0.699 \\ \hline
+DART                 & 9/923/212   & 0/31/4873  & 2/67/27  & 0/16/456 & 1892 & 0.923 & 0.708 \\ \hline
+Adaptive             & 33/946/526  & 0/55/5713  & 2/59/56  & 0/105/490 & 724 & 0.928 & 0.717 \\ \hline \hline
+\gls{avd} Default    & 9/836/205   & 0/43/4761  & 2/55/27  & 0/99/403 & 2082 & 0.926 & 0.676 \\ \hline
+\end{tabular}
+\caption{Correctness results for the different C/S policies evaluated. Timeouts are treated as unknown results and are placed in a separate column. The three values in each cell respectively represent the results for the \texttt{mem-cleanup}, \texttt{mem-safety}, and \texttt{unreach-call} categories of \gls{svcomp}.}
+\label{tbl:policy_correctness}
+\end{table}
+
+\subsection{State Merging Policies}
+
+Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies, to keep the consistency of results. Due to the previous merging of states, less branching will occur, and thus the reported number of paths explored is generally lower when merging. Though this does not affect completeness or correctness, it can be misleading, so we will focus on execution time and the number of instructions executed. We start by presenting the overall results, summarized in Table~\ref{tbl:mcml_general}.
+
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[h]
+\centering
+\begin{tabular}{|r||r|r|r|r|r|}
+\hline
+\backslashbox{Policy}{Results} & Execution Time (H) & Timeouts & Avg. Instructions (Unique) \\ \hline \hline
+\gls{qce} ($r=10$)                    &   227.4      &   138.5  &   41919.0 (125.2)   \\ \hline
+\gls{qce} ($r=100$)             &   229.2    &  2337 &  37885.6 (103.8)   \\ \hline
+Veritesting ($r=10$)            &   235.5    &   2425    &  40324.6 (93.1) \\ \hline
+Veritesting ($r=100$)          &     222.2      &  2236   &  40077.1 (104.7) \\ \hline
+Total Merging                  &     233.8      &  2410    &   37836.6 (96.0)  \\ \hline \hline
+No Merging                     &     215.1      &  2194      &  21536.6 (170.8)  \\ \hline
+Baseline                       &     203.6      &   2074     &  12239.0 (176.6)  \\ \hline
+\end{tabular}
+\caption{Results for each policy tested. Veritesting and \gls{qce} policies were tested with  $\beta = 0.5$ and $\kappa = 2$. No merging refers to the original \gls{avd} behaviour replicated with our \glspl{dsl}.}
+\label{tbl:mcml_general}
+\end{table}
+
+\subsubsection{Total Policies}
+Akin to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the no merging policy (i.e., the original \gls{avd} policy running through $CS_{ML}$). It results in a higher execution time than the original \gls{avd} no-merging policy (233.8 vs 215.1 hours).
 
 \subsubsection{Literature Policies}
 
@@ -648,11 +382,12 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
       \begin{tikzpicture}
           \begin{axis}[ 
               height=5cm,
+              width=7cm,
               ybar,
               bar width=12pt,
-              symbolic x coords={time},
+              symbolic x coords={r10, r100},
               xtick=data,
-              xticklabels={Execution Time},
+              xticklabels={$r = 10$, $r = 100$},
               ymin=0, ymax=300,
               ylabel={Time (hours)},
               axis y line*=left,
@@ -662,133 +397,21 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
                   {fill=white, draw=black},
                   {fill=white, draw=black}
               },
-              legend to name=sharedlegend5,
-              legend style={
-                  legend columns=-1,
-                  /tikz/every even column/.append style={column sep=1em}
-              }
+              legend style={at={(0.5,-0.3)}, anchor=north, legend columns=-1},
           ]
-              \addplot+[pattern=crosshatch dots]         coordinates {(time,215.1)};
-              \addplot+[pattern=north east lines]              coordinates {(time,227.3)};
-              \addplot+[pattern=crosshatch]         coordinates {(time,235.6)};
+              \addplot+[pattern=crosshatch dots]         coordinates {(r10,215.1)(r100,215.1)};
+              \addplot+[pattern=north east lines]              coordinates {(r10,227.3)(r100,229.2)};
+              \addplot+[pattern=crosshatch]         coordinates {(r10,235.6)(r100,222.2)};
               \legend{No Merging, QCE, Veritesting}
           \end{axis}
       \end{tikzpicture}
   \end{minipage}%
-  \hfill
-  \begin{minipage}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[
-            ymode=log,
-            log origin=infty,
-            height=5cm,
-            ybar,
-            bar width=12pt,
-            symbolic x coords={total, unique},
-            xtick=data,
-            xticklabels={
-              \shortstack{Total\\Instructions},
-              \shortstack{Unique\\Instructions}
-            },
-            ylabel={Count (Average)},
-            axis y line*=left,
-            axis x line*=bottom,
-            enlarge x limits=0.5,
-            cycle list={
-                {pattern=crosshatch dots, draw=black},
-                {pattern=north east lines, draw=black},
-                {pattern=crosshatch, draw=black}
-            },
-        ]
-            \addplot+[pattern=north east lines] coordinates {
-              (total,41919)
-              (unique,125.2)
-            };
-            \addplot+[pattern=crosshatch] coordinates {
-              (total,40324.6)
-              (unique,93.1)
-            };
-        \end{axis}
-    \end{tikzpicture}    
-  \end{minipage}
 
-  % --- Bottom row: r=100 ---
-  \vspace{1em}
-  \begin{minipage}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}
-          \begin{axis}[ 
-              height=5cm,
-              ybar,
-              bar width=12pt,
-              symbolic x coords={time},
-              xtick=data,
-              xticklabels={Execution Time},
-              ymin=0, ymax=300,
-              ylabel={Time (hours)},
-              axis y line*=left,
-              axis x line*=bottom,
-              enlarge x limits=0.4,
-              cycle list={
-                  {fill=white, draw=black},
-                  {fill=white, draw=black}
-              }
-          ]
-              \addplot+[pattern=crosshatch dots]         coordinates {(time,215.1)};
-              \addplot+[pattern=north east lines]              coordinates {(time,229.2)};
-              \addplot+[pattern=crosshatch]   coordinates {(time,222.2)};
-          \end{axis}
-      \end{tikzpicture}
-  \end{minipage}%
-  \hfill
-  \begin{minipage}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[
-            ymode=log,
-            log origin=infty,
-            height=5cm,
-            ybar,
-            bar width=12pt,
-            symbolic x coords={total, unique},
-            xtick=data,
-            xticklabels={
-              \shortstack{Total\\Instructions},
-              \shortstack{Unique\\Instructions}
-            },
-            ylabel={Count (Average)},
-            axis y line*=left,
-            axis x line*=bottom,
-            enlarge x limits=0.5,
-            cycle list={
-                {pattern=crosshatch dots, draw=black},
-                {pattern=north east lines, draw=black},
-                {pattern=crosshatch, draw=black}
-            },
-        ]
-            \addplot+[pattern=north east lines] coordinates {
-              (total,37885.6)
-              (unique,103.8)
-            };
-            \addplot+[pattern=crosshatch] coordinates {
-              (total,40077.1)
-              (unique,104.7)
-            };
-        \end{axis}
-    \end{tikzpicture}    
-  \end{minipage}
-
-  % Shared legend
-  \par\vspace{0.5em}
-  \NoHyper
-      \ref{sharedlegend5}
-  \endNoHyper
-  \caption{Average execution time and number of total and unique instructions executed per challenge when using query count estimation and veritesting, with $\beta = 0.5, \kappa = 2$. Top: $r = 10$. Bottom: $r = 100$.}
+  \caption{Average execution time and number of total and unique instructions executed per challenge when using query count estimation and veritesting, with $\beta = 0.5, \kappa = 2$.}
   \label{fig:mcml_policies_lit}
 \end{figure}
 
-As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had a total execution time of 235.6 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.3 to 229.2 hours of runtime. 
+As can be seen, the performance of these policies varies with the chosen $r$ parameter. For instance, the veritesting policy with $r = 10$ had an execution time of 235.6 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.3 to 229.2 hours of runtime. 
 
 \smallskip
 None of these beats baseline overall, but looking closely at the results, we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
@@ -812,7 +435,7 @@ None of these beats baseline overall, but looking closely at the results, we can
         axis y line*=left,
         axis x line*=bottom,
         enlarge x limits=0.2,
-        legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1},
+        legend style={at={(0.5,-0.3)}, anchor=north, legend columns=-1},
         cycle list={
             {fill=white, draw=black},
             {fill=white, draw=black},
@@ -857,31 +480,7 @@ None of these beats baseline overall, but looking closely at the results, we can
 \end{custombar}
 
 \section{Optimizing Results (RQ3)}
-The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy with $r = 100$. Choosing the fastest $CS_{ML}$ policy is less straightforward, as faster policies present more results, resulting in more positives, but also in more negatives. To back up a choice, we compute the \emph{precision} and \emph{recall} of each policy. Precision measures the proportion of reported positives that are correct, while recall measures the proportion of true positives that were successfully identified. They are defined as:
-
-\[
-\text{Precision} = \frac{TP}{TP + FP}, \qquad \text{Recall} = \frac{TP}{TP + FN}.
-\]
-
-\begin{table}[h]
-\centering
-\begin{tabular}{|l||c|c|}
-\hline
-Policy & Precision & Recall \\ \hline\hline
-Total Concretization & 0.965 & 0.700 \\ \hline
-Total Propagation    & 0.970 & 0.660 \\ \hline
-CP                   & 0.969 & 0.659 \\ \hline
-PC                   & 0.961 & 0.667 \\ \hline
-PP*                  & 0.962 & 0.655 \\ \hline
-DART                 & 0.941 & 0.695 \\ \hline
-Adaptive             & 0.944 & 0.855 \\ \hline \hline
-\gls{avd} Default    & 0.938 & 0.685 \\ \hline
-\end{tabular}
-\caption{Average precision and recall for the evaluated C/S policies across the three \gls{svcomp} categories tested (\texttt{mem-cleanup}, \texttt{mem-safety}, and \texttt{unreach-call}). The result data is taken from Table~\ref{tbl:policy_correctess}, treating timeouts as unknown results.}
-\label{tbl:policy_precision_recall}
-\end{table}
-
-As shown in Table~\ref{tbl:policy_precision_recall}, the adaptive policy achieves the best trade-off between precision and recall. While its precision is comparable to other strategies, it significantly improves recall, indicating that it can identify a larger fraction of true positives. Moreover, it shows a notable reduction in timeouts (724) compared to all other approaches (typically above 1800), and consequently an improvement in execution time, being second only to total concretization. Therefore, considering both correctness and efficiency, the adaptive policy offers the best overall performance among all evaluated strategies.
+The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy with $r = 100$. Taking into account the previous results, we choose the adaptive C/S policy, which shows very competitive correctness, time and completeness results, along with the second lowest amount of timeouts registred.
 
 \smallskip
 Since it has already been established that some test classes react negatively to merging, we focus our testing on the classes that benefit from it, as the remaining ones would be optimal following a different strategy (i.e., no merging, from the ones tested). Results are presented in Figure~\ref{fig:final_subplots_hours}.
