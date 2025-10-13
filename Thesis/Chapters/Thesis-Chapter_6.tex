@@ -69,9 +69,8 @@ The \texttt{valid-memsafety} property is a conjunction of 3 formulae, having ver
     \item \texttt{valid-deref}: all pointer dereferences are valid. It is verified if for every $\rho \in \Pi^b$, every memory location $l$ accessed is in scope, i.e. $l \in \text{dom}(\sigma)$, and has been previously initialized through a write operation.
     \item \texttt{valid-memtrack}: every allocated memory block is always tracked. It is verified if, for all paths $\rho \in \Pi^b$, at every step of the execution there is at least one pointer $p \in \text{codom}(\sigma)$ to an address of every allocated range $r \subseteq \text{dom}(\sigma)$, or to the address after. That is: 
     $$
-    \forall r \exists i \exists p: p = i \land (i \in r \lor i = \text{max}(r) + 1) \land  \sigma^{-1}(p) \notin r
+    \forall r \exists p: p \in r \lor p = \text{max}(r) + 1
     $$
-    where $\sigma^{-1}(p)$ denotes the address where $p$ is stored.
 \end{itemize}
 If the expected verdict is \texttt{false}, then at least one of these conditions should fail (with $\vartheta$ indicating which one it is), otherwise all should pass.
 
