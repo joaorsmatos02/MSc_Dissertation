@@ -1,2 +1,3 @@
 diferenças entre meu csml e deles
 politicas novas que eu fiz
+temos de ter tempos sem timeouts
