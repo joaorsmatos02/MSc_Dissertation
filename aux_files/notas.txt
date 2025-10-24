@@ -1,29 +1,9 @@
-https://sv-comp.sosy-lab.org/2025/rules.php
 -----------------------------------------------
-Próximos passos
------------------------------------------------
-
-checklist entrega:
- - tipo de letra
- - (sem) nomes na capa
- - numero de páginas
- - mudança de título 
- - resumo
-
------------------------------------------------
-Notas discussão PIC
+para apresentacao:
 -----------------------------------------------
 
-- Introdução: identificar o gap para ser claro o que queremos fazer
-    - No nosso caso as tools estão fixas a um tipo de políticas, e nós queremos estender o AVD com uma DSL que permite não estar fixa a essas políticas. Para isso vamos estender o AVD com várias políticas
-- Realçar a framework de testes na escrita da tese
-- Demasiado ambicioso. Ver o que é fazível
-    - Transpor as políticas de concretização para o AVD + Framework de teste já era uma grande tese (by José Santos)
-    - Ser rigoroso
-
-- João criou uma framework de testes para o AVD
-    - Explicar os desafios
-    - Falar das comparações com o GDB, e do parser dos outputs
+graficos que o prof queria
+tabela da correcao separada por categoria
 
 -----------------------------------------------
 para a discussão:
@@ -40,7 +20,7 @@ para versão final:
 -----------------------------------------------
 
 (passar no grammarly)
+mudar testing framework para não ter 2 layers a ligar á engine (e extrair para um ficheiro á parte as strings de output da engine que usa para fazer match)
 mudar os graficos de barras para o outro
 mudar o nome do nosso csml
-mudar parts() para \mathbb{P}
-mudar testing framework para não ter 2 layers a ligar á engine (e extrair para um ficheiro á parte as strings de output da engine que usa para fazer match)
+mudar parts() para \mathbb{P} (e o trocar o conjunto dos placeholders para outra coisa qualquer)
