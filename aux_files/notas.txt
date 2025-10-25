@@ -3,7 +3,6 @@ para apresentacao:
 -----------------------------------------------
 
 graficos que o prof queria
-tabela da correcao separada por categoria
 
 -----------------------------------------------
 para a discussão:
@@ -22,5 +21,6 @@ para versão final:
 (passar no grammarly)
 mudar testing framework para não ter 2 layers a ligar á engine (e extrair para um ficheiro á parte as strings de output da engine que usa para fazer match)
 mudar os graficos de barras para o outro
+tabela da correcao separada por categoria
 mudar o nome do nosso csml
 mudar parts() para \mathbb{P} (e o trocar o conjunto dos placeholders para outra coisa qualquer)
