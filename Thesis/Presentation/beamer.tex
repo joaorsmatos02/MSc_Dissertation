@@ -1,0 +1,468 @@
+\documentclass[mathserif]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{circuitikz}
+\usepackage{cite}
+\usepackage{pgfgantt}
+
+\makeatletter
+\renewcommand{\ALG@name}{Exemplo}
+\makeatother
+
+\usetheme{default}
+\usecolortheme{seagull}
+\addtobeamertemplate{navigation symbols}{}{%
+    \usebeamerfont{footline}%
+    \usebeamercolor[fg]{footline}%
+    \hspace{1em}%
+    \insertframenumber/\inserttotalframenumber
+} % add slide numbers
+
+%------------------------------------------------------------
+%Title page
+%------------------------------------------------------------
+
+\title[Memory Models]{Efficient Memory Models for x86 Symbolic Execution}
+\subtitle{Proposta de Dissertação\\}
+\author{João Matos}
+\institute[IST]{
+  %\inst{1}
+  Mestrado em Engenharia Informática e de Computadores\\
+  Instituto Superior Técnico\\
+  Universidade de Lisboa
+}
+\date{Fevereiro 2025}
+\logo{\includegraphics[height=1.5cm,decodearray={1 0 1 0 1 0}]{Images/IST.png}}
+
+%------------------------------------------------------------
+%The next block of commands puts the table of contents at the 
+%beginning of each section and highlights the current section:
+%------------------------------------------------------------
+
+\AtBeginSection[]
+{
+  \begin{frame}
+    \frametitle{Conteúdo}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+%------------------------------------------------------------
+
+\begin{document}
+
+%The next statement creates the title page.
+%\frame{\titlepage}
+\begin{frame}
+    \titlepage
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[anchor=south west, xshift=0.5cm, yshift=0.5cm] at (current page.south west) {
+        \footnotesize
+        \begin{tabular}{l}
+            Júri:\\
+          Orientador: Prof. Dr. Pedro Adão\\
+          Vogal: Prof. Dr. José Santos
+        \end{tabular}
+      };
+    \end{tikzpicture}
+\end{frame}
+
+%---------------------------------------------------------
+
+% table of contents
+\begin{frame}
+\frametitle{Conteúdo}
+\tableofcontents
+\end{frame}
+
+%---------------------------------------------------------
+
+\section{Introdução}
+
+
+\begin{frame}
+  \frametitle{Execução Simbólica}
+  Execução simbólica permite a exploração total de qualquer programa finito.
+  
+  \bigskip
+  \begin{itemize}
+    \item Caracterizada pelo uso de \emph{inputs} simbólicos.
+    \item Permite uma exploração exaustiva de todos caminhos de execução.
+  \end{itemize}
+\end{frame}
+
+% esta exploração é útil para encontrar bugs
+
+\begin{frame}
+  \frametitle{Execução Simbólica}
+  Um executor simbólico percorre um qualquer programa finito, bifurcando a execução sempre que seja necessário para percorrer todos os caminhos. O seu comportamento pode ser dividido em dois processos complementares:
+
+  \bigskip
+  \begin{itemize}
+    \item  O registo e verificação de restrições sobre as variáveis simbólicas numa fórmula lógica (\emph{path-condition}), por forma a seguir um dado caminho.
+    \item A gestão da memória do programa a ser analisado, relativa a cada caminho.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Execução Simbólica}
+  \input{Schemes/if.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Execução Simbólica}
+   O estado de execução simbólica de cada caminho é composto por:
+
+   \bigskip
+  \begin{itemize}
+    \item O alfabeto de símbolos do programa.
+    \item O \emph{instruction pointer} atual.
+    \item O mapeamento entre símbolos e as suas posições em memória, denominado \emph{symbolic heap}.
+    \item O mapeamento entre endereços de memória e o seu conteúdo, denominado \emph{symbolic stack}.
+    \item A \emph{path-condition}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Execução Simbólica}
+  Variáveis cuja localização é desconhecida são mapeadas a endereços simbólicos pela \emph{symbolic heap}.
+
+  \bigskip
+  Endereços cujo conteúdo é desconhecido são mapeados a valores simbólicos pela \emph{symbolic stack}.
+\end{frame}
+
+% o que acontece ao raciocinar sobre valores simbólicos? exemplificar a seguir
+
+\begin{frame}
+  \frametitle{Um exemplo}
+  \begin{algorithm}[H]
+    \caption{Escrita e leitura de \emph{pointers} simbólicos}
+    \begin{algorithmic}[1]
+      \Require \texttt{x}: Integer array pointer
+      \Require \texttt{y}: Integer
+      \Require \texttt{z}: Integer
+      \State \texttt{x[y]} $\gets$ \texttt{0}
+      \State \texttt{x[z]} $\gets$ \texttt{1}
+      \If{\texttt{x[y] = 1}}
+          \State \texttt{assert(false)}
+      \EndIf
+    \end{algorithmic}
+  \end{algorithm}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Concretização}
+  Concretizar valores simbólicos?
+  \input{Schemes/memory_concretization.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Espaço de Memória}
+  Como organizar o espaço de memória?\\
+  Como representar o conteúdo da memória?
+  \input{Schemes/memory_representations.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Fusão de Estados}
+  Fundir estados semelhantes?
+
+  \bigskip
+  \begin{itemize}
+    \item Estaticamente, antes da execução?
+    \item Dinâmicamente, durante a execução?
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Raciocínio Sobre Objetos}
+  A natureza destas características está ainda ligada a outro aspeto do modelo de memória: a forma como os objetos são interpretados.
+  \begin{itemize}
+    \item Existem várias formas de interpretar o mapeamento entre endereços e conteúdos.
+    \begin{itemize}
+      \item Permitir mapeamento de endereços simbólicos?
+      \item Como são visualizados os conteúdos da memória?
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+%---------------------------------------------------------
+
+\section{Trabalho Relacionado}
+
+\begin{frame}
+  \frametitle{MemSight}
+  \emph{MemSight}~\cite{borzacchiello2019memory} é um modelo de memória inovador, caracterizado pelo mapeamento entre expressões de endereços simbólicos e conteúdos simbólicos.
+
+  \bigskip
+  \begin{itemize}
+      \item A sua implementação reduz a necessidade de concretizar variáveis ao permitir mapeamentos totalmente simbólicos, em vez do tradicional mapeamento de endereços concretos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Especificação de Políticas}
+  David et al.~\cite{david2016specification} criaram um método para especificar e alternar entre diferentes políticas de concretização. A linguagem apresentada, $CS_{ML}$ permite declarar quando introduzir variáveis simbólicas e quando concretizar.
+
+  \bigskip
+  \begin{itemize}
+      \item Na implementação de 5 políticas distintas, verificou-se que nenhuma era universalmente superior às restantes, justificando a alternância entre elas.
+      \item E.g. a concretização apenas nas escritas foi a melhor opção em 7 casos, enquanto que a concretização total foi a melhor em apenas 1.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{AutoVulnDetect}
+    AVD~\cite{nuno2019automatic} é um executor simbólico moderno desenvolvido no IST.
+    \input{Schemes/avd.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{AutoVulnDetect}
+  Alguns tipos de operações não são totalmente suportadas pelo AVD:
+
+  \bigskip
+  \begin{itemize}
+    \item \emph{Offsets} simbólicos
+    \item Fusão de estados
+    \item \emph{Arrays} com tamanho simbólicos
+    \item Operações sobre \emph{pointers} simbólicos
+  \end{itemize}
+\end{frame}
+
+%---------------------------------------------------------
+
+\section{Solução}
+
+\begin{frame}
+  \frametitle{Contribuições}
+  O nosso trabalho consiste em expandir o AVD. Subdividimos as nossas contribuições em duas partes:
+
+  \bigskip
+  \begin{enumerate}
+    \item Implementação de diferentes modelos de raciocínio sobre objetos
+    \item Criação de políticas intercambiáveis para concretização, segmentação, endereçamento e fusão de estados.
+    \medskip
+    \begin{itemize}
+      \item Criação de heúristicas para selecionar políticas
+    \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+% dizer qual shortcoming do avd é resolvido em cada
+
+\begin{frame}
+  \frametitle{MemSight}
+  \input{Schemes/symbolic_execution.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Modelo Array Block}
+  \begin{algorithm}[H]
+    \caption{Array block, retirado de~\cite{andre2023efficient}}
+    \begin{algorithmic}[1]
+      \State \texttt{a} $\gets$ \texttt{malloc(3)}
+      \State \texttt{b} $\gets$ \texttt{malloc(1)}
+      \State \texttt{c} $\gets$ \texttt{malloc(2)}
+      \State \texttt{*a} $\gets$ $\{$\texttt{1, }$\hat{\alpha}$\texttt{, 3}$\}$
+      \State \texttt{*b} $\gets$ $\{$\texttt{4}$\}$
+      \State \texttt{*c} $\gets$ $\{$\texttt{5, }$\hat{\beta}\}$
+    \end{algorithmic}
+  \end{algorithm}
+  \input{Schemes/array_block.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Modelo Tree Block}
+  \begin{algorithm}[H]
+    \caption{Tree block, retirado de~\cite{andre2023efficient}}
+    \begin{algorithmic}[1]
+      \State \texttt{assume(}$\hat{\beta}$\texttt{ < 3)}
+      \State \texttt{a} $\gets$ \texttt{malloc(5)}
+      \State \texttt{*a} $\gets$ $\{$\texttt{0, 0, 0, 0, 0}$\}$
+      \State \texttt{a[3]} $\gets$ $\{\hat{\alpha}\}$
+      \State \texttt{a[}$\hat{\beta}$\texttt{]} $\gets$ \texttt{23}
+    \end{algorithmic}
+  \end{algorithm}
+  \input{Schemes/tree_block.tex}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Modelo Operation List Block}
+  \begin{algorithm}[H]
+    \caption{Operation list block, retirado de~\cite{andre2023efficient}}
+    \begin{algorithmic}[1]
+      \State \texttt{x} $\gets$ \texttt{malloc(sizeof(char)*10)}
+      \State \texttt{  \# x -> (10, [])}
+      \State \texttt{x[}$\hat{\alpha}$\texttt{]} $\gets$\texttt{4}
+      \State \texttt{  \# x -> (10, [(}$\hat{\alpha}$\texttt{, 4, true)])}
+      \State \texttt{x[2]} $\gets$ \texttt{8}
+      \State \texttt{  \# x -> (10, [(}$\hat{\alpha}$\texttt{, 4, true), (2, 8, true)])}
+      \State \texttt{z} $\gets$ \texttt{x[}$\hat{\beta}$\texttt{]}
+      \State \texttt{  \# z -> ITE(}$\hat{\beta}$\texttt{ = 2, 8, ITE(}$\hat{\beta}$\texttt{ = }$\hat{\alpha}$\texttt{, 4, Error))}
+    \end{algorithmic}
+  \end{algorithm}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Políticas Intercambiáveis}
+  Planeamos estender a linguagem $CS_{ML}$~\cite{david2016specification}, criada para políticas de concretização, adicionando suporte para segmentação, endereçamento e fusão de estados.
+  
+  \bigskip
+  Nesta linguagem, as regras têm a forma $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$, por exemplo:
+  $$
+  * :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \implies \mathcal{C}
+  $$
+\end{frame}
+
+\begin{frame}
+  \frametitle{Políticas Intercambiáveis}
+  Pretendemos desenvolver várias políticas e testá-las em vários contextos. 
+  
+  \bigskip
+  Tendo obtido os dados relativos ao desempenho de cada, vamos desenvolver heuristicas capazes de selecionar automaticamente a melhor combinação de políticas.
+\end{frame}
+
+\begin{frame}
+  \frametitle{Arquitetura}
+  \input{Schemes/avd_solution.tex}
+\end{frame}
+
+%---------------------------------------------------------
+
+\section{Avaliação}
+
+\begin{frame}
+  \frametitle{Avaliação}
+  A nossa avaliação desdobra-se em dois tipos de métricas:
+
+  \bigskip
+  \begin{enumerate}
+    \item Métricas de correção;
+    \item Métricas de desempenho.
+  \end{enumerate}
+\end{frame}
+
+% o AVD atualmente tem bugs
+
+\begin{frame}
+  \frametitle{Correção}
+  Vamos avaliar a correção usando binários das competições CGC e SV-COMP, com vulnerabilidades documentadas, tendo em conta dois aspetos:
+
+  \bigskip
+  \begin{enumerate}
+    \item Validade (falsos positivos);
+    \item Completude (falsos negativos).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Desempenho}
+  O desempenho da nossa solução será avaliado de acordo com vários critérios:
+
+  \bigskip
+  \begin{itemize}
+    \item Tempo de análise;
+    \item Consumo de memória;
+    \item Número de caminhos explorados;
+    \item Chamadas ao \emph{solver}.
+  \end{itemize}
+\end{frame}
+
+% mencionar que vamos usar o numero de caminhos para calcular a complexidade
+
+%---------------------------------------------------------
+
+\section{Conclusão}
+
+\begin{frame}
+  \frametitle{Conclusão}
+  \begin{itemize}
+    \item Execução simbólica é uma técnica poderosa, mas complexa;
+    \item O modelo de memória é um componente crítico em ferramentas deste tipo;
+    \item Existem várias alternativas no design de modelos de memória, adaptadas a contextos distintos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Conclusão}
+  \begin{itemize}
+    \item A nossa solução tem como objetivo facilitar a alternância entre diferentes políticas:
+    \begin{itemize}
+      \item Propomos a implementação de quatro esquemas de raciocínio sobre objetos;
+      \item A extensão da linguagem $CS_{ML}$, adicionando suporte para políticas de segmentação, endereçamento e fusão de estados (além do atual suporte para concretização);
+      \item O desenvolvimento de heuristicas que consigam selecionar automaticamente as melhores políticas em cada contexto.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Plano de Trabalho}
+  \begin{figure}
+    \centering
+    \tikzset{every picture/.style={xscale=0.45,yscale=0.45,transform shape}}
+    \begin{ganttchart}[ y unit chart = 0.7cm,
+                        vgrid, 
+                        bar top shift=-0.1, 
+                        bar height=0.6, 
+                        title height=0.7]{1}{28}
+      \gantttitle{Feb'25}{4}
+      \gantttitle{Mar'25}{4}
+      \gantttitle{Apr'25}{4}
+      \gantttitle{May'25}{4} 
+      \gantttitle{Jun'25}{4} 
+      \gantttitle{Jul'25}{4}
+      \gantttitle{Aug'25}{4}\\ 
+      %\gantttitle{Sep'25}{4} 
+      %\gantttitle{Oct'25}{4}\\
+      %\gantttitlelist{1,...,4}{1}
+      %\gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1}
+      \gantttitlelist{1,...,4}{1} \\
+      
+    \ganttgroup{Estudar modelos em mais detalhe}{3}{6} \\
+    \ganttbar{Estudar como o AVD pode ser estendido}{3}{4} \\
+    \ganttbar{Estudar como outros modelos podem ser implementados}{5}{6} \\
+    
+    \ganttgroup{Implementação de modelos de raciocínio sobre objetos}{7}{11} \\
+    \ganttbar{Implementar diferentes modelos no AVD}{7}{11} \\
+    
+    \ganttgroup{Implementação do sistema de políticas}{12}{16} \\
+    \ganttbar{Criar várias políticas}{12}{14} \\
+    \ganttbar{Implementar o gestor de políticas}{15}{16} \\
+    
+    \ganttgroup{Avaliação experimental}{7}{18} \\
+    \ganttbar{Correr testes}{7}{16} \\
+    \ganttbar{Avaliar solução}{17}{18} \\
+    
+    \ganttgroup{Escrever dissertação}{4}{24} \\
+    \ganttbar{Versão Alfa}{4}{18} \\
+    \ganttbar{Revisão final pelo Orientador}{19}{20} \\
+    \ganttbar{Versão beta}{21}{24} \\
+    
+    \end{ganttchart}
+    \end{figure}
+\end{frame}
+
+%---------------------------------------------------------
+
+\section{Bibliografia}
+
+\begin{frame}
+  \frametitle{Bibliografia}
+  \setbeamertemplate{bibliography item}[text]
+  \bibliography{Bibliography}
+  \bibliographystyle{ieeetr}
+\end{frame}
+
+\end{document}
