@@ -19,8 +19,24 @@ para versão final:
 -----------------------------------------------
 
 (passar no grammarly)
-mudar testing framework para não ter 2 layers a ligar á engine (e extrair para um ficheiro á parte as strings de output da engine que usa para fazer match)
+mudar parte da testing framework para refletir as mudanças
+melhorar figura da concretização
 mudar os graficos de barras para o outro
 tabela da correcao separada por categoria
 mudar o nome do nosso csml
 mudar parts() para \mathbb{P} (e o trocar o conjunto dos placeholders para outra coisa qualquer)
+
+----------------
+
+\begin{tikzpicture}
+    \begin{axis}[
+        xlabel={Time (seconds)},
+        ylabel={Challenges completed ($\leq$ time)},
+        grid=both,
+        width=12cm,
+        height=7cm,
+        thick,
+    ]
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/results.dat};
+    \end{axis}
+\end{tikzpicture}
