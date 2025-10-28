@@ -10,13 +10,15 @@ para a discussão:
 
 diferenças entre meu csml e deles
 politicas novas que eu fiz
-temos de ter tempos sem timeouts
+temos de ter tempos sem timeouts (?)
 numeros de instruções executadas inconsistentes -> por causa de antes não reportar nos timeouts
 temos de ter os resultados todos á mão (cuidado com cgc default)
 
 -----------------------------------------------
 para versão final:
 -----------------------------------------------
+
+corrigir tempos CGC e instruções SVCOMP -> repetir svcomp
 
 (passar no grammarly)
 mudar parte da testing framework para refletir as mudanças
