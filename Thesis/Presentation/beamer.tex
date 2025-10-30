@@ -90,13 +90,7 @@
 
 \begin{frame}
   \frametitle{Execução Simbólica}
-  Um executor simbólico percorre um qualquer programa finito, bifurcando a execução sempre que seja necessário para percorrer todos os caminhos. O seu comportamento pode ser dividido em dois processos complementares:
-
-  \bigskip
-  \begin{itemize}
-    \item  O registo e verificação de restrições sobre as variáveis simbólicas numa fórmula lógica (\emph{path-condition}), por forma a seguir um dado caminho.
-    \item A gestão da memória do programa a ser analisado, relativa a cada caminho.
-  \end{itemize}
+  Um executor simbólico percorre um qualquer programa finito, bifurcando a execução sempre que seja necessário para percorrer todos os caminhos.
 \end{frame}
 
 \begin{frame}
@@ -135,22 +129,36 @@
   \end{algorithm}
 \end{frame}
 
+% existe um crescimento exponencial do numero de estados
+% como podemos combater isso?
+
 \begin{frame}
-  \frametitle{Concretização}
+  \frametitle{Duas estratégias}
   Concretizar valores simbólicos?
-  \input{Schemes/memory_concretization.tex}
-\end{frame}
-
-\begin{frame}
-  \frametitle{Fusão de Estados}
-  Fundir estados semelhantes?
-
-  \bigskip
   \begin{itemize}
-    \item Estaticamente, antes da execução?
-    \item Dinâmicamente, durante a execução?
+    \item Reduz o número de caminhos explorados.
+    \item Pode perder bugs importantes.
+  \end{itemize}
+  \medskip
+  Fundir estados?
+  \begin{itemize}
+    \item Reduz o número de estados na fila.
+    \item Os estados fundidos podem ser mais complexos.
   \end{itemize}
 \end{frame}
+
+% ambas as estratégias podem ser benéficas
+% a grande questão é quando as usar
+
+\begin{frame}
+  Quando o fazer?
+\end{frame}
+
+% geralmente as ferramentas seguem uma estratégia fixa
+% mas diferentes estratégias funcionam melhor em diferentes contextos
+
+% a nossa solução: extrair estes conceitos para políticas intercambiáveisº
+% vamos agora ver como é que isso foi conseguido
 
 %---------------------------------------------------------
 
@@ -175,14 +183,13 @@
   Tendo obtido os dados relativos ao desempenho de cada, vamos desenvolver heuristicas capazes de selecionar automaticamente a melhor combinação de políticas.
 \end{frame}
 
-\begin{frame}
-  \frametitle{Arquitetura}
-  \input{Schemes/avd_solution.tex}
-\end{frame}
-
 %---------------------------------------------------------
 
 \section{Fusão de Estados}
+
+\begin{frame}
+  \frametitle{Arquitetura}
+\end{frame}
 
 %---------------------------------------------------------
 
