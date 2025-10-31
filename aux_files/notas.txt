@@ -18,13 +18,14 @@ temos de ter os resultados todos á mão (cuidado com cgc default)
 para versão final:
 -----------------------------------------------
 
-corrigir tempos CGC e instruções SVCOMP -> repetir svcomp
+corrigir tempos CGC e instruções SVCOMP -> rever cgc com interpret_log corrigido e repetir svcomp
 
 (passar no grammarly)
 mudar parte da testing framework para refletir as mudanças
 melhorar figura da concretização? (talvez remover só; se manter ent adicionar tb uma para o merge)
 mudar os graficos de barras para o outro
 tabela da correcao separada por categoria
+retirar instruções da tabela do merge? -> se n metemos os paths ent tb não faz muito sentido ter as instruções totais, tb vão ser sempre menos
 mudar o nome do nosso csml
 mudar nome da secção "advanced features"
 mudar parts() para \mathbb{P} (e o trocar o conjunto dos placeholders para outra coisa qualquer)
