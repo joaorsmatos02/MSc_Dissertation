@@ -26,7 +26,7 @@ melhorar figura da concretização? (talvez remover só; se manter ent adicionar
 mudar os graficos de barras para o outro
 tabela da correcao separada por categoria
 retirar instruções da tabela do merge? -> se n metemos os paths ent tb não faz muito sentido ter as instruções totais, tb vão ser sempre menos
-mudar o nome do nosso csml
+mudar o nome do nosso csml ($CS_{ML}^2$)
 mudar nome da secção "advanced features"
 mudar parts() para \mathbb{P} (e o trocar o conjunto dos placeholders para outra coisa qualquer)
 

@@ -57,7 +57,6 @@
 \begin{document}
 
 %The next statement creates the title page.
-%\frame{\titlepage}
 \begin{frame}
     \titlepage
 \end{frame}
@@ -81,7 +80,7 @@
   
   \bigskip
   \begin{itemize}
-    \item Caracterizada pelo uso de \emph{inputs} simbólicos.
+    \item Caracterizada pelo uso de \emph{inputs} simbólicos;
     \item Permite uma exploração exaustiva de todos caminhos de execução.
   \end{itemize}
 \end{frame}
@@ -104,10 +103,10 @@
 
    \bigskip
   \begin{itemize}
-    \item O alfabeto de símbolos do programa.
-    \item O \emph{instruction pointer} atual.
-    \item O mapeamento entre símbolos e as suas posições em memória, denominado \emph{symbolic heap}.
-    \item O mapeamento entre endereços de memória e o seu conteúdo, denominado \emph{symbolic store}.
+    \item O alfabeto de símbolos do programa;
+    \item O \emph{instruction pointer} atual;
+    \item O mapeamento entre símbolos e as suas posições em memória, denominado \emph{symbolic heap};
+    \item O mapeamento entre endereços de memória e o seu conteúdo, denominado \emph{symbolic store};
     \item A \emph{path-condition}.
   \end{itemize}
 \end{frame}
@@ -136,14 +135,14 @@
   \frametitle{Duas estratégias}
   Concretizar valores simbólicos?
   \begin{itemize}
-    \item Reduz o número de caminhos explorados.
+    \item Reduz o número de caminhos explorados;
     \item Pode perder bugs importantes.
   \end{itemize}
   \medskip
   Fundir estados?
   \begin{itemize}
     \item Reduz o número de estados na fila.
-    \item Os estados fundidos podem ser mais complexos.
+    \item Os estados fundidos podem ser mais complexos;
   \end{itemize}
 \end{frame}
 
@@ -157,30 +156,58 @@
 % geralmente as ferramentas seguem uma estratégia fixa
 % mas diferentes estratégias funcionam melhor em diferentes contextos
 
-% a nossa solução: extrair estes conceitos para políticas intercambiáveisº
+\begin{frame}
+  \frametitle{Atualmente}
+  Em geral, ferramentas de execução simbólica seguem uma estratégia fixa, concretizando e fundindo estados sob condições \emph{fixas} e \emph{pré-determinadas}.
+  \medskip
+  \begin{itemize}
+    \item Dificulta a comparação direta de diferentes políticas no mesmo ambiente; % é preciso mudar o código para testar outras políticas
+    \item Não permite adaptação a diferentes testes. % para bins grandes pode ser util concretizar mais para não demorar tanto, mas para mais pequenos é mais fiável explorar mais
+  \end{itemize}
+\end{frame}
+
+% a solução: extrair estes conceitos para políticas intercambiáveis
 % vamos agora ver como é que isso foi conseguido
+
+\begin{frame}
+  \frametitle{A Solução}
+  A solução consiste em extrair estas políticas para um ambiente externo capaz de tomar decisões.
+  \medskip
+  \begin{itemize}
+    \item A ferramenta deixa de concretizar valores e de fundir estados internamente (torna-se genérica);
+    \item Em determinados pontos executa \emph{queries}, cujos resultados determinam as ações a tomar;
+    \item As políticas passam a ser específicadas através de DSLs criadas para este propósito.
+  \end{itemize}
+\end{frame}
 
 %---------------------------------------------------------
 
-\section{Concretização}
+\section{Concretização e Simbolização}
 
 \begin{frame}
-  \frametitle{Políticas Intercambiáveis}
-  Planeamos estender a linguagem $CS_{ML}$~\cite{david2016specification}, criada para políticas de concretização, adicionando suporte para segmentação, endereçamento e fusão de estados.
+  \frametitle{Concretização e Simbolização}
+  Concretização refere-se á substituição de valores simbólicos por um dos seus possíveis valores concretos durante a execução.
+
+  \medskip
+  Em contraste, simbolização implica a substituição de uma qualquer variável por um novo valor simbólico.
   
-  \bigskip
-  Nesta linguagem, as regras têm a forma $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$, por exemplo:
+  \medskip
+  Existe também a propagação, o comportamento base onde não é introduzida qualquer aproximação.
+\end{frame}
+
+\begin{frame}
+  \frametitle{$CS_{ML}$}
+  No caso das políticas de concretização e simbolização, já existe uma linguagem: $CS_{ML}$~\cite{david2016specification}. A política recebe \emph{queries} aquando da avaliação de cada expressão e o contexto é avaliado em regras da forma $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$, por exemplo:
   $$
   * :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \implies \mathcal{C}
   $$
 \end{frame}
 
+% Para cada regra, existem 3 decisões possíveis: $\mathcal{C}, \mathcal{S}, \mathcal{P}$. Todas as políticas são terminadas com uma regra \emph{default}, caso nenhuma outra seja aceite.
+
 \begin{frame}
-  \frametitle{Políticas Intercambiáveis}
-  Pretendemos desenvolver várias políticas e testá-las em vários contextos. 
-  
-  \bigskip
-  Tendo obtido os dados relativos ao desempenho de cada, vamos desenvolver heuristicas capazes de selecionar automaticamente a melhor combinação de políticas.
+  \frametitle{$CS_{ML}^2$}
+  % adaptamos desta forma
 \end{frame}
 
 %---------------------------------------------------------
@@ -188,8 +215,16 @@
 \section{Fusão de Estados}
 
 \begin{frame}
-  \frametitle{Arquitetura}
+  \frametitle{Fusão de Estados}
+  % o que é
 \end{frame}
+
+\begin{frame}
+  \frametitle{Arquitetura}
+  \input{Schemes/avd_csml_mcml.tex}
+\end{frame}
+
+% dizer tb que é tudo externo e fácil de portar para outras ferramentas
 
 %---------------------------------------------------------
 
