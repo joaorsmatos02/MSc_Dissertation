@@ -207,7 +207,13 @@
 
 \begin{frame}
   \frametitle{$CS_{ML}^2$}
-  % adaptamos desta forma
+  A nossa implementação de $CS_{ML}$ difere da original:
+
+  \begin{itemize}
+    \item A linguagem intermédia foi trocada de \texttt{DBA} para \texttt{BAP-IL};
+    \item Foram adicionados novos dominios de restrição na concretização ([min], [max], [avg]) e na propagação ([$n;x..y$] onde $n$ limita o número de opções e $x..y$ o seu domínio);
+    \item Foram retiradas as restrições sobre as cadeias de subtermos. % podemos usar quaisquer metavars e misturar subtermos estritos e não estritos
+  \end{itemize}
 \end{frame}
 
 %---------------------------------------------------------
