@@ -73,7 +73,6 @@
 
 \section{Introdução}
 
-
 \begin{frame}
   \frametitle{Execução Simbólica}
   Execução simbólica permite a exploração total de qualquer programa finito.
@@ -199,11 +198,26 @@
   \frametitle{$CS_{ML}$}
   No caso das políticas de concretização e simbolização, já existe uma linguagem: $CS_{ML}$~\cite{david2016specification}. A política recebe \emph{queries} aquando da avaliação de cada expressão e o contexto é avaliado em regras da forma $\pi_{loc} :: \pi_{ins} :: \pi_{expr} :: \pi_{mem}$, por exemplo:
   $$
-  * :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \implies \mathcal{C}
+  * :: \langle ?\star := \texttt{esp} + ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
   $$
 \end{frame}
 
 % Para cada regra, existem 3 decisões possíveis: $\mathcal{C}, \mathcal{S}, \mathcal{P}$. Todas as políticas são terminadas com uma regra \emph{default}, caso nenhuma outra seja aceite.
+
+\begin{frame}
+  \frametitle{Exemplos}
+  $$
+  * :: \langle ?e \rangle :: \langle !_\square \; \times \; ?\star \prec \; !e \rangle :: * \Rightarrow \mathcal{P}[!_\square]
+  $$
+  \bigskip
+  $$
+  [\texttt{0x004015A3}..\texttt{0x004015C1}] :: * :: * :: * \Rightarrow \mathcal{S}
+  $$
+  \bigskip
+  $$
+  * :: \langle ?i \rangle :: \langle !_\square \; \times \; ?f \preceq \; !e \rangle :: \texttt{is\_sym}(!f) \Rightarrow \mathcal{C}
+  $$
+\end{frame}
 
 \begin{frame}
   \frametitle{$CS_{ML}^2$}
@@ -243,6 +257,26 @@
 %---------------------------------------------------------
 
 \section{Conclusão}
+
+\begin{frame}
+  \frametitle{Conclusão}
+  \begin{itemize}
+    \item Execução Simbólica é uma técnica poderosa, mas limitada pelo crescimento exponencial do número de caminhos;
+    \item Existem formas de conter este crescimento, ou de mitigar os seus efeitos, como a concretização de valores simbólicos e a fusão de estados;
+    \item Apesar do seu potêncial, a aplicação destas técnicas deve ser feita de forma cuidada, por forma a não comprometer a eficácia da execução.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Conclusão}
+  O nosso trabalho tem em vista um modelo mais flexível para a aplicação destas técnicas:
+  \begin{itemize}
+    \item A implementação de políticas de concretização e simbolização através de $CS_{ML}^2$;
+    \item A criação de $MC_{ML}$ para a especificação de políticas de fusão de estados;
+    \item A criação de um framework de testes para a avaliação destas políticas.
+  \end{itemize}
+
+\end{frame}
 
 %---------------------------------------------------------
 
