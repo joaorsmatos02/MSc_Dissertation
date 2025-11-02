@@ -76,8 +76,7 @@
 \begin{frame}
   \frametitle{Execução Simbólica}
   Execução simbólica permite a exploração total de qualquer programa finito.
-  
-  \bigskip
+  \medskip
   \begin{itemize}
     \item Caracterizada pelo uso de \emph{inputs} simbólicos;
     \item Permite uma exploração exaustiva de todos caminhos de execução.
@@ -99,8 +98,7 @@
 \begin{frame}
   \frametitle{Execução Simbólica}
    O estado de execução simbólica de cada caminho é composto por:
-
-   \bigskip
+   \medskip
   \begin{itemize}
     \item O alfabeto de símbolos do programa;
     \item O \emph{instruction pointer} atual;
@@ -133,12 +131,14 @@
 \begin{frame}
   \frametitle{Duas estratégias}
   Concretizar valores simbólicos?
+  \medskip
   \begin{itemize}
     \item Reduz o número de caminhos explorados;
     \item Pode perder bugs importantes.
   \end{itemize}
-  \medskip
+  \bigskip
   Fundir estados?
+  \medskip
   \begin{itemize}
     \item Reduz o número de estados na fila.
     \item Os estados fundidos podem ser mais complexos;
@@ -185,13 +185,13 @@
 
 \begin{frame}
   \frametitle{Concretização e Simbolização}
-  Concretização refere-se á substituição de valores simbólicos por um dos seus possíveis valores concretos durante a execução.
-
+  Concretização e simbolização são utilizadas para controlar o crescimento do número de caminhos durante a execução simbólica, introduzindo \emph{aproximações}:
   \medskip
-  Em contraste, simbolização implica a substituição de uma qualquer variável por um novo valor simbólico.
-  
-  \medskip
-  Existe também a propagação, o comportamento base onde não é introduzida qualquer aproximação.
+  \begin{itemize}
+    \item Concretização refere-se á substituição de valores simbólicos por um dos seus possíveis valores concretos durante a execução;
+    \item Simbolização implica a substituição de uma qualquer variável por um novo valor simbólico;
+    \item Propagação é o comportamento base, onde não é introduzida qualquer aproximação.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}
@@ -207,27 +207,34 @@
 \begin{frame}
   \frametitle{Exemplos}
   $$
-  * :: \langle ?e \rangle :: \langle !_\square \; \times \; ?\star \prec \; !e \rangle :: * \Rightarrow \mathcal{P}[!_\square]
+  * :: \langle ?e \rangle :: \langle !_\square \; \times \; ?a \prec \; !e \rangle :: * \Rightarrow \mathcal{P}[!a-5..!a+5]
   $$
-  \bigskip
+  \medskip
   $$
   [\texttt{0x004015A3}..\texttt{0x004015C1}] :: * :: * :: * \Rightarrow \mathcal{S}
   $$
-  \bigskip
+  \medskip
   $$
-  * :: \langle ?i \rangle :: \langle !_\square \; \times \; ?f \preceq \; !e \rangle :: \texttt{is\_sym}(!f) \Rightarrow \mathcal{C}
+  * :: \langle ?i \rangle :: \langle !_\square \; \times \; ?f \preceq \; !i \rangle :: \texttt{is\_sym}(!f) \Rightarrow \mathcal{C}
   $$
 \end{frame}
 
 \begin{frame}
   \frametitle{$CS_{ML}^2$}
   A nossa implementação de $CS_{ML}$ difere da original:
-
+  \medskip
   \begin{itemize}
     \item A linguagem intermédia foi trocada de \texttt{DBA} para \texttt{BAP-IL};
     \item Foram adicionados novos dominios de restrição na concretização ([min], [max], [avg]) e na propagação ([$n;x..y$] onde $n$ limita o número de opções e $x..y$ o seu domínio);
     \item Foram retiradas as restrições sobre as cadeias de subtermos. % podemos usar quaisquer metavars e misturar subtermos estritos e não estritos
   \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{$CS_{ML}^2$}
+  Além destas mudanças, criamos ainda um mecânismo de \emph{compilação} de políticas, que permite pré compilar as partes estáticas da decisão para cada endereço do programa.
+  \medskip
+  \input{Schemes/ccsml.tex}
 \end{frame}
 
 %---------------------------------------------------------
@@ -236,7 +243,60 @@
 
 \begin{frame}
   \frametitle{Fusão de Estados}
-  % o que é
+  A fusão de estados reduz o número de estados na fila de execução.
+  \medskip
+  \begin{itemize}
+    \item A fusão não implica necessariamente perdas de informação dos estados originais;
+    \item O estado fundido é geralmente mais complexo que os estados originais.
+  \end{itemize}
+\end{frame}
+
+% é preciso ter cuidado ao fundir estados para não desacelerar a execução
+
+\begin{frame}
+  \frametitle{$MC_{ML}$}
+  No caso das políticas de fusão de estados, criamos uma nova linguagem, $MC_{ML}$, inspirada em $CS_{ML}$.
+  \medskip
+  \begin{itemize}
+    \item A estrutura de regras é semelhante, mas uma política é agora especificada através de múltiplos padrões;
+    \item Existem dois padrões obrigatórios: \emph{static} e \emph{runtime}, que refletem a dependência da decisão ao contexto da execução;
+    \item Padrões auxiliares podem ser especificados para verificar o contexto que sucede o ponto atual.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Um Exemplo}
+  { \footnotesize
+    $\begin{array}{l}
+      mc := 0 \\
+      \\
+      \text{pattern } add(?c):\\
+      * :: \langle \textbf{if }(?e) \; ?\star \; \textbf{else} \; ?\star \rangle :: depends\_on\_var(!c, !e) \Rightarrow 1\\
+      \text{default} \Rightarrow 0\\
+      \\
+      \text{pattern } t:\\
+      * :: \langle \textbf{if }(?\star) \; ?\star \; \textbf{else} \; ?\star \rangle :: * \Rightarrow 1\\
+      \text{default} \Rightarrow 0\\
+      \\
+      \text{pattern } static:\\
+      * :: * :: \langle\, ?\star:\textbf{imm}<\;?\star> \rangle :: q(add(!_\square)) > 0.5 * q(t) \Rightarrow \; !_\square \succ\; ?H\\
+      \text{default} \Rightarrow 0 \\
+      \\
+      \text{pattern } runtime:\\
+      !n \prec\; !H :: \; !c_1 =\; !c_2 :: * \Rightarrow 0\\
+      !n \prec\; !H :: * :: is\_sym(!c_1) \Rightarrow 0\\
+      !n \prec\; !H :: * :: is\_sym(!c_2) \Rightarrow 0\\
+      !n \prec\; !H :: * :: * \Rightarrow 1\\
+      \text{default} \Rightarrow 0
+  \end{array}$}
+\end{frame}
+
+\begin{frame}
+  \frametitle{$MC_{ML}$}
+  \begin{itemize}
+    \item O mecânismo de \emph{compilação} de políticas também foi foi replicado, apenas com ligeiras alterações;
+    \item Ambas as linguagens foram importadas de forma genérica, podendo facilmente ser portadas para outras ferramentas de execução simbólica.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}
@@ -270,6 +330,7 @@
 \begin{frame}
   \frametitle{Conclusão}
   O nosso trabalho tem em vista um modelo mais flexível para a aplicação destas técnicas:
+  \medskip
   \begin{itemize}
     \item A implementação de políticas de concretização e simbolização através de $CS_{ML}^2$;
     \item A criação de $MC_{ML}$ para a especificação de políticas de fusão de estados;
