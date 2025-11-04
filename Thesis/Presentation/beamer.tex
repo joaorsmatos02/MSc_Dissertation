@@ -310,6 +310,26 @@
 
 \section{Framework de Testes}
 
+\begin{frame}
+  \frametitle{Framework de Testes}
+  Adicionalmente, foi criada uma framework de testes que usa binários CGC e SV-COMP para avaliar a execução.
+  \begin{itemize}
+    \item Dois modos de teste: correção e consumo de recursos;
+    \item É composta por um conjunto de programas organizados em camadas;
+    \item Todos podem ser usados separadamente para testar desafios específicos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Framework de Testes}
+  \input{Schemes/test_framework.tex}
+\end{frame}
+
+% IMPORTANTE: já foi alterada entretanto, agora só o APG é que liga com a engine e é mto mais fácil de testar outras engines (é so fazer uma classe connector que herde a do avd)
+% tracejado significa coisas externas
+
+% ALSO: live demo para mostrar a GUI?? alternativa: mostrar logs e outputs
+
 %---------------------------------------------------------
 
 \section{Avaliação}
