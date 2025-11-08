@@ -8,7 +8,8 @@
 \usepackage{amsmath}
 \usepackage{circuitikz}
 \usepackage{cite}
-\usepackage{pgfgantt}
+\usepackage{pgfplots}
+\usetikzlibrary{patterns}
 
 \makeatletter
 \renewcommand{\ALG@name}{Exemplo}
@@ -333,6 +334,115 @@
 %---------------------------------------------------------
 
 \section{Avaliação}
+
+\begin{frame}
+  \frametitle{$CS_{ML}$}
+
+  \begin{tikzpicture}
+    \begin{axis}[
+        xlabel={Time (seconds)},
+        ylabel={Challenges completed ($\leq$ time)},
+        grid=both,
+        width=10cm,
+        height=6cm,
+        thick,
+        legend pos=south east,
+        legend style={font=\small}
+    ]
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
+    \addlegendentry{Baseline}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/avd_default.dat};
+    \addlegendentry{AVD Default}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/dart_cute.dat};
+    \addlegendentry{DART}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/adaptive.dat};
+    \addlegendentry{Adaptive}
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}
+  \frametitle{$MC_{ML}$}
+
+  \begin{tikzpicture}
+    \begin{axis}[
+        xlabel={Time (seconds)},
+        ylabel={Challenges completed ($\leq$ time)},
+        grid=both,
+        width=10cm,
+        height=6cm,
+        thick,
+        legend pos=south east,
+        legend style={font=\small}
+    ]
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
+    \addlegendentry{Baseline}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/never_merge.dat};
+    \addlegendentry{Never Merge}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/always_merge.dat};
+    \addlegendentry{Always Merge}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/qce_r100.dat};
+    \addlegendentry{QCE ($r=100$)}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/veritesting_r100.dat};
+    \addlegendentry{Veritesting ($r=100$)}
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
+
+% dizer q todos estes resultados foram obtidos com a politica avd default no csml
+% apesar de não baterem o baseline no geral, em certos sets são melhores
+
+\begin{frame}
+  \frametitle{$MC_{ML}$ (\texttt{list-ext-properties})}
+
+  \begin{tikzpicture}
+    \begin{axis}[
+        xlabel={Time (seconds)},
+        ylabel={Challenges completed ($\leq$ time)},
+        grid=both,
+        width=10cm,
+        height=6cm,
+        thick,
+        legend pos=south east,
+        legend style={font=\small}
+    ]
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline_list-ext-properties.dat};
+    \addlegendentry{Baseline}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/never_merge_list-ext-properties.dat};
+    \addlegendentry{Never Merge}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/qce_r10_list-ext-properties.dat};
+    \addlegendentry{QCE ($r=10$)}
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}
+  \frametitle{$CS_{ML} + MC_{ML}$ (\texttt{hardness-nfm22})}
+
+  \begin{tikzpicture}
+    \begin{axis}[
+        xlabel={Time (seconds)},
+        ylabel={Challenges completed ($\leq$ time)},
+        grid=both,
+        width=10cm,
+        height=6cm,
+        thick,
+        legend pos=south east,
+        legend style={font=\small}
+    ]
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline_hardness-nfm22.dat};
+    \addlegendentry{Baseline}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/never_merge_hardness-nfm22.dat};
+    \addlegendentry{Original Policies}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/adaptive_hardness-nfm22.dat};
+    \addlegendentry{Adaptive}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/veritesting_r100_hardness-nfm22.dat};
+    \addlegendentry{Veritesting ($r=100$)}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/adaptive_veritesting_r100_hardness-nfm22.dat};
+    \addlegendentry{Veritesting ($r=100$) + Adaptive}
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
 
 %---------------------------------------------------------
 

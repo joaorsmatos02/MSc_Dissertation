@@ -1,10 +1,4 @@
 -----------------------------------------------
-para apresentacao:
------------------------------------------------
-
-graficos que o prof queria
-
------------------------------------------------
 para a discussão:
 -----------------------------------------------
 
@@ -29,18 +23,3 @@ retirar instruções da tabela do merge? -> se n metemos os paths ent tb não fa
 mudar o nome do nosso csml ($CS_{ML}^2$)
 mudar nome da secção "advanced features"
 mudar parts() para \mathbb{P} (e o trocar o conjunto dos placeholders para outra coisa qualquer)
-
-----------------
-
-\begin{tikzpicture}
-    \begin{axis}[
-        xlabel={Time (seconds)},
-        ylabel={Challenges completed ($\leq$ time)},
-        grid=both,
-        width=12cm,
-        height=7cm,
-        thick,
-    ]
-    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/results.dat};
-    \end{axis}
-\end{tikzpicture}
