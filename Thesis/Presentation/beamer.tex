@@ -9,7 +9,6 @@
 \usepackage{circuitikz}
 \usepackage{cite}
 \usepackage{pgfplots}
-\usetikzlibrary{patterns}
 
 \makeatletter
 \renewcommand{\ALG@name}{Exemplo}
@@ -158,7 +157,7 @@
 
 \begin{frame}
   \frametitle{Atualmente}
-  Em geral, ferramentas de execução simbólica seguem uma estratégia fixa, concretizando e fundindo estados sob condições \emph{fixas} e \emph{pré-determinadas}.
+  Em geral, ferramentas de execução simbólica seguem uma estratégia fixa~\cite{SurveySymExec-CSUR18}, concretizando e fundindo estados sob condições \emph{fixas} e \emph{pré-determinadas}.
   \medskip
   \begin{itemize}
     \item Dificulta a comparação direta de diferentes políticas no mesmo ambiente; % é preciso mudar o código para testar outras políticas
@@ -313,7 +312,7 @@
 
 \begin{frame}
   \frametitle{Framework de Testes}
-  Adicionalmente, foi criada uma framework de testes que usa binários CGC e SV-COMP para avaliar a execução.
+  Adicionalmente, foi criada uma framework de testes que usa binários CGC~\cite{CGCCORPUS} e SV-COMP~\cite{svcomp} para avaliar a execução.
   \begin{itemize}
     \item Dois modos de teste: correção e consumo de recursos;
     \item É composta por um conjunto de programas organizados em camadas;
@@ -340,8 +339,8 @@
 
   \begin{tikzpicture}
     \begin{axis}[
-        xlabel={Time (seconds)},
-        ylabel={Challenges completed ($\leq$ time)},
+        xlabel={Tempo (segundos)},
+        ylabel={Desafios completos ($\leq$ tempo)},
         grid=both,
         width=10cm,
         height=6cm,
@@ -366,8 +365,8 @@
 
   \begin{tikzpicture}
     \begin{axis}[
-        xlabel={Time (seconds)},
-        ylabel={Challenges completed ($\leq$ time)},
+        xlabel={Tempo (segundos)},
+        ylabel={Desafios completos ($\leq$ tempo)},
         grid=both,
         width=10cm,
         height=6cm,
@@ -378,9 +377,9 @@
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
     \addlegendentry{Baseline}
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/never_merge.dat};
-    \addlegendentry{Never Merge}
+    \addlegendentry{Sem Fusões}
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/always_merge.dat};
-    \addlegendentry{Always Merge}
+    \addlegendentry{Todas as Fusões}
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/qce_r100.dat};
     \addlegendentry{QCE ($r=100$)}
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/veritesting_r100.dat};
@@ -397,8 +396,8 @@
 
   \begin{tikzpicture}
     \begin{axis}[
-        xlabel={Time (seconds)},
-        ylabel={Challenges completed ($\leq$ time)},
+        xlabel={Tempo (segundos)},
+        ylabel={Desafios completos ($\leq$ tempo)},
         grid=both,
         width=10cm,
         height=6cm,
@@ -409,7 +408,7 @@
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline_list-ext-properties.dat};
     \addlegendentry{Baseline}
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/never_merge_list-ext-properties.dat};
-    \addlegendentry{Never Merge}
+    \addlegendentry{Sem Fusões}
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/qce_r10_list-ext-properties.dat};
     \addlegendentry{QCE ($r=10$)}
     \end{axis}
@@ -421,8 +420,8 @@
 
   \begin{tikzpicture}
     \begin{axis}[
-        xlabel={Time (seconds)},
-        ylabel={Challenges completed ($\leq$ time)},
+        xlabel={Tempo (segundos)},
+        ylabel={Desafios completos ($\leq$ tempo)},
         grid=both,
         width=10cm,
         height=6cm,
