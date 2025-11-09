@@ -19,7 +19,9 @@ mudar parte da testing framework para refletir as mudanças
 melhorar figura da concretização? (talvez remover só; se manter ent adicionar tb uma para o merge)
 mudar os graficos de barras para o outro
 tabela da correcao separada por categoria
-retirar instruções da tabela do merge? -> se n metemos os paths ent tb não faz muito sentido ter as instruções totais, tb vão ser sempre menos
+retirar instruções da tabela do merge? -> se n metemos os paths ent tb não faz muito sentido ter as instruções totais, tb vão ser sempre menos. also como os caminhos não são priorizados da mesma forma, vai sempre haver diferenças
+    alternativamente podemos só meter tudo tb e explicar pq é que difere
 mudar o nome do nosso csml ($CS_{ML}^2$)
 mudar nome da secção "advanced features"
 mudar parts() para \mathbb{P} (e o trocar o conjunto dos placeholders para outra coisa qualquer)
+adicionar gdb(server?) aos esquemas do avd

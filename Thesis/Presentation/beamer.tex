@@ -9,6 +9,7 @@
 \usepackage{circuitikz}
 \usepackage{cite}
 \usepackage{pgfplots}
+\usepackage{diagbox}
 
 \makeatletter
 \renewcommand{\ALG@name}{Exemplo}
@@ -264,6 +265,8 @@
   \end{itemize}
 \end{frame}
 
+% explicar que funciona por score: o merge só é aconselhado se o score total for <= mc
+
 \begin{frame}
   \frametitle{Um Exemplo}
   { \footnotesize
@@ -365,6 +368,24 @@
     \addlegendentry{Adaptive}
     \end{axis}
   \end{tikzpicture}
+\end{frame}
+
+\begin{frame}
+  \frametitle{$CS_{ML}^2$}
+
+  \begin{table}[h]
+    \centering
+    \begin{tabular}{|c||c|c|c|c|c|c|c|}
+    \hline
+    \backslashbox{Policy}{Results} & Timeouts & Precision & Recall \\ \hline \hline
+    Baseline        & 2074 & 0.927 & 0.678 \\ \hline
+    AVD Default     & 2082 & 0.926 & 0.676 \\ \hline
+    \hline
+    DART            & 1892 & 0.923 & 0.708 \\ \hline
+    Adaptive        & 724 & 0.928 & 0.717 \\ \hline
+    \end{tabular}
+    \end{table}
+
 \end{frame}
 
 \begin{frame}

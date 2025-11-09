@@ -7,6 +7,7 @@ from threading import Thread
 stop_countdown = False
 stop_slide_timer = False
 restart_slide_timer = False
+total_time_minutes = 20
 
 current_slide = 0
 total_slides = 0
@@ -104,5 +105,4 @@ def pdf_presentation_timer(pdf_path, total_time_minutes):
 
 if __name__ == "__main__":
     pdf_path = "output/beamer.pdf"
-    total_time_minutes = 20
     pdf_presentation_timer(pdf_path, total_time_minutes)
