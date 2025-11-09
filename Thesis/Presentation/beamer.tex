@@ -335,7 +335,7 @@
 \section{Avaliação}
 
 \begin{frame}
-  \frametitle{$CS_{ML}$}
+  \frametitle{$CS_{ML}^2$}
 
   \begin{tikzpicture}
     \begin{axis}[
@@ -346,7 +346,14 @@
         height=6cm,
         thick,
         legend pos=south east,
-        legend style={font=\small}
+        legend style={font=\small},
+        cycle list={
+            {blue, solid, ultra thick},
+            {red, dashed, ultra thick},
+            {green, dotted, ultra thick},
+            {orange, dash dot, ultra thick},
+            {violet, densely dashed, ultra thick},
+        }
     ]
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
     \addlegendentry{Baseline}
@@ -372,7 +379,14 @@
         height=6cm,
         thick,
         legend pos=south east,
-        legend style={font=\small}
+        legend style={font=\small},
+        cycle list={
+            {blue, solid, ultra thick},
+            {red, dashed, ultra thick},
+            {green, dotted, ultra thick},
+            {orange, dash dot, ultra thick},
+            {violet, densely dashed, ultra thick},
+        }
     ]
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
     \addlegendentry{Baseline}
@@ -403,7 +417,14 @@
         height=6cm,
         thick,
         legend pos=south east,
-        legend style={font=\small}
+        legend style={font=\small},
+        cycle list={
+            {blue, solid, ultra thick},
+            {red, dashed, ultra thick},
+            {green, dotted, ultra thick},
+            {orange, dash dot, ultra thick},
+            {violet, densely dashed, ultra thick},
+        }
     ]
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline_list-ext-properties.dat};
     \addlegendentry{Baseline}
@@ -416,7 +437,7 @@
 \end{frame}
 
 \begin{frame}
-  \frametitle{$CS_{ML} + MC_{ML}$ (\texttt{hardness-nfm22})}
+  \frametitle{$CS_{ML}^2 + MC_{ML}$ (\texttt{hardness-nfm22})}
 
   \begin{tikzpicture}
     \begin{axis}[
@@ -427,7 +448,14 @@
         height=6cm,
         thick,
         legend pos=south east,
-        legend style={font=\small}
+        legend style={font=\small},
+        cycle list={
+            {blue, solid, ultra thick},
+            {red, dashed, ultra thick},
+            {green, dotted, ultra thick},
+            {orange, dash dot, ultra thick},
+            {violet, densely dashed, ultra thick},
+        }
     ]
     \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline_hardness-nfm22.dat};
     \addlegendentry{Baseline}
