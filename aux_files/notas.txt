@@ -25,3 +25,4 @@ mudar o nome do nosso csml ($CS_{ML}^2$)
 mudar nome da secção "advanced features"
 mudar parts() para \mathbb{P} (e o trocar o conjunto dos placeholders para outra coisa qualquer)
 adicionar gdb(server?) aos esquemas do avd
+link da extensão no marketplace (https://marketplace.visualstudio.com/items?itemName=JoaoMatos.se-modeling-languages)
