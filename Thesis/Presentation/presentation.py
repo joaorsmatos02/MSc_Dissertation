@@ -1,8 +1,10 @@
+import sys
 from pynput import keyboard
 import fitz
 import time
 import os
 from threading import Thread
+import subprocess
 
 stop_countdown = False
 stop_slide_timer = False
@@ -11,6 +13,23 @@ total_time_minutes = 20
 
 current_slide = 0
 total_slides = 0
+
+
+def open_pdf_silently(pdf_path):
+    if os.name == "nt":  # Windows
+        subprocess.Popen(
+            ["start", "", pdf_path],
+            shell=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL
+        )
+    elif os.name == "posix":  # macOS / Linux
+        opener = "open" if sys.platform == "darwin" else "xdg-open"
+        subprocess.Popen(
+            [opener, pdf_path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL
+        )
 
 def countdown(total_time_minutes):
     total_time_seconds = total_time_minutes * 60
@@ -49,10 +68,10 @@ def pdf_presentation_timer(pdf_path, total_time_minutes):
 
     clear_screen()
     print(f"Starting your {total_time_minutes}-minute presentation with {total_slides} slides. Timer starts after changing to the second slide.")
-    print("Use the arrow keys to navigate slides. Press 'q' to quit.")
+    print("Use the arrow keys to navigate slides. Press 'f' to quit.")
     print(f"Slide 1 of {total_slides}")
 
-    os.system(f"start {pdf_path}" if os.name == "nt" else f"open {pdf_path}")
+    open_pdf_silently(pdf_path)
 
     def on_press(key):
         global current_slide, restart_slide_timer
@@ -77,7 +96,7 @@ def pdf_presentation_timer(pdf_path, total_time_minutes):
                     current_slide -= 1
                     start_time = time.time()
                     print(f"\033[0;0HCurrent slide: {current_slide + 1} of {total_slides}", end="\r")
-            elif key.char == 'q':  # Quit
+            elif key.char == 'f':  # Quit
                 global stop_countdown
                 stop_countdown = True
                 global stop_slide_timer
