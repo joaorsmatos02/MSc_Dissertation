@@ -208,15 +208,11 @@
 \begin{frame}
   \frametitle{Exemplos}
   $$
-  * :: \langle ?e \rangle :: \langle !_\square \; \times \; ?a \prec \; !e \rangle :: * \Rightarrow \mathcal{P}[!a-5..!a+5]
-  $$
-  \medskip
-  $$
   [\texttt{0x004015A3}..\texttt{0x004015C1}] :: * :: * :: * \Rightarrow \mathcal{S}
   $$
   \medskip
   $$
-  * :: \langle ?i \rangle :: \langle !_\square \; \times \; ?f \preceq \; !i \rangle :: \texttt{is\_sym}(!f) \Rightarrow \mathcal{C}
+  * :: \langle ?i \rangle :: \langle !_\square \; - \; ?f \preceq \; !i \rangle :: \texttt{is\_sym}(!f) \Rightarrow \mathcal{P}
   $$
 \end{frame}
 
@@ -297,7 +293,7 @@
 \begin{frame}
   \frametitle{$MC_{ML}$}
   \begin{itemize}
-    \item O mecânismo de \emph{compilação} de políticas também foi foi replicado, apenas com ligeiras alterações;
+    \item O mecânismo de \emph{compilação} de políticas também foi replicado, apenas com ligeiras alterações;
     \item Ambas as linguagens foram importadas de forma genérica, podendo facilmente ser portadas para outras ferramentas de execução simbólica.
   \end{itemize}
 \end{frame}
