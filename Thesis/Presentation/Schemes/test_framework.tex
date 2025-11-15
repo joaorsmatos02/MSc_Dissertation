@@ -3,52 +3,56 @@
     \resizebox{1\textwidth}{!}{%
     \begin{circuitikz}
     \tikzstyle{every node}=[font=\large]
-    \draw  (21.75,16.5) rectangle (26.75,8.5);
-    \draw  (15.75,13.25) rectangle  node {\large \texttt{---test}} (19.75,12.5);
-    \node [font=\large] at (16.75,7) {};
-    \node [font=\large] at (23.75,7) {};
-    \draw  (15.75,14.75) rectangle  node {\large \texttt{run\_all.py}} (19.75,13.25);
-    \draw  (22.25,12) rectangle  node {\large \texttt{time\_execution.py}} (26.25,10.5);
-    \draw  (22.25,16) rectangle  node {\large \texttt{find\_fault.py}} (26.25,14.5);
-    \draw  (28.75,14.75) rectangle  node {\large \texttt{APG.py}} (32.75,13.25);
-    \draw [->, >=Stealth] (21,15.25) -- (22.25,15.25);
-    \node [font=\large] at (17.75,17) {Camada 3};
-    \node [font=\large] at (24.25,17.25) {Camada 2};
-    \node [font=\large] at (30.75,17) {Camada 1};
-    \draw  (15.75,12.5) rectangle  node {\large \texttt{---time}} (19.75,11.75);
-    \draw  (15.75,11.75) rectangle  node {\large \texttt{---svcomp=\{u,c,m\}}} (19.75,11);
-    \draw  (22.25,10.5) rectangle  node[align=left] {\large \texttt{---svcomp=\{*\}}\\\texttt{---cgc=\{*\}}} (26.25,9);
-    \draw  (22.25,14.5) rectangle  node[align=left] {\large \texttt{---svcomp=\{*\}}\\\texttt{---cgc=\{*\}}} (26.25,13);
-    \draw  (28.75,13.25) rectangle  node {\large \texttt{---getPovInputs}} (32.75,12.5);
-    \draw  (28.75,12.5) rectangle  node {\large \texttt{---getPovTraces}} (32.75,11.75);
-    \draw  (28.75,11) rectangle  node {\large \texttt{---analyzeChall}} (32.75,10.25);
-    \draw  (28.75,10.25) rectangle  node {\large \texttt{---chall=\{*\}}} (32.75,9.5);
-    \draw (19.75,13) to[short] (21,13);
-    \draw (21,13) to[short] (21,15.25);
-    \draw (19.75,12) to[short] (21,12);
-    \draw (21,12) to[short] (21,11.25);
-    \draw [->, >=Stealth] (21,11.25) -- (22.25,11.25);
-    \draw [->, >=Stealth] (26.75,14) -- (28.75,14);
-    \draw [ dashed] (26.25,7.25) rectangle  node {\large Motor Simbólico}  (30.25,5.75);
-    \node [font=\large] at (25,6) {\texttt{---svcomp}};
-    \node [font=\large] at (27.75,14.25) {\texttt{---cgc}};
-    \draw [ dashed] (34.5,16.25) rectangle  node {\large \texttt{gdbserver}}  (38.5,14.75);
-    \draw [ dashed] (34.5,13.5) rectangle  node {\large \texttt{tester.py}}  (38.5,12);
-    \draw [ dashed] (34.5,10.75) rectangle  node {\large \texttt{PIN}}  (38.5,9.25);
-    \draw [->, >=Stealth, dashed] (32.75,12.75) -- (34.5,12.75);
-    \draw [->, >=Stealth, dashed] (33.5,10) -- (34.5,10);
-    \draw [dashed] (32.75,12) -- (33.5,12);
-    \draw [dashed] (33.5,12) -- (33.5,10);
-    \draw [->, >=Stealth, dashed] (26.25,15.5) -- (34.5,15.5);
-    \draw [dashed] (24.25,8.5) -- (24.25,6.5);
-    \draw [dashed] (28.75,10.5) -- (28.25,10.5);
-    \draw [->, >=Stealth, dashed] (24.25,6.5) -- (26.25,6.5);
-    \draw [->, >=Stealth, dashed] (28.25,10.5) -- (28.25,7.25);
-    \node [font=\large] at (30.25,15.75) {\texttt{---cgc}};
-    \draw  (28.75,11.75) rectangle  node {\large \texttt{---liftChall}} (32.75,11);
-    \draw [dashed] (28.75,11.25) -- (28.25,11.25);
-    \draw [dashed] (28.25,11.25) -- (28.25,10.5);
-    \draw  (15.75,11) rectangle  node {\large \texttt{---cgc}} (19.75,10.25);
+    
+    \draw  (21.75,9) rectangle (26.75,1);
+    \draw  (15.75,5.75) rectangle  node {\large \texttt{--test}} (19.75,5);
+    
+    \node [font=\large] at (16.75,-0.5) {};
+    \node [font=\large] at (23.75,-0.5) {};
+    
+    
+    
+    
+    \draw  (15.75,7.25) rectangle  node {\large \texttt{run\_all.py}} (19.75,5.75);
+    \draw  (22.25,4.5) rectangle  node {\large \texttt{time\_execution.py}} (26.25,3);
+    \draw  (22.25,8.5) rectangle  node {\large \texttt{find\_fault.py}} (26.25,7);
+    \draw  (28.75,7.25) rectangle  node {\large \texttt{APG.py}} (32.75,5.75);
+    \draw [->, >=Stealth] (21,7.75) -- (22.25,7.75);
+    \node [font=\large] at (17.75,9.5) {Layer 3};
+    \node [font=\large] at (24.25,9.75) {Layer 2};
+    \node [font=\large] at (30.75,9.5) {Layer 1};
+    \draw  (15.75,5) rectangle  node {\large \texttt{--time}} (19.75,4.25);
+    \draw  (15.75,4.25) rectangle  node {\large \texttt{--svcomp=\{u,c,m\}}} (19.75,3.5);
+    \draw  (22.25,3) rectangle  node[align=center] {\large \texttt{--svcomp=\{*\}}\\\texttt{--cgc=\{*\}}} (26.25,1.5);
+    \draw  (22.25,7) rectangle  node[align=center] {\large \texttt{--svcomp=\{*\}}\\\texttt{--cgc=\{*\}}} (26.25,5.5);
+    \draw  (28.75,5.75) rectangle  node {\large \texttt{--getPovInputs}} (32.75,5);
+    \draw  (28.75,5) rectangle  node {\large \texttt{--getPovTraces}} (32.75,4.25);
+    \draw  (28.75,3.5) rectangle  node {\large \texttt{--analyzeChall}} (32.75,2.75);
+    \draw  (28.75,2.75) rectangle  node {\large \texttt{--chall=\{*\}}} (32.75,2);
+    \draw (19.75,5.5) to[short] (21,5.5);
+    \draw (21,5.5) to[short] (21,7.75);
+    \draw (19.75,4.5) to[short] (21,4.5);
+    \draw (21,4.5) to[short] (21,3.75);
+    \draw [->, >=Stealth] (21,3.75) -- (22.25,3.75);
+    \draw [->, >=Stealth] (26.75,6.5) -- (28.75,6.5);
+    \draw [ dashed] (34.5,0.5) rectangle  node {\large Motor Simbólico}  (38.5,-1);
+    \draw [ dashed] (34.5,8.75) rectangle  node {\large \texttt{gdbserver}}  (38.5,7.25);
+    \draw [ dashed] (34.5,6) rectangle  node {\large \texttt{tester.py}}  (38.5,4.5);
+    \draw [ dashed] (34.5,3.25) rectangle  node {\large \texttt{PIN}}  (38.5,1.75);
+    \draw [->, >=Stealth, dashed] (32.75,5.25) -- (34.5,5.25);
+    \draw [->, >=Stealth, dashed] (33.5,2.5) -- (34.5,2.5);
+    \draw [dashed] (32.75,4.5) -- (33.5,4.5);
+    \draw [dashed] (33.5,4.5) -- (33.5,2.5);
+    \draw [->, >=Stealth, dashed] (26.25,8) -- (34.5,8);
+    \node [font=\large] at (30.25,8.25) {\texttt{--cgc}};
+    \draw  (28.75,4.25) rectangle  node {\large \texttt{--liftChall}} (32.75,3.5);
+    
+    
+    \draw  (15.75,3.5) rectangle  node {\large \texttt{--cgc}} (19.75,2.75);
+    
+    \draw [->, >=Stealth, dashed] (32.75,-0.25) -- (34.5,-0.25);
+    \draw  (28.75,0.5) rectangle  node {\large connector} (32.75,-1);
+    \draw [->, >=Stealth] (30.75,2) -- (30.75,0.5);
     \end{circuitikz}
     }%
 \end{figure}

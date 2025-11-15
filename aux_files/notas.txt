@@ -2,8 +2,10 @@
 para a discussão:
 -----------------------------------------------
 
-diferenças entre meu csml e deles
-politicas novas que eu fiz
+o look ahead tb seria bom para o csml? -> sim, exemplo do special
+pq é que o layer 2 liga ao connector -> por causa das flags das heuristicas, o APG aceita as mesmas flags que a engine (para ser generico) e neste layer temos de saber quais flags sao para pureSE e follow
+diferenças entre meu csml e deles -> BAP, compilação, dominios das decisões
+politicas novas que eu fiz -> adaptive
 temos de ter tempos sem timeouts (?)
 numeros de instruções executadas inconsistentes -> por causa de antes não reportar nos timeouts
 temos de ter os resultados todos á mão (cuidado com cgc default)

@@ -81,34 +81,12 @@
   \medskip
   \begin{itemize}
     \item Caracterizada pelo uso de \emph{inputs} simbólicos;
+    \item A execução é bifurcada sempre que mais do que um caminho de execução é possível;
     \item Permite uma exploração exaustiva de todos caminhos de execução.
   \end{itemize}
 \end{frame}
 
 % esta exploração é útil para encontrar bugs
-
-\begin{frame}
-  \frametitle{Execução Simbólica}
-  Um executor simbólico percorre um qualquer programa finito, bifurcando a execução sempre que seja necessário para percorrer todos os caminhos.
-\end{frame}
-
-\begin{frame}
-  \frametitle{Execução Simbólica}
-  \input{Schemes/if.tex}
-\end{frame}
-
-\begin{frame}
-  \frametitle{Execução Simbólica}
-   O estado de execução simbólica de cada caminho é composto por:
-   \medskip
-  \begin{itemize}
-    \item O alfabeto de símbolos do programa;
-    \item O \emph{instruction pointer} atual;
-    \item O mapeamento entre símbolos e as suas posições em memória, denominado \emph{symbolic heap};
-    \item O mapeamento entre endereços de memória e o seu conteúdo, denominado \emph{symbolic store};
-    \item A \emph{path-condition}.
-  \end{itemize}
-\end{frame}
 
 \begin{frame}
   \frametitle{Um exemplo}
@@ -206,16 +184,16 @@
 
 % Para cada regra, existem 3 decisões possíveis: $\mathcal{C}, \mathcal{S}, \mathcal{P}$. Todas as políticas são terminadas com uma regra \emph{default}, caso nenhuma outra seja aceite.
 
-\begin{frame}
-  \frametitle{Exemplos}
-  $$
-  [\texttt{0x004015A3}..\texttt{0x004015C1}] :: * :: * :: * \Rightarrow \mathcal{S}
-  $$
-  \medskip
-  $$
-  * :: \langle ?i \rangle :: \langle !_\square \; - \; ?f \preceq \; !i \rangle :: \texttt{is\_sym}(!f) \Rightarrow \mathcal{P}
-  $$
-\end{frame}
+% \begin{frame}
+%   \frametitle{Exemplos}
+%   $$
+%   [\texttt{0x004015A3}..\texttt{0x004015C1}] :: * :: * :: * \Rightarrow \mathcal{S}
+%   $$
+%   \medskip
+%   $$
+%   * :: \langle ?i \rangle :: \langle !_\square \; - \; ?f \preceq \; !i \rangle :: \texttt{is\_sym}(!f) \Rightarrow \mathcal{P}
+%   $$
+% \end{frame}
 
 \begin{frame}
   \frametitle{$CS_{ML}^2$}
@@ -224,7 +202,7 @@
   \begin{itemize}
     \item A linguagem intermédia foi trocada de \texttt{DBA} para \texttt{BAP-IL};
     \item Foram adicionados novos dominios de restrição na concretização ([min], [max], [avg]) e na propagação ([$n;x..y$] onde $n$ limita o número de opções e $x..y$ o seu domínio);
-    \item Foram retiradas as restrições sobre as cadeias de subtermos. % podemos usar quaisquer metavars e misturar subtermos estritos e não estritos
+    \item Foram retiradas algumas restrições da linguagem original. % podemos usar quaisquer metavars e misturar subtermos estritos e não estritos
   \end{itemize}
 \end{frame}
 
@@ -233,6 +211,18 @@
   Além destas mudanças, criamos ainda um mecânismo de \emph{compilação} de políticas, que permite pré compilar as partes estáticas da decisão para cada endereço do programa.
   \medskip
   \input{Schemes/ccsml.tex}
+\end{frame}
+
+% o tempo de compilação depende do número de threads usadas
+
+\begin{frame}
+  \frametitle{$CS_{ML}^2$}
+  Segundo os nossos testes, a compilação de resultados demora cerca de 5 segundos em média, mas oferece alguns benefícios:
+  \begin{itemize}
+    \item Permite isolar algum \emph{overhead} de \emph{parsing} e interpretação da política, fazendo com que o tempo de execução melhor reflita apenas o impacto da política;
+    \item Em execuções repetidas do mesmo binário com a mesma política é possível reutilizar os resultados compilados;
+    \item Facilita o debug de políticas, ao permitir a inspeção dos resultados compilados.
+  \end{itemize}
 \end{frame}
 
 %---------------------------------------------------------
@@ -266,35 +256,35 @@
 
 \begin{frame}
   \frametitle{Um Exemplo}
-  { \footnotesize
-    $\begin{array}{l}
-      mc := 0 \\
-      \\
-      \text{pattern } add(?c):\\
-      * :: \langle \textbf{if }(?e) \; ?\star \; \textbf{else} \; ?\star \rangle :: depends\_on\_var(!c, !e) \Rightarrow 1\\
-      \text{default} \Rightarrow 0\\
-      \\
-      \text{pattern } t:\\
-      * :: \langle \textbf{if }(?\star) \; ?\star \; \textbf{else} \; ?\star \rangle :: * \Rightarrow 1\\
-      \text{default} \Rightarrow 0\\
-      \\
-      \text{pattern } static:\\
-      * :: * :: \langle\, ?\star:\textbf{imm}<\;?\star> \rangle :: q(add(!_\square)) > 0.5 * q(t) \Rightarrow \; !_\square \succ\; ?H\\
-      \text{default} \Rightarrow 0 \\
-      \\
-      \text{pattern } runtime:\\
-      !n \prec\; !H :: \; !c_1 =\; !c_2 :: * \Rightarrow 0\\
-      !n \prec\; !H :: * :: is\_sym(!c_1) \Rightarrow 0\\
-      !n \prec\; !H :: * :: is\_sym(!c_2) \Rightarrow 0\\
-      !n \prec\; !H :: * :: * \Rightarrow 1\\
-      \text{default} \Rightarrow 0
-  \end{array}$}
+  \begin{center}
+    {
+      $\begin{array}{l}
+        mc := 0 \\
+        \\
+        \text{pattern } A: \\
+        * :: \langle\; \textbf{jmp}\; ?\star'?\star \;\rangle :: * \Rightarrow 0 \\
+        * :: \langle\; \textbf{jmp}\; ?\star \;\rangle :: * \Rightarrow 1 \\
+        * :: \langle\; \textbf{special }(?\star) \;\rangle :: * \Rightarrow 1 \\
+        \text{default} \Rightarrow 0 \\
+        \\
+        \text{pattern } static: \\
+        \text{default} \Rightarrow q(A) \\
+        \\
+        \text{pattern } runtime: \\
+        \text{default} \Rightarrow 0
+      \end{array}$
+    }
+  \end{center}
 \end{frame}
 
 \begin{frame}
   \frametitle{$MC_{ML}$}
   \begin{itemize}
     \item O mecânismo de \emph{compilação} de políticas também foi replicado, apenas com ligeiras alterações;
+    \begin{itemize}
+      \item Neste caso, o tempo de compilação depende também dos parâmetros utilizados para a análise estática (\emph{reach}).
+    \end{itemize}
+    \item Em ambos os casos, é possível especificar as políticas originais;
     \item Ambas as linguagens foram importadas de forma genérica, podendo facilmente ser portadas para outras ferramentas de execução simbólica.
   \end{itemize}
 \end{frame}
@@ -333,6 +323,37 @@
 %---------------------------------------------------------
 
 \section{Avaliação}
+
+\begin{frame}
+  \frametitle{Overhead}
+
+  \begin{tikzpicture}
+    \begin{axis}[
+        xlabel={Tempo (segundos)},
+        ylabel={Desafios completos ($\leq$ tempo)},
+        grid=both,
+        width=10cm,
+        height=6cm,
+        thick,
+        legend pos=south east,
+        legend style={font=\small},
+        cycle list={
+            {blue, solid, ultra thick},
+            {red, dashed, ultra thick},
+            {ForestGreen, dotted, ultra thick},
+            {orange, dash dot, ultra thick},
+            {violet, densely dashed, ultra thick},
+        }
+    ]
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
+    \addlegendentry{Baseline}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/avd_default.dat};
+    \addlegendentry{AVD Default}
+    \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/never_merge.dat};
+    \addlegendentry{Sem Fusões}
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
 
 \begin{frame}
   \frametitle{$CS_{ML}^2$}
@@ -401,7 +422,7 @@
         cycle list={
             {blue, solid, ultra thick},
             {red, dashed, ultra thick},
-            {green, dotted, ultra thick},
+            {ForestGreen, dotted, ultra thick},
             {orange, dash dot, ultra thick},
             {violet, densely dashed, ultra thick},
         }
@@ -439,7 +460,7 @@
         cycle list={
             {blue, solid, ultra thick},
             {red, dashed, ultra thick},
-            {green, dotted, ultra thick},
+            {ForestGreen, dotted, ultra thick},
             {orange, dash dot, ultra thick},
             {violet, densely dashed, ultra thick},
         }
@@ -470,7 +491,7 @@
         cycle list={
             {blue, solid, ultra thick},
             {red, dashed, ultra thick},
-            {green, dotted, ultra thick},
+            {ForestGreen, dotted, ultra thick},
             {orange, dash dot, ultra thick},
             {violet, densely dashed, ultra thick},
         }
