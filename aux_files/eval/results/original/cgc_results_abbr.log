@@ -1,0 +1,2994 @@
+2025-10-09 13:37:42: Executing Azurad on port 10013
+2025-10-09 13:39:02: Finished executing Azurad in 80.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Azurad --GDB_PORT 10013 -s --json
+Executed APG input generation in 5.950520753860474 seconds
+Executed APG trace generation in 30.48749303817749 seconds
+	Azurad_pov_1.pov.input: Completed in 30.48749303817749 seconds
+Executed BAP lift in 10.362 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 15.020916938781738 seconds
+	POV 1: Completed in 15.020916938781738 seconds (hit TODO: Special("@attribute:(bap:call _ZdlPv:external)"))
+Executed GDB run in 6.296147584915161 seconds
+	POV 1: Matched in 6.296147584915161 seconds
+----------------------------------------
+2025-10-09 13:39:02: Executing BIRC on port 10013
+2025-10-09 13:40:27: Finished executing BIRC in 85.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=BIRC --GDB_PORT 10013 -s --json
+Executed APG input generation in 20.659959316253662 seconds
+Executed APG trace generation in 15.14596939086914 seconds
+	BIRC_1_pov_1.pov.input: Completed in 15.14596939086914 seconds
+Executed BAP lift in 15.992 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 11.018000841140747 seconds
+	POV 1: Completed in 11.018000841140747 seconds (hit TODO: Special("@attribute:(bap:call _ZdlPv:external)"))
+Executed GDB run in 5.970659494400024 seconds
+	POV 1: Matched in 5.970659494400024 seconds
+----------------------------------------
+2025-10-09 13:37:42: Executing AIS-Lite on port 10001
+2025-10-09 13:59:05: Finished executing AIS-Lite in 1283.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=AIS-Lite --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.061951160430908 seconds
+Executed APG trace generation in 9.96648120880127 seconds
+	AIS-Lite_pov_1.pov.input: Completed in 9.96648120880127 seconds
+Executed BAP lift in 3.877 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 655.7137520313263 seconds
+	POV 1: Found Out-of-bounds c_Write in 655.7137520313263 seconds
+Executed GDB run in 600.0839953422546 seconds
+	POV 1: Matched in 600.0839953422546 seconds
+----------------------------------------
+2025-10-09 13:37:42: Executing Accel on port 10009
+2025-10-09 13:59:11: Finished executing Accel in 1289.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Accel --GDB_PORT 10009 -s --json
+Executed APG input generation in 11.328513622283936 seconds
+Executed APG trace generation in 47.32952523231506 seconds
+	Accel_pov_2.pov.input: Completed in 22.975492477416992 seconds
+	Accel_pov_1.pov.input: Completed in 24.35403275489807 seconds
+Executed BAP lift in 5.949 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 235.26967358589172 seconds
+	POV 1: Completed in 142.16198062896729 seconds (hit TODO: Special("@attribute:(bap:call cgc_pow:external)"))
+	POV 2: Completed in 93.10769295692444 seconds (hit TODO: Special("@attribute:(bap:call cgc_pow:external)"))
+Executed GDB run in 1071.8262581825256 seconds
+	POV 1: Matched in 816.7700791358948 seconds
+	POV 2: Matched in 255.05617904663086 seconds
+----------------------------------------
+2025-10-09 13:59:05: Executing BitBlaster on port 10001
+2025-10-09 14:11:12: Finished executing BitBlaster in 727.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=BitBlaster --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.231451511383057 seconds
+Executed APG trace generation in 10.817105770111084 seconds
+	BitBlaster_pov_1.pov.input: Completed in 10.817105770111084 seconds
+Executed BAP lift in 2.301 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 161.16987800598145 seconds
+	POV 1: Found Illegal c_control-flow redirection to 0x0 in 161.16987800598145 seconds
+Executed GDB run in 534.8188147544861 seconds
+	POV 1: Matched in 534.8188147544861 seconds
+----------------------------------------
+2025-10-09 14:11:12: Executing Board_Game on port 10001
+2025-10-09 14:16:38: Finished executing Board_Game in 326.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Board_Game --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.0056312084198 seconds
+Executed APG trace generation in 10.71557354927063 seconds
+	Board_Game_pov_1.pov.input: Completed in 10.71557354927063 seconds
+Executed BAP lift in 7.419 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 144.158593416214 seconds
+	POV 1: Found Illegal control-flow redirection to 1793036193 in 144.158593416214 seconds
+Executed GDB run in 149.51105046272278 seconds
+	POV 1: Matched in 149.51105046272278 seconds
+----------------------------------------
+2025-10-09 13:37:42: Executing A_Game_of_Chance on port 10007
+2025-10-09 14:29:31: Finished executing A_Game_of_Chance in 3109.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=A_Game_of_Chance --GDB_PORT 10007 -s --json
+Executed APG input generation in 6.321881532669067 seconds
+Executed APG trace generation in 9.629366159439087 seconds
+	A_Game_of_Chance_1_pov_1.pov.input: Completed in 9.629366159439087 seconds
+Executed BAP lift in 3.63 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 704.7536747455597 seconds
+	POV 1: Completed in 704.7536747455597 seconds
+Executed GDB run in 2376.678037405014 seconds
+	POV 1: Non-matched - AVD continued after GDB stopped in 2376.678037405014 seconds
+----------------------------------------
+2025-10-09 13:37:42: Executing Audio_Visualizer on port 10011
+2025-10-09 14:45:57: Finished executing Audio_Visualizer in 4095.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Audio_Visualizer --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.00343918800354 seconds
+Executed APG trace generation in 10.044578313827515 seconds
+	Audio_Visualizer_pov_1.pov.input: Completed in 10.044578313827515 seconds
+Executed BAP lift in 3.827 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 182.2136471271515 seconds
+	POV 1: Found Out-of-bounds c_Write in 182.2136471271515 seconds
+Executed GDB run in 3883.069009065628 seconds
+	POV 1: Matched in 3883.069009065628 seconds
+----------------------------------------
+2025-10-09 14:45:57: Executing CGC_File_System on port 10011
+2025-10-09 15:06:02: Finished executing CGC_File_System in 1205.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=CGC_File_System --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.205221891403198 seconds
+Executed APG trace generation in 11.231339931488037 seconds
+	CGC_File_System_pov_1.pov.input: Completed in 11.231339931488037 seconds
+Executed BAP lift in 7.238 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 290.32158732414246 seconds
+	POV 1: Found Out-of-bounds c_Read in 290.32158732414246 seconds
+Executed GDB run in 882.4983894824982 seconds
+	POV 1: Matched in 882.4983894824982 seconds
+----------------------------------------
+2025-10-09 13:40:27: Executing Barcoder on port 10013
+2025-10-09 15:28:55: Finished executing Barcoder in 6508.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Barcoder --GDB_PORT 10013 -s --json
+Executed APG input generation in 20.638233423233032 seconds
+Executed APG trace generation in 13.950631856918335 seconds
+	Barcoder_pov_1.pov.input: Completed in 13.950631856918335 seconds
+Executed BAP lift in 11.671 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 2183.34126162529 seconds
+	POV 1: Completed in 2183.34126162529 seconds
+Executed GDB run in 4267.186899423599 seconds
+	POV 1: Non-matched - AVD continued after GDB stopped in 4267.186899423599 seconds
+----------------------------------------
+2025-10-09 15:28:55: Executing CGC_Image_Parser on port 10013
+2025-10-09 15:52:09: Finished executing CGC_Image_Parser in 1394.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=CGC_Image_Parser --GDB_PORT 10013 -s --json
+Executed APG input generation in 11.612726211547852 seconds
+Executed APG trace generation in 26.042212963104248 seconds
+	CGC_Image_Parser_pov_1.pov.input: Completed in 12.781272649765015 seconds
+	CGC_Image_Parser_pov_2.pov.input: Completed in 13.260940313339233 seconds
+Executed BAP lift in 17.278 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 774.8601624965668 seconds
+	POV 1: Completed in 366.4005661010742 seconds
+	POV 2: Found Out-of-bounds c_Read in 408.45959639549255 seconds
+Executed GDB run in 843.8858680725098 seconds
+	POV 1: Non-matched - AVD continued after GDB stopped in 292.06016540527344 seconds
+	POV 2: Matched in 551.8257026672363 seconds
+----------------------------------------
+2025-10-09 13:37:42: Executing ASL6parse on port 10005
+2025-10-09 18:40:22: Finished executing ASL6parse in 18160.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=ASL6parse --GDB_PORT 10005 -s --json
+Executed APG input generation in 31.42937421798706 seconds
+Executed APG trace generation in 105.4494116306305 seconds
+	ASL6parse_pov_1.pov.input: Completed in 23.23182702064514 seconds
+	ASL6parse_pov_3.pov.input: Completed in 24.29075598716736 seconds
+	ASL6parse_pov_2.pov.input: Completed in 57.92682862281799 seconds
+Executed BAP lift in 7.349 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.123827457428 seconds
+	POV 1: Timed out in 18005.123827457428 seconds
+Executed GDB run in 0 seconds
+Error trace:
+	Error while analysing the challenge during the run of ./tests/APG.py --chall=ASL6parse -a --GDB_PORT 10005 --json -v:
+		Error while analysing the challenge during the run of ./sym_exec.py install/cb-multios/build/challenges/ASL6parse/ASL6parse --GDB_PORT=10005 -h4 --USE_POVS ASL6parse_pov_1.pov.trace -v:
+			Exception ignored in: <bound method patch_z3.<locals>.safe_del of inp_cgc_receive-0x2.290>
+			Traceback (most recent call last):
+			  File "./sym_exec.py", line 305, in safe_del
+			    if getattr(self, 'ctx', None) is not None and getattr(self, 'ast', None) is not None:
+			  File "./sym_exec.py", line 299, in signal_handler
+			    sys.exit(0)
+			SystemExit: 0
+		Terminating execution of APG...
+	Terminating execution...
+----------------------------------------
+2025-10-09 15:52:09: Executing CGC_Planet_Markup_Language_Parser on port 10013
+2025-10-09 20:15:40: Finished executing CGC_Planet_Markup_Language_Parser in 15811.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=CGC_Planet_Markup_Language_Parser --GDB_PORT 10013 -s --json
+Executed APG input generation in 41.91568088531494 seconds
+Executed APG trace generation in 90.27847909927368 seconds
+	CGC_Planet_Markup_Language_Parser_pov_4.pov.input: Completed in 13.601330041885376 seconds
+	CGC_Planet_Markup_Language_Parser_pov_5.pov.input: Completed in 12.495877742767334 seconds
+	CGC_Planet_Markup_Language_Parser_pov_3.pov.input: Completed in 13.233589172363281 seconds
+	CGC_Planet_Markup_Language_Parser_pov_2.pov.input: Completed in 13.105982303619385 seconds
+	CGC_Planet_Markup_Language_Parser_pov_6.pov.input: Completed in 12.51997709274292 seconds
+	CGC_Planet_Markup_Language_Parser_pov_1.pov.input: Completed in 13.056091070175171 seconds
+	CGC_Planet_Markup_Language_Parser_pov_7.pov.input: Completed in 12.265631675720215 seconds
+Executed BAP lift in 28.762 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 3234.554656267166 seconds
+	POV 1: Found Out-of-bounds c_Read in 407.44647908210754 seconds
+	POV 2: Completed in 1192.272348165512 seconds
+	POV 3: Completed in 243.26659083366394 seconds
+	POV 4: Found Out-of-bounds c_Read in 662.7185180187225 seconds
+	POV 5: Found Out-of-bounds c_Read in 269.3330011367798 seconds
+	POV 6: Found Out-of-bounds c_Read in 289.32973980903625 seconds
+	POV 7: Found Out-of-bounds c_Read in 170.187979221344 seconds
+Executed GDB run in 15227.732037782669 seconds
+	POV 1: Matched in 6018.857265710831 seconds
+	POV 2: Matched in 2758.4359753131866 seconds
+	POV 3: Matched in 962.943822145462 seconds
+	POV 4: Matched in 1872.494502067566 seconds
+	POV 5: Matched in 1231.4871773719788 seconds
+	POV 6: Matched in 1286.101286649704 seconds
+	POV 7: Matched in 1097.412008523941 seconds
+----------------------------------------
+2025-10-09 13:37:42: Executing 3D_Image_Toolkit on port 9999
+2025-10-09 20:17:14: Finished executing 3D_Image_Toolkit in 23972.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=3D_Image_Toolkit --GDB_PORT 9999 -s --json
+Executed APG input generation in 5.7626097202301025 seconds
+Executed APG trace generation in 13.011983871459961 seconds
+	3D_Image_Toolkit_pov_1.pov.input: Completed in 13.011983871459961 seconds
+Executed BAP lift in 4.894 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 5939.290519475937 seconds
+	POV 1: Completed in 5939.290519475937 seconds
+Executed GDB run in 18001.12122130394 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.12122130394 seconds
+----------------------------------------
+2025-10-09 20:17:14: Executing CLOUDCOMPUTE on port 9999
+2025-10-09 20:20:06: Finished executing CLOUDCOMPUTE in 172.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=CLOUDCOMPUTE --GDB_PORT 9999 -s --json
+Executed APG input generation in 20.74548578262329 seconds
+Executed APG trace generation in 120.03162956237793 seconds
+	CLOUDCOMPUTE_pov_1.pov.input: Timeout in 120.03162956237793 seconds
+Executed BAP lift in 6.054 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 9.0377357006073 seconds
+	POV 1: Completed in 9.0377357006073 seconds
+Executed GDB run in 6.287914752960205 seconds
+	POV 1: Matched in 6.287914752960205 seconds
+----------------------------------------
+2025-10-09 20:20:06: Executing CNMP on port 9999
+2025-10-09 20:45:31: Finished executing CNMP in 1525.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=CNMP --GDB_PORT 9999 -s --json
+Executed APG input generation in 6.0999767780303955 seconds
+Executed APG trace generation in 13.052850723266602 seconds
+	CNMP_pov_1.pov.input: Completed in 13.052850723266602 seconds
+Executed BAP lift in 6.893 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 255.27634644508362 seconds
+	POV 1: Found Out-of-bounds c_Read in 255.27634644508362 seconds
+Executed GDB run in 1234.3791556358337 seconds
+	POV 1: Matched in 1234.3791556358337 seconds
+----------------------------------------
+2025-10-09 20:45:31: Executing COLLIDEOSCOPE on port 9999
+2025-10-09 21:25:29: Finished executing COLLIDEOSCOPE in 2398.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=COLLIDEOSCOPE --GDB_PORT 9999 -s --json
+Executed APG input generation in 11.095897674560547 seconds
+Executed APG trace generation in 52.196937799453735 seconds
+	COLLIDEOSCOPE_pov_1.pov.input: Completed in 26.21406888961792 seconds
+	COLLIDEOSCOPE_pov_2.pov.input: Completed in 25.982868909835815 seconds
+Executed BAP lift in 11.038 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 787.8545236587524 seconds
+	POV 1: Completed in 515.5522983074188 seconds
+	POV 2: Completed in 272.3022253513336 seconds
+Executed GDB run in 1799.1682410240173 seconds
+	POV 1: Matched in 1105.4518830776215 seconds
+	POV 2: Matched in 693.7163579463959 seconds
+----------------------------------------
+2025-10-09 21:25:29: Executing Carbonate on port 9999
+2025-10-09 21:27:02: Finished executing Carbonate in 93.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Carbonate --GDB_PORT 9999 -s --json
+Executed APG input generation in 11.028616666793823 seconds
+Executed APG trace generation in 24.679733514785767 seconds
+	Carbonate_pov_1.pov.input: Completed in 24.679733514785767 seconds
+Executed BAP lift in 12.427 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 14.024462938308716 seconds
+	POV 1: Completed in 14.024462938308716 seconds (hit TODO: Special("@attribute:(bap:call cgc_log2:external)"))
+Executed GDB run in 21.357253789901733 seconds
+	POV 1: Matched in 21.357253789901733 seconds
+----------------------------------------
+2025-10-09 21:27:02: Executing Character_Statistics on port 9999
+2025-10-09 21:30:43: Finished executing Character_Statistics in 221.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Character_Statistics --GDB_PORT 9999 -s --json
+Executed APG input generation in 5.86826491355896 seconds
+Executed APG trace generation in 120.02285194396973 seconds
+	Character_Statistics_pov_1.pov.input: Timeout in 120.02285194396973 seconds
+Executed BAP lift in 8.244 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 27.038570404052734 seconds
+	POV 1: Completed in 27.038570404052734 seconds
+Executed GDB run in 47.56662130355835 seconds
+	POV 1: Matched in 47.56662130355835 seconds
+----------------------------------------
+2025-10-09 13:37:42: Executing ASCII_Content_Server on port 10003
+2025-10-09 23:46:29: Finished executing ASCII_Content_Server in 36527.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=ASCII_Content_Server --GDB_PORT 10003 -s --json
+Error trace:
+	Traceback (most recent call last):
+	  File "./tests/find_fault.py", line 659, in <module>
+	    main()
+	  File "./tests/find_fault.py", line 653, in main
+	    results['cgc'], stderr[0] = test_cgc(args.cgc, args.s)
+	  File "./tests/find_fault.py", line 416, in test_cgc
+	    pov_gdb = tester.test_pov(pov, output)
+	  File "./tests/find_fault.py", line 349, in test_pov
+	    self.gdb.terminate()
+	  File "/usr/lib/python3.6/subprocess.py", line 1605, in terminate
+	    self.send_signal(signal.SIGTERM)
+	  File "/usr/lib/python3.6/subprocess.py", line 1600, in send_signal
+	    os.kill(self.pid, sig)
+	ProcessLookupError: [Errno 3] No such process
+----------------------------------------
+2025-10-09 21:30:43: Executing Charter on port 9999
+2025-10-09 23:59:46: Finished executing Charter in 8943.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Charter --GDB_PORT 9999 -s --json
+Executed APG input generation in 12.141125440597534 seconds
+Executed APG trace generation in 22.549652099609375 seconds
+	Charter_pov_1.pov.input: Completed in 11.474514245986938 seconds
+	Charter_pov_2.pov.input: Completed in 11.075137853622437 seconds
+Executed BAP lift in 4.413 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 4171.451617717743 seconds
+	POV 1: Found Out-of-bounds c_Write in 3931.16428232193 seconds
+	POV 2: Found Out-of-bounds c_Write in 240.287335395813 seconds
+Executed GDB run in 4963.142707586288 seconds
+	POV 1: Matched in 1221.710107088089 seconds
+	POV 2: Matched in 3741.4326004981995 seconds
+----------------------------------------
+2025-10-09 15:06:02: Executing CGC_Hangman_Game on port 10011
+2025-10-10 00:00:42: Finished executing CGC_Hangman_Game in 32080.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=CGC_Hangman_Game --GDB_PORT 10011 -s --json
+Executed APG input generation in 31.695245265960693 seconds
+Executed APG trace generation in 32.81101131439209 seconds
+	CGC_Hangman_Game_pov_2.pov.input: Completed in 10.631237268447876 seconds
+	CGC_Hangman_Game_pov_1.pov.input: Completed in 11.293647289276123 seconds
+	CGC_Hangman_Game_pov_3.pov.input: Completed in 10.88612675666809 seconds
+Executed BAP lift in 6.443 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 10715.448793888092 seconds
+	POV 1: Completed in 3504.8218574523926 seconds
+	POV 2: Completed in 3680.893763065338 seconds
+	POV 3: Completed in 3529.7331733703613 seconds
+Executed GDB run in 28492.032655715942 seconds
+	POV 1: Matched in 9238.44906115532 seconds
+	POV 2: Matched in 9846.842948198318 seconds
+	POV 3: Matched in 9406.740646362305 seconds
+----------------------------------------
+2025-10-10 00:00:42: Executing Corinth on port 10011
+2025-10-10 00:02:11: Finished executing Corinth in 89.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Corinth --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.397679567337036 seconds
+Executed APG trace generation in 36.38421940803528 seconds
+	Corinth_pov_1.pov.input: Completed in 36.38421940803528 seconds
+Executed BAP lift in 16.366 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 13.026790380477905 seconds
+	POV 1: Completed in 13.026790380477905 seconds (hit TODO: Special("@attribute:(bap:call cgc_sin:external)"))
+Executed GDB run in 5.731648206710815 seconds
+	POV 1: Matched in 5.731648206710815 seconds
+----------------------------------------
+2025-10-09 14:16:38: Executing BudgIT on port 10001
+2025-10-10 00:18:28: Finished executing BudgIT in 36110.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=BudgIT --GDB_PORT 10001 -s --json
+Executed APG input generation in 11.453629493713379 seconds
+Executed APG trace generation in 21.820176362991333 seconds
+	BudgIT_pov_1.pov.input: Completed in 10.472424268722534 seconds
+	BudgIT_pov_2.pov.input: Completed in 11.347752094268799 seconds
+Executed BAP lift in 4.838 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18061.090915441513 seconds
+	POV 1: Found Out-of-bounds c_Read in 55.06255483627319 seconds
+	POV 2: Timed out in 18006.02836060524 seconds
+Executed GDB run in 18199.287801265717 seconds
+	POV 1: Matched in 198.18939113616943 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.098410129547 seconds
+----------------------------------------
+2025-10-09 23:46:29: Executing Checkmate on port 10003
+2025-10-10 00:21:40: Finished executing Checkmate in 2111.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Checkmate --GDB_PORT 10003 -s --json
+Executed APG input generation in 5.883790016174316 seconds
+Executed APG trace generation in 11.642975807189941 seconds
+	Checkmate_pov_1.pov.input: Completed in 11.642975807189941 seconds
+Executed BAP lift in 21.645 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1079.1385209560394 seconds
+	POV 1: Completed in 1079.1385209560394 seconds
+Executed GDB run in 982.817822933197 seconds
+	POV 1: Matched in 982.817822933197 seconds
+----------------------------------------
+2025-10-09 23:59:46: Executing Childs_Game on port 9999
+2025-10-10 01:52:45: Finished executing Childs_Game in 6779.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Childs_Game --GDB_PORT 9999 -s --json
+Executed APG input generation in 12.121240854263306 seconds
+Executed APG trace generation in 134.26106190681458 seconds
+	Childs_Game_pov_1.pov.input: Completed in 14.24197506904602 seconds
+	Childs_Game_pov_2.pov.input: Timeout in 120.01908683776855 seconds
+Executed BAP lift in 10.912 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 2985.1598176956177 seconds
+	POV 1: Completed in 226.2407717704773 seconds (hit TODO: Special("@attribute:(bap:call cgc_log2f:external)"))
+	POV 2: Completed in 2758.9190459251404 seconds (hit TODO: Special("@attribute:(bap:call cgc_log2f:external)"))
+Executed GDB run in 5907.078871011734 seconds
+	POV 1: Matched in 2283.044014453888 seconds
+	POV 2: Matched in 3624.034856557846 seconds
+----------------------------------------
+2025-10-09 14:29:31: Executing CGC_Board on port 10007
+2025-10-10 02:13:17: Finished executing CGC_Board in 42226.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=CGC_Board --GDB_PORT 10007 -s --json
+Executed APG input generation in 17.80221724510193 seconds
+Executed APG trace generation in 252.4936146736145 seconds
+	CGC_Board_pov_2.pov.input: Timeout in 120.02288913726807 seconds
+	CGC_Board_pov_1.pov.input: Timeout in 120.01732158660889 seconds
+	CGC_Board_pov_3.pov.input: Completed in 12.453403949737549 seconds
+Executed BAP lift in 18.074 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 36069.51448559761 seconds
+	POV 1: Timed out in 18007.07457447052 seconds
+	POV 2: Timed out in 18005.26952457428 seconds
+	POV 3: Found Out-of-bounds c_Write in 57.17038655281067 seconds
+Executed GDB run in 23898.69491958618 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.193418502808 seconds
+	POV 2: Matched in 5762.647425889969 seconds
+	POV 3: Matched in 134.85407519340515 seconds
+----------------------------------------
+2025-10-10 00:18:28: Executing Diary_Parser on port 10001
+2025-10-10 03:22:20: Finished executing Diary_Parser in 11032.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Diary_Parser --GDB_PORT 10001 -s --json
+Executed APG input generation in 22.59243655204773 seconds
+Executed APG trace generation in 47.31294107437134 seconds
+	Diary_Parser_pov_3.pov.input: Completed in 12.168381690979004 seconds
+	Diary_Parser_pov_2.pov.input: Completed in 11.72261667251587 seconds
+	Diary_Parser_pov_4.pov.input: Completed in 11.250492095947266 seconds
+	Diary_Parser_pov_1.pov.input: Completed in 12.1714506149292 seconds
+Executed BAP lift in 14.681 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1979.1762962341309 seconds
+	POV 1: Found Out-of-bounds c_Read in 1231.3436784744263 seconds
+	POV 2: Completed in 313.3511185646057 seconds
+	POV 3: Completed in 32.05032444000244 seconds
+	POV 4: Found Out-of-bounds c_Read in 402.43117475509644 seconds
+Executed GDB run in 9706.699884414673 seconds
+	POV 1: Matched in 7022.27166056633 seconds
+	POV 2: Matched in 1039.2478349208832 seconds
+	POV 3: Non-matched - AVD continued after GDB stopped in 100.30720686912537 seconds
+	POV 4: Matched in 1544.8731820583344 seconds
+----------------------------------------
+2025-10-10 03:22:20: Executing Divelogger2 on port 10001
+2025-10-10 03:23:34: Finished executing Divelogger2 in 74.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Divelogger2 --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.2041175365448 seconds
+Executed APG trace generation in 14.948614358901978 seconds
+	Divelogger2_pov_1.pov.input: Completed in 14.948614358901978 seconds
+Executed BAP lift in 17.251 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 12.01766300201416 seconds
+	POV 1: Completed in 12.01766300201416 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+Executed GDB run in 6.928324937820435 seconds
+	POV 1: Matched in 6.928324937820435 seconds
+----------------------------------------
+2025-10-09 20:15:40: Executing CGC_Video_Format_Parser_and_Viewer on port 10013
+2025-10-10 06:16:28: Finished executing CGC_Video_Format_Parser_and_Viewer in 36048.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=CGC_Video_Format_Parser_and_Viewer --GDB_PORT 10013 -s --json
+Executed APG input generation in 6.181443214416504 seconds
+Executed APG trace generation in 13.959128141403198 seconds
+	CGC_Video_Format_Parser_and_Viewer_pov_1.pov.input: Completed in 13.959128141403198 seconds
+Executed BAP lift in 8.375 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.408720970154 seconds
+	POV 1: Timed out in 18005.408720970154 seconds
+Executed GDB run in 18001.30267548561 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.30267548561 seconds
+----------------------------------------
+2025-10-10 06:16:28: Executing ECM_TCM_Simulator on port 10013
+2025-10-10 06:18:04: Finished executing ECM_TCM_Simulator in 96.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=ECM_TCM_Simulator --GDB_PORT 10013 -s --json
+Executed APG input generation in 20.91566562652588 seconds
+Executed APG trace generation in 12.748526573181152 seconds
+	ECM_TCM_Simulator_pov_1.pov.input: Completed in 12.748526573181152 seconds
+Executed BAP lift in 24.394 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 13.023272275924683 seconds
+	POV 1: Completed in 13.023272275924683 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+Executed GDB run in 9.025644302368164 seconds
+	POV 1: Matched in 9.025644302368164 seconds
+----------------------------------------
+2025-10-09 18:40:22: Executing CGC_Symbol_Viewer_CSV on port 10005
+2025-10-10 10:08:00: Finished executing CGC_Symbol_Viewer_CSV in 55658.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=CGC_Symbol_Viewer_CSV --GDB_PORT 10005 -s --json
+Executed APG input generation in 22.38583540916443 seconds
+Executed APG trace generation in 53.21794891357422 seconds
+	CGC_Symbol_Viewer_CSV_pov_2.pov.input: Completed in 13.407339096069336 seconds
+	CGC_Symbol_Viewer_CSV_pov_1.pov.input: Completed in 13.53446078300476 seconds
+	CGC_Symbol_Viewer_CSV_pov_4.pov.input: Completed in 12.497331142425537 seconds
+	CGC_Symbol_Viewer_CSV_pov_3.pov.input: Completed in 13.778817892074585 seconds
+Executed BAP lift in 10.375 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 5372.758750200272 seconds
+	POV 1: Completed in 949.010015964508 seconds
+	POV 2: Completed in 1277.3536841869354 seconds
+	POV 3: Completed in 2988.2082726955414 seconds
+	POV 4: Completed in 158.18677735328674 seconds
+Executed GDB run in 54610.41988444328 seconds
+	POV 1: Non-matched - Timed out by total time in 18009.992277145386 seconds
+	POV 2: Non-matched - Timed out by total time in 18012.351002693176 seconds
+	POV 3: Non-matched - Timed out by total time in 18006.782802820206 seconds
+	POV 4: Non-matched - AVD continued after GDB stopped in 581.2938017845154 seconds
+----------------------------------------
+2025-10-10 10:08:00: Executing Estadio on port 10005
+2025-10-10 10:09:10: Finished executing Estadio in 70.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Estadio --GDB_PORT 10005 -s --json
+Executed APG input generation in 6.1392662525177 seconds
+Executed APG trace generation in 11.763957738876343 seconds
+	Estadio_pov_1.pov.input: Completed in 11.763957738876343 seconds
+Executed BAP lift in 4.28 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 19.032718896865845 seconds
+	POV 1: Completed in 19.032718896865845 seconds (hit TODO: Special("@attribute:(bap:call cgc_sin:external)"))
+Executed GDB run in 20.369861602783203 seconds
+	POV 1: Matched in 20.369861602783203 seconds
+----------------------------------------
+2025-10-10 10:09:10: Executing FASTLANE on port 10005
+2025-10-10 10:23:07: Finished executing FASTLANE in 837.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=FASTLANE --GDB_PORT 10005 -s --json
+Executed APG input generation in 20.679434537887573 seconds
+Executed APG trace generation in 27.89140558242798 seconds
+	FASTLANE_pov_1.pov.input: Completed in 27.89140558242798 seconds
+Executed BAP lift in 4.896 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 108.11653685569763 seconds
+	POV 1: Completed in 108.11653685569763 seconds
+Executed GDB run in 666.3370275497437 seconds
+	POV 1: Matched in 666.3370275497437 seconds
+----------------------------------------
+2025-10-10 00:21:40: Executing Differ on port 10003
+2025-10-10 10:23:28: Finished executing Differ in 36108.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Differ --GDB_PORT 10003 -s --json
+Executed APG input generation in 15.800865173339844 seconds
+Executed APG trace generation in 60.2568895816803 seconds
+	Differ_pov_1.pov.input: Completed in 60.2568895816803 seconds
+Executed BAP lift in 10.663 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.984285593033 seconds
+	POV 1: Timed out in 18005.984285593033 seconds
+Executed GDB run in 18003.133409500122 seconds
+	POV 1: Non-matched - Timed out by total time in 18003.133409500122 seconds
+----------------------------------------
+2025-10-10 00:02:11: Executing Cromulence_All_Service on port 10011
+2025-10-10 10:53:31: Finished executing Cromulence_All_Service in 39080.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Cromulence_All_Service --GDB_PORT 10011 -s --json
+Executed APG input generation in 32.02291655540466 seconds
+Executed APG trace generation in 83.18621516227722 seconds
+	Cromulence_All_Service_pov_2.pov.input: Completed in 14.498064517974854 seconds
+	Cromulence_All_Service_pov_3.pov.input: Completed in 54.166447162628174 seconds
+	Cromulence_All_Service_pov_1.pov.input: Completed in 14.521703481674194 seconds
+Executed BAP lift in 10.93 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 23367.71483874321 seconds
+	POV 1: Completed in 946.0140633583069 seconds
+	POV 2: Found Illegal control-flow redirection to Concat(Extract(31, in 4416.674070596695 seconds
+	POV 3: Timed out in 18005.026704788208 seconds
+Executed GDB run in 35006.519755363464 seconds
+	POV 1: Matched in 1432.9167428016663 seconds
+	POV 2: Non-matched - Timed out by total time in 18012.659944295883 seconds
+	POV 3: Matched in 15560.943068265915 seconds
+----------------------------------------
+2025-10-10 10:53:31: Executing FSK_Messaging_Service on port 10011
+2025-10-10 10:55:09: Finished executing FSK_Messaging_Service in 98.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=FSK_Messaging_Service --GDB_PORT 10011 -s --json
+Executed APG input generation in 8.208009481430054 seconds
+Executed APG trace generation in 30.862722396850586 seconds
+	FSK_Messaging_Service_pov_1.pov.input: Completed in 30.862722396850586 seconds
+Executed BAP lift in 10.258 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 12.019877195358276 seconds
+	POV 1: Completed in 12.019877195358276 seconds
+Executed GDB run in 25.791847705841064 seconds
+	POV 1: Matched in 25.791847705841064 seconds
+----------------------------------------
+2025-10-10 02:13:17: Executing Dive_Logger on port 10007
+2025-10-10 12:27:23: Finished executing Dive_Logger in 36846.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Dive_Logger --GDB_PORT 10007 -s --json
+Executed APG input generation in 11.926229000091553 seconds
+Executed APG trace generation in 31.953187704086304 seconds
+	Dive_Logger_pov_1.pov.input: Completed in 20.42326855659485 seconds
+	Dive_Logger_pov_2.pov.input: Completed in 11.529919147491455 seconds
+Executed BAP lift in 11.311 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18330.620420455933 seconds
+	POV 1: Timed out in 18005.252079725266 seconds
+	POV 2: Found Illegal control-flow redirection to Concat(48 + in 325.3683407306671 seconds
+Executed GDB run in 18773.15109539032 seconds
+	POV 1: Non-matched - Timed out by total time in 18004.270364761353 seconds
+	POV 2: Matched in 768.8807306289673 seconds
+----------------------------------------
+2025-10-10 01:52:45: Executing Diophantine_Password_Wallet on port 9999
+2025-10-10 14:54:43: Finished executing Diophantine_Password_Wallet in 46918.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Diophantine_Password_Wallet --GDB_PORT 9999 -s --json
+Executed APG input generation in 27.729537963867188 seconds
+Executed APG trace generation in 66.95718622207642 seconds
+	Diophantine_Password_Wallet_pov_2.pov.input: Completed in 14.294580698013306 seconds
+	Diophantine_Password_Wallet_pov_5.pov.input: Completed in 12.940192937850952 seconds
+	Diophantine_Password_Wallet_pov_4.pov.input: Completed in 13.483773946762085 seconds
+	Diophantine_Password_Wallet_pov_1.pov.input: Completed in 13.18500828742981 seconds
+	Diophantine_Password_Wallet_pov_3.pov.input: Completed in 13.053630352020264 seconds
+Executed BAP lift in 4.887 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 11033.802125692368 seconds
+	POV 1: Found Illegal c_control-flow redirection to 0x0 in 2256.37632894516 seconds
+	POV 2: Found Illegal c_control-flow redirection to 0x0 in 2333.4649415016174 seconds
+	POV 3: Found Illegal c_control-flow redirection to 0x0 in 2217.3622121810913 seconds
+	POV 4: Found Illegal c_control-flow redirection to 0x0 in 2539.7082929611206 seconds
+	POV 5: Found Illegal c_control-flow redirection to 0x0 in 1686.8903501033783 seconds
+Executed GDB run in 44549.80375814438 seconds
+	POV 1: Matched in 8497.53220462799 seconds
+	POV 2: Matched in 8784.511212348938 seconds
+	POV 3: Matched in 9209.399432897568 seconds
+	POV 4: Matched in 8722.533340454102 seconds
+	POV 5: Matched in 9335.82756781578 seconds
+----------------------------------------
+2025-10-10 10:23:28: Executing FSK_BBS on port 10003
+2025-10-10 15:19:15: Finished executing FSK_BBS in 17747.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=FSK_BBS --GDB_PORT 10003 -s --json
+Executed APG input generation in 46.23030185699463 seconds
+Executed APG trace generation in 125.00320649147034 seconds
+	FSK_BBS_pov_3.pov.input: Completed in 64.37656998634338 seconds
+	FSK_BBS_pov_1.pov.input: Completed in 24.340718507766724 seconds
+	FSK_BBS_pov_2.pov.input: Completed in 36.28591799736023 seconds
+Executed BAP lift in 13.481 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 6982.369776248932 seconds
+	POV 1: Completed in 2301.4325892925262 seconds
+	POV 2: Completed in 2338.458679676056 seconds
+	POV 3: Completed in 2342.4785072803497 seconds
+Executed GDB run in 15251.213307142258 seconds
+	POV 1: Matched in 4793.098924636841 seconds
+	POV 2: Matched in 5088.293604850769 seconds
+	POV 3: Matched in 5369.820777654648 seconds
+----------------------------------------
+2025-10-10 03:23:34: Executing Dungeon_Master on port 10001
+2025-10-10 18:28:12: Finished executing Dungeon_Master in 54278.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Dungeon_Master --GDB_PORT 10001 -s --json
+Executed APG input generation in 11.639244794845581 seconds
+Executed APG trace generation in 219.13422083854675 seconds
+	Dungeon_Master_pov_2.pov.input: Timeout in 120.02628493309021 seconds
+	Dungeon_Master_pov_1.pov.input: Completed in 99.10793590545654 seconds
+Executed BAP lift in 10.969 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 36013.73567175865 seconds
+	POV 1: Timed out in 18007.008355379105 seconds
+	POV 2: Timed out in 18006.727316379547 seconds
+Executed GDB run in 36002.48441839218 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.18932080269 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.295097589493 seconds
+----------------------------------------
+2025-10-10 18:28:12: Executing FileSys on port 10001
+2025-10-10 18:37:10: Finished executing FileSys in 538.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=FileSys --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.451908588409424 seconds
+Executed APG trace generation in 15.044363260269165 seconds
+	FileSys_pov_1.pov.input: Completed in 15.044363260269165 seconds
+Executed BAP lift in 17.697 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 140.1535427570343 seconds
+	POV 1: Completed in 140.1535427570343 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+Executed GDB run in 344.8861746788025 seconds
+	POV 1: Matched in 344.8861746788025 seconds
+----------------------------------------
+2025-10-09 13:59:11: Executing Bloomy_Sunday on port 10009
+2025-10-10 18:42:06: Finished executing Bloomy_Sunday in 103375.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Bloomy_Sunday --GDB_PORT 10009 -s --json
+Executed APG input generation in 105.88622546195984 seconds
+Executed APG trace generation in 76.33088684082031 seconds
+	Bloomy_Sunday_pov_2.pov.input: Completed in 11.903460025787354 seconds
+	Bloomy_Sunday_pov_1.pov.input: Completed in 11.782993793487549 seconds
+	Bloomy_Sunday_pov_6.pov.input: Completed in 12.802001714706421 seconds
+	Bloomy_Sunday_pov_5.pov.input: Completed in 12.4601309299469 seconds
+	Bloomy_Sunday_pov_3.pov.input: Completed in 12.740056037902832 seconds
+	Bloomy_Sunday_pov_4.pov.input: Completed in 14.642244338989258 seconds
+Executed BAP lift in 7.949 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 49496.63558602333 seconds
+	POV 1: Found Illegal control-flow redirection to Concat(Concat(Concat(inp_cgc_receive-0x2079 in 11954.606361627579 seconds
+	POV 2: Found Illegal control-flow redirection to Concat(Concat(Concat(inp_cgc_receive-0x2079 in 8110.598866701126 seconds
+	POV 3: Completed in 16278.332845687866 seconds
+	POV 4: Completed in 370.4412913322449 seconds
+	POV 5: Found Illegal control-flow redirection to Concat(Concat(Concat(inp_cgc_receive-0x2085 in 7328.8894782066345 seconds
+	POV 6: Found Illegal control-flow redirection to Concat(Concat(Concat(inp_cgc_receive-0x2162 in 5453.76674246788 seconds
+Executed GDB run in 91219.5270614624 seconds
+	POV 1: Non-matched - Timed out by total time in 18002.074506521225 seconds
+	POV 2: Non-matched - Timed out by total time in 18003.452253580093 seconds
+	POV 3: Non-matched - Timed out by total time in 18001.096853494644 seconds
+	POV 4: Matched in 1210.1265261173248 seconds
+	POV 5: Non-matched - Timed out by total time in 18001.35187625885 seconds
+	POV 6: Non-matched - Timed out by total time in 18001.425045490265 seconds
+----------------------------------------
+2025-10-10 18:42:06: Executing Finicky_File_Folder on port 10009
+2025-10-10 18:43:53: Finished executing Finicky_File_Folder in 107.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Finicky_File_Folder --GDB_PORT 10009 -s --json
+Executed APG input generation in 21.466057300567627 seconds
+Executed APG trace generation in 32.66056489944458 seconds
+	Finicky_File_Folder_pov_1.pov.input: Completed in 32.66056489944458 seconds
+Executed BAP lift in 13.281 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 14.045458555221558 seconds
+	POV 1: Completed in 14.045458555221558 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+Executed GDB run in 11.195735216140747 seconds
+	POV 1: Matched in 11.195735216140747 seconds
+----------------------------------------
+2025-10-10 18:43:53: Executing Flash_File_System on port 10009
+2025-10-10 18:46:02: Finished executing Flash_File_System in 129.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Flash_File_System --GDB_PORT 10009 -s --json
+Executed APG input generation in 5.7032575607299805 seconds
+Executed APG trace generation in 16.907591104507446 seconds
+	Flash_File_System_pov_1.pov.input: Completed in 16.907591104507446 seconds
+Executed BAP lift in 22.609 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 22.03991150856018 seconds
+	POV 1: Completed in 22.03991150856018 seconds
+Executed GDB run in 44.72240376472473 seconds
+	POV 1: Matched in 44.72240376472473 seconds
+----------------------------------------
+2025-10-10 06:18:04: Executing Email_System_2 on port 10013
+2025-10-10 18:46:37: Finished executing Email_System_2 in 44913.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Email_System_2 --GDB_PORT 10013 -s --json
+Executed APG input generation in 11.492165803909302 seconds
+Executed APG trace generation in 24.65606427192688 seconds
+	Email_System_2_pov_2.pov.input: Completed in 11.584219217300415 seconds
+	Email_System_2_pov_1.pov.input: Completed in 13.071845054626465 seconds
+Executed BAP lift in 10.681 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 17296.56268811226 seconds
+	POV 1: Found Out-of-bounds c_Read in 8853.574991703033 seconds
+	POV 2: Found Out-of-bounds c_Read in 8442.987696409225 seconds
+Executed GDB run in 36001.92981863022 seconds
+	POV 1: Non-matched - Timed out by total time in 18000.870757102966 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.059061527252 seconds
+----------------------------------------
+2025-10-10 18:46:02: Executing Fortress on port 10009
+2025-10-10 19:07:06: Finished executing Fortress in 1264.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Fortress --GDB_PORT 10009 -s --json
+Executed APG input generation in 6.25405478477478 seconds
+Executed APG trace generation in 20.653393268585205 seconds
+	Fortress_pov_1.pov.input: Completed in 20.653393268585205 seconds
+Executed BAP lift in 17.889 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 102.11379861831665 seconds
+	POV 1: Completed in 102.11379861831665 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+Executed GDB run in 1100.584629058838 seconds
+	POV 1: Matched in 1100.584629058838 seconds
+----------------------------------------
+2025-10-10 10:55:09: Executing FUN on port 10011
+2025-10-10 20:57:39: Finished executing FUN in 36150.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=FUN --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.121248245239258 seconds
+Executed APG trace generation in 120.02195382118225 seconds
+	FUN_pov_1.pov.input: Timeout in 120.02195382118225 seconds
+Executed BAP lift in 9.848 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18004.02216029167 seconds
+	POV 1: Timed out in 18004.02216029167 seconds
+Executed GDB run in 18001.141931295395 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.141931295395 seconds
+----------------------------------------
+2025-10-10 20:57:39: Executing Griswold on port 10011
+2025-10-10 21:03:23: Finished executing Griswold in 344.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Griswold --GDB_PORT 10011 -s --json
+Executed APG input generation in 22.552002429962158 seconds
+Executed APG trace generation in 50.41955280303955 seconds
+	Griswold_pov_4.pov.input: Completed in 11.37972640991211 seconds
+	Griswold_pov_3.pov.input: Completed in 12.989775896072388 seconds
+	Griswold_pov_2.pov.input: Completed in 13.446675539016724 seconds
+	Griswold_pov_1.pov.input: Completed in 12.60337495803833 seconds
+Executed BAP lift in 10.435 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 72.11324429512024 seconds
+	POV 1: Completed in 18.028264045715332 seconds
+	POV 2: Completed in 18.026344776153564 seconds
+	POV 3: Completed in 19.029438972473145 seconds
+	POV 4: Completed in 17.0291965007782 seconds
+Executed GDB run in 229.92405915260315 seconds
+	POV 1: Matched in 57.57701778411865 seconds
+	POV 2: Matched in 57.2040319442749 seconds
+	POV 3: Matched in 57.93362998962402 seconds
+	POV 4: Matched in 57.20937943458557 seconds
+----------------------------------------
+2025-10-10 21:03:23: Executing Grit on port 10011
+2025-10-10 21:05:25: Finished executing Grit in 122.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Grit --GDB_PORT 10011 -s --json
+Executed APG input generation in 5.842780351638794 seconds
+Executed APG trace generation in 15.07119607925415 seconds
+	Grit_pov_1.pov.input: Completed in 15.07119607925415 seconds
+Executed BAP lift in 20.467 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 28.040648221969604 seconds
+	POV 1: Completed in 28.040648221969604 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+Executed GDB run in 35.05323672294617 seconds
+	POV 1: Matched in 35.05323672294617 seconds
+----------------------------------------
+2025-10-10 19:07:06: Executing Gridder on port 10009
+2025-10-11 00:34:41: Finished executing Gridder in 19655.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Gridder --GDB_PORT 10009 -s --json
+Executed APG input generation in 5.775963306427002 seconds
+Executed APG trace generation in 19.062949180603027 seconds
+	Gridder_pov_1.pov.input: Completed in 19.062949180603027 seconds
+Executed BAP lift in 14.64 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1591.6622018814087 seconds
+	POV 1: Completed in 1591.6622018814087 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+Executed GDB run in 18006.037349939346 seconds
+	POV 1: Non-matched - Timed out by total time in 18006.037349939346 seconds
+----------------------------------------
+2025-10-10 14:54:43: Executing FaceMag on port 9999
+2025-10-11 00:57:32: Finished executing FaceMag in 36169.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=FaceMag --GDB_PORT 9999 -s --json
+Executed APG input generation in 11.419744729995728 seconds
+Executed APG trace generation in 120.01680564880371 seconds
+	FaceMag_pov_1.pov.input: Timeout in 120.01680564880371 seconds
+Executed BAP lift in 16.902 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18006.13868546486 seconds
+	POV 1: Timed out in 18006.13868546486 seconds
+Executed GDB run in 18001.714410305023 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.714410305023 seconds
+----------------------------------------
+2025-10-10 10:23:07: Executing FISHYXML on port 10005
+2025-10-11 01:09:15: Finished executing FISHYXML in 53168.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=FISHYXML --GDB_PORT 10005 -s --json
+Executed APG input generation in 11.48605990409851 seconds
+Executed APG trace generation in 24.987059116363525 seconds
+	FISHYXML_pov_2.pov.input: Completed in 12.490857601165771 seconds
+	FISHYXML_pov_1.pov.input: Completed in 12.496201515197754 seconds
+Executed BAP lift in 10.326 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 35104.863882780075 seconds
+	POV 1: Completed in 17099.369602441788 seconds
+	POV 2: Timed out in 18005.494280338287 seconds
+Executed GDB run in 36002.810309410095 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.227781772614 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.58252763748 seconds
+----------------------------------------
+2025-10-10 15:19:15: Executing Facilities_Access_Control_System on port 10003
+2025-10-11 01:20:27: Finished executing Facilities_Access_Control_System in 36072.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Facilities_Access_Control_System --GDB_PORT 10003 -s --json
+Executed APG input generation in 20.72204303741455 seconds
+Executed APG trace generation in 19.24384903907776 seconds
+	Facilities_Access_Control_System_pov_1.pov.input: Completed in 19.24384903907776 seconds
+Executed BAP lift in 13.368 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18006.061042785645 seconds
+	POV 1: Timed out in 18006.061042785645 seconds
+Executed GDB run in 18001.237960338593 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.237960338593 seconds
+----------------------------------------
+2025-10-11 01:20:27: Executing HighFrequencyTradingAlgo on port 10003
+2025-10-11 01:22:36: Finished executing HighFrequencyTradingAlgo in 129.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=HighFrequencyTradingAlgo --GDB_PORT 10003 -s --json
+Executed APG input generation in 12.18573784828186 seconds
+Executed APG trace generation in 71.90012741088867 seconds
+	HighFrequencyTradingAlgo_pov_2.pov.input: Completed in 58.749372720718384 seconds
+	HighFrequencyTradingAlgo_pov_1.pov.input: Completed in 13.150754690170288 seconds
+Executed BAP lift in 4.897 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 16.033716201782227 seconds
+	POV 1: Completed in 6.016589164733887 seconds (hit TODO: Special("@attribute:(bap:call cgc_fabs:external)"))
+	POV 2: Completed in 10.01712703704834 seconds (hit TODO: Special("@attribute:(bap:call cgc_fabs:external)"))
+Executed GDB run in 21.52874493598938 seconds
+	POV 1: Matched in 6.21349573135376 seconds
+	POV 2: Matched in 15.31524920463562 seconds
+----------------------------------------
+2025-10-10 18:37:10: Executing Filesystem_Command_Shell on port 10001
+2025-10-11 01:43:35: Finished executing Filesystem_Command_Shell in 25585.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Filesystem_Command_Shell --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.162328004837036 seconds
+Executed APG trace generation in 50.02271246910095 seconds
+	Filesystem_Command_Shell_pov_1.pov.input: Completed in 50.02271246910095 seconds
+Executed BAP lift in 18.847 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.19212460518 seconds
+	POV 1: Timed out in 18005.19212460518 seconds
+Executed GDB run in 7491.8538546562195 seconds
+	POV 1: Matched in 7491.8538546562195 seconds
+----------------------------------------
+2025-10-11 01:43:35: Executing INSULATR on port 10001
+2025-10-11 01:48:44: Finished executing INSULATR in 309.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=INSULATR --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.223781585693359 seconds
+Executed APG trace generation in 12.253610372543335 seconds
+	INSULATR_pov_1.pov.input: Completed in 12.253610372543335 seconds
+Executed BAP lift in 5.954 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 118.13546133041382 seconds
+	POV 1: Found Out-of-bounds c_Write in 118.13546133041382 seconds
+Executed GDB run in 155.27943539619446 seconds
+	POV 1: Matched in 155.27943539619446 seconds
+----------------------------------------
+2025-10-10 21:05:25: Executing H20FlowInc on port 10011
+2025-10-11 06:22:14: Finished executing H20FlowInc in 33409.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=H20FlowInc --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.454506874084473 seconds
+Executed APG trace generation in 17.43258786201477 seconds
+	H20FlowInc_pov_1.pov.input: Completed in 17.43258786201477 seconds
+Executed BAP lift in 8.355 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 15360.119115829468 seconds
+	POV 1: Found Out-of-bounds c_Read in 15360.119115829468 seconds
+Executed GDB run in 18001.26440000534 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.26440000534 seconds
+----------------------------------------
+2025-10-11 00:34:41: Executing HIGHCOO on port 10009
+2025-10-11 06:28:31: Finished executing HIGHCOO in 21230.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=HIGHCOO --GDB_PORT 10009 -s --json
+Executed APG input generation in 6.307831525802612 seconds
+Executed APG trace generation in 13.907574892044067 seconds
+	HIGHCOO_pov_1.pov.input: Completed in 13.907574892044067 seconds
+Executed BAP lift in 6.266 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 3190.406984806061 seconds
+	POV 1: Found Out-of-bounds c_Write in 3190.406984806061 seconds
+Executed GDB run in 18001.877470970154 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.877470970154 seconds
+----------------------------------------
+2025-10-11 06:28:31: Executing Kaprica_Script_Interpreter on port 10009
+2025-10-11 07:38:30: Finished executing Kaprica_Script_Interpreter in 4199.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Kaprica_Script_Interpreter --GDB_PORT 10009 -s --json
+Executed APG input generation in 57.62995481491089 seconds
+Executed APG trace generation in 225.4753382205963 seconds
+	Kaprica_Script_Interpreter_pov_4.pov.input: Timeout in 120.02413940429688 seconds
+	Kaprica_Script_Interpreter_pov_5.pov.input: Completed in 12.727499723434448 seconds
+	Kaprica_Script_Interpreter_pov_1.pov.input: Completed in 13.32437777519226 seconds
+	Kaprica_Script_Interpreter_pov_7.pov.input: Completed in 12.837013006210327 seconds
+	Kaprica_Script_Interpreter_pov_6.pov.input: Completed in 13.58594536781311 seconds
+	Kaprica_Script_Interpreter_pov_3.pov.input: Completed in 13.444228649139404 seconds
+	Kaprica_Script_Interpreter_pov_8.pov.input: Completed in 13.517100811004639 seconds
+	Kaprica_Script_Interpreter_pov_9.pov.input: Completed in 12.87249207496643 seconds
+	Kaprica_Script_Interpreter_pov_2.pov.input: Completed in 13.142541408538818 seconds
+Executed BAP lift in 18.991 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 2008.3465037345886 seconds
+	POV 1: Completed in 182.1966037750244 seconds
+	POV 2: Completed in 305.3355813026428 seconds
+	POV 3: Completed in 268.302099943161 seconds
+	POV 4: Completed in 515.644672870636 seconds
+	POV 5: Completed in 143.17811918258667 seconds
+	POV 6: Completed in 131.1443054676056 seconds
+	POV 7: Completed in 164.19721698760986 seconds
+	POV 8: Completed in 182.20806670188904 seconds
+	POV 9: Found Out-of-bounds c_Write in 116.13983750343323 seconds
+Executed GDB run in 3687.6034128665924 seconds
+	POV 1: Matched in 291.95939350128174 seconds
+	POV 2: Matched in 554.0695040225983 seconds
+	POV 3: Matched in 496.5747318267822 seconds
+	POV 4: Matched in 985.5939736366272 seconds
+	POV 5: Matched in 268.9220473766327 seconds
+	POV 6: Matched in 249.46841168403625 seconds
+	POV 7: Matched in 337.34885811805725 seconds
+	POV 8: Matched in 346.74883556365967 seconds
+	POV 9: Matched in 156.91765713691711 seconds
+----------------------------------------
+2025-10-11 01:09:15: Executing HeartThrob on port 10005
+2025-10-11 08:18:02: Finished executing HeartThrob in 25727.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=HeartThrob --GDB_PORT 10005 -s --json
+Executed APG input generation in 23.04784321784973 seconds
+Executed APG trace generation in 48.74554991722107 seconds
+	HeartThrob_pov_1.pov.input: Completed in 12.538670063018799 seconds
+	HeartThrob_pov_3.pov.input: Completed in 12.991021394729614 seconds
+	HeartThrob_pov_2.pov.input: Completed in 11.385456800460815 seconds
+	HeartThrob_pov_4.pov.input: Completed in 11.83040165901184 seconds
+Executed BAP lift in 306.587 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 4587.921044588089 seconds
+	POV 1: Found Out-of-bounds c_Write in 477.51149344444275 seconds
+	POV 2: Found Out-of-bounds c_Write in 1382.489913225174 seconds
+	POV 3: Found Out-of-bounds c_Write in 1311.4025342464447 seconds
+	POV 4: Found Out-of-bounds c_Write in 1416.5171036720276 seconds
+Executed GDB run in 24855.383552074432 seconds
+	POV 1: Matched in 4186.063777208328 seconds
+	POV 2: Matched in 6607.113359212875 seconds
+	POV 3: Matched in 6679.249956846237 seconds
+	POV 4: Matched in 7382.956458806992 seconds
+----------------------------------------
+2025-10-11 08:18:02: Executing LazyCalc on port 10005
+2025-10-11 09:17:16: Finished executing LazyCalc in 3554.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=LazyCalc --GDB_PORT 10005 -s --json
+Executed APG input generation in 6.366609573364258 seconds
+Executed APG trace generation in 13.722625732421875 seconds
+	LazyCalc_pov_1.pov.input: Completed in 13.722625732421875 seconds
+Executed BAP lift in 13.262 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 842.9061508178711 seconds
+	POV 1: Found Illegal control-flow redirection to Concat(Concat(Concat(Extract(31, in 842.9061508178711 seconds
+Executed GDB run in 2665.96404337883 seconds
+	POV 1: Matched in 2665.96404337883 seconds
+----------------------------------------
+2025-10-11 01:22:36: Executing Hug_Game on port 10003
+2025-10-11 11:25:27: Finished executing Hug_Game in 36171.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Hug_Game --GDB_PORT 10003 -s --json
+Executed APG input generation in 20.87719488143921 seconds
+Executed APG trace generation in 120.08155083656311 seconds
+	Hug_Game_pov_1.pov.input: Timeout in 120.08155083656311 seconds
+Executed BAP lift in 4.763 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.395701169968 seconds
+	POV 1: Timed out in 18005.395701169968 seconds
+Executed GDB run in 18001.561721086502 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.561721086502 seconds
+----------------------------------------
+2025-10-11 06:22:14: Executing Kaprica_Go on port 10011
+2025-10-11 11:27:16: Finished executing Kaprica_Go in 18302.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Kaprica_Go --GDB_PORT 10011 -s --json
+Executed APG input generation in 7.392305374145508 seconds
+Executed APG trace generation in 120.02325820922852 seconds
+	Kaprica_Go_pov_1.pov.input: Timeout in 120.02325820922852 seconds
+Executed BAP lift in 14.421 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.164962768555 seconds
+	POV 1: Timed out in 18005.164962768555 seconds
+Executed GDB run in 142.2510862350464 seconds
+	POV 1: Matched in 142.2510862350464 seconds
+----------------------------------------
+2025-10-11 09:17:16: Executing Lazybox on port 10005
+2025-10-11 11:31:00: Finished executing Lazybox in 8024.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Lazybox --GDB_PORT 10005 -s --json
+Executed APG input generation in 11.070955038070679 seconds
+Executed APG trace generation in 25.171743631362915 seconds
+	Lazybox_pov_1.pov.input: Completed in 13.451632261276245 seconds
+	Lazybox_pov_2.pov.input: Completed in 11.72011137008667 seconds
+Executed BAP lift in 17.466 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1507.631168603897 seconds
+	POV 1: Completed in 571.6222825050354 seconds
+	POV 2: Completed in 936.0088860988617 seconds
+Executed GDB run in 7386.04856967926 seconds
+	POV 1: Matched in 3751.8950774669647 seconds
+	POV 2: Matched in 3634.1534922122955 seconds
+----------------------------------------
+2025-10-11 11:31:00: Executing Material_Temperature_Simulation on port 10005
+2025-10-11 11:38:24: Finished executing Material_Temperature_Simulation in 444.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Material_Temperature_Simulation --GDB_PORT 10005 -s --json
+Executed APG input generation in 26.245892763137817 seconds
+Executed APG trace generation in 240.0334770679474 seconds
+	Material_Temperature_Simulation_pov_2.pov.input: Timeout in 120.01727890968323 seconds
+	Material_Temperature_Simulation_pov_1.pov.input: Timeout in 120.01619815826416 seconds
+Executed BAP lift in 10.298 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 61.08593487739563 seconds
+	POV 1: Completed in 16.03148889541626 seconds
+	POV 2: Completed in 45.05444598197937 seconds
+Executed GDB run in 108.32185411453247 seconds
+	POV 1: Matched in 14.873415470123291 seconds
+	POV 2: Matched in 93.44843864440918 seconds
+----------------------------------------
+2025-10-11 11:25:27: Executing Loud_Square_Instant_Messaging_Protocol_LSIMP on port 10003
+2025-10-11 11:39:01: Finished executing Loud_Square_Instant_Messaging_Protocol_LSIMP in 814.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Loud_Square_Instant_Messaging_Protocol_LSIMP --GDB_PORT 10003 -s --json
+Executed APG input generation in 6.33557391166687 seconds
+Executed APG trace generation in 11.187345504760742 seconds
+	Loud_Square_Instant_Messaging_Protocol_LSIMP_pov_1.pov.input: Completed in 11.187345504760742 seconds
+Executed BAP lift in 8.58 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 240.26872062683105 seconds
+	POV 1: Found Out-of-bounds c_Read in 240.26872062683105 seconds
+Executed GDB run in 538.754641532898 seconds
+	POV 1: Matched in 538.754641532898 seconds
+----------------------------------------
+2025-10-10 12:27:23: Executing FablesReport on port 10007
+2025-10-11 14:00:25: Finished executing FablesReport in 91982.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=FablesReport --GDB_PORT 10007 -s --json
+Executed APG input generation in 28.884755849838257 seconds
+Executed APG trace generation in 134.83527398109436 seconds
+	FablesReport_pov_4.pov.input: Completed in 10.74332046508789 seconds
+	FablesReport_pov_1.pov.input: Completed in 16.441179513931274 seconds
+	FablesReport_pov_2.pov.input: Completed in 24.06013822555542 seconds
+	FablesReport_pov_5.pov.input: Completed in 61.29592442512512 seconds
+	FablesReport_pov_3.pov.input: Completed in 22.294711351394653 seconds
+Executed BAP lift in 5.479 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 72243.02993559837 seconds
+	POV 1: Timed out in 18006.151604413986 seconds
+	POV 2: Timed out in 18005.44368171692 seconds
+	POV 3: Timed out in 18005.54013633728 seconds
+	POV 4: Found Out-of-bounds c_Write in 220.32357215881348 seconds
+	POV 5: Timed out in 18005.570940971375 seconds
+Executed GDB run in 73788.25810551643 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.164391040802 seconds
+	POV 2: Non-matched - Timed out by total time in 18004.580815792084 seconds
+	POV 3: Non-matched - Timed out by total time in 18000.996418476105 seconds
+	POV 4: Matched in 1780.3174245357513 seconds
+	POV 5: Non-matched - Timed out by total time in 18001.199055671692 seconds
+----------------------------------------
+2025-10-11 14:00:25: Executing Messaging on port 10007
+2025-10-11 14:05:10: Finished executing Messaging in 285.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Messaging --GDB_PORT 10007 -s --json
+Executed APG input generation in 6.018470287322998 seconds
+Executed APG trace generation in 16.95909070968628 seconds
+	Messaging_1_pov_1.pov.input: Completed in 16.95909070968628 seconds
+Executed BAP lift in 10.044 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 26.04051899909973 seconds
+	POV 1: Found Out-of-bounds c_Write in 26.04051899909973 seconds
+Executed GDB run in 209.66171383857727 seconds
+	POV 1: Matched in 209.66171383857727 seconds
+----------------------------------------
+2025-10-11 00:57:32: Executing HackMan on port 9999
+2025-10-11 16:00:10: Finished executing HackMan in 54158.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=HackMan --GDB_PORT 9999 -s --json
+Executed APG input generation in 11.98932933807373 seconds
+Executed APG trace generation in 110.81483769416809 seconds
+	HackMan_pov_2.pov.input: Completed in 55.24681353569031 seconds
+	HackMan_pov_1.pov.input: Completed in 55.56802415847778 seconds
+Executed BAP lift in 8.623 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 36010.820202589035 seconds
+	POV 1: Timed out in 18005.307344675064 seconds
+	POV 2: Timed out in 18005.51285791397 seconds
+Executed GDB run in 36003.08323550224 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.519855499268 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.563380002975 seconds
+----------------------------------------
+2025-10-11 16:00:10: Executing Mount_Filemore on port 9999
+2025-10-11 16:04:14: Finished executing Mount_Filemore in 244.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Mount_Filemore --GDB_PORT 9999 -s --json
+Executed APG input generation in 6.277224540710449 seconds
+Executed APG trace generation in 18.309951543807983 seconds
+	Mount_Filemore_pov_1.pov.input: Completed in 18.309951543807983 seconds
+Executed BAP lift in 18.021 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 39.04972743988037 seconds
+	POV 1: Completed in 39.04972743988037 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+Executed GDB run in 148.59938144683838 seconds
+	POV 1: Matched in 148.59938144683838 seconds
+----------------------------------------
+2025-10-10 18:46:37: Executing Game_Night on port 10013
+2025-10-11 16:16:15: Finished executing Game_Night in 77378.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Game_Night --GDB_PORT 10013 -s --json
+Executed APG input generation in 22.792191743850708 seconds
+Executed APG trace generation in 53.979697704315186 seconds
+	Game_Night_pov_3.pov.input: Completed in 14.576011896133423 seconds
+	Game_Night_pov_4.pov.input: Completed in 15.0576171875 seconds
+	Game_Night_pov_2.pov.input: Completed in 11.776592016220093 seconds
+	Game_Night_pov_1.pov.input: Completed in 12.56947660446167 seconds
+Executed BAP lift in 14.264 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 32570.595635414124 seconds
+	POV 1: Completed in 5267.799352884293 seconds
+	POV 2: Found Illegal control-flow redirection to Concat(15, in 5079.452408075333 seconds
+	POV 3: Found Illegal control-flow redirection to Concat(15, in 11188.36152791977 seconds
+	POV 4: Found Illegal control-flow redirection to Concat(15, in 11034.982346534729 seconds
+Executed GDB run in 72004.92170143127 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.140470027924 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.463754415512 seconds
+	POV 3: Non-matched - Timed out by total time in 18001.24288702011 seconds
+	POV 4: Non-matched - Timed out by total time in 18001.074589967728 seconds
+----------------------------------------
+2025-10-11 01:48:44: Executing KTY_Pretty_Printer on port 10001
+2025-10-11 17:50:47: Finished executing KTY_Pretty_Printer in 57723.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=KTY_Pretty_Printer --GDB_PORT 10001 -s --json
+Executed APG input generation in 29.17928910255432 seconds
+Executed APG trace generation in 92.6446385383606 seconds
+	KTY_Pretty_Printer_pov_5.pov.input: Completed in 14.685688972473145 seconds
+	KTY_Pretty_Printer_pov_3.pov.input: Completed in 14.46024751663208 seconds
+	KTY_Pretty_Printer_pov_4.pov.input: Completed in 13.89333176612854 seconds
+	KTY_Pretty_Printer_pov_2.pov.input: Completed in 16.26829218864441 seconds
+	KTY_Pretty_Printer_pov_1.pov.input: Completed in 33.33707809448242 seconds
+Executed BAP lift in 13.17 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 5400.832166671753 seconds
+	POV 1: Completed in 1093.1615850925446 seconds
+	POV 2: Completed in 529.5694000720978 seconds
+	POV 3: Completed in 1114.2137744426727 seconds
+	POV 4: Found Out-of-bounds c_Write in 2377.5399680137634 seconds
+	POV 5: Completed in 286.34743905067444 seconds
+Executed GDB run in 56480.68640875816 seconds
+	POV 1: Matched in 9175.852808952332 seconds
+	POV 2: Matched in 10088.593695163727 seconds
+	POV 3: Non-matched - Timed out by total time in 18001.704907417297 seconds
+	POV 4: Non-matched - Timed out by total time in 18006.348339796066 seconds
+	POV 5: Matched in 1208.1866574287415 seconds
+----------------------------------------
+2025-10-11 11:27:16: Executing Matchmaker on port 10011
+2025-10-11 19:23:44: Finished executing Matchmaker in 28588.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Matchmaker --GDB_PORT 10011 -s --json
+Executed APG input generation in 11.319136381149292 seconds
+Executed APG trace generation in 23.319242477416992 seconds
+	Matchmaker_pov_2.pov.input: Completed in 12.369432926177979 seconds
+	Matchmaker_pov_1.pov.input: Completed in 10.949809551239014 seconds
+Executed BAP lift in 13.053 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 5007.335828542709 seconds
+	POV 1: Completed in 1246.3461470603943 seconds
+	POV 2: Found Illegal control-flow redirection to Concat(inp_cgc_receive-0x1 in 3760.989681482315 seconds
+Executed GDB run in 27284.97866654396 seconds
+	POV 1: Matched in 9283.90595126152 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.07271528244 seconds
+----------------------------------------
+2025-10-11 11:39:01: Executing Message_Service on port 10003
+2025-10-11 21:41:28: Finished executing Message_Service in 36147.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Message_Service --GDB_PORT 10003 -s --json
+Executed APG input generation in 6.280732870101929 seconds
+Executed APG trace generation in 112.48357772827148 seconds
+	Message_Service_pov_1.pov.input: Completed in 112.48357772827148 seconds
+Executed BAP lift in 4.772 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18007.55077600479 seconds
+	POV 1: Timed out in 18007.55077600479 seconds
+Executed GDB run in 18000.905710697174 seconds
+	POV 1: Non-matched - Timed out by total time in 18000.905710697174 seconds
+----------------------------------------
+2025-10-11 21:41:28: Executing Music_Store_Client on port 10003
+2025-10-11 21:51:23: Finished executing Music_Store_Client in 595.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Music_Store_Client --GDB_PORT 10003 -s --json
+Executed APG input generation in 18.566035270690918 seconds
+Executed APG trace generation in 211.11065030097961 seconds
+	Music_Store_Client_pov_2.pov.input: Completed in 69.89270615577698 seconds
+	Music_Store_Client_pov_3.pov.input: Completed in 23.736575841903687 seconds
+	Music_Store_Client_pov_1.pov.input: Completed in 117.48136830329895 seconds
+Executed BAP lift in 5.84 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 94.11853384971619 seconds
+	POV 1: Completed in 35.040754318237305 seconds
+	POV 2: Completed in 34.040055990219116 seconds
+	POV 3: Completed in 25.037723541259766 seconds
+Executed GDB run in 315.3796181678772 seconds
+	POV 1: Matched in 110.97448682785034 seconds
+	POV 2: Matched in 117.40964269638062 seconds
+	POV 3: Matched in 86.99548864364624 seconds
+----------------------------------------
+2025-10-11 16:16:15: Executing Movie_Rental_Service_Redux on port 10013
+2025-10-11 22:49:33: Finished executing Movie_Rental_Service_Redux in 23598.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Movie_Rental_Service_Redux --GDB_PORT 10013 -s --json
+Executed APG input generation in 6.274805784225464 seconds
+Executed APG trace generation in 15.490859985351562 seconds
+	Movie_Rental_Service_Redux_pov_1.pov.input: Completed in 15.490859985351562 seconds
+Executed BAP lift in 11.113 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 5553.158965349197 seconds
+	POV 1: Found Out-of-bounds c_Read in 5553.158965349197 seconds
+Executed GDB run in 18001.67367219925 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.67367219925 seconds
+----------------------------------------
+2025-10-11 07:38:30: Executing LMS on port 10009
+2025-10-11 22:54:27: Finished executing LMS in 54957.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=LMS --GDB_PORT 10009 -s --json
+Executed APG input generation in 17.20947027206421 seconds
+Executed APG trace generation in 43.405970335006714 seconds
+	LMS_pov_3.pov.input: Completed in 12.805095195770264 seconds
+	LMS_pov_2.pov.input: Completed in 13.025416135787964 seconds
+	LMS_pov_1.pov.input: Completed in 17.575459003448486 seconds
+Executed BAP lift in 6.814 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 23549.25634074211 seconds
+	POV 1: Timed out in 18005.33370733261 seconds
+	POV 2: Found Out-of-bounds c_Write in 326.36027240753174 seconds
+	POV 3: Found Out-of-bounds c_Read in 5217.562361001968 seconds
+Executed GDB run in 36870.11177563667 seconds
+	POV 1: Non-matched - Timed out by total time in 18007.06251692772 seconds
+	POV 2: Matched in 862.1241955757141 seconds
+	POV 3: Non-matched - Timed out by total time in 18000.92506313324 seconds
+----------------------------------------
+2025-10-11 22:49:33: Executing NarfRPN on port 10013
+2025-10-11 22:55:01: Finished executing NarfRPN in 328.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=NarfRPN --GDB_PORT 10013 -s --json
+Executed APG input generation in 11.602655172348022 seconds
+Executed APG trace generation in 23.25946855545044 seconds
+	NarfRPN_pov_1.pov.input: Completed in 11.68284273147583 seconds
+	NarfRPN_pov_2.pov.input: Completed in 11.57662582397461 seconds
+Executed BAP lift in 8.678 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 102.12132358551025 seconds
+	POV 1: Completed in 23.03074860572815 seconds
+	POV 2: Completed in 79.0905749797821 seconds
+Executed GDB run in 237.2907691001892 seconds
+	POV 1: Matched in 63.947718143463135 seconds
+	POV 2: Matched in 173.34305095672607 seconds
+----------------------------------------
+2025-10-11 22:54:27: Executing Network_File_System on port 10009
+2025-10-11 23:02:45: Finished executing Network_File_System in 498.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Network_File_System --GDB_PORT 10009 -s --json
+Executed APG input generation in 6.193214178085327 seconds
+Executed APG trace generation in 12.580212116241455 seconds
+	Network_File_System_pov_1.pov.input: Completed in 12.580212116241455 seconds
+Executed BAP lift in 14.312 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 128.154887676239 seconds
+	POV 1: Found Out-of-bounds c_Read in 128.154887676239 seconds
+Executed GDB run in 326.6584417819977 seconds
+	POV 1: Matched in 326.6584417819977 seconds
+----------------------------------------
+2025-10-11 23:02:45: Executing Neural_House on port 10009
+2025-10-11 23:04:16: Finished executing Neural_House in 91.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Neural_House --GDB_PORT 10009 -s --json
+Executed APG input generation in 6.155900716781616 seconds
+Executed APG trace generation in 17.537721395492554 seconds
+	Neural_House_pov_1.pov.input: Completed in 17.537721395492554 seconds
+Executed BAP lift in 14.953 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 14.022328615188599 seconds
+	POV 1: Completed in 14.022328615188599 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+Executed GDB run in 26.218636512756348 seconds
+	POV 1: Matched in 26.218636512756348 seconds
+----------------------------------------
+2025-10-11 23:04:16: Executing OTPSim on port 10009
+2025-10-11 23:05:50: Finished executing OTPSim in 94.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=OTPSim --GDB_PORT 10009 -s --json
+Executed APG input generation in 20.723706483840942 seconds
+Executed APG trace generation in 15.633726835250854 seconds
+	OTPSim_pov_1.pov.input: Completed in 15.633726835250854 seconds
+Executed BAP lift in 12.199 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 10.02051568031311 seconds
+	POV 1: Completed in 10.02051568031311 seconds
+Executed GDB run in 27.276174783706665 seconds
+	POV 1: Matched in 27.276174783706665 seconds
+----------------------------------------
+2025-10-11 22:55:01: Executing Network_Queuing_Simulator on port 10013
+2025-10-11 23:49:38: Finished executing Network_Queuing_Simulator in 3277.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Network_Queuing_Simulator --GDB_PORT 10013 -s --json
+Executed APG input generation in 16.244351863861084 seconds
+Executed APG trace generation in 132.28815960884094 seconds
+	Network_Queuing_Simulator_pov_2.pov.input: Timeout in 120.01737856864929 seconds
+	Network_Queuing_Simulator_pov_1.pov.input: Completed in 12.27078104019165 seconds
+Executed BAP lift in 9.154 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1337.4360513687134 seconds
+	POV 1: Completed in 415.44178223609924 seconds
+	POV 2: Completed in 921.9942691326141 seconds
+Executed GDB run in 2234.9562635421753 seconds
+	POV 1: Matched in 462.1086995601654 seconds
+	POV 2: Matched in 1772.84756398201 seconds
+----------------------------------------
+2025-10-11 23:49:38: Executing One_Amp on port 10013
+2025-10-11 23:58:04: Finished executing One_Amp in 506.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=One_Amp --GDB_PORT 10013 -s --json
+Executed APG input generation in 6.033151865005493 seconds
+Executed APG trace generation in 16.585646390914917 seconds
+	One_Amp_pov_1.pov.input: Completed in 16.585646390914917 seconds
+Executed BAP lift in 14.343 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 53.067798376083374 seconds
+	POV 1: Completed in 53.067798376083374 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+Executed GDB run in 401.5102677345276 seconds
+	POV 1: Matched in 401.5102677345276 seconds
+----------------------------------------
+2025-10-11 23:58:04: Executing One_Vote on port 10013
+2025-10-12 00:05:50: Finished executing One_Vote in 466.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=One_Vote --GDB_PORT 10013 -s --json
+Executed APG input generation in 26.27242422103882 seconds
+Executed APG trace generation in 22.93127989768982 seconds
+	One_Vote_pov_1.pov.input: Completed in 11.740656614303589 seconds
+	One_Vote_pov_2.pov.input: Completed in 11.19062328338623 seconds
+Executed BAP lift in 14.395 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 196.224844455719 seconds
+	POV 1: Completed in 58.07069706916809 seconds
+	POV 2: Completed in 138.1541473865509 seconds
+Executed GDB run in 303.12950587272644 seconds
+	POV 1: Matched in 105.19488215446472 seconds
+	POV 2: Matched in 197.93462371826172 seconds
+----------------------------------------
+2025-10-11 14:05:10: Executing Monster_Game on port 10007
+2025-10-12 00:07:51: Finished executing Monster_Game in 36161.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Monster_Game --GDB_PORT 10007 -s --json
+Executed APG input generation in 10.312352657318115 seconds
+Executed APG trace generation in 108.16652154922485 seconds
+	Monster_Game_pov_1.pov.input: Completed in 108.16652154922485 seconds
+Executed BAP lift in 18.399 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18006.198857545853 seconds
+	POV 1: Timed out in 18006.198857545853 seconds
+Executed GDB run in 18001.202023506165 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.202023506165 seconds
+----------------------------------------
+2025-10-12 00:07:51: Executing Overflow_Parking on port 10007
+2025-10-12 00:14:20: Finished executing Overflow_Parking in 389.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Overflow_Parking --GDB_PORT 10007 -s --json
+Executed APG input generation in 6.139483213424683 seconds
+Executed APG trace generation in 10.9559166431427 seconds
+	Overflow_Parking_pov_1.pov.input: Completed in 10.9559166431427 seconds
+Executed BAP lift in 6.789 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 59.07207417488098 seconds
+	POV 1: Found Illegal control-flow redirection to Concat(inp_cgc_receive-0x1 in 59.07207417488098 seconds
+Executed GDB run in 297.1187672615051 seconds
+	POV 1: Matched in 297.1187672615051 seconds
+----------------------------------------
+2025-10-12 00:14:20: Executing PCM_Message_decoder on port 10007
+2025-10-12 00:41:24: Finished executing PCM_Message_decoder in 1624.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=PCM_Message_decoder --GDB_PORT 10007 -s --json
+Executed APG input generation in 5.878542900085449 seconds
+Executed APG trace generation in 21.699233293533325 seconds
+	PCM_Message_decoder_pov_1.pov.input: Completed in 21.699233293533325 seconds
+Executed BAP lift in 7.735 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1434.5379784107208 seconds
+	POV 1: Completed in 1434.5379784107208 seconds
+Executed GDB run in 144.12488555908203 seconds
+	POV 1: Non-matched - AVD continued after GDB stopped in 144.12488555908203 seconds
+----------------------------------------
+2025-10-12 00:41:24: Executing PRU on port 10007
+2025-10-12 00:43:24: Finished executing PRU in 120.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=PRU --GDB_PORT 10007 -s --json
+Executed APG input generation in 6.111153841018677 seconds
+Executed APG trace generation in 12.624410390853882 seconds
+	PRU_pov_1.pov.input: Completed in 12.624410390853882 seconds
+Executed BAP lift in 9.463 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 28.037261247634888 seconds
+	POV 1: Found Out-of-bounds c_Read in 28.037261247634888 seconds
+Executed GDB run in 54.029815435409546 seconds
+	POV 1: Matched in 54.029815435409546 seconds
+----------------------------------------
+2025-10-12 00:43:24: Executing PTaaS on port 10007
+2025-10-12 00:49:46: Finished executing PTaaS in 382.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=PTaaS --GDB_PORT 10007 -s --json
+Executed APG input generation in 6.200417518615723 seconds
+Executed APG trace generation in 12.061408281326294 seconds
+	PTaaS_pov_1.pov.input: Completed in 12.061408281326294 seconds
+Executed BAP lift in 14.643 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 58.066150188446045 seconds
+	POV 1: Completed in 58.066150188446045 seconds (hit TODO: Special("@attribute:(bap:call cgc_pow:external)"))
+Executed GDB run in 280.79630064964294 seconds
+	POV 1: Matched in 280.79630064964294 seconds
+----------------------------------------
+2025-10-12 00:05:50: Executing Order_Up on port 10013
+2025-10-12 02:03:37: Finished executing Order_Up in 7067.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Order_Up --GDB_PORT 10013 -s --json
+Executed APG input generation in 182.93730902671814 seconds
+Executed APG trace generation in 101.49692893028259 seconds
+	Order_Up_1_pov_1.pov.input: Completed in 10.819363832473755 seconds
+	Order_Up_1_pov_5.pov.input: Completed in 11.52336597442627 seconds
+	Order_Up_1_pov_9.pov.input: Completed in 10.42930555343628 seconds
+	Order_Up_1_pov_7.pov.input: Completed in 11.302244663238525 seconds
+	Order_Up_1_pov_2.pov.input: Completed in 10.789078712463379 seconds
+	Order_Up_1_pov_3.pov.input: Completed in 11.649007081985474 seconds
+	Order_Up_1_pov_8.pov.input: Completed in 11.906877756118774 seconds
+	Order_Up_1_pov_6.pov.input: Completed in 11.53135061264038 seconds
+	Order_Up_1_pov_4.pov.input: Completed in 11.546334743499756 seconds
+Executed BAP lift in 10.661 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 540.666540145874 seconds
+	POV 1: Completed in 10.017826557159424 seconds
+	POV 2: Completed in 24.030961751937866 seconds
+	POV 3: Completed in 34.04303526878357 seconds
+	POV 4: Completed in 45.0574586391449 seconds
+	POV 5: Completed in 59.08018898963928 seconds
+	POV 6: Completed in 72.08455991744995 seconds
+	POV 7: Completed in 81.09657955169678 seconds
+	POV 8: Completed in 101.12234449386597 seconds
+	POV 9: Completed in 114.13358497619629 seconds
+Executed GDB run in 6750.599954843521 seconds
+	POV 1: Matched in 29.503501415252686 seconds
+	POV 2: Matched in 187.92777132987976 seconds
+	POV 3: Matched in 321.03715658187866 seconds
+	POV 4: Matched in 496.41402792930603 seconds
+	POV 5: Matched in 694.5417771339417 seconds
+	POV 6: Matched in 884.4663352966309 seconds
+	POV 7: Matched in 1094.2137756347656 seconds
+	POV 8: Matched in 1368.7550604343414 seconds
+	POV 9: Matched in 1673.7405490875244 seconds
+----------------------------------------
+2025-10-11 16:04:14: Executing Movie_Rental_Service on port 9999
+2025-10-12 02:05:09: Finished executing Movie_Rental_Service in 36055.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Movie_Rental_Service --GDB_PORT 9999 -s --json
+Executed APG input generation in 6.157519102096558 seconds
+Executed APG trace generation in 22.097846031188965 seconds
+	Movie_Rental_Service_pov_1.pov.input: Completed in 22.097846031188965 seconds
+Executed BAP lift in 8.377 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.07486796379 seconds
+	POV 1: Timed out in 18005.07486796379 seconds
+Executed GDB run in 18001.08651971817 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.08651971817 seconds
+----------------------------------------
+2025-10-12 02:05:09: Executing Packet_Receiver on port 9999
+2025-10-12 02:10:30: Finished executing Packet_Receiver in 321.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Packet_Receiver --GDB_PORT 9999 -s --json
+Executed APG input generation in 11.61959433555603 seconds
+Executed APG trace generation in 25.923804759979248 seconds
+	Packet_Receiver_pov_2.pov.input: Completed in 12.594948768615723 seconds
+	Packet_Receiver_pov_1.pov.input: Completed in 13.328855991363525 seconds
+Executed BAP lift in 12.09 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 109.1284863948822 seconds
+	POV 1: Completed in 50.05785536766052 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+	POV 2: Completed in 59.07063102722168 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+Executed GDB run in 208.2443470954895 seconds
+	POV 1: Matched in 102.85083055496216 seconds
+	POV 2: Matched in 105.39351654052734 seconds
+----------------------------------------
+2025-10-12 02:10:30: Executing Palindrome on port 9999
+2025-10-12 02:14:12: Finished executing Palindrome in 222.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Palindrome --GDB_PORT 9999 -s --json
+Executed APG input generation in 5.921760082244873 seconds
+Executed APG trace generation in 10.94732141494751 seconds
+	Palindrome_pov_1.pov.input: Completed in 10.94732141494751 seconds
+Executed BAP lift in 2.542 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 47.05656862258911 seconds
+	POV 1: Found Out-of-bounds c_Read in 47.05656862258911 seconds
+Executed GDB run in 144.81936812400818 seconds
+	POV 1: Matched in 144.81936812400818 seconds
+----------------------------------------
+2025-10-12 02:14:12: Executing Parking_Permit_Management_System_PPMS on port 9999
+2025-10-12 02:39:58: Finished executing Parking_Permit_Management_System_PPMS in 1546.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Parking_Permit_Management_System_PPMS --GDB_PORT 9999 -s --json
+Executed APG input generation in 60.698326110839844 seconds
+Executed APG trace generation in 34.02617692947388 seconds
+	Parking_Permit_Management_System_PPMS_pov_1.pov.input: Completed in 10.916007280349731 seconds
+	Parking_Permit_Management_System_PPMS_pov_2.pov.input: Completed in 11.074209213256836 seconds
+	Parking_Permit_Management_System_PPMS_pov_3.pov.input: Completed in 12.03596043586731 seconds
+Executed BAP lift in 8.443 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 134.16939687728882 seconds
+	POV 1: Completed in 37.051679611206055 seconds
+	POV 2: Completed in 41.04983735084534 seconds
+	POV 3: Completed in 56.06787991523743 seconds
+Executed GDB run in 1393.497623205185 seconds
+	POV 1: Matched in 310.5693247318268 seconds
+	POV 2: Matched in 306.1802673339844 seconds
+	POV 3: Matched in 776.7480311393738 seconds
+----------------------------------------
+2025-10-11 11:38:24: Executing Mathematical_Solver on port 10005
+2025-10-12 02:41:38: Finished executing Mathematical_Solver in 54194.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Mathematical_Solver --GDB_PORT 10005 -s --json
+Executed APG input generation in 17.08137059211731 seconds
+Executed APG trace generation in 34.4340980052948 seconds
+	Mathematical_Solver_pov_1.pov.input: Completed in 11.844526529312134 seconds
+	Mathematical_Solver_pov_2.pov.input: Completed in 11.724157810211182 seconds
+	Mathematical_Solver_pov_3.pov.input: Completed in 10.865413665771484 seconds
+Executed BAP lift in 10.583 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 54016.14946269989 seconds
+	POV 1: Timed out in 18005.414273023605 seconds
+	POV 2: Timed out in 18005.50934290886 seconds
+	POV 3: Timed out in 18005.225846767426 seconds
+Executed GDB run in 306.0655927658081 seconds
+	POV 1: Matched in 97.07246470451355 seconds
+	POV 2: Matched in 103.82249116897583 seconds
+	POV 3: Matched in 105.17063689231873 seconds
+----------------------------------------
+2025-10-12 02:39:58: Executing Particle_Simulator on port 9999
+2025-10-12 02:44:08: Finished executing Particle_Simulator in 250.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Particle_Simulator --GDB_PORT 9999 -s --json
+Executed APG input generation in 6.298482179641724 seconds
+Executed APG trace generation in 12.455336332321167 seconds
+	Particle_Simulator_pov_1.pov.input: Completed in 12.455336332321167 seconds
+Executed BAP lift in 6.788 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 60.070048570632935 seconds
+	POV 1: Completed in 60.070048570632935 seconds
+Executed GDB run in 156.62840819358826 seconds
+	POV 1: Matched in 156.62840819358826 seconds
+----------------------------------------
+2025-10-12 02:44:08: Executing Personal_Fitness_Manager on port 9999
+2025-10-12 02:45:22: Finished executing Personal_Fitness_Manager in 74.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Personal_Fitness_Manager --GDB_PORT 9999 -s --json
+Executed APG input generation in 6.023281574249268 seconds
+Executed APG trace generation in 13.550664901733398 seconds
+	Personal_Fitness_Manager_pov_1.pov.input: Completed in 13.550664901733398 seconds
+Executed BAP lift in 16.215 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 11.018945217132568 seconds
+	POV 1: Completed in 11.018945217132568 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+Executed GDB run in 10.114485740661621 seconds
+	POV 1: Matched in 10.114485740661621 seconds
+----------------------------------------
+2025-10-11 17:50:47: Executing Multi_Arena_Pursuit_Simulator on port 10001
+2025-10-12 03:52:36: Finished executing Multi_Arena_Pursuit_Simulator in 36109.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Multi_Arena_Pursuit_Simulator --GDB_PORT 10001 -s --json
+Executed APG input generation in 20.787266731262207 seconds
+Executed APG trace generation in 45.6980242729187 seconds
+	Multi_Arena_Pursuit_Simulator_pov_1.pov.input: Completed in 45.6980242729187 seconds
+Executed BAP lift in 13.58 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18007.046607494354 seconds
+	POV 1: Timed out in 18007.046607494354 seconds
+Executed GDB run in 18000.97238588333 seconds
+	POV 1: Non-matched - Timed out by total time in 18000.97238588333 seconds
+----------------------------------------
+2025-10-12 03:52:36: Executing Query_Calculator on port 10001
+2025-10-12 05:03:09: Finished executing Query_Calculator in 4233.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Query_Calculator --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.138962984085083 seconds
+Executed APG trace generation in 15.021464586257935 seconds
+	Query_Calculator_pov_1.pov.input: Completed in 15.021464586257935 seconds
+Executed BAP lift in 21.285 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1615.7262632846832 seconds
+	POV 1: Found Out-of-bounds c_Read in 1615.7262632846832 seconds
+Executed GDB run in 2564.447698354721 seconds
+	POV 1: Matched in 2564.447698354721 seconds
+----------------------------------------
+2025-10-11 19:23:44: Executing Multi_User_Calendar on port 10011
+2025-10-12 05:24:51: Finished executing Multi_User_Calendar in 36067.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Multi_User_Calendar --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.432206869125366 seconds
+Executed APG trace generation in 22.53758978843689 seconds
+	Multi_User_Calendar_pov_1.pov.input: Completed in 22.53758978843689 seconds
+Executed BAP lift in 18.636 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.58604335785 seconds
+	POV 1: Timed out in 18005.58604335785 seconds
+Executed GDB run in 18001.240171432495 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.240171432495 seconds
+----------------------------------------
+2025-10-12 05:24:51: Executing REMATCH_1--Hat_Trick--Morris_Worm on port 10011
+2025-10-12 06:07:24: Finished executing REMATCH_1--Hat_Trick--Morris_Worm in 2553.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=REMATCH_1--Hat_Trick--Morris_Worm --GDB_PORT 10011 -s --json
+Executed APG input generation in 16.078596591949463 seconds
+Executed APG trace generation in 32.65977740287781 seconds
+	REMATCH_1--Hat_Trick--Morris_Worm_1_pov_2.pov.input: Completed in 11.310316324234009 seconds
+	REMATCH_1--Hat_Trick--Morris_Worm_1_pov_1.pov.input: Completed in 10.93140983581543 seconds
+	REMATCH_1--Hat_Trick--Morris_Worm_1_pov_3.pov.input: Completed in 10.41805124282837 seconds
+Executed BAP lift in 10.537 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 367.4121232032776 seconds
+	POV 1: Completed in 280.30154609680176 seconds
+	POV 2: Completed in 40.04963994026184 seconds
+	POV 3: Completed in 47.06093716621399 seconds
+Executed GDB run in 2203.9471435546875 seconds
+	POV 1: Matched in 1646.7235383987427 seconds
+	POV 2: Matched in 251.59032583236694 seconds
+	POV 3: Matched in 305.6332793235779 seconds
+----------------------------------------
+2025-10-12 02:03:37: Executing Packet_Analyzer on port 10013
+2025-10-12 06:46:31: Finished executing Packet_Analyzer in 16974.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Packet_Analyzer --GDB_PORT 10013 -s --json
+Executed APG input generation in 11.790390968322754 seconds
+Executed APG trace generation in 30.323524713516235 seconds
+	Packet_Analyzer_pov_2.pov.input: Completed in 18.50880265235901 seconds
+	Packet_Analyzer_pov_1.pov.input: Completed in 11.814722061157227 seconds
+Executed BAP lift in 7.979 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 2150.306210756302 seconds
+	POV 1: Found Out-of-bounds c_Write in 646.6812882423401 seconds
+	POV 2: Found Out-of-bounds c_Read in 1503.6249225139618 seconds
+Executed GDB run in 16263.495111465454 seconds
+	POV 1: Matched in 1647.94522190094 seconds
+	POV 2: Matched in 14615.549889564514 seconds
+----------------------------------------
+2025-10-12 06:46:31: Executing REMATCH_3--Address_Resolution_Service--SQL_Slammer on port 10013
+2025-10-12 07:04:43: Finished executing REMATCH_3--Address_Resolution_Service--SQL_Slammer in 1092.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=REMATCH_3--Address_Resolution_Service--SQL_Slammer --GDB_PORT 10013 -s --json
+Executed APG input generation in 6.120732069015503 seconds
+Executed APG trace generation in 14.470010042190552 seconds
+	REMATCH_3--Address_Resolution_Service--SQL_Slammer_pov_1.pov.input: Completed in 14.470010042190552 seconds
+Executed BAP lift in 10.406 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 395.42572951316833 seconds
+	POV 1: Found Illegal control-flow redirection to Concat(inp_cgc_receive-0x1 in 395.42572951316833 seconds
+Executed GDB run in 657.7975599765778 seconds
+	POV 1: Matched in 657.7975599765778 seconds
+----------------------------------------
+2025-10-11 21:51:23: Executing NarfAgainShell on port 10003
+2025-10-12 07:58:22: Finished executing NarfAgainShell in 36419.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=NarfAgainShell --GDB_PORT 10003 -s --json
+Executed APG input generation in 11.780944585800171 seconds
+Executed APG trace generation in 132.360209941864 seconds
+	NarfAgainShell_pov_2.pov.input: Timeout in 120.02027750015259 seconds
+	NarfAgainShell_pov_1.pov.input: Completed in 12.339932441711426 seconds
+Executed BAP lift in 9.639 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18252.680859088898 seconds
+	POV 1: Completed in 247.2763340473175 seconds
+	POV 2: Timed out in 18005.40452504158 seconds
+Executed GDB run in 19957.760467529297 seconds
+	POV 1: Matched in 1956.9189219474792 seconds
+	POV 2: Non-matched - Timed out by total time in 18000.841545581818 seconds
+----------------------------------------
+2025-10-12 02:45:22: Executing QuadtreeConways on port 9999
+2025-10-12 08:41:22: Finished executing QuadtreeConways in 21360.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=QuadtreeConways --GDB_PORT 9999 -s --json
+Executed APG input generation in 6.06364631652832 seconds
+Executed APG trace generation in 68.78638219833374 seconds
+	QuadtreeConways_pov_1.pov.input: Completed in 68.78638219833374 seconds
+Executed BAP lift in 9.376 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.306547880173 seconds
+	POV 1: Timed out in 18005.306547880173 seconds
+Executed GDB run in 3258.4513273239136 seconds
+	POV 1: Matched in 3258.4513273239136 seconds
+----------------------------------------
+2025-10-12 07:04:43: Executing REMATCH_4--CGCRPC_Server--MS08-067 on port 10013
+2025-10-12 08:58:42: Finished executing REMATCH_4--CGCRPC_Server--MS08-067 in 6839.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=REMATCH_4--CGCRPC_Server--MS08-067 --GDB_PORT 10013 -s --json
+Executed APG input generation in 20.689143896102905 seconds
+Executed APG trace generation in 14.517467975616455 seconds
+	REMATCH_4--CGCRPC_Server--MS08-067_pov_1.pov.input: Completed in 14.517467975616455 seconds
+Executed BAP lift in 22.456 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 2895.0876557826996 seconds
+	POV 1: Completed in 2895.0876557826996 seconds
+Executed GDB run in 3875.9589188098907 seconds
+	POV 1: Matched in 3875.9589188098907 seconds
+----------------------------------------
+2025-10-11 23:05:50: Executing On_Sale on port 10009
+2025-10-12 09:15:17: Finished executing On_Sale in 36567.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=On_Sale --GDB_PORT 10009 -s --json
+Executed APG input generation in 11.71620798110962 seconds
+Executed APG trace generation in 132.31234097480774 seconds
+	On_Sale_pov_2.pov.input: Completed in 12.252161979675293 seconds
+	On_Sale_pov_1.pov.input: Timeout in 120.06017899513245 seconds
+Executed BAP lift in 17.879 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18263.047473192215 seconds
+	POV 1: Timed out in 18006.60894727707 seconds
+	POV 2: Found Illegal control-flow redirection to Concat(inp_cgc_receive-0x5 in 256.4385259151459 seconds
+Executed GDB run in 18381.288557052612 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.402132749557 seconds
+	POV 2: Matched in 379.8864243030548 seconds
+----------------------------------------
+2025-10-12 08:41:22: Executing REMATCH_6--Secure_Server--Heartbleed on port 9999
+2025-10-12 10:06:56: Finished executing REMATCH_6--Secure_Server--Heartbleed in 5134.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=REMATCH_6--Secure_Server--Heartbleed --GDB_PORT 9999 -s --json
+Executed APG input generation in 20.7285258769989 seconds
+Executed APG trace generation in 12.861371994018555 seconds
+	REMATCH_6--Secure_Server--Heartbleed_pov_1.pov.input: Completed in 12.861371994018555 seconds
+Executed BAP lift in 13.893 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 3467.7096943855286 seconds
+	POV 1: Completed in 3467.7096943855286 seconds
+Executed GDB run in 1611.0164659023285 seconds
+	POV 1: Matched in 1611.0164659023285 seconds
+----------------------------------------
+2025-10-12 06:07:24: Executing REMATCH_2--Mail_Server--Crackaddr on port 10011
+2025-10-12 10:07:48: Finished executing REMATCH_2--Mail_Server--Crackaddr in 14424.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=REMATCH_2--Mail_Server--Crackaddr --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.332686901092529 seconds
+Executed APG trace generation in 13.227672576904297 seconds
+	REMATCH_2--Mail_Server--Crackaddr_pov_1.pov.input: Completed in 13.227672576904297 seconds
+Executed BAP lift in 13.033 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 6124.523598432541 seconds
+	POV 1: Found Illegal control-flow redirection to Concat(inp_cgc_receive-0x2 in 6124.523598432541 seconds
+Executed GDB run in 8257.742557048798 seconds
+	POV 1: Matched in 8257.742557048798 seconds
+----------------------------------------
+2025-10-12 09:15:17: Executing Recipe_Database on port 10009
+2025-10-12 10:41:34: Finished executing Recipe_Database in 5177.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Recipe_Database --GDB_PORT 10009 -s --json
+Executed APG input generation in 17.783204555511475 seconds
+Executed APG trace generation in 35.00151872634888 seconds
+	Recipe_Database_pov_2.pov.input: Completed in 12.50838303565979 seconds
+	Recipe_Database_pov_1.pov.input: Completed in 11.274176359176636 seconds
+	Recipe_Database_pov_3.pov.input: Completed in 11.218959331512451 seconds
+Executed BAP lift in 10.395 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 498.5443391799927 seconds
+	POV 1: Found Out-of-bounds c_Read in 135.1478464603424 seconds
+	POV 2: Found Out-of-bounds c_Read in 100.10981822013855 seconds
+	POV 3: Found Out-of-bounds c_Read in 263.2866744995117 seconds
+Executed GDB run in 4968.766971826553 seconds
+	POV 1: Matched in 1985.0558495521545 seconds
+	POV 2: Matched in 1249.4794232845306 seconds
+	POV 3: Matched in 1734.2316989898682 seconds
+----------------------------------------
+2025-10-12 07:58:22: Executing REMATCH_5--File_Explorer--LNK_Bug on port 10003
+2025-10-12 10:43:22: Finished executing REMATCH_5--File_Explorer--LNK_Bug in 9900.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=REMATCH_5--File_Explorer--LNK_Bug --GDB_PORT 10003 -s --json
+Executed APG input generation in 20.757697582244873 seconds
+Executed APG trace generation in 12.298585891723633 seconds
+	REMATCH_5--File_Explorer--LNK_Bug_pov_1.pov.input: Completed in 12.298585891723633 seconds
+Executed BAP lift in 12.464 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 5463.860476016998 seconds
+	POV 1: Completed in 5463.860476016998 seconds
+Executed GDB run in 4381.326594829559 seconds
+	POV 1: Matched in 4381.326594829559 seconds
+----------------------------------------
+2025-10-12 10:41:34: Executing SFTSCBSISS on port 10009
+2025-10-12 10:45:21: Finished executing SFTSCBSISS in 227.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=SFTSCBSISS --GDB_PORT 10009 -s --json
+Executed APG input generation in 6.122174978256226 seconds
+Executed APG trace generation in 11.021926879882812 seconds
+	SFTSCBSISS_pov_1.pov.input: Completed in 11.021926879882812 seconds
+Executed BAP lift in 8.159 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 74.08296227455139 seconds
+	POV 1: Found Illegal control-flow redirection to Concat(inp_cgc_receive-0x2 in 74.08296227455139 seconds
+Executed GDB run in 118.19011759757996 seconds
+	POV 1: Matched in 118.19011759757996 seconds
+----------------------------------------
+2025-10-12 00:49:46: Executing Pac_for_Edges on port 10007
+2025-10-12 10:51:18: Finished executing Pac_for_Edges in 36092.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Pac_for_Edges --GDB_PORT 10007 -s --json
+Executed APG input generation in 6.686526536941528 seconds
+Executed APG trace generation in 51.39946484565735 seconds
+	Pac_for_Edges_pov_1.pov.input: Completed in 51.39946484565735 seconds
+Executed BAP lift in 9.226 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18007.29213309288 seconds
+	POV 1: Timed out in 18007.29213309288 seconds
+Executed GDB run in 18001.441511392593 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.441511392593 seconds
+----------------------------------------
+2025-10-12 02:41:38: Executing Pattern_Finder on port 10005
+2025-10-12 12:11:01: Finished executing Pattern_Finder in 34163.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Pattern_Finder --GDB_PORT 10005 -s --json
+Executed APG input generation in 6.439183473587036 seconds
+Executed APG trace generation in 120.02153325080872 seconds
+	Pattern_Finder_pov_1.pov.input: Timeout in 120.02153325080872 seconds
+Executed BAP lift in 11.335 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.287798643112 seconds
+	POV 1: Timed out in 18005.287798643112 seconds
+Executed GDB run in 16006.892749786377 seconds
+	POV 1: Matched in 16006.892749786377 seconds
+----------------------------------------
+2025-10-12 10:07:48: Executing SCUBA_Dive_Logging on port 10011
+2025-10-12 12:38:33: Finished executing SCUBA_Dive_Logging in 9045.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=SCUBA_Dive_Logging --GDB_PORT 10011 -s --json
+Executed APG input generation in 11.726929187774658 seconds
+Executed APG trace generation in 133.00014114379883 seconds
+	SCUBA_Dive_Logging_pov_2.pov.input: Timeout in 120.0214593410492 seconds
+	SCUBA_Dive_Logging_pov_1.pov.input: Completed in 12.978681802749634 seconds
+Executed BAP lift in 13.79 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1043.1252722740173 seconds
+	POV 1: Found Out-of-bounds c_Read in 919.9834706783295 seconds
+	POV 2: Found Out-of-bounds c_Read in 123.14180159568787 seconds
+Executed GDB run in 7957.881352186203 seconds
+	POV 1: Matched in 7449.560270309448 seconds
+	POV 2: Matched in 508.32108187675476 seconds
+----------------------------------------
+2025-10-12 12:38:33: Executing Sample_Shipgame on port 10011
+2025-10-12 14:01:33: Finished executing Sample_Shipgame in 4980.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Sample_Shipgame --GDB_PORT 10011 -s --json
+Executed APG input generation in 11.656988859176636 seconds
+Executed APG trace generation in 24.904083967208862 seconds
+	Sample_Shipgame_pov_1.pov.input: Completed in 12.246342420578003 seconds
+	Sample_Shipgame_pov_2.pov.input: Completed in 12.65774154663086 seconds
+Executed BAP lift in 7.138 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 351.418087720871 seconds
+	POV 1: Found Out-of-bounds c_Write in 172.1931221485138 seconds
+	POV 2: Found Out-of-bounds c_Write in 179.22496557235718 seconds
+Executed GDB run in 4751.592238903046 seconds
+	POV 1: Matched in 1974.0726997852325 seconds
+	POV 2: Matched in 2777.519539117813 seconds
+----------------------------------------
+2025-10-12 14:01:33: Executing Scrum_Database on port 10011
+2025-10-12 14:33:58: Finished executing Scrum_Database in 1945.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Scrum_Database --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.182403326034546 seconds
+Executed APG trace generation in 11.226455688476562 seconds
+	Scrum_Database_pov_1.pov.input: Completed in 11.226455688476562 seconds
+Executed BAP lift in 11.244 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 230.2513873577118 seconds
+	POV 1: Found Out-of-bounds c_Read in 230.2513873577118 seconds
+Executed GDB run in 1677.5199038982391 seconds
+	POV 1: Matched in 1677.5199038982391 seconds
+----------------------------------------
+2025-10-12 10:43:22: Executing SLUR_reference_implementation on port 10003
+2025-10-12 18:17:56: Finished executing SLUR_reference_implementation in 27274.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=SLUR_reference_implementation --GDB_PORT 10003 -s --json
+Executed APG input generation in 11.539288759231567 seconds
+Executed APG trace generation in 27.41707420349121 seconds
+	SLUR_reference_implementation_pov_1.pov.input: Completed in 12.192515850067139 seconds
+	SLUR_reference_implementation_pov_2.pov.input: Completed in 15.224558353424072 seconds
+Executed BAP lift in 9.594 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 9215.786566734314 seconds
+	POV 1: Found Out-of-bounds c_Write in 544.5794520378113 seconds
+	POV 2: Found Out-of-bounds c_Read in 8671.207114696503 seconds
+Executed GDB run in 19440.47644019127 seconds
+	POV 1: Matched in 1439.4425156116486 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.03392457962 seconds
+----------------------------------------
+2025-10-12 18:17:56: Executing ShoutCTF on port 10003
+2025-10-12 18:32:19: Finished executing ShoutCTF in 863.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=ShoutCTF --GDB_PORT 10003 -s --json
+Executed APG input generation in 6.3612961769104 seconds
+Executed APG trace generation in 16.068845510482788 seconds
+	ShoutCTF_pov_1.pov.input: Completed in 16.068845510482788 seconds
+Executed BAP lift in 18.249 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 74.09378910064697 seconds
+	POV 1: Found Illegal c_control-flow redirection to 0xfd49c9 in 74.09378910064697 seconds
+Executed GDB run in 737.3748009204865 seconds
+	POV 1: Matched in 737.3748009204865 seconds
+----------------------------------------
+2025-10-12 05:03:09: Executing RAM_based_filesystem on port 10001
+2025-10-12 19:31:51: Finished executing RAM_based_filesystem in 52122.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=RAM_based_filesystem --GDB_PORT 10001 -s --json
+Executed APG input generation in 12.258045434951782 seconds
+Executed APG trace generation in 30.2111873626709 seconds
+	RAM_based_filesystem_pov_2.pov.input: Completed in 11.780576467514038 seconds
+	RAM_based_filesystem_pov_1.pov.input: Completed in 18.43061089515686 seconds
+Executed BAP lift in 12.202 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 20972.78369140625 seconds
+	POV 1: Timed out in 18005.57936859131 seconds
+	POV 2: Found Out-of-bounds c_Write in 2967.2043228149414 seconds
+Executed GDB run in 34048.40661072731 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.440373897552 seconds
+	POV 2: Matched in 16046.966236829758 seconds
+----------------------------------------
+2025-10-12 19:31:51: Executing Single-Sign-On on port 10001
+2025-10-12 19:34:54: Finished executing Single-Sign-On in 183.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Single-Sign-On --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.19868278503418 seconds
+Executed APG trace generation in 125.017653465271 seconds
+	Single-Sign-On_pov_1.pov.input: Timeout in 125.017653465271 seconds
+Executed BAP lift in 6.274 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 7.016323089599609 seconds
+	POV 1: Completed in 7.016323089599609 seconds
+Executed GDB run in 27.43178629875183 seconds
+	POV 1: Matched in 27.43178629875183 seconds
+----------------------------------------
+2025-10-12 19:34:54: Executing Snail_Mail on port 10001
+2025-10-12 19:37:34: Finished executing Snail_Mail in 160.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Snail_Mail --GDB_PORT 10001 -s --json
+Executed APG input generation in 5.736521005630493 seconds
+Executed APG trace generation in 12.272000551223755 seconds
+	Snail_Mail_pov_1.pov.input: Completed in 12.272000551223755 seconds
+Executed BAP lift in 7.564 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 22.03101944923401 seconds
+	POV 1: Completed in 22.03101944923401 seconds
+Executed GDB run in 101.36383414268494 seconds
+	POV 1: Matched in 101.36383414268494 seconds
+----------------------------------------
+2025-10-12 10:06:56: Executing Rejistar on port 9999
+2025-10-12 20:33:47: Finished executing Rejistar in 37611.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Rejistar --GDB_PORT 9999 -s --json
+Executed APG input generation in 11.329500198364258 seconds
+Executed APG trace generation in 36.24647331237793 seconds
+	Rejistar_pov_2.pov.input: Completed in 15.300535917282104 seconds
+	Rejistar_pov_1.pov.input: Completed in 20.945937395095825 seconds
+Executed BAP lift in 10.497 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18389.076405525208 seconds
+	POV 1: Timed out in 18005.609939098358 seconds
+	POV 2: Completed in 383.46646642684937 seconds
+Executed GDB run in 19533.23488330841 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.251879930496 seconds
+	POV 2: Matched in 1531.9830033779144 seconds
+----------------------------------------
+2025-10-12 10:45:21: Executing SOLFEDGE on port 10009
+2025-10-12 22:02:05: Finished executing SOLFEDGE in 40604.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=SOLFEDGE --GDB_PORT 10009 -s --json
+Executed APG input generation in 11.638082504272461 seconds
+Executed APG trace generation in 24.508772373199463 seconds
+	SOLFEDGE_pov_2.pov.input: Completed in 12.526225805282593 seconds
+	SOLFEDGE_pov_1.pov.input: Completed in 11.98254656791687 seconds
+Executed BAP lift in 3.693 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 9720.313421726227 seconds
+	POV 1: Found Out-of-bounds c_Write in 4553.842803478241 seconds
+	POV 2: Found Out-of-bounds c_Write in 5166.470618247986 seconds
+Executed GDB run in 36002.243520498276 seconds
+	POV 1: Non-matched - Timed out by total time in 18000.88399720192 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.359523296356 seconds
+----------------------------------------
+2025-10-12 14:33:58: Executing Secure_Compression on port 10011
+2025-10-12 22:02:54: Finished executing Secure_Compression in 26936.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Secure_Compression --GDB_PORT 10011 -s --json
+Executed APG input generation in 26.258214235305786 seconds
+Executed APG trace generation in 136.99440932273865 seconds
+	Secure_Compression_pov_1.pov.input: Completed in 16.97706389427185 seconds
+	Secure_Compression_pov_2.pov.input: Timeout in 120.0173454284668 seconds
+Executed BAP lift in 13.978 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 12578.381112337112 seconds
+	POV 1: Found Out-of-bounds c_Read in 10999.68133187294 seconds
+	POV 2: Completed in 1578.6997804641724 seconds
+Executed GDB run in 15745.524692058563 seconds
+	POV 1: Matched in 11187.307308912277 seconds
+	POV 2: Matched in 4558.217383146286 seconds
+----------------------------------------
+2025-10-12 08:58:42: Executing RRPN on port 10013
+2025-10-12 22:30:56: Finished executing RRPN in 48734.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=RRPN --GDB_PORT 10013 -s --json
+Executed APG input generation in 12.776427030563354 seconds
+Executed APG trace generation in 133.02025198936462 seconds
+	RRPN_pov_2.pov.input: Timeout in 120.02436208724976 seconds
+	RRPN_pov_1.pov.input: Completed in 12.995889902114868 seconds
+Executed BAP lift in 6.375 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 30567.633200883865 seconds
+	POV 1: Found can not execute instruction at eip = 4160499712 in 12562.398514032364 seconds
+	POV 2: Timed out in 18005.2346868515 seconds
+Executed GDB run in 36002.26671290398 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.28868174553 seconds
+	POV 2: Non-matched - Timed out by total time in 18000.978031158447 seconds
+----------------------------------------
+2025-10-12 22:02:54: Executing Stock_Exchange_Simulator on port 10011
+2025-10-12 22:54:54: Finished executing Stock_Exchange_Simulator in 3120.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Stock_Exchange_Simulator --GDB_PORT 10011 -s --json
+Executed APG input generation in 5.89463472366333 seconds
+Executed APG trace generation in 12.797049760818481 seconds
+	Stock_Exchange_Simulator_pov_1.pov.input: Completed in 12.797049760818481 seconds
+Executed BAP lift in 22.749 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1264.3673672676086 seconds
+	POV 1: Completed in 1264.3673672676086 seconds
+Executed GDB run in 1803.7660691738129 seconds
+	POV 1: Matched in 1803.7660691738129 seconds
+----------------------------------------
+2025-10-12 12:11:01: Executing Sad_Face_Template_Engine_SFTE on port 10005
+2025-10-12 23:15:17: Finished executing Sad_Face_Template_Engine_SFTE in 39856.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Sad_Face_Template_Engine_SFTE --GDB_PORT 10005 -s --json
+Executed APG input generation in 11.746830463409424 seconds
+Executed APG trace generation in 134.0352599620819 seconds
+	Sad_Face_Template_Engine_SFTE_pov_2.pov.input: Completed in 14.017997741699219 seconds
+	Sad_Face_Template_Engine_SFTE_pov_1.pov.input: Timeout in 120.01726222038269 seconds
+Executed BAP lift in 9.631 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18303.818259716034 seconds
+	POV 1: Timed out in 18005.458320617676 seconds
+	POV 2: Completed in 298.35993909835815 seconds
+Executed GDB run in 21681.833112478256 seconds
+	POV 1: Non-matched - Timed out by total time in 18004.90446782112 seconds
+	POV 2: Matched in 3676.928644657135 seconds
+----------------------------------------
+2025-10-12 18:32:19: Executing Simple_Stack_Machine on port 10003
+2025-10-12 23:21:11: Finished executing Simple_Stack_Machine in 17332.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Simple_Stack_Machine --GDB_PORT 10003 -s --json
+Executed APG input generation in 17.368640899658203 seconds
+Executed APG trace generation in 37.780646562576294 seconds
+	Simple_Stack_Machine_pov_2.pov.input: Completed in 12.51846718788147 seconds
+	Simple_Stack_Machine_pov_3.pov.input: Completed in 12.408109188079834 seconds
+	Simple_Stack_Machine_pov_1.pov.input: Completed in 12.85407018661499 seconds
+Executed BAP lift in 3.448 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 5138.585292100906 seconds
+	POV 1: Found Out-of-bounds c_Write in 1279.4035713672638 seconds
+	POV 2: Found Out-of-bounds c_Write in 806.87779545784 seconds
+	POV 3: Found Out-of-bounds c_Write in 3052.3039252758026 seconds
+Executed GDB run in 15982.11433839798 seconds
+	POV 1: Matched in 5408.27644777298 seconds
+	POV 2: Matched in 5086.310209989548 seconds
+	POV 3: Matched in 5487.527680635452 seconds
+----------------------------------------
+2025-10-12 22:54:54: Executing String_Info_Calculator on port 10011
+2025-10-12 23:24:21: Finished executing String_Info_Calculator in 1767.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=String_Info_Calculator --GDB_PORT 10011 -s --json
+Executed APG input generation in 20.70411252975464 seconds
+Executed APG trace generation in 10.99031400680542 seconds
+	String_Info_Calculator_pov_1.pov.input: Completed in 10.99031400680542 seconds
+Executed BAP lift in 8.559 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 490.54181122779846 seconds
+	POV 1: Completed in 490.54181122779846 seconds
+Executed GDB run in 1227.9352881908417 seconds
+	POV 1: Matched in 1227.9352881908417 seconds
+----------------------------------------
+2025-10-12 23:15:17: Executing String_Storage_and_Retrieval on port 10005
+2025-10-12 23:47:13: Finished executing String_Storage_and_Retrieval in 1916.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=String_Storage_and_Retrieval --GDB_PORT 10005 -s --json
+Executed APG input generation in 6.156587600708008 seconds
+Executed APG trace generation in 12.07242202758789 seconds
+	String_Storage_and_Retrieval_pov_1.pov.input: Completed in 12.07242202758789 seconds
+Executed BAP lift in 9.891 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 259.28225445747375 seconds
+	POV 1: Found Out-of-bounds c_Read in 259.28225445747375 seconds
+Executed GDB run in 1619.849446773529 seconds
+	POV 1: Matched in 1619.849446773529 seconds
+----------------------------------------
+2025-10-12 10:51:18: Executing SPIFFS on port 10007
+2025-10-13 00:33:11: Finished executing SPIFFS in 49313.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=SPIFFS --GDB_PORT 10007 -s --json
+Executed APG input generation in 12.030665874481201 seconds
+Executed APG trace generation in 132.9335286617279 seconds
+	SPIFFS_pov_1.pov.input: Timeout in 120.04083371162415 seconds
+	SPIFFS_pov_2.pov.input: Completed in 12.89269495010376 seconds
+Executed BAP lift in 15.434 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 19142.79273748398 seconds
+	POV 1: Timed out in 18005.516711711884 seconds
+	POV 2: Found Out-of-bounds c_Write in 1137.2760257720947 seconds
+Executed GDB run in 31134.22339129448 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.235686540604 seconds
+	POV 2: Matched in 13132.987704753876 seconds
+----------------------------------------
+2025-10-12 19:37:34: Executing Sorter on port 10001
+2025-10-13 01:17:26: Finished executing Sorter in 20392.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Sorter --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.154188632965088 seconds
+Executed APG trace generation in 125.01896095275879 seconds
+	Sorter_pov_1.pov.input: Timeout in 125.01896095275879 seconds
+Executed BAP lift in 9.472 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 2239.4400000572205 seconds
+	POV 1: Found can not execute instruction at eip = 4160483328 in 2239.4400000572205 seconds
+Executed GDB run in 18001.22511291504 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.22511291504 seconds
+----------------------------------------
+2025-10-13 01:17:26: Executing Thermal_Controller_v2 on port 10001
+2025-10-13 02:33:04: Finished executing Thermal_Controller_v2 in 4538.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Thermal_Controller_v2 --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.193951845169067 seconds
+Executed APG trace generation in 13.120099782943726 seconds
+	Thermal_Controller_v2_pov_1.pov.input: Completed in 13.120099782943726 seconds
+Executed BAP lift in 16.25 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 192.2118842601776 seconds
+	POV 1: Found Illegal control-flow redirection to Concat(inp_cgc_receive-0x1042 in 192.2118842601776 seconds
+Executed GDB run in 4294.634892702103 seconds
+	POV 1: Matched in 4294.634892702103 seconds
+----------------------------------------
+2025-10-12 22:02:05: Executing Square_Rabbit on port 10009
+2025-10-13 03:23:57: Finished executing Square_Rabbit in 19312.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Square_Rabbit --GDB_PORT 10009 -s --json
+Executed APG input generation in 6.309532403945923 seconds
+Executed APG trace generation in 14.327203512191772 seconds
+	Square_Rabbit_pov_1.pov.input: Completed in 14.327203512191772 seconds
+Executed BAP lift in 10.03 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.26310610771 seconds
+	POV 1: Timed out in 18005.26310610771 seconds
+Executed GDB run in 1263.7456512451172 seconds
+	POV 1: Matched in 1263.7456512451172 seconds
+----------------------------------------
+2025-10-13 03:23:57: Executing UTF-late on port 10009
+2025-10-13 03:32:33: Finished executing UTF-late in 516.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=UTF-late --GDB_PORT 10009 -s --json
+Executed APG input generation in 6.189138412475586 seconds
+Executed APG trace generation in 10.987253665924072 seconds
+	UTF-late_pov_1.pov.input: Completed in 10.987253665924072 seconds
+Executed BAP lift in 7.811 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 78.08891177177429 seconds
+	POV 1: Completed in 78.08891177177429 seconds
+Executed GDB run in 401.9743535518646 seconds
+	POV 1: Matched in 401.9743535518646 seconds
+----------------------------------------
+2025-10-13 03:32:33: Executing User_Manager on port 10009
+2025-10-13 03:33:39: Finished executing User_Manager in 66.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=User_Manager --GDB_PORT 10009 -s --json
+Executed APG input generation in 5.7580907344818115 seconds
+Executed APG trace generation in 13.879374742507935 seconds
+	User_Manager_pov_1.pov.input: Completed in 13.879374742507935 seconds
+Executed BAP lift in 11.376 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 11.018374919891357 seconds
+	POV 1: Completed in 11.018374919891357 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+Executed GDB run in 7.767261743545532 seconds
+	POV 1: Matched in 7.767261743545532 seconds
+----------------------------------------
+2025-10-12 22:30:56: Executing Street_map_service on port 10013
+2025-10-13 04:22:13: Finished executing Street_map_service in 21077.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Street_map_service --GDB_PORT 10013 -s --json
+Executed APG input generation in 6.255191087722778 seconds
+Executed APG trace generation in 11.773141384124756 seconds
+	Street_map_service_pov_1.pov.input: Completed in 11.773141384124756 seconds
+Executed BAP lift in 9.329 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 3037.293596982956 seconds
+	POV 1: Found Out-of-bounds c_Read in 3037.293596982956 seconds
+Executed GDB run in 18004.536736488342 seconds
+	POV 1: Non-matched - Timed out by total time in 18004.536736488342 seconds
+----------------------------------------
+2025-10-13 03:33:39: Executing ValveChecks on port 10009
+2025-10-13 04:53:43: Finished executing ValveChecks in 4804.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=ValveChecks --GDB_PORT 10009 -s --json
+Executed APG input generation in 32.94161033630371 seconds
+Executed APG trace generation in 65.63733768463135 seconds
+	ValveChecks_pov_6.pov.input: Completed in 11.143866062164307 seconds
+	ValveChecks_pov_2.pov.input: Completed in 11.408989667892456 seconds
+	ValveChecks_pov_1.pov.input: Completed in 10.962876796722412 seconds
+	ValveChecks_pov_4.pov.input: Completed in 10.859066724777222 seconds
+	ValveChecks_pov_3.pov.input: Completed in 10.499248743057251 seconds
+	ValveChecks_pov_5.pov.input: Completed in 10.7632896900177 seconds
+Executed BAP lift in 5.875 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 2266.4619748592377 seconds
+	POV 1: Completed in 396.43133091926575 seconds
+	POV 2: Found Out-of-bounds c_Read in 491.52966594696045 seconds
+	POV 3: Completed in 421.4501214027405 seconds
+	POV 4: Completed in 428.4639925956726 seconds
+	POV 5: Found Illegal control-flow redirection to Concat(inp_cgc_receive-0x25 in 80.10752153396606 seconds
+	POV 6: Found Out-of-bounds c_Read in 448.4793424606323 seconds
+Executed GDB run in 4288.999461174011 seconds
+	POV 1: Matched in 869.6445665359497 seconds
+	POV 2: Matched in 384.3236975669861 seconds
+	POV 3: Matched in 908.4287724494934 seconds
+	POV 4: Matched in 937.7512848377228 seconds
+	POV 5: Matched in 216.70084857940674 seconds
+	POV 6: Matched in 972.1502912044525 seconds
+----------------------------------------
+2025-10-13 00:33:11: Executing The_Longest_Road on port 10007
+2025-10-13 06:21:29: Finished executing The_Longest_Road in 20898.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=The_Longest_Road --GDB_PORT 10007 -s --json
+Executed APG input generation in 6.177477836608887 seconds
+Executed APG trace generation in 11.822968482971191 seconds
+	The_Longest_Road_pov_1.pov.input: Completed in 11.822968482971191 seconds
+Executed BAP lift in 9.122 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.967292785645 seconds
+	POV 1: Timed out in 18005.967292785645 seconds
+Executed GDB run in 2853.4341580867767 seconds
+	POV 1: Matched in 2853.4341580867767 seconds
+----------------------------------------
+2025-10-12 20:33:47: Executing Space_Attackers on port 9999
+2025-10-13 06:36:22: Finished executing Space_Attackers in 36155.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Space_Attackers --GDB_PORT 9999 -s --json
+Executed APG input generation in 7.08625054359436 seconds
+Executed APG trace generation in 120.02830839157104 seconds
+	Space_Attackers_pov_1.pov.input: Timeout in 120.02830839157104 seconds
+Executed BAP lift in 9.562 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.83906030655 seconds
+	POV 1: Timed out in 18005.83906030655 seconds
+Executed GDB run in 18001.071276187897 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.071276187897 seconds
+----------------------------------------
+2025-10-13 06:36:22: Executing Virtual_Machine on port 9999
+2025-10-13 06:37:37: Finished executing Virtual_Machine in 75.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Virtual_Machine --GDB_PORT 9999 -s --json
+Executed APG input generation in 6.449717044830322 seconds
+Executed APG trace generation in 13.977376222610474 seconds
+	Virtual_Machine_pov_1.pov.input: Completed in 13.977376222610474 seconds
+Executed BAP lift in 18.963 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 13.025393009185791 seconds
+	POV 1: Completed in 13.025393009185791 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+Executed GDB run in 6.250366926193237 seconds
+	POV 1: Matched in 6.250366926193237 seconds
+----------------------------------------
+2025-10-13 06:37:37: Executing Water_Treatment_Facility_Simulator on port 9999
+2025-10-13 06:57:28: Finished executing Water_Treatment_Facility_Simulator in 1191.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Water_Treatment_Facility_Simulator --GDB_PORT 9999 -s --json
+Executed APG input generation in 20.707216501235962 seconds
+Executed APG trace generation in 20.155874729156494 seconds
+	Water_Treatment_Facility_Simulator_pov_1.pov.input: Completed in 20.155874729156494 seconds
+Executed BAP lift in 15.132 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 120.13475251197815 seconds
+	POV 1: Completed in 120.13475251197815 seconds
+Executed GDB run in 1006.2028408050537 seconds
+	POV 1: Matched in 1006.2028408050537 seconds
+----------------------------------------
+2025-10-13 06:57:28: Executing WhackJack on port 9999
+2025-10-13 07:04:10: Finished executing WhackJack in 402.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=WhackJack --GDB_PORT 9999 -s --json
+Executed APG input generation in 20.775614261627197 seconds
+Executed APG trace generation in 120.11658883094788 seconds
+	WhackJack_pov_1.pov.input: Timeout in 120.11658883094788 seconds
+Executed BAP lift in 12.945 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 40.047820806503296 seconds
+	POV 1: Completed in 40.047820806503296 seconds
+Executed GDB run in 199.20033264160156 seconds
+	POV 1: Matched in 199.20033264160156 seconds
+----------------------------------------
+2025-10-13 04:22:13: Executing Vector_Graphics_2 on port 10013
+2025-10-13 07:14:59: Finished executing Vector_Graphics_2 in 10366.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Vector_Graphics_2 --GDB_PORT 10013 -s --json
+Executed APG input generation in 11.620447874069214 seconds
+Executed APG trace generation in 22.195318460464478 seconds
+	Vector_Graphics_2_pov_1.pov.input: Completed in 11.286176919937134 seconds
+	Vector_Graphics_2_pov_2.pov.input: Completed in 10.909141540527344 seconds
+Executed BAP lift in 8.735 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 4831.096730470657 seconds
+	POV 1: Found Out-of-bounds c_Write in 33.042200326919556 seconds
+	POV 2: Found Out-of-bounds c_Read in 4798.054530143738 seconds
+Executed GDB run in 5540.722012042999 seconds
+	POV 1: Matched in 57.739073753356934 seconds
+	POV 2: Matched in 5482.982938289642 seconds
+----------------------------------------
+2025-10-13 06:21:29: Executing Venture_Calculator on port 10007
+2025-10-13 07:46:30: Finished executing Venture_Calculator in 5101.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Venture_Calculator --GDB_PORT 10007 -s --json
+Executed APG input generation in 7.4075093269348145 seconds
+Executed APG trace generation in 24.89138150215149 seconds
+	Venture_Calculator_pov_1.pov.input: Completed in 24.89138150215149 seconds
+Executed BAP lift in 17.279 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 966.0348825454712 seconds
+	POV 1: Completed in 966.0348825454712 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+Executed GDB run in 4072.3048870563507 seconds
+	POV 1: Matched in 4072.3048870563507 seconds
+----------------------------------------
+2025-10-13 07:46:30: Executing basic_emulator on port 10007
+2025-10-13 08:21:30: Finished executing basic_emulator in 2100.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=basic_emulator --GDB_PORT 10007 -s --json
+Executed APG input generation in 17.49532461166382 seconds
+Executed APG trace generation in 34.50271463394165 seconds
+	basic_emulator_pov_2.pov.input: Completed in 11.417948007583618 seconds
+	basic_emulator_pov_1.pov.input: Completed in 10.979800939559937 seconds
+	basic_emulator_pov_3.pov.input: Completed in 12.104965686798096 seconds
+Executed BAP lift in 9.753 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1735.861364364624 seconds
+	POV 1: Completed in 572.6105601787567 seconds
+	POV 2: Completed in 579.6127600669861 seconds
+	POV 3: Completed in 583.6380441188812 seconds
+Executed GDB run in 882.2663433551788 seconds
+	POV 1: Matched in 291.8942036628723 seconds
+	POV 2: Matched in 296.5517568588257 seconds
+	POV 3: Matched in 293.82038283348083 seconds
+----------------------------------------
+2025-10-13 07:04:10: Executing WordCompletion on port 9999
+2025-10-13 08:39:21: Finished executing WordCompletion in 5711.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=WordCompletion --GDB_PORT 9999 -s --json
+Executed APG input generation in 6.075802564620972 seconds
+Executed APG trace generation in 12.50268840789795 seconds
+	WordCompletion_pov_1.pov.input: Completed in 12.50268840789795 seconds
+Executed BAP lift in 3.951 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 1602.6790823936462 seconds
+	POV 1: Found Out-of-bounds c_Read in 1602.6790823936462 seconds
+Executed GDB run in 4073.8825154304504 seconds
+	POV 1: Matched in 4073.8825154304504 seconds
+----------------------------------------
+2025-10-12 23:24:21: Executing TFTTP on port 10011
+2025-10-13 09:26:51: Finished executing TFTTP in 36150.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=TFTTP --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.268422842025757 seconds
+Executed APG trace generation in 120.01829504966736 seconds
+	TFTTP_pov_1.pov.input: Timeout in 120.01829504966736 seconds
+Executed BAP lift in 5.078 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.475903511047 seconds
+	POV 1: Timed out in 18005.475903511047 seconds
+Executed GDB run in 18001.29004383087 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.29004383087 seconds
+----------------------------------------
+2025-10-13 09:26:51: Executing cotton_swab_arithmetic on port 10011
+2025-10-13 09:29:23: Finished executing cotton_swab_arithmetic in 152.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=cotton_swab_arithmetic --GDB_PORT 10011 -s --json
+Executed APG input generation in 11.378755331039429 seconds
+Executed APG trace generation in 22.76699662208557 seconds
+	cotton_swab_arithmetic_pov_2.pov.input: Completed in 11.411801815032959 seconds
+	cotton_swab_arithmetic_pov_1.pov.input: Completed in 11.355194807052612 seconds
+Executed BAP lift in 3.049 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 59.08377504348755 seconds
+	POV 1: Found Out-of-bounds c_Write in 29.046233654022217 seconds
+	POV 2: Completed in 30.037541389465332 seconds
+Executed GDB run in 75.8616771697998 seconds
+	POV 1: Matched in 38.62252974510193 seconds
+	POV 2: Matched in 37.239147424697876 seconds
+----------------------------------------
+2025-10-13 09:29:23: Executing cyber_blogger on port 10011
+2025-10-13 09:36:03: Finished executing cyber_blogger in 400.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=cyber_blogger --GDB_PORT 10011 -s --json
+Executed APG input generation in 26.244603157043457 seconds
+Executed APG trace generation in 135.07988715171814 seconds
+	cyber_blogger_pov_2.pov.input: Timeout in 120.14322543144226 seconds
+	cyber_blogger_pov_1.pov.input: Completed in 14.936661720275879 seconds
+Executed BAP lift in 17.124 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 76.10493087768555 seconds
+	POV 1: Completed in 36.051018476486206 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+	POV 2: Completed in 40.05391240119934 seconds (hit TODO: Special("@attribute:(bap:call _Znwj:external)"))
+Executed GDB run in 167.84537506103516 seconds
+	POV 1: Matched in 84.9067792892456 seconds
+	POV 2: Matched in 82.93859577178955 seconds
+----------------------------------------
+2025-10-13 09:36:03: Executing electronictrading on port 10011
+2025-10-13 09:47:53: Finished executing electronictrading in 710.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=electronictrading --GDB_PORT 10011 -s --json
+Executed APG input generation in 28.50633192062378 seconds
+Executed APG trace generation in 57.9548544883728 seconds
+	electronictrading_pov_4.pov.input: Completed in 11.76436996459961 seconds
+	electronictrading_pov_1.pov.input: Completed in 11.311352014541626 seconds
+	electronictrading_pov_5.pov.input: Completed in 12.149096250534058 seconds
+	electronictrading_pov_2.pov.input: Completed in 11.951446294784546 seconds
+	electronictrading_pov_3.pov.input: Completed in 10.778589963912964 seconds
+Executed BAP lift in 5.311 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 176.23486065864563 seconds
+	POV 1: Found Out-of-bounds c_Read in 7.01520299911499 seconds
+	POV 2: Completed in 25.034707069396973 seconds
+	POV 3: Found Out-of-bounds c_Write in 38.04478931427002 seconds
+	POV 4: Found Out-of-bounds c_Write in 78.09641623497009 seconds
+	POV 5: Completed in 28.043745040893555 seconds
+Executed GDB run in 578.3794631958008 seconds
+	POV 1: Matched in 3.115137815475464 seconds
+	POV 2: Matched in 111.00238490104675 seconds
+	POV 3: Matched in 138.20324516296387 seconds
+	POV 4: Matched in 215.359356880188 seconds
+	POV 5: Matched in 110.69933843612671 seconds
+----------------------------------------
+2025-10-13 09:47:53: Executing expression_database on port 10011
+2025-10-13 10:01:45: Finished executing expression_database in 832.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=expression_database --GDB_PORT 10011 -s --json
+Executed APG input generation in 6.086301565170288 seconds
+Executed APG trace generation in 15.400768995285034 seconds
+	expression_database_pov_1.pov.input: Completed in 15.400768995285034 seconds
+Executed BAP lift in 9.749 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 141.1627974510193 seconds
+	POV 1: Completed in 141.1627974510193 seconds (hit TODO: Special("@attribute:(bap:call setjmp:external)"))
+Executed GDB run in 648.3634533882141 seconds
+	POV 1: Matched in 648.3634533882141 seconds
+----------------------------------------
+2025-10-13 10:01:45: Executing greeter on port 10011
+2025-10-13 10:12:46: Finished executing greeter in 661.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=greeter --GDB_PORT 10011 -s --json
+Executed APG input generation in 23.11553716659546 seconds
+Executed APG trace generation in 44.58350205421448 seconds
+	greeter_pov_1.pov.input: Completed in 11.360158681869507 seconds
+	greeter_pov_2.pov.input: Completed in 10.6122465133667 seconds
+	greeter_pov_4.pov.input: Completed in 11.033532857894897 seconds
+	greeter_pov_3.pov.input: Completed in 11.577564001083374 seconds
+Executed BAP lift in 8.171 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 100.1379451751709 seconds
+	POV 1: Completed in 23.032097101211548 seconds
+	POV 2: Completed in 26.034666061401367 seconds
+	POV 3: Completed in 25.034355640411377 seconds
+	POV 4: Completed in 26.036826372146606 seconds
+Executed GDB run in 551.0413503646851 seconds
+	POV 1: Non-matched - Control flow is different in 132.1770522594452 seconds
+	POV 2: Non-matched - Control flow is different in 137.68983459472656 seconds
+	POV 3: Non-matched - Control flow is different in 140.56797862052917 seconds
+	POV 4: Non-matched - Control flow is different in 140.60648488998413 seconds
+----------------------------------------
+2025-10-12 23:21:11: Executing TAINTEDLOVE on port 10003
+2025-10-13 10:29:16: Finished executing TAINTEDLOVE in 40085.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=TAINTEDLOVE --GDB_PORT 10003 -s --json
+Executed APG input generation in 20.981788158416748 seconds
+Executed APG trace generation in 271.9652371406555 seconds
+	TAINTEDLOVE_pov_1.pov.input: Completed in 13.024719953536987 seconds
+	TAINTEDLOVE_pov_2.pov.input: Timeout in 125.01365208625793 seconds
+	TAINTEDLOVE_pov_4.pov.input: Completed in 13.903947114944458 seconds
+	TAINTEDLOVE_pov_3.pov.input: Timeout in 120.02291798591614 seconds
+Executed BAP lift in 3.765 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 39150.65444135666 seconds
+	POV 1: Timed out in 18005.206698417664 seconds
+	POV 2: Completed in 4071.336047887802 seconds
+	POV 3: Completed in 16985.99804830551 seconds
+	POV 4: Found Out-of-bounds c_Write in 88.11364674568176 seconds
+Executed GDB run in 17174.913336992264 seconds
+	POV 1: Matched in 12975.426446199417 seconds
+	POV 2: Matched in 3487.384765148163 seconds
+	POV 3: Non-matched - Control flow is different in 675.3940658569336 seconds
+	POV 4: Matched in 36.708059787750244 seconds
+----------------------------------------
+2025-10-13 04:53:43: Executing Vector_Graphics_Format on port 10009
+2025-10-13 13:07:44: Finished executing Vector_Graphics_Format in 29641.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Vector_Graphics_Format --GDB_PORT 10009 -s --json
+Executed APG input generation in 11.772807359695435 seconds
+Executed APG trace generation in 31.217292070388794 seconds
+	Vector_Graphics_Format_pov_2.pov.input: Completed in 13.582479476928711 seconds
+	Vector_Graphics_Format_pov_1.pov.input: Completed in 17.634812593460083 seconds
+Executed BAP lift in 8.689 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 16896.874197006226 seconds
+	POV 1: Found Out-of-bounds c_Write in 7886.321105480194 seconds
+	POV 2: Completed in 9010.553091526031 seconds
+Executed GDB run in 21694.28328037262 seconds
+	POV 1: Non-matched - Timed out by total time in 18002.755231142044 seconds
+	POV 2: Non-matched - AVD continued after GDB stopped in 3691.5280492305756 seconds
+----------------------------------------
+2025-10-13 02:33:04: Executing Tick-A-Tack on port 10001
+2025-10-13 13:16:27: Finished executing Tick-A-Tack in 38603.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=Tick-A-Tack --GDB_PORT 10001 -s --json
+Executed APG input generation in 12.113616943359375 seconds
+Executed APG trace generation in 61.858482360839844 seconds
+	Tick-A-Tack_pov_2.pov.input: Completed in 11.635198831558228 seconds
+	Tick-A-Tack_pov_1.pov.input: Completed in 50.223283529281616 seconds
+Executed BAP lift in 6.651 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18285.001237630844 seconds
+	POV 1: Timed out in 18007.522801160812 seconds
+	POV 2: Found Out-of-bounds c_Write in 277.47843647003174 seconds
+Executed GDB run in 20497.520994901657 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.310619354248 seconds
+	POV 2: Matched in 2496.210375547409 seconds
+----------------------------------------
+2025-10-13 13:16:27: Executing netstorage on port 10001
+2025-10-13 13:30:46: Finished executing netstorage in 859.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=netstorage --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.191209554672241 seconds
+Executed APG trace generation in 11.51809048652649 seconds
+	netstorage_pov_1.pov.input: Completed in 11.51809048652649 seconds
+Executed BAP lift in 5.773 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 156.17842388153076 seconds
+	POV 1: Found Illegal control-flow redirection to 1 in 156.17842388153076 seconds
+Executed GDB run in 667.9733781814575 seconds
+	POV 1: Matched in 667.9733781814575 seconds
+----------------------------------------
+2025-10-13 07:14:59: Executing XStore on port 10013
+2025-10-13 14:35:01: Finished executing XStore in 26402.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=XStore --GDB_PORT 10013 -s --json
+Executed APG input generation in 6.399849891662598 seconds
+Executed APG trace generation in 20.5788733959198 seconds
+	XStore_pov_1.pov.input: Completed in 20.5788733959198 seconds
+Executed BAP lift in 16.351 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.173475265503 seconds
+	POV 1: Timed out in 18005.173475265503 seconds
+Executed GDB run in 8340.049359083176 seconds
+	POV 1: Matched in 8340.049359083176 seconds
+----------------------------------------
+2025-10-12 23:47:13: Executing TextSearch on port 10005
+2025-10-13 14:49:37: Finished executing TextSearch in 54144.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=TextSearch --GDB_PORT 10005 -s --json
+Executed APG input generation in 11.447041511535645 seconds
+Executed APG trace generation in 102.84956359863281 seconds
+	TextSearch_pov_2.pov.input: Completed in 16.40873074531555 seconds
+	TextSearch_pov_1.pov.input: Completed in 86.44083285331726 seconds
+Executed BAP lift in 8.487 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 36008.12361288071 seconds
+	POV 1: Timed out in 18004.077566623688 seconds
+	POV 2: Timed out in 18004.04604625702 seconds
+Executed GDB run in 36007.719334602356 seconds
+	POV 1: Non-matched - Timed out by total time in 18006.67333817482 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.045996427536 seconds
+----------------------------------------
+2025-10-13 08:21:30: Executing basic_messaging on port 10007
+2025-10-13 18:24:01: Finished executing basic_messaging in 36151.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=basic_messaging --GDB_PORT 10007 -s --json
+Executed APG input generation in 6.1604697704315186 seconds
+Executed APG trace generation in 120.02254343032837 seconds
+	basic_messaging_pov_1.pov.input: Timeout in 120.02254343032837 seconds
+Executed BAP lift in 6.018 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.539586782455 seconds
+	POV 1: Timed out in 18005.539586782455 seconds
+Executed GDB run in 18001.125101089478 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.125101089478 seconds
+----------------------------------------
+2025-10-13 08:39:21: Executing chess_mimic on port 9999
+2025-10-13 18:41:59: Finished executing chess_mimic in 36158.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=chess_mimic --GDB_PORT 9999 -s --json
+Executed APG input generation in 6.258589029312134 seconds
+Executed APG trace generation in 120.21276235580444 seconds
+	chess_mimic_pov_1.pov.input: Timeout in 120.21276235580444 seconds
+Executed BAP lift in 6.933 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.83696079254 seconds
+	POV 1: Timed out in 18005.83696079254 seconds
+Executed GDB run in 18001.159650325775 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.159650325775 seconds
+----------------------------------------
+2025-10-13 18:41:59: Executing root64_and_parcour on port 9999
+2025-10-13 18:45:54: Finished executing root64_and_parcour in 235.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=root64_and_parcour --GDB_PORT 9999 -s --json
+Executed APG input generation in 11.822860479354858 seconds
+Executed APG trace generation in 26.458189249038696 seconds
+	root64_and_parcour_pov_2.pov.input: Completed in 13.666075944900513 seconds
+	root64_and_parcour_pov_1.pov.input: Completed in 12.792113304138184 seconds
+Executed BAP lift in 7.219 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 93.11557459831238 seconds
+	POV 1: Completed in 42.05270504951477 seconds
+	POV 2: Completed in 51.06286954879761 seconds
+Executed GDB run in 134.82800579071045 seconds
+	POV 1: Matched in 66.65903615951538 seconds
+	POV 2: Matched in 68.16896963119507 seconds
+----------------------------------------
+2025-10-13 14:49:37: Executing pizza_ordering_system on port 10005
+2025-10-13 20:01:44: Finished executing pizza_ordering_system in 18727.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=pizza_ordering_system --GDB_PORT 10005 -s --json
+Executed APG input generation in 31.27324914932251 seconds
+Executed APG trace generation in 102.4697437286377 seconds
+	pizza_ordering_system_pov_1.pov.input: Completed in 13.542624235153198 seconds
+	pizza_ordering_system_pov_3.pov.input: Completed in 73.10022497177124 seconds
+	pizza_ordering_system_pov_2.pov.input: Completed in 15.826894521713257 seconds
+Executed BAP lift in 21.013 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 547.5989077091217 seconds
+	POV 1: Completed in 40.06027913093567 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+	POV 2: Completed in 41.04641389846802 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+	POV 3: Completed in 466.492214679718 seconds (hit TODO: Special("@attribute:(bap:call _Znaj:external)"))
+Executed GDB run in 18471.427396059036 seconds
+	POV 1: Matched in 230.80276918411255 seconds
+	POV 2: Matched in 234.42922711372375 seconds
+	POV 3: Non-matched - Timed out by total time in 18006.1953997612 seconds
+----------------------------------------
+2025-10-13 20:01:44: Executing simpleOCR on port 10005
+2025-10-13 20:07:34: Finished executing simpleOCR in 350.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=simpleOCR --GDB_PORT 10005 -s --json
+Executed APG input generation in 12.599647760391235 seconds
+Executed APG trace generation in 240.04783844947815 seconds
+	simpleOCR_pov_1.pov.input: Timeout in 120.02579712867737 seconds
+	simpleOCR_pov_2.pov.input: Timeout in 120.02204132080078 seconds
+Executed BAP lift in 8.84 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 76.09899020195007 seconds
+	POV 1: Completed in 39.05126333236694 seconds
+	POV 2: Completed in 37.04772686958313 seconds
+Executed GDB run in 2.7562060356140137 seconds
+	POV 1: Matched in 1.3915491104125977 seconds
+	POV 2: Matched in 1.364656925201416 seconds
+----------------------------------------
+2025-10-13 18:45:54: Executing router_simulator on port 9999
+2025-10-13 20:59:17: Finished executing router_simulator in 8003.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=router_simulator --GDB_PORT 9999 -s --json
+Executed APG input generation in 11.269028663635254 seconds
+Executed APG trace generation in 24.901979684829712 seconds
+	router_simulator_pov_1.pov.input: Completed in 12.582788705825806 seconds
+	router_simulator_pov_2.pov.input: Completed in 12.319190979003906 seconds
+Executed BAP lift in 8.353 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 513.5577204227448 seconds
+	POV 1: Found Out-of-bounds c_Read in 283.3041412830353 seconds
+	POV 2: Completed in 230.25357913970947 seconds
+Executed GDB run in 7664.711311578751 seconds
+	POV 1: Matched in 3939.348260641098 seconds
+	POV 2: Matched in 3725.3630509376526 seconds
+----------------------------------------
+2025-10-13 10:29:16: Executing humaninterface on port 10003
+2025-10-13 21:02:00: Finished executing humaninterface in 37964.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=humaninterface --GDB_PORT 10003 -s --json
+Executed APG input generation in 11.532966136932373 seconds
+Executed APG trace generation in 26.812227249145508 seconds
+	humaninterface_pov_1.pov.input: Completed in 13.809369087219238 seconds
+	humaninterface_pov_2.pov.input: Completed in 13.00285816192627 seconds
+Executed BAP lift in 6.104 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 4119.461433172226 seconds
+	POV 1: Found Out-of-bounds c_Write in 1904.0569410324097 seconds
+	POV 2: Found Out-of-bounds c_Write in 2215.4044921398163 seconds
+Executed GDB run in 36002.60578250885 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.424179553986 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.181602954865 seconds
+----------------------------------------
+2025-10-13 20:07:34: Executing simple_integer_calculator on port 10005
+2025-10-13 21:46:53: Finished executing simple_integer_calculator in 5959.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=simple_integer_calculator --GDB_PORT 10005 -s --json
+Executed APG input generation in 22.580652713775635 seconds
+Executed APG trace generation in 75.21120071411133 seconds
+	simple_integer_calculator_pov_2.pov.input: Completed in 12.350717544555664 seconds
+	simple_integer_calculator_pov_1.pov.input: Completed in 11.914510250091553 seconds
+	simple_integer_calculator_pov_3.pov.input: Completed in 11.14021372795105 seconds
+	simple_integer_calculator_pov_4.pov.input: Completed in 39.80575919151306 seconds
+Executed BAP lift in 11.135 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 2543.790719270706 seconds
+	POV 1: Found Illegal c_control-flow redirection to 0x8073000 in 68.0779960155487 seconds
+	POV 2: Found Out-of-bounds c_Read in 439.48775243759155 seconds
+	POV 3: Found Out-of-bounds c_Read in 17.02736783027649 seconds
+	POV 4: Found Out-of-bounds c_Write in 2019.1976029872894 seconds
+Executed GDB run in 4719.407684326172 seconds
+	POV 1: Matched in 194.2431342601776 seconds
+	POV 2: Matched in 1192.2071866989136 seconds
+	POV 3: Matched in 35.42149591445923 seconds
+	POV 4: Matched in 3297.5358674526215 seconds
+----------------------------------------
+2025-10-13 21:46:53: Executing stream_vm on port 10005
+2025-10-13 21:47:59: Finished executing stream_vm in 66.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=stream_vm --GDB_PORT 10005 -s --json
+Executed APG input generation in 11.578747034072876 seconds
+Executed APG trace generation in 25.14382243156433 seconds
+	stream_vm_pov_1.pov.input: Completed in 12.684255361557007 seconds
+	stream_vm_pov_2.pov.input: Completed in 12.459567070007324 seconds
+Executed BAP lift in 5.454 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 12.024192094802856 seconds
+	POV 1: Found Illegal c_control-flow redirection to 0x54ebf631 in 6.012744188308716 seconds
+	POV 2: Found Illegal c_control-flow redirection to 0x54 in 6.011447906494141 seconds
+Executed GDB run in 5.6989545822143555 seconds
+	POV 1: Matched in 2.67160701751709 seconds
+	POV 2: Matched in 3.0273475646972656 seconds
+----------------------------------------
+2025-10-13 21:02:00: Executing stack_vm on port 10003
+2025-10-13 22:19:19: Finished executing stack_vm in 4639.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=stack_vm --GDB_PORT 10003 -s --json
+Executed APG input generation in 11.573068618774414 seconds
+Executed APG trace generation in 24.30630326271057 seconds
+	stack_vm_pov_2.pov.input: Completed in 12.066253423690796 seconds
+	stack_vm_pov_1.pov.input: Completed in 12.240049839019775 seconds
+Executed BAP lift in 4.376 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 789.8611900806427 seconds
+	POV 1: Found Out-of-bounds c_Read in 120.13723230361938 seconds
+	POV 2: Found Out-of-bounds c_Write in 669.7239577770233 seconds
+Executed GDB run in 4470.125159502029 seconds
+	POV 1: Matched in 712.083336353302 seconds
+	POV 2: Matched in 3758.0418231487274 seconds
+----------------------------------------
+2025-10-13 22:19:19: Executing tribute on port 10003
+2025-10-13 22:21:21: Finished executing tribute in 122.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=tribute --GDB_PORT 10003 -s --json
+Executed APG input generation in 6.039888381958008 seconds
+Executed APG trace generation in 11.330960512161255 seconds
+	tribute_1_pov_1.pov.input: Completed in 11.330960512161255 seconds
+Executed BAP lift in 7.591 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 30.039801359176636 seconds
+	POV 1: Completed in 30.039801359176636 seconds
+Executed GDB run in 58.66914224624634 seconds
+	POV 1: Matched in 58.66914224624634 seconds
+----------------------------------------
+2025-10-13 13:07:44: Executing middleout on port 10009
+2025-10-13 23:08:49: Finished executing middleout in 36065.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=middleout --GDB_PORT 10009 -s --json
+Executed APG input generation in 20.781110525131226 seconds
+Executed APG trace generation in 14.246818780899048 seconds
+	middleout_pov_1.pov.input: Completed in 14.246818780899048 seconds
+Executed BAP lift in 10.869 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.762276172638 seconds
+	POV 1: Timed out in 18005.762276172638 seconds
+Executed GDB run in 18000.939663648605 seconds
+	POV 1: Non-matched - Timed out by total time in 18000.939663648605 seconds
+----------------------------------------
+2025-10-13 23:08:49: Executing yolodex on port 10009
+2025-10-13 23:23:45: Finished executing yolodex in 896.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=yolodex --GDB_PORT 10009 -s --json
+Executed APG input generation in 6.109930992126465 seconds
+Executed APG trace generation in 11.39819884300232 seconds
+	yolodex_pov_1.pov.input: Completed in 11.39819884300232 seconds
+Executed BAP lift in 8.436 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 169.19577527046204 seconds
+	POV 1: Found Out-of-bounds c_Read in 169.19577527046204 seconds
+Executed GDB run in 691.7687253952026 seconds
+	POV 1: Matched in 691.7687253952026 seconds
+----------------------------------------
+2025-10-13 13:30:46: Executing online_job_application2 on port 10001
+2025-10-13 23:33:22: Finished executing online_job_application2 in 36156.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=online_job_application2 --GDB_PORT 10001 -s --json
+Executed APG input generation in 6.2649476528167725 seconds
+Executed APG trace generation in 120.02258539199829 seconds
+	online_job_application2_pov_1.pov.input: Timeout in 120.02258539199829 seconds
+Executed BAP lift in 8.07 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.32393693924 seconds
+	POV 1: Timed out in 18005.32393693924 seconds
+Executed GDB run in 18004.631652355194 seconds
+	POV 1: Non-matched - Timed out by total time in 18004.631652355194 seconds
+----------------------------------------
+2025-10-13 14:35:01: Executing payroll on port 10013
+2025-10-14 00:46:52: Finished executing payroll in 36711.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=payroll --GDB_PORT 10013 -s --json
+Executed APG input generation in 17.317330598831177 seconds
+Executed APG trace generation in 44.891791582107544 seconds
+	payroll_pov_2.pov.input: Completed in 16.240291595458984 seconds
+	payroll_pov_3.pov.input: Completed in 11.834874153137207 seconds
+	payroll_pov_1.pov.input: Completed in 16.816625833511353 seconds
+Executed BAP lift in 6.755 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18545.03018760681 seconds
+	POV 1: Completed in 455.49359130859375 seconds
+	POV 2: Timed out in 18005.41636657715 seconds
+	POV 3: Found Out-of-bounds c_Read in 84.12022972106934 seconds
+Executed GDB run in 19368.32695555687 seconds
+	POV 1: Matched in 1199.0476031303406 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.429755210876 seconds
+	POV 3: Matched in 167.84959721565247 seconds
+----------------------------------------
+2025-10-13 10:12:46: Executing hawaii_sets on port 10011
+2025-10-14 01:15:16: Finished executing hawaii_sets in 54150.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=hawaii_sets --GDB_PORT 10011 -s --json
+Executed APG input generation in 11.719926595687866 seconds
+Executed APG trace generation in 98.50095272064209 seconds
+	hawaii_sets_pov_1.pov.input: Completed in 16.894787311553955 seconds
+	hawaii_sets_pov_2.pov.input: Completed in 81.60616540908813 seconds
+Executed BAP lift in 8.864 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 36012.922290086746 seconds
+	POV 1: Timed out in 18005.439542770386 seconds
+	POV 2: Timed out in 18007.48274731636 seconds
+Executed GDB run in 36002.65991854668 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.460688114166 seconds
+	POV 2: Non-matched - Timed out by total time in 18001.19923043251 seconds
+----------------------------------------
+2025-10-13 18:24:01: Executing reallystream on port 10007
+2025-10-14 04:25:07: Finished executing reallystream in 36066.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=reallystream --GDB_PORT 10007 -s --json
+Executed APG input generation in 6.351574182510376 seconds
+Executed APG trace generation in 27.562925815582275 seconds
+	reallystream_pov_1.pov.input: Completed in 27.562925815582275 seconds
+Executed BAP lift in 7.575 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.427696943283 seconds
+	POV 1: Timed out in 18005.427696943283 seconds
+Executed GDB run in 18005.6514275074 seconds
+	POV 1: Non-matched - Timed out by total time in 18005.6514275074 seconds
+----------------------------------------
+2025-10-13 21:47:59: Executing stream_vm2 on port 10005
+2025-10-14 07:48:50: Finished executing stream_vm2 in 36051.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=stream_vm2 --GDB_PORT 10005 -s --json
+Executed APG input generation in 6.154929161071777 seconds
+Executed APG trace generation in 16.233882427215576 seconds
+	stream_vm2_pov_1.pov.input: Completed in 16.233882427215576 seconds
+Executed BAP lift in 9.128 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 18005.560101747513 seconds
+	POV 1: Timed out in 18005.560101747513 seconds
+Executed GDB run in 18001.11849975586 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.11849975586 seconds
+----------------------------------------
+2025-10-13 22:21:21: Executing university_enrollment on port 10003
+2025-10-14 08:01:30: Finished executing university_enrollment in 34809.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=university_enrollment --GDB_PORT 10003 -s --json
+Executed APG input generation in 11.579150676727295 seconds
+Executed APG trace generation in 95.05867671966553 seconds
+	university_enrollment_pov_1.pov.input: Completed in 48.62037944793701 seconds
+	university_enrollment_pov_2.pov.input: Completed in 46.438297271728516 seconds
+Executed BAP lift in 149.169 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 8942.868436098099 seconds
+	POV 1: Found can not execute instruction at eip = 4158444096 in 8625.474731206894 seconds
+	POV 2: Found Out-of-bounds c_Read in 317.39370489120483 seconds
+Executed GDB run in 25917.456510305405 seconds
+	POV 1: Non-matched - Timed out by total time in 18001.062817811966 seconds
+	POV 2: Matched in 7916.393692493439 seconds
+----------------------------------------
+2025-10-13 20:59:17: Executing simplenote on port 9999
+2025-10-14 12:02:23: Finished executing simplenote in 54186.0 seconds
+----------TEST RESULTS----------
+Command: ./tests/find_fault.py --cgc=simplenote --GDB_PORT 9999 -s --json
+Executed APG input generation in 12.240776777267456 seconds
+Executed APG trace generation in 131.88823342323303 seconds
+	simplenote_pov_2.pov.input: Completed in 11.865054845809937 seconds
+	simplenote_pov_1.pov.input: Timeout in 120.0231785774231 seconds
+Executed BAP lift in 10.114 seconds
+Executed CSml compilation in N/A seconds
+Executed APG analysis in 21758.434443950653 seconds
+	POV 1: Timed out in 18005.911839962006 seconds
+	POV 2: Found Out-of-bounds c_Write in 3752.5226039886475 seconds
+Executed GDB run in 36012.4365606308 seconds
+	POV 1: Non-matched - Timed out by total time in 18000.907282590866 seconds
+	POV 2: Non-matched - Timed out by total time in 18011.529278039932 seconds
+----------------------------------------

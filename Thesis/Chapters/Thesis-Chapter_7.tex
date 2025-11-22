@@ -47,7 +47,7 @@ In this context, the computation is precisely the same between the different ver
             \shortstack{Execution}
         },
         ymin=0, ymax=1500,
-        ylabel={Time (hours)},
+        ylabel={Time (h)},
         axis y line*=left,
         axis x line*=bottom,
         enlarge x limits=0.2,
@@ -127,7 +127,7 @@ In this context, the computation is precisely the same between the different ver
         }
       ]
   
-      \addplot+[pattern=crosshatch dots] coordinates {
+      \addplot+[pattern=dots] coordinates {
           (ram1,445.9) 
           (ram2,691.7)
       };
@@ -194,6 +194,10 @@ Adaptive                       &     140.6      &   724     &   54.5     &  5326
 For $CS_{ML}^2$, we start by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found in the path predicate computation, is expected to have the best possible performance and worst coverage. In theory, this policy should correspond exactly to a single concrete execution of each binary, with a single explored path. On the other hand, the total propagation policy, which never concretizes and instead propagates all symbolic values, is expected to show the worst performance and best coverage, as it should explore all possible paths in the binary. These results are presented in Figure~\ref{fig:total_concretization_propagation}.
 
 \begin{figure}[ht]
+  \centering
+
+  % ---------- Left subfigure ----------
+  \begin{subfigure}[t]{0.45\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[ 
@@ -204,7 +208,183 @@ For $CS_{ML}^2$, we start by analysing the two extremes of total concretization 
           xtick=data,
           xticklabels={Execution Time},
           ymin=0, ymax=300,
-          ylabel={Time (hours)},
+          ylabel={Time (h)},
+          axis y line*=left,
+          axis x line*=bottom,
+          enlarge x limits=0.4,
+          cycle list={
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+          },
+          legend style={
+              at={(0.5,-0.3)},
+              anchor=north,
+              legend columns=2,
+              /tikz/every even column/.append style={column sep=1em}
+          }
+      ]
+        \addplot+[pattern=dots]              coordinates {(time,208.8)};
+        \addplot+[pattern=north east lines]  coordinates {(time,66.3)};
+        \addplot+[pattern=crosshatch]        coordinates {(time,225.9)};
+        \legend{\gls{avd} Default, Total Concretization, Total Propagation}
+      \end{axis}
+    \end{tikzpicture}
+
+    \caption{Execution time when using total concretization and total propagation C/S policies.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.50\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+          xlabel={Time (s)},
+          ylabel={Challenges Complated ($\leq$ time)},
+          grid=both,
+          height=5cm,
+          width=8cm,
+          legend pos=south east,
+          legend style={font=\small},
+          cycle list={
+              {blue, solid, ultra thick},
+              {red, dashed, ultra thick},
+              {ForestGreen, dotted, ultra thick},
+              {orange, dash dot, ultra thick},
+              {violet, densely dashed, ultra thick},
+          }
+      ]
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
+        \addlegendentry{Baseline}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/avd_default.dat};
+        \addlegendentry{AVD Default}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/total_concretization.dat};
+        \addlegendentry{Total Concretization}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/total_propagation.dat};
+        \addlegendentry{Total Propagation}
+      \end{axis}
+    \end{tikzpicture}
+
+    \caption{Challenges completed within time bounds for total concretization and total propagation.}
+  \end{subfigure}
+
+  \caption{Execution time when using total concretization and total propagation C/S policies.}
+  \label{fig:total_concretization_propagation}
+\end{figure}
+
+We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is considerably higher, with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as the increase in the number of paths and average instructions, indicating that many of the explored paths share a significant portion of their execution.
+
+\subsubsection{Partial Policies} \label{sec:partial}
+
+Next, we evaluate some policies presented by David et al.~\cite{david2016specification}, more precisely the CP, PC, and PP* policies, where the first letter indicates whether read addresses are concretized (C) or propagated (P), and the second letter indicates the same for write addresses. The PP* policy is a special case of total propagation in which both types of addresses are propagated, but stack registers are concretized (\texttt{RSP} and \texttt{RBP} in \texttt{x86\_64}). The results of these policies are presented in Figure~\ref{fig:paper_policies}.
+
+\begin{figure}[ht]
+  \centering
+
+  % ---------- Left subfigure ----------
+  \begin{subfigure}[t]{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[ 
+          height=5cm,
+          ybar,
+          bar width=12pt,
+          symbolic x coords={time},
+          xtick=data,
+          xticklabels={Execution Time},
+          ymin=0, ymax=300,
+          ylabel={Time (h)},
+          axis y line*=left,
+          axis x line*=bottom,
+          enlarge x limits=0.4,
+          cycle list={
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+          },
+          legend style={
+              at={(0.5,-0.3)},
+              anchor=north,
+              legend columns=-1,
+              /tikz/every even column/.append style={column sep=1em}
+          }
+      ]
+        \addplot+[pattern=dots]               coordinates {(time,208.8)};
+        \addplot+[pattern=north east lines]   coordinates {(time,225.5)};
+        \addplot+[pattern=crosshatch]         coordinates {(time,220.1)};
+        \addplot+[pattern=crosshatch dots]    coordinates {(time,215.1)};
+        \legend{\gls{avd} Default, CP, PC, PP*}
+      \end{axis}
+    \end{tikzpicture}
+
+    \caption{Execution time when using the CP, PC, and PP* C/S policies.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.50\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+          xlabel={Time (s)},
+          ylabel={Challenges Complated ($\leq$ time)},
+          grid=both,
+          height=5cm,
+          width=8cm,
+          legend pos=south east,
+          legend style={font=\small},
+          cycle list={
+              {blue, solid, ultra thick},
+              {red, dashed, ultra thick},
+              {ForestGreen, dotted, ultra thick},
+              {orange, dash dot, ultra thick},
+              {violet, densely dashed, ultra thick},
+          }
+      ]
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
+        \addlegendentry{Baseline}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/avd_default.dat};
+        \addlegendentry{AVD Default}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/cp.dat};
+        \addlegendentry{CP}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/pc.dat};
+        \addlegendentry{PC}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/pp_ast.dat};
+        \addlegendentry{PP*}
+      \end{axis}
+    \end{tikzpicture}
+
+    \caption{Challenges completed within time bounds for CP, PC, and PP*.}
+  \end{subfigure}
+
+  \caption{Execution time when using the CP, PC, and PP* C/S policies.}
+  \label{fig:paper_policies}
+\end{figure}
+
+All of these policies perform similarly in terms of execution time, with the PP* policy showing a slight advantage. Interestingly, although the PC policy explores the most paths and unique instructions on average (though by a relatively small margin), it finished 5 hours before the CP policy. Coupled with the fact that CP executed more instructions in total, this suggests that the paths explored when concretizing write addresses instead of read addresses may spend more time in loops or other fixed instruction sequences.
+
+\subsubsection{Other Policies}
+
+Finally, we evaluate two slightly different policies. The first is the policy used in a different symbolic execution engine, DART~\cite{godefroid2005dart}, which concretizes both read and write addresses, as well as part of non-linear arithmetic operations (e.g., multiplication). This policy was chosen because, unlike the more common PC or CP variations employed by most other engines, it represents a distinct approach to concretization, offering a valuable point of comparison. The second is an adaptive policy created for this work. It applies the original \gls{avd} policy but switches to total concretization after the first minute of execution, in an attempt to finish executing the paths created previously and avoid timeouts. Despite its uniqueness, it still depends only on the program and the state of memory, making it deterministic. The results of these policies are presented in Figure~\ref{fig:other_policies}.
+
+\begin{figure}[ht]
+  \centering
+
+  % ---------- Left subfigure ----------
+  \begin{subfigure}[t]{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[ 
+          height=5cm,
+          ybar,
+          bar width=12pt,
+          symbolic x coords={time},
+          xtick=data,
+          xticklabels={Execution Time},
+          ymin=0, ymax=250,
+          ylabel={Time (h)},
           axis y line*=left,
           axis x line*=bottom,
           enlarge x limits=0.4,
@@ -220,110 +400,50 @@ For $CS_{ML}^2$, we start by analysing the two extremes of total concretization 
           }
       ]
         \addplot+[pattern=dots] coordinates {(time,208.8)};
-        \addplot+[pattern=crosshatch dots] coordinates {(time,66.3)};
-        \addplot+[pattern=north east lines] coordinates {(time,225.9)};
-        \legend{\gls{avd} Default, Total Concretization, Total Propagation}
+        \addplot+[pattern=north east lines] coordinates {(time,194.1)};
+        \addplot+[pattern=crosshatch] coordinates {(time,140.6)};
+        \legend{\gls{avd} Default, DART, Adaptive}
       \end{axis}
     \end{tikzpicture}
 
-    \caption{Execution time when using total concretization and total propagation C/S policies.}
-    \label{fig:total_concretization_propagation}
-\end{figure}
-
-We can see that the total concretization policy indeed results in a much faster execution time, albeit of a single path in all challenges, as expected. The total propagation policy, on the other hand, explores a number of paths that is considerably higher, with a corresponding increase in execution time. However, the increase in the number of unique instructions executed is not as pronounced as the increase in the number of paths and average instructions, indicating that many of the explored paths share a significant portion of their execution.
-
-\subsubsection{Partial Policies} \label{sec:partial}
-
-Next, we evaluate some policies presented by David et al.~\cite{david2016specification}, more precisely the CP, PC, and PP* policies, where the first letter indicates whether read addresses are concretized (C) or propagated (P), and the second letter indicates the same for write addresses. The PP* policy is a special case of total propagation in which both types of addresses are propagated, but stack registers are concretized (\texttt{RSP} and \texttt{RBP} in \texttt{x86\_64}). The results of these policies are presented in Figure~\ref{fig:paper_policies}.
-
-\begin{figure}[ht]
-  \centering
-
-  % --- First plot ---
- % \begin{minipage}{0.48\textwidth}
-      %\centering
-  \begin{tikzpicture}
-      \begin{axis}[ 
+    \caption{Execution times.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.50\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+          xlabel={Time (s)},
+          ylabel={Challenges Completed ($\leq$ time)},
+          grid=both,
           height=5cm,
-          ybar,
-          bar width=12pt,
-          symbolic x coords={time},
-          xtick=data,
-          xticklabels={Execution Time},
-          ymin=0, ymax=300,
-          ylabel={Time (hours)},
-          axis y line*=left,
-          axis x line*=bottom,
-          enlarge x limits=0.4,
+          width=8cm,
+          legend pos=south east,
+          legend style={font=\small},
           cycle list={
-              {fill=white, draw=black},
-              {fill=white, draw=black}
-          },
-          legend style={
-              at={(0.5,-0.3)},
-              anchor=north,
-              legend columns=-1,
-              /tikz/every even column/.append style={column sep=1em}
-          }
+              {blue, solid, ultra thick},
+              {red, dashed, ultra thick},
+              {ForestGreen, dotted, ultra thick},
+              {orange, dash dot, ultra thick},
+              {violet, densely dashed, ultra thick},
+              }
       ]
-          \addplot+[pattern=dots] coordinates {(time,208.8)};
-          \addplot+[pattern=crosshatch dots]              coordinates {(time,225.5)};
-          \addplot+[pattern=north east lines]   coordinates {(time,220.1)};
-          \addplot+[pattern=crosshatch]         coordinates {(time,215.1)};
-          \legend{\gls{avd} Default, CP, PC, PP*}
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
+        \addlegendentry{Baseline}
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/avd_default.dat};
+        \addlegendentry{AVD Default}
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/dart_cute.dat};
+        \addlegendentry{DART}
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/adaptive.dat};
+        \addlegendentry{Adaptive}
       \end{axis}
-  \end{tikzpicture}
-  %\end{minipage}%
-
-  \caption{Execution time when using the CP, PC, and PP* C/S policies.}
-  \label{fig:paper_policies}
-\end{figure}
-
-All of these policies perform similarly in terms of execution time, with the PP* policy showing a slight advantage. Interestingly, although the PC policy explores the most paths and unique instructions on average (though by a relatively small margin), it finished 5 hours before the CP policy. Coupled with the fact that CP executed more instructions in total, this suggests that the paths explored when concretizing write addresses instead of read addresses may spend more time in loops or other fixed instruction sequences.
-
-\subsubsection{Other Policies}
-
-Finally, we evaluate two slightly different policies. The first is the policy used in a different symbolic execution engine, DART~\cite{godefroid2005dart}, which concretizes both read and write addresses, as well as part of non-linear arithmetic operations (e.g., multiplication). This policy was chosen because, unlike the more common PC or CP variations employed by most other engines, it represents a distinct approach to concretization, offering a valuable point of comparison. The second is an adaptive policy created for this work. It applies the original \gls{avd} policy but switches to total concretization after the first minute of execution, in an attempt to finish executing the paths created previously and avoid timeouts. Despite its uniqueness, it still depends only on the program and the state of memory, making it deterministic. The results of these policies are presented in Figure~\ref{fig:other_policies}.
-
-\begin{figure}[ht]
-  \centering
-  % --- First plot ---
-  %\begin{minipage}{0.48\textwidth}
-    %\centering
-  \begin{tikzpicture}
-    \begin{axis}[ 
-        height=5cm,
-        ybar,
-        bar width=12pt,
-        symbolic x coords={time},
-        xtick=data,
-        xticklabels={Execution Time},
-        ymin=0, ymax=250,
-        ylabel={Time (hours)},
-        axis y line*=left,
-        axis x line*=bottom,
-        enlarge x limits=0.4,
-        cycle list={
-            {fill=white, draw=black},
-            {fill=white, draw=black}
-        },
-        legend style={
-              at={(0.5,-0.3)},
-              anchor=north,
-              legend columns=-1,
-              /tikz/every even column/.append style={column sep=1em}
-          }
-    ]
-      \addplot+[pattern=dots] coordinates {(time,208.8)};
-      \addplot+[pattern=crosshatch dots] coordinates {(time,194.1)};
-      \addplot+[pattern=north east lines] coordinates {(time,140.6)};
-      \legend{\gls{avd} Default, DART, Adaptive}
-    \end{axis}
-  \end{tikzpicture}
-  %\end{minipage}%
-
-  \caption{Execution time when using the DART~\cite{godefroid2005dart} and adaptive C/S policies.}
+    \end{tikzpicture}
+    
+    \caption{Number of challenges completing within specified time bounds (timeouts excluded).}
+  \end{subfigure}
+  \caption{Results when using the DART~\cite{godefroid2005dart} and Adaptive C/S policies.}
   \label{fig:other_policies}
+
 \end{figure}
 
 Although both are competitive, the adaptive policy shows a clear advantage in execution time, being second only to the total concretization policy represented in Figure~\ref{fig:total_concretization_propagation}. Despite exploring a relatively low number of paths on average, its strategy of executing them to completion through total concretization means that the number of unique instructions executed is comparable to the other policies and even higher than the DART policy.
@@ -391,40 +511,92 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
 
 \begin{figure}[ht]
   \centering
-  % --- Top row: r=10 ---
-  \begin{minipage}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}
-          \begin{axis}[ 
-              height=5cm,
-              width=7cm,
-              ybar,
-              bar width=12pt,
-              symbolic x coords={r10, r100},
-              xtick=data,
-              xticklabels={$r = 10$, $r = 100$},
-              ymin=0, ymax=300,
-              ylabel={Time (hours)},
-              axis y line*=left,
-              axis x line*=bottom,
-              enlarge x limits=0.4,
-              cycle list={
-                  {fill=white, draw=black},
-                  {fill=white, draw=black}
-              },
-              legend style={at={(0.5,-0.3)}, anchor=north, legend columns=-1},
-          ]
-              \addplot+[pattern=crosshatch dots]         coordinates {(r10,215.1)(r100,215.1)};
-              \addplot+[pattern=north east lines]              coordinates {(r10,227.3)(r100,229.2)};
-              \addplot+[pattern=crosshatch]         coordinates {(r10,235.6)(r100,222.2)};
-              \legend{No Merging, QCE, Veritesting}
-          \end{axis}
-      \end{tikzpicture}
-  \end{minipage}%
+
+  % ---------- Left subfigure ----------
+  \begin{subfigure}[t]{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[ 
+          height=5cm,
+          width=7cm,
+          ybar,
+          bar width=12pt,
+          symbolic x coords={r10, r100},
+          xtick=data,
+          xticklabels={$r = 10$, $r = 100$},
+          ymin=0, ymax=300,
+          ylabel={Time (h)},
+          axis y line*=left,
+          axis x line*=bottom,
+          enlarge x limits=0.4,
+          cycle list={
+              {fill=white, draw=black},
+              {fill=white, draw=black}
+          },
+          legend style={
+              at={(0.5,-0.3)},
+              anchor=north,
+              legend columns=-1,
+              /tikz/every even column/.append style={column sep=1em}
+          }
+      ]
+        \addplot+[pattern=dots]               coordinates {(r10,215.1)(r100,215.1)};
+        \addplot+[pattern=north east lines]   coordinates {(r10,227.3)(r100,229.2)};
+        \addplot+[pattern=crosshatch]         coordinates {(r10,235.6)(r100,222.2)};
+        \legend{No Merging, QCE, Veritesting}
+      \end{axis}
+    \end{tikzpicture}
+
+    \caption{Execution time per challenge when using query count estimation and veritesting, with $\beta = 0.5, \kappa = 2$.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.50\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+          xlabel={Time (s)},
+          ylabel={Challenges Complated ($\leq$ time)},
+          grid=both,
+          height=5cm,
+          width=8cm,
+          thick,
+          legend pos=south east,
+          legend style={font=\small},
+          cycle list={
+              {blue, solid, ultra thick},
+              {red, dashed, ultra thick},
+              {ForestGreen, dotted, ultra thick},
+              {orange, dash dot, ultra thick},
+              {violet, densely dashed, ultra thick},
+          }
+      ]
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
+        \addlegendentry{Baseline}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/never_merge.dat};
+        \addlegendentry{No Merging}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/qce_r100.dat};
+        \addlegendentry{QCE ($r=100$)}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/qce_r10.dat};
+        \addlegendentry{QCE ($r=10$)}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/veritesting_r100.dat};
+        \addlegendentry{Veritesting ($r=100$)}
+
+        \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/veritesting_r10.dat};
+        \addlegendentry{Veritesting ($r=10$)}
+      \end{axis}
+    \end{tikzpicture}
+
+    \caption{Challenges completed within time bounds for QCE and veritesting policies.}
+  \end{subfigure}
 
   \caption{Execution time per challenge when using query count estimation and veritesting, with $\beta = 0.5, \kappa = 2$.}
   \label{fig:mcml_policies_lit}
 \end{figure}
+
 
 As can be seen, the performance of these policies varies with the choice of the $r$ parameter. For instance, the Veritesting policy with $r = 10$ had an execution time of 235.5 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while Veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.4 to 229.2 hours of runtime. 
 
@@ -460,7 +632,7 @@ None of these beats the overall baseline, but looking closely at the results, we
     ]
 
     % Plot data
-    \addplot+[pattern=crosshatch dots] coordinates {
+    \addplot+[pattern=dots] coordinates {
         (memsafety,20.4)
         (ntdrivers,12.7)
         (list-ext-properties,30)
@@ -526,7 +698,7 @@ Since it has already been established that some test classes react negatively to
           \texttt{loop-acceleration},
           \texttt{memsafety-ext}
         },
-        ylabel={Time (hours)},
+        ylabel={Time (h)},
         axis y line*=left,
         axis x line*=bottom,
         ymin=0, ymax=2.5,
@@ -544,7 +716,7 @@ Since it has already been established that some test classes react negatively to
       ]
 
         % Values converted: seconds / 3600
-        \addplot+[pattern=crosshatch dots] coordinates {
+        \addplot+[pattern=dots] coordinates {
             (arr,1.683)
             (loop,1.850)
             (mem,0.339)
@@ -562,13 +734,13 @@ Since it has already been established that some test classes react negatively to
             (mem,0.216)
         };
 
-        \addplot+[pattern=north west lines] coordinates {
+        \addplot+[pattern=crosshatch dots] coordinates {
             (arr,1.939)
             (loop,1.928)
             (mem,0.258)
         };
 
-        \addplot+[pattern=dots] coordinates {
+        \addplot+[pattern=north west lines] coordinates {
             (arr,1.052)
             (loop,1.389)
             (mem,0.139)
@@ -596,7 +768,7 @@ Since it has already been established that some test classes react negatively to
           \texttt{hardness-nfm22},
           \texttt{nla-digbench-scaling}
         },
-        ylabel={Time (hours)},
+        ylabel={Time (h)},
         axis y line*=left,
         axis x line*=bottom,
         ymin=0, ymax=50,
@@ -608,7 +780,7 @@ Since it has already been established that some test classes react negatively to
         }}
       ]
 
-        \addplot+[pattern=crosshatch dots] coordinates {
+        \addplot+[pattern=dots] coordinates {
             (har,43.433)
             (nla,17.192)
         };
@@ -623,12 +795,12 @@ Since it has already been established that some test classes react negatively to
             (nla,15.213)
         };
 
-        \addplot+[pattern=north west lines] coordinates {
+        \addplot+[pattern=crosshatch dots] coordinates {
             (har,49.473)
             (nla,18.112)
         };
 
-        \addplot+[pattern=dots] coordinates {
+        \addplot+[pattern=north west lines] coordinates {
             (har,29.940)
             (nla,13.738)
         };

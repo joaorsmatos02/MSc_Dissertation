@@ -476,15 +476,25 @@ It takes as input a valid policy in \texttt{-p}, a \texttt{BAP-IL} file in \text
 
 \begin{figure}[H]
     \centering
-    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/csml_error_bw.png}
-    \caption{An error thrown during parsing, shown on the compiler output.}
-    \label{fig:csml_error}
-\end{figure}
-\begin{figure}[H]
-    \centering
-    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/csml_warning_bw.png}
-    \caption{A warning thrown during parsing, shown on the compiler output. Warnings are only reported if the \texttt{-W} flag is passed.}
-    \label{fig:csml_warning}
+
+    \begin{subfigure}{0.9\textwidth}
+        \centering
+        \includegraphics[scale=0.6]{Images/csml_error.png}
+        \caption{An error thrown during parsing, shown on the compiler output.}
+        \label{fig:csml_error}
+    \end{subfigure}
+
+    \vspace{1em}
+
+    \begin{subfigure}{0.9\textwidth}
+        \centering
+        \includegraphics[scale=0.6]{Images/csml_warning.png}
+        \caption{A warning thrown during parsing, shown on the compiler output. Warnings are only reported if the \texttt{-W} flag is passed.}
+        \label{fig:csml_warning}
+    \end{subfigure}
+
+    \caption{Examples of error and warning messages produced during parsing.}
+    \label{fig:csml_messages}
 \end{figure}
 
 Additionally, the contents of the \texttt{.ccsml} file may be interpreted independently through a separate utility with the flag specification:
@@ -497,7 +507,7 @@ where \texttt{--interpret-result} takes the \texttt{.ccsml} file path and \textt
 
 \begin{figure}[H]
     \centering
-    \includegraphics[scale=0.6,decodearray={1 0 1 0 1 0}]{Images/ccsml.png}
+    \includegraphics[scale=0.5]{Images/ccsml.png}
     \caption{Interpretation of a compiled \texttt{.ccsml} file, at address \texttt{134513686}. When a decision cannot be statically determined, the chain of memory functions to call is shown.}
     \label{fig:interpret}
 \end{figure}
