@@ -7,12 +7,12 @@
 % The following line allows to ref this chapter
 \label{chap:back}
 
-In this chapter, we review some of the core concepts in symbolic execution, providing an overview of the process and establishing relevant definitions. Additionally, we introduce an example that will serve as a consistent reference point, illustrating these concepts.
+In this chapter, we review some of the core concepts in symbolic execution, providing an overview of the process and establishing relevant definitions. Additionally, we introduce an example that will serve as a consistent reference point, illustrating these concepts. Then, we present \gls{avd}, the symbolic execution engine used throughout this work.
 
 \section{Motivating Example} \label{sec:example}
 
 \renewcommand{\algorithmcfname}{Example}
-\begin{wrapfigure}{r}{.5\textwidth}
+\begin{wrapfigure}{R}{.5\textwidth}
     \begin{algorithm}[H]
         \caption{Function  validate\_array(x,y,z)}\label{alg:validate_array}
         \KwIn{$x$: integer array pointer; $y$, $z$: integers}
@@ -143,3 +143,145 @@ The discovery and addressing of \emph{bugs} is important since they cause the be
     A \emph{vulnerability} is a type of \emph{bug} where the path predicate $\pi_{\rho}$, associated with the execution path $\rho \in \Pi^P$, violates a security policy.
 \end{definition}
 Programs with \emph{feasible vulnerabilities} may be exploited by malicious actors, allowing them to manipulate $P$ in unintended ways, potentially leading to unauthorized access, data theft, or system compromise. Given known execution patterns associated with a bug, symbolic execution can be systematically extended to detect inputs that traverse such paths.
+
+
+\section{AutoVulnDetect} \label{sec:avd}
+
+\gls{avd}~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, optionally making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a \emph{fuzzer}\footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs that reveal interesting paths. Then, \gls{avd} can be used to \emph{``symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior''}.
+ 
+\input{Schemes/avd}
+
+\subsection{Overview}
+
+\paragraph*{Memory}
+Memory is modeled as a tree of dependencies, where the memory of each state acts as an extension of the memory of the state it forked from. When reading a value from memory, the engine performs a backward search on the tree, starting on the current state's memory and going up until it finds the first mention of the variable. Upon finding it, it is copied into the current branch, resembling the behavior of a read-through cache. Although this increases the search time, it reduces exponentially the amount of memory needed to hold all the states, as \emph{``a memory will only keep the value of a variable if it defined, stored or tried to load that variable from memory''}.
+
+\paragraph*{Path Prioritization}
+Paths are prioritized according to heuristics who decide which should be executed first. This is done according to the instruction pointers of their respective states, with the goal of \emph{``executing program paths as close as possible to what the given exploits execute, on a single symbolic execution''}. When choosing between paths, \gls{avd} gives priority to the ones that more closely align with the traces it is trying to follow.
+
+\paragraph*{Summaries}
+Function summaries are implemented in \texttt{python} to remove the overhead of executing every function natively (e.g. the \verb|_Exit| function does many steps before exiting but, for its purpose, the engine just needs to terminate the corresponding path). The engine emulates their behavior and they are effectively skipped when encountered in the binary's code. Symbolic variables are often introduced when executing summaries, most notably when emulating functions that receive user input, as the execution must consider every possible value that can be accepted by the program.
+
+\paragraph*{Vulnerability Detection}
+Vulnerabilities are detected by a set of previously established safety policies. If a vulnerability is found, in some cases, inputs that exploit it can also be synthesized. Theoretically, if \gls{avd}'s path predicate computation was sound and complete, vulnerabilities of all kinds could be encoded as safety policies and detected by it without needing to perform any modifications to the engine at all, future-proofing it for exploits that are yet to be discovered.
+
+\subsection{Intermediate Language}
+Low-level analysis tools are usually created to work over a higher level representation of the analysis subject. This is especially true when the tool aims to support multiple arquitectures: if there is a function that maps a program's instructions to the required intermediate language then it can ba analyzed, regardless of whether it was compiled for a \gls{cisc} or \gls{risc} instruction set. In the case of \texttt{x86}, the instruction set is so complex that simply enumerating all possible instructions is non-trivial, making tools that aim to symbolically execute programs for this arquitecture greatly benefit from an intermediate language. For \gls{avd}, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation.
+
+\renewcommand{\arraystretch}{1.1}
+\begin{figure}[h!]
+    \[
+    \fbox{%
+        $\begin{array}{rl}
+            stmt ::= & var := exp \\
+            & \mid\quad \mathbf{jmp}~e \\
+            & \mid\quad \mathbf{while} (exp)~seq \\
+            & \mid\quad \mathbf{if} (e)~seq_1~\mathbf{else}~seq_2 \\
+            exp, e ::= & var \\
+            & \mid\quad word \\
+            & \mid\quad e_1[e_2, endian] : nat \\
+            & \mid\quad e_1~\mathbf{with}~[e_2, endian] : nat \leftarrow e_3 \\
+            & \mid\quad e_1~bop~e_2 \\
+            & \mid\quad uop~e_1 \\
+            bop ::= & aop \quad \mid \quad lop \\
+            aop ::= & + \quad \mid \quad - \quad \mid \quad * \quad \mid \quad / \quad \mid \quad \overset{signed}{/} \\ 
+            &\mid \quad \% \quad \mid \quad \overset{signed}{\%} \quad \mid \quad \& \quad \mid \quad \mid \quad \mid \quad \mathbf{xor} \\
+            &\mid \quad \ll \quad \mid \quad \gg \quad \mid \quad \ggg \\
+            lop ::= & = \quad \mid \quad \neq \quad \mid \quad < \quad \mid \quad \leq \quad \mid \quad \overset{signed}{<} \quad \mid \quad \overset{signed}{\leq}\\
+            uop ::= & - \quad \mid \quad \lnot 
+        \end{array}
+    $}
+    \]
+    \caption{Abbreviated version of the \texttt{BAP-IL} grammar~\cite{BIL}. The full version available in Appendix~\ref{app:grammar}.}
+\end{figure}
+
+\texttt{BAP-IL} has lifters for both \texttt{x86\_32} and \texttt{x86\_64} and has the advange of being bit precise and side-effect free. Memory and register contents are represented as statically sized bitvector variables, with operations representing bit-level operations performed over them. Every instruction corresponds to a single action with no side-effects, with more complex \texttt{x86} instructions often being lifted to chains of several \texttt{BAP-IL} instructions, as shown in Figure~\ref{fig:asm-bapil-hello}.
+
+\begin{figure}[h!]
+    \centering
+    \begin{minipage}{0.35\textwidth}
+    \begin{mylisting}[hbox]{x86\_64}
+    push rbp
+    mov  rbp, rsp
+    lea  rdi, [rip + 0x9f]
+    call 0x50b
+    mov  eax, 0
+    pop  rbp
+    ret
+    \end{mylisting}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.6\textwidth}
+    \begin{mylisting}[hbox]{BAP-IL}
+    #12582878 := RBP
+    RSP := RSP - 8
+    mem := mem with [RSP, el]:u64 <- #12582878
+    
+    RBP := RSP
+    
+    RDI := 0x6E4
+    
+    RSP := RSP - 8
+    mem := mem with [RSP, el]:u64 <- 0x64A
+    jmp 0x510
+    
+    RAX := 0
+    
+    RBP := mem[RSP, el]:u64
+    RSP := RSP + 8
+    
+    #12582877 := mem[RSP, el]:u64
+    RSP := RSP + 8
+    jmp #12582877
+    \end{mylisting}
+    \end{minipage}
+    \caption{Side-by-side comparison of the main method of a C ``Hello World!'' program compiled to \texttt{x86\_64 assembly} and the corresponding \texttt{BAP-IL} lift. Since \texttt{BAP-IL} intstructions are side-effect free, often times more than one is needed to capture the full effect of a single \texttt{x86} instruction (each corresponds to one code block on the right).}
+    \label{fig:asm-bapil-hello}
+\end{figure}
+
+\subsection{Path Predicate Computation} \label{sec:path_predicate}
+\gls{avd} computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The path predicate computation semantics are similar to a concrete execution, differing only by the existance of logical formulae replacing the concrete values. To describe the semantics used in \gls{avd}, we will make use of the symbolic state notation previously defined in Section~\ref{sec:sym_state}, along with some additions. The \emph{alloc} function is defined as follows:
+$$
+\text{alloc}(var) =
+\begin{cases}
+    \varphi(var) & \text{if } var \in \mathrm{dom}(\varphi) \\
+    \max(\mathrm{dom}(\sigma)) + 1 & \text{otherwise}
+\end{cases}
+$$
+Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instruction pointer to that instruction's size, in bytes. To simplify, we also define the function $\Delta = \sigma \circ \varphi$ that represents a direct mapping between variables and contents. The computation begins from the initial instruction of the program, $I = I_0$, with an empty alphabet $\Sigma = \emptyset$, empty memory mappings $\varphi$, $\sigma$ and with $\pi = true$.  
+\medskip
+
+\begin{mdframed}
+    \vspace{15pt}
+    \begin{mathparpagebreakable}
+        \mathbb{I}\text{nstr}: \quad
+            \inferrule*[left=Move]{\Delta \vdash e \leadsto v \quad \Sigma' \triangleq \Sigma \cup \{var\} \quad \varphi' \triangleq \varphi[var \rightarrow \text{alloc}(var)] \quad \sigma' \triangleq \sigma[\varphi'(var) \rightarrow v]}{\Sigma, \varphi, \sigma, I \vdash var \text{:= } e \leadsto \Sigma', \varphi', \sigma', I + sz(I)} \\
+        \inferrule*[left=Jmp]{\Delta \vdash e \leadsto I'}{\Delta, I \vdash \textbf{jmp} \; e \leadsto \Delta, I'} \quad
+            \inferrule*[left=While\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma, \Delta, sz(I), \pi'}\\
+        \inferrule*[left=While]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{while}(e) seq \leadsto \Sigma', \Delta', I', \pi''}\\
+        \inferrule*[left=If\_True]{\Delta \vdash e \leadsto true \quad \pi' \triangleq \pi \land e \quad \Sigma, \Delta, I, \pi' \vdash seq_1 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}\\
+        \inferrule*[left=If\_False]{\Delta \vdash e \leadsto false \quad \pi' \triangleq \pi \land \neg e \quad \Sigma, \Delta, I, \pi' \vdash seq_2 \leadsto \Sigma', \Delta', I', \pi''}{\Sigma, \Delta, I, \pi \vdash \textbf{if}(e) seq_1\; \textbf{else}\; seq_2 \leadsto \Sigma', \Delta', I', \pi''}
+    \end{mathparpagebreakable}
+    \hrulefill
+    \vspace{7pt}
+    \begin{mathparpagebreakable}
+        \mathbb{E}\text{xpr}: \quad 
+        \inferrule*[left=Var\_In]{var \in \Sigma \quad \Delta \vdash var \leadsto v}{\Sigma, \Delta \vdash var \leadsto v} \quad
+            \inferrule*[left=Var\_Unknown]{id{:}type \notin \Sigma}{\Sigma \vdash id{:}type \leadsto \textbf{unknown}[str] : type}\\
+        \inferrule*[left=Load\_Byte]{ }{\Delta \vdash v[w \leftarrow v'] : sz \leadsto v[w, ed'] : sz \leadsto v'} \\
+        \inferrule*[left=Store\_Val]{type(v) = \textbf{mem} < \textbf{nat}, sz >}{\Delta \vdash v~\textbf{with}~[w, ed] : sz \leftarrow v' \leadsto v[w \leftarrow v' : sz]} \\
+        \inferrule*[left=Bop\_Rhs]{\Delta \vdash e_2 \leadsto e_2'}{\Delta \vdash v_1~bop~e_2 \leadsto v_1~bop~e_2'} \quad
+            \inferrule*[left=Bop\_Lhs]{\Delta \vdash e_1 \leadsto e_1'}{\Delta \vdash e_1~bop~e_2 \leadsto e_1'~bop~e_2}\\
+        \inferrule*[left=Aop]{ }{\Delta \vdash w_1~\lozenge_a~w_2 \leadsto w_1~\overset{bv}{\lozenge_a}~w_2}\\
+        \inferrule*[left=Eq\_Same]{ }{\Delta \vdash w = w \rightsquigarrow \textbf{true}} \quad 
+            \inferrule*[left=Eq\_Diff]{w_1 \neq w_2} {\Delta \vdash w_1 = w_2 \rightsquigarrow \textbf{false}}\\
+        \inferrule*[left=Neq\_Same]{ }{\Delta \vdash w \neq w \rightsquigarrow \textbf{false}} \quad 
+            \inferrule*[left=Neq\_Diff]{w_1 \neq w_2}{\Delta \vdash w_1 \neq w_2 \rightsquigarrow \textbf{true}}\\
+        \inferrule*[left=Less]{ } {\Delta \vdash w_1 < w_2 \rightsquigarrow w_1 \overset{bv}{<} w_2} \quad 
+            \inferrule*[left=Less\_Eq]{ }{\Delta \vdash w_1 \leq w_2 \rightsquigarrow (w_1 < w_2) \mid (w_1 = w_2)}\\
+        \inferrule*[left=Uop]{\Delta \vdash e \leadsto e'}{\Delta \vdash uop~e \leadsto uop~e'} \quad 
+            \inferrule*[left=Not]{ }{ \Delta \vdash \neg~w \leadsto~\overset{bv}{\sim} w } \quad
+            \inferrule*[left=Neg]{ }{ \Delta \vdash -~w \leadsto \overset{bv}{-}~w }\\
+    \end{mathparpagebreakable}
+\end{mdframed}
+\captionof{figure}{Excerpt of the path predicate computation algorithm used in \gls{avd}, based in the semantics of \texttt{BAP-IL}~\cite{BIL}. The full version is available in Appendix~\ref{app:path}. $\vdash$ denotes the evaluation of a \texttt{BAP-IL} instruction or expression and $\leadsto$ representing the path predicate computation itself. For brevity, $\lozenge_a$ represents any possible \texttt{BAP} arithmetic operation ($aop$ in the grammar).}

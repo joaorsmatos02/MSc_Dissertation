@@ -227,10 +227,10 @@ for some unique value of $x$ for each $a$, defined in the pattern declaration. T
 The static check predicate $\psi_{sc}$ performs a custom check on the context of the associated pattern, similarly to the previously defined memory predicate $\psi_{mem}$. The functions $\mathcal{F}$ usable on $\psi_{sc}$ have the following domains:
 
 $$
-\mathcal{F}: \mathbb{L}oc \times \mathbb{L}oc \times \text{parts}(\texttt{BAP}_i) \mapsto \{True, False\}
+\mathcal{F}: \mathbb{L}oc \times \mathbb{L}oc \times \wp(\texttt{BAP}_i) \mapsto \{True, False\}
 $$
 
-where $\text{parts}(\texttt{BAP}_i)$ corresponds to the set of instructions iterated over between the two locations.
+where $\wp(\texttt{BAP}_i)$ corresponds to the set of instructions iterated over between the two locations.
 
 \subsubsection{Static Pattern}
 
@@ -312,7 +312,7 @@ with $c \in \{!c_1, !c_2\} \cup \mathbb{Q}$ and $\text{bool\_op} \in \{<, >, =, 
 \paragraph{Memory Comparison Predicate}
 The memory comparison predicate $\psi_{rf}$ directly compares the $q_1$ and $q_2$ execution states, similarly to the previously defined function-based predicates $\psi_{mem}$ and $\psi_{sc}$. In this instance, the functions $\mathcal{F}$ usable in $\psi_{rf}$ are defined as:
 $$
-\mathcal{F}: \mathbb{M}em \times \mathbb{M}em \times \text{parts}(\texttt{BAP}_e) \mapsto \{True, False\}
+\mathcal{F}: \mathbb{M}em \times \mathbb{M}em \times \wp(\texttt{BAP}_e) \mapsto \{True, False\}
 $$
 taking both memory objects as arguments.
 
@@ -379,7 +379,7 @@ The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\
       \end{array}$%
     }
     \]
-    \caption{Grammar used to parse the $MC_{ML}$ language. Some symbols are shared with the $CS_{ML}$ grammar~\ref{fig:csml_grammar} and were omitted.}
+    \caption{Grammar used to parse the $MC_{ML}$ language. Some symbols are shared with the $CS_{ML}^2$ grammar~\ref{fig:csml_grammar} and were omitted.}
     \label{fig:mcml_grammar}
 \end{figure}
 
@@ -405,7 +405,7 @@ The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{t
 New semantic checks were added to find and report $MC_{ML}$ specific errors and warnings in these policies, for instance, checking if all mandatory patterns were defined, no names were repeated, arguments were passed and used consistently, among others.
 
 \subsection{Interpretation and Compilation}
-The interpreter developed for $MC_{ML}$ computes the $m\_pol$~\eqref{eq:merge_policy_func} function, similarly to how the $CS_{ML}$ interpreter computes $pol$~\eqref{eq:policy_function}. Both runtime and static check functions are likewise externally defined and provided to the interpreter upon its creation. To improve performance, the implementation of the $q$ function makes use of memoization for results of auxiliary pattern calls, avoiding repeated identical executions.
+The interpreter developed for $MC_{ML}$ computes the $m\_pol$~\eqref{eq:merge_policy_func} function, similarly to how the $CS_{ML}^2$ interpreter computes $pol$~\eqref{eq:policy_function}. Both runtime and static check functions are likewise externally defined and provided to the interpreter upon its creation. To improve performance, the implementation of the $q$ function makes use of memoization for results of auxiliary pattern calls, avoiding repeated identical executions.
 
 \smallskip
 To facilitate compilation, $m\_pol$ was subdivided in two functions:
@@ -436,7 +436,7 @@ The compiler developed for $MC_{ML}$ has the following flag specification:
                         [--run-class RUN_CLASS] [-W] [--workers WORKERS]
 \end{verbatim}
 
-with most flags being shared with the $CS_{ML}$ compiler presented in Section~\ref{sec:csml_compiler}, except for the addition of separate parameters for runtime and static check function classes. These results may also be interpreted:
+with most flags being shared with the $CS_{ML}^2$ compiler presented in Section~\ref{sec:csml_compiler}, except for the addition of separate parameters for runtime and static check function classes. These results may also be interpreted:
 
 \begin{verbatim}
     mcml_compiled.py [-h] [--interpret-result INTERPRET_RESULT] [-a A]
@@ -531,6 +531,6 @@ where the $\mathbf{jmp} \; addr$ statement represents the jump to the \texttt{el
 Since these statements are prime locations for state merging, to increase the number of potential merges in \gls{avd}, its state priorization strategy suffered some small changes. When branching in these conditions, the state following the overarching \texttt{then} branch is prioritized until the end of the branch. When it exits the \texttt{if} statement, it is then deprioritized to allow the state following the \texttt{else} branch to catch up to it. These two states will meet at the instruction following the \texttt{if-else}, allowing the policy to dictate if they should be merged.
 
 \subsection{Summary}
-The implementations of $CS_{ML}$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in the class diagram of the main components in the implementation depicted in Appendix~\ref{chapter:appendixC}. Despite the shared components, it is possible to modify or port just one of the languages, and the process is straightforward. Policy files are easily selected through the global \emph{config} file, and their compilation and usage are done completely automatically by the engine. The final representation of \gls{avd}'s architecture is presented in Figure~\ref{fig:avd_csml_mcml}. To further aid in the development of policies using these languages, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \gls{linting} and syntax highlight support to both \texttt{.csml} and \texttt{.mcml} files.
+The implementations of $CS_{ML}^2$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in the class diagram of the main components in the implementation depicted in Appendix~\ref{chapter:appendixC}. Despite the shared components, it is possible to modify or port just one of the languages, and the process is straightforward. Policy files are easily selected through the global \emph{config} file, and their compilation and usage are done completely automatically by the engine. The final representation of \gls{avd}'s architecture is presented in Figure~\ref{fig:avd_csml_mcml}. To further aid in the development of policies using these languages, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \gls{linting} and syntax highlight support to both \texttt{.csml} and \texttt{.mcml} files.
 
 \input{Schemes/avd_csml_mcml.tex}

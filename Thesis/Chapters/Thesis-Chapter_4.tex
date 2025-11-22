@@ -7,7 +7,7 @@
 % The following line allows to ref this chapter
 \label{chap:CSP}
 
-In this chapter, we present a new path predicate computation algorithm for \gls{avd}, which allows for modular concretization and symbolization policies. This is achieved through the adaptation and implementation of an existing rule-based language, $CS_{ML}$~\cite{david2016specification,david2016deobfuscation}, allowing for straightforward definitions of different policies. More precisely, we swap its intermediate language from \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} to \texttt{BAP-IL}~\cite{BIL}, and extend its grammar to support additional constructs, such as propagation counts. We also implement a compiler for $CS_{ML}$ policies, which pre-calculates decisions for each expression in the input binary, reducing the runtime overhead of policy evaluation. Finally, we integrate this custom $CS_{ML}$ version into \gls{avd}, enabling the use of custom C/S policies during symbolic execution.
+In this chapter, we present a new path predicate computation algorithm for \gls{avd}, which allows for modular concretization and symbolization policies. This is achieved through the adaptation and implementation of an existing rule-based language, $CS_{ML}$~\cite{david2016specification,david2016deobfuscation}, allowing for straightforward definitions of different policies. More precisely, we swap its intermediate language from \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} to \texttt{BAP-IL}~\cite{BIL}, and extend its grammar to support additional constructs, such as propagation counts. We also implement a compiler for these policies, which pre-calculates decisions for each expression in the input binary, reducing the runtime overhead of policy evaluation. Finally, we integrate this custom $CS_{ML}$ version, which we will refer to as $CS_{ML}^2$, into \gls{avd}, enabling the use of custom C/S policies during symbolic execution.
 
 \section{Overview}
 
@@ -62,7 +62,7 @@ where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{M}em$ respe
 The policy function $pol$ is queried prior to each expression's analysis, and its output dictates how that expression should be processed. This modular design decouples symbolic reasoning from policy specification, making it easier to test, refine, and adapt decision strategies to different program behaviors.
 
 \subsection{\texorpdfstring{$CS_{ML}$}{CSML}}
-% é mesmo este o nome?
+
 $CS_{ML}$~\cite{david2016specification,david2016deobfuscation} (Concretization and Symbolization Modeling Language), as introduced in Section~\ref{sec:history}, is a \emph{rule-based} \gls{ast} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It allows users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
 
 \smallskip
@@ -102,7 +102,7 @@ A $CS_{ML}$ rule is considered well-defined when it is properly typed and uses p
 \end{property}
 
 \section{\texorpdfstring{Revised $CS_{ML}$}{CSML} Design}
-In this section, we present a set of extensions and modifications to $CS_{ML}$ aimed at supporting modular concretization and symbolization policies within \gls{avd}. We present a formal description of the intermediate language used for predicates and of our modified version of $CS_{ML}$. We finish by presenting the revised path predicate computation scheme, as well as a brief comparison between our modified $CS_{ML}$ language and the original interpretation.
+In this section, we present a set of extensions and modifications to $CS_{ML}$ aimed at supporting modular concretization and symbolization policies within \gls{avd}. We present a formal description of the intermediate language used for predicates and of our modified version, $CS_{ML}^2$. We finish by presenting the revised path predicate computation scheme, as well as a brief comparison between $CS_{ML}^2$ and the original language.
 
 \subsection{Modified Language Specification}
 The $CS_{ML}$ language was originally designed for the \texttt{BINSEC}~\cite{david2016binsec} platform, which uses \texttt{DBA}~\cite{bardin2011bincoa,djoudi2015binsec} as an intermediary language. In contrast, \gls{avd} uses \texttt{BAP-IL}~\cite{BIL}, which was created for the \gls{bap}~\cite{brumley2011bap} and features more complex semantics and an expanded set of instructions, being a lower level language.
@@ -138,7 +138,7 @@ Let $\texttt{BAP}_e$ and $\texttt{BAP}_i$ denote the sets of well-formed express
 
 We define two substitution functions:
 $$
-\iqm : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad \iexcl : \mathbb{P} \to \; ?
+\iqm : \mathbb{M} \to \texttt{BAP}_e \cup \texttt{BAP}_i \qquad\text{and}\qquad \iexcl : \mathbb{P} \to \; \iqm(\mathbb{M})
 $$
 with $\iqm$ denoting the mapping between meta-variables and the corresponding \texttt{BAP-IL} code they matched with, and $\iexcl$ representing the binding between placeholders and the corresponding meta-variables. When a meta-variable $?x$ is encountered, this is interpreted as an expansion of the domain of $\iqm$, mapping the meta-variable with the relevant portion of the input. Conversely, when $!x$ is found, the domain of $\iqm$ is simply accessed, with the image of $?x$ being retrieved. In practice, we assume that meta-variable and placeholder names are drawn from a shared namespace (excluding the identifying prefix). Thus, for any name $a$ such that $?a\in \mathbb{M}$, we write:
 $$
@@ -178,7 +178,7 @@ An instruction predicate is a meta-instruction $\psi_{ins} \in \texttt{BAP}_i^\m
 $$
 \iqm : \mathbb{M} \to \texttt{BAP}_i \cup \texttt{BAP}_e \quad \text{such that} \quad \lfloor \psi_{ins} \rfloor_{\iqm,\iexcl} = i
 $$
-and the substitution is well-scoped in the sense that $\text{dom}(\iqm) \subseteq FV(\psi_{ins})$, where $FV(\psi_{ins})$ denotes the set of (free) meta-variables occurring in $\psi_{ins}$, and $\text{codom}(\iqm) \subseteq \text{parts}(i)$, i.e., the counterdomain of $\iqm$ is drawn from subcomponents of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the grounding of $\psi_{ins}$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
+and the substitution is well-scoped in the sense that $\text{dom}(\iqm) \subseteq FV(\psi_{ins})$, where $FV(\psi_{ins})$ denotes the set of (free) meta-variables occurring in $\psi_{ins}$, and $\text{codom}(\iqm) \subseteq \wp(i)$, i.e., the counterdomain of $\iqm$ is drawn from the parts (subcomponents) of $i$. This means that the meta-variables in $\psi_{ins}$ are matched to constituents of $i$ in such a way that the grounding of $\psi_{ins}$ reconstructs the concrete instruction $i$ exactly. For example, consider the instruction predicate:
 $$
 \psi_{ins} \triangleq \langle~?\star :=~?a~\rangle
 $$
@@ -217,9 +217,9 @@ matches when the previously bound expression $!i$ contains a subtraction as a st
 \paragraph{Memory Predicate} 
 The memory predicate $\psi_{mem}$ captures dynamic constraints based on the memory state during symbolic execution. It takes the form:
 $$
-\psi_{mem} \triangleq \mathcal{F}(\text{parts}(\texttt{BAP}_e^\mathbb{P}))
+\psi_{mem} \triangleq \mathcal{F}(\wp(\texttt{BAP}_e^\mathbb{P}))
 $$
-where $\text{parts}(\texttt{BAP}_e^\mathbb{P})$ is set of expressions, possibly with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \mapsto \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
+where $\wp(\texttt{BAP}_e^\mathbb{P})$ is set of expressions, possibly with placeholders, and $\mathcal{F} : \mathbb{M}em \times \texttt{BAP}_e \mapsto \{True, False\}$ is a semantic predicate over memory states and ground expressions. Evaluation proceeds as follows:
 \begin{itemize}
     \item The current memory state $S \in \mathbb{M}em$ is provided;
     \item The expressions in $\nu$ are instantiated to concrete \texttt{BAP-IL} expressions via placeholder substitution: $e' = \{\lfloor e \rfloor_{\iqm,\iexcl} \text{ for each } e \in \nu \}$;
@@ -277,7 +277,7 @@ The language specified above allows us to express the original policy implemente
     &* \;::\; \langle \texttt{ESP}:\textbf{imm} \langle \text{0x20} \rangle :=~?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \label{rule:esp} \\
     &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default}
 \end{align}
-here, in rule~\ref{rule:store}, the current instruction is saved in the $?a$ placeholder and checked for the inclusion of a \texttt{store} operation as a subterm (denoted by $mem~\textbf{with}~[addr, endian] : nat \leftarrow val$ in the \texttt{BAP-IL} syntax~\cite{BIL}, shown in Appendix~\ref{chapter:appendixA}). It then specifies that, if the current instruction ($!_\square$) under evaluation represents the target address, then should be concretized. Rule~\ref{rule:load} works similarly, this time limiting the propagation of the source address in \texttt{load} operations (denoted by $mem~[addr, endian]~:~nat$). Rule~\ref{rule:esp} denotes that when assigning a value to \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) only up to 2 values should be considered, if the new value is symbolic (\gls{avd} considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior.
+here, in rule~\ref{rule:store}, the current instruction is saved in the $?a$ placeholder and checked for the inclusion of a \texttt{store} operation as a subterm (denoted by $mem~\textbf{with}~[addr, endian] : nat \leftarrow val$ in the \texttt{BAP-IL} syntax~\cite{BIL}, shown in Appendix~\ref{chapter:appendixA}). It then specifies that, if the current instruction ($!_\square$) under evaluation represents the target address, then should be concretized. Rule~\ref{rule:load} works similarly, this time limiting the propagation of the source address in \texttt{load} operations (denoted by $mem~[addr, endian]~:~nat$). Rule~\ref{rule:esp} denotes that when assigning a value to \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) only up to 2 values should be considered, if the new value is symbolic (\gls{avd} considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior. Note how rules \ref{rule:load} and \ref{rule:esp} utilize the added expressiveness of $\mathcal{P}$ added in $CS_{ML}^2$ and are not expressible in the original $CS_{ML}$ language.
 
 \subsection{Path Predicate Computation}
 To accommodate the usage of dynamic C/S policies, the path predicate computation algorithm presented in Section~\ref{sec:path_predicate} must be altered. Whereas such decisions are usually embedded in the evaluation operator $\vdash$ (always $\mathcal{P}$ in the general algorithm), these are now delegated to the $pol$~\eqref{eq:policy_function} function. This is achieved through $\vdash_{cs}$, which takes as input a memory state and an expression, and returns an expression as well as a formula which is appended to $\pi$, representing the constraints potentially introduced. Let $\Delta = \sigma \circ \varphi$ and $d \triangleq pol(I, i, e, M)$, then, for the expression $e$ under evaluation:
@@ -297,8 +297,8 @@ To accommodate the usage of dynamic C/S policies, the path predicate computation
 \noindent
 where \emph{fresh} denotes a new symbolic variable.  The $\vdash_{cs^\bullet}$ variant denotes the evaluation of a construct with a direct query to $pol$, while $\vdash_{cs^\circ}$ does not apply the policy directly, although it may still be applied in sub-evaluations (if any exist).
 
-\subsection{Comparison to Original \texorpdfstring{$CS_{ML}$}{CSML}}
-The revised $CS_{ML}$ variant described previously introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms. For example, now the following expression predicate is accepted:
+\subsection{Comparison to \texorpdfstring{$CS_{ML}$}{CSML}}
+$CS_{ML}^2$ introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms. For example, now the following expression predicate is accepted:
 
 $$
 \psi_{exp} = \text{RAX:imm} \langle \text{0x40} \rangle \prec \; ?h \; \preceq \; !u 
@@ -310,14 +310,14 @@ with the value matched by $?h$ being made available to further predicates.
 Additionally, the concretization decision is refined by introducing domain-sensitive modifiers [min], [max], and [avg], which constrain the selection of values from the candidate domain $\mathbb{V}$. This results in more predictible choices, which may be useful in optimization or cost-sensitive contexts. A further refinement is introduced in the propagation operator, which now supports a bounded form $\mathcal{P}[n;x..y]$ that limits the number of propagated values to at most $n$, optionally within a specified value range $[x, y]$, or equal to some value. This option offers a middle ground between full propagation and concretization, balancing precision and performance. This addition makes it possible to specify the original \gls{avd} C/S policy seen in Section~\ref{policy:avd_formal}.
 
 \smallskip
-Finally, and perhaps most critically, the revised $CS_{ML}$ drops \texttt{DBA} in favor of \texttt{BAP-IL} as its underlying intermediate representation, a shift made to ensure compatibility with \gls{avd}. \texttt{BAP-IL} provides a richer representation, including better support for instruction-level analysis by providing a side-effect free set of instructions.
+Finally, and perhaps most critically, $CS_{ML}^2$ drops \texttt{DBA} in favor of \texttt{BAP-IL} as its underlying intermediate representation, a shift made to ensure compatibility with \gls{avd}. \texttt{BAP-IL} provides a richer representation, including better support for instruction-level analysis by providing a side-effect free set of instructions.
 
 \section{Implementation}
 
-In this section, we describe the implementation of the revised $CS_{ML}$. We first describe the parsing stage, as well as the intepreter and compiler created for the language, and then discuss the integration of the new path predicate computation algorithm into \gls{avd}.
+In this section, we describe the implementation of $CS_{ML}^2$. We first describe the parsing stage, as well as the intepreter and compiler created for the language, and then discuss the integration of the new path predicate computation algorithm into \gls{avd}.
 
 \subsection{Parsing} \label{sec:csml_parsing}
-The parsing of $CS_{ML}$ policies was facilitated through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. This step is subdivided into 3 stages, as outlined in the following sections.
+The parsing of $CS_{ML}^2$ policies was facilitated through the use of the \texttt{Lark python} library~\cite{lark}, which allows for the definition of a grammar and the parsing of input strings. This step is subdivided into 3 stages, as outlined in the following sections.
 
 \paragraph*{Syntax} \label{sec:csml_syntax}
 When performing syntatic analysis, the policy is split into tokens according to a grammar, creating an \gls{ast} in the process.
@@ -349,11 +349,11 @@ When performing syntatic analysis, the policy is split into tokens according to 
       \end{array}$%
     }
     \]
-    \caption{Grammar used to parse the modified $CS_{ML}$ language.}
+    \caption{Grammar used to parse the $CS_{ML}^2$ language.}
     \label{fig:csml_grammar}
 \end{figure}
 
-The grammar developed for $CS_{ML}$ is represented in Figure~\ref{fig:csml_grammar} and was designed to accept a set of rules, where the embedded \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. \texttt{Lark} ensures that the input policy obeys the grammar rules, raising syntax errors when it does not. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
+The grammar developed for $CS_{ML}^2$ is represented in Figure~\ref{fig:csml_grammar} and was designed to accept a set of rules, where the embedded \texttt{BAP-IL} code is specified in its formal syntax~\cite{BIL}. \texttt{Lark} ensures that the input policy obeys the grammar rules, raising syntax errors when it does not. Given that these rules must be specified in \texttt{ascii} symbols, a conversion had to be made from the notation presented previously, as well as the \texttt{BAP-IL} syntax, as shown in tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii}.
 
 \begin{figure}[h!]
     \begin{minipage}[t]{0.48\textwidth}
@@ -389,7 +389,7 @@ The grammar developed for $CS_{ML}$ is represented in Figure~\ref{fig:csml_gramm
             Subterm                   & $\preceq$         & \texttt{=<}    \\ \hline
             Strict Subterm            & $\prec$           & \texttt{-<}    \\ \hline
         \end{tabular}
-        \captionof{table}{$CS_{ML}$ \texttt{ascii} conversion table.}
+        \captionof{table}{$CS_{ML}^2$ \texttt{ascii} conversion table.}
         \label{tab:csml_ascii}
     \end{minipage}
 \end{figure}
@@ -420,20 +420,20 @@ The \gls{ast} is finally parsed bottom-up, being converted into convenient objec
 
 \subsection{Interpreting}
 
-The interpretation of $CS_{ML}$ rules corresponds to the computation of $pol$~\eqref{eq:policy_function} function, given appropriate input. The interpreter operates over the structures created in the transformation step while parsing the specified policy, using their data as base for comparison with the query contents. Queries are computed in real time according to the logic defined in section~\ref{sec:guard_predicates} and a decision is deterministically returned, as specified in section~\ref{sec:decisions}.
+The interpretation of $CS_{ML}^2$ rules corresponds to the computation of $pol$~\eqref{eq:policy_function} function, given appropriate input. The interpreter operates over the structures created in the transformation step while parsing the specified policy, using their data as base for comparison with the query contents. Queries are computed in real time according to the logic defined in section~\ref{sec:guard_predicates} and a decision is deterministically returned, as specified in section~\ref{sec:decisions}.
 
 \subsubsection{Memory Functions}
 
-One of our goals when implementing $CS_{ML}$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of queries over a memory state is inherently dependent on the chosen representation and implementation of the underlying engine and, as such, the implementation of such functions was delegated to the user.
+One of our goals when implementing $CS_{ML}^2$ was to ensure it remained as independent from any given symbolic engine as possible. The execution of queries over a memory state is inherently dependent on the chosen representation and implementation of the underlying engine and, as such, the implementation of such functions was delegated to the user.
 
 \smallskip
-To this end, upon initialization, the interpreter receives a \texttt{python class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the current symbolic state and the specified arguments, with its return value dictating if the rule is matched or not. This allows $CS_{ML}$ to remain independent of the memory model architecture and be used in any symbolic engine, easing the creation of custom functions that may depend on the execution state and their use in policies.
+To this end, upon initialization, the interpreter receives a \texttt{python class} containing the set of valid memory functions available for use in the specified rules. During evaluation of a given rule, if necessary, the required function is obtained from this class and queried with the current symbolic state and the specified arguments, with its return value dictating if the rule is matched or not. This allows $CS_{ML}^2$ to remain independent of the memory model architecture and be used in any symbolic engine, easing the creation of custom functions that may depend on the execution state and their use in policies.
 
 \subsection{Policy Compilation}
 Although the parser is able to correctly interpret the rules and allows the interpreter to return the adequate decisions, its execution introduced non-trivial overhead to the symbolic engine. The complex nature of recursively checking instructions and expressions for equality, all while matching meta-variables and placeholders, making the appropriate substitutions, proved costly, especially since this computation is made on every expression evaluation. For this reason, it was decided that making use of the interpreter during symbolic execution was not optimal: pre-computing and compiling decisions per expression that could be reused on repeated executions could yield significant performance gains.
 
 \paragraph*{Compilation} \label{sec:compilation}
-As previously established, the decision process in $CS_{ML}$ takes into account static context, in the form of a location $I \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file, the decision process may also take into account the current memory state $S \in \mathbb{M}em$, which is undefined before the execution and cannot be used to pre-compute results. As such, the $CS_{ML}$ compilation function $cmpl\_pol$ is defined as:
+As previously established, the decision process in $CS_{ML}^2$ takes into account static context, in the form of a location $I \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$ and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file, the decision process may also take into account the current memory state $S \in \mathbb{M}em$, which is undefined before the execution and cannot be used to pre-compute results. As such, the $CS_{ML}^2$ compilation function $cmpl\_pol$ is defined as:
 \begin{equation}
     cmpl\_pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \mapsto (\mathbb{M}em \mapsto D) \label{eq:compilation_function}
 \end{equation}
@@ -465,7 +465,7 @@ For large programs, the complete collection of results may occupy a substantial 
 To load a \texttt{.ccsml} file, the last eight bytes are read to determine the position of the serialized object within the file. After deserialization, the \texttt{CompiledCSml} object provides interfaces for traversing the result tree and executing the final match. It also manages dynamic chunk loading through a cache of configurable size, thereby optimizing both memory consumption and runtime performance. The cache maintains several chunks in memory, employing a \gls{lru} replacement strategy when capacity is exceeded. On a cache hit, a standby subprocess preloads the next adjacent chunk in parallel. On a cache miss, the required chunk is loaded immediately, while the adjacent chunk is concurrently preloaded. 
 
 \subsubsection{The compiler} \label{sec:csml_compiler}
-The compiler developed for $CS_{ML}$ is able to pre-compute the decisions for every expression as described in Section~\ref{sec:compilation}, storing this data in the \texttt{.ccsml} format, as seen in Section~\ref{sec:ccsml_format}. Its flag specification is as follows:
+The compiler developed for $CS_{ML}^2$ is able to pre-compute the decisions for every expression as described in Section~\ref{sec:compilation}, storing this data in the \texttt{.ccsml} format, as seen in Section~\ref{sec:ccsml_format}. Its flag specification is as follows:
 
 \begin{verbatim} 
     csml_compiler.py [-h] [-p P] [-b B] [-o O] [--mem-file MEM_FILE] 
@@ -514,7 +514,7 @@ $$
 where $addr$ represents the symbolic expression of the address, $x$ represents the value obtained from the load and $\sigma$ is the symbolic store. Furthermore, if the stack pointer became symbolic, then only its minimum and maximum possible values were considered.
 
 \smallskip
-All of these instances of concretization were removed, in favour of forking memories for each possible address for the symbolic store pointer and in \texttt{store} operations, and considering every address on \texttt{load} operations. The default mode of propagation was adopted on every instance, ensuring no extra approximation was introduced in the symbolic execution. These approximations were then delegated to a specified $CS_{ML}$ policy, which is queried upon evaluation of every expression. By default, \gls{avd} will compile the given policy (or just load it, if it is already compiled) and navigate the tree of results while executing the \texttt{BAP-IL} instructions. The results are then used to determine the decision to be taken, which is then applied to the current expression. As a fallback, if the current location was not compiled, which may happen as the \texttt{BAP-IL} file may not contain all instructions, the interpreter is used to calculate the decision at runtime. Algorithm~\ref{alg:avd_csml} outlines the process of evaluating an expression.
+All of these instances of concretization were removed, in favour of forking memories for each possible address for the symbolic store pointer and in \texttt{store} operations, and considering every address on \texttt{load} operations. The default mode of propagation was adopted on every instance, ensuring no extra approximation was introduced in the symbolic execution. These approximations were then delegated to a specified $CS_{ML}^2$ policy, which is queried upon evaluation of every expression. By default, \gls{avd} will compile the given policy (or just load it, if it is already compiled) and navigate the tree of results while executing the \texttt{BAP-IL} instructions. The results are then used to determine the decision to be taken, which is then applied to the current expression. As a fallback, if the current location was not compiled, which may happen as the \texttt{BAP-IL} file may not contain all instructions, the interpreter is used to calculate the decision at runtime. Algorithm~\ref{alg:avd_csml} outlines the process of evaluating an expression.
 
 \begin{center}
 \begin{minipage}{.7\textwidth}
@@ -548,6 +548,6 @@ All of these instances of concretization were removed, in favour of forking memo
     
     
 
-The described implementation of $CS_{ML}$ is generally independent of the symbolic engine, only requiring that the tool uses \texttt{BAP-IL} as an intermediate language and be implemented in \texttt{python} (or have a compatibility layer able to load and query a \texttt{python class}). This greatly facilitates the integration of $CS_{ML}$ into other symbolic engines, as it is possible to use the same interpreter and compiler, only needing to implement the desired memory functions (if any). Besides, this independence also facilitates future changes, as it works in parallel with the \gls{small-step} and is completely independent from the memory model. 
+The described implementation of $CS_{ML}^2$ is generally independent of the symbolic engine, only requiring that the tool uses \texttt{BAP-IL} as an intermediate language and be implemented in \texttt{python} (or have a compatibility layer able to load and query a \texttt{python class}). This greatly facilitates the integration of $CS_{ML}^2$ into other symbolic engines, as it is possible to use the same interpreter and compiler, only needing to implement the desired memory functions (if any). Besides, this independence also facilitates future changes, as it works in parallel with the \gls{small-step} and is completely independent from the memory model. 
 
 \input{Schemes/avd_csml.tex}

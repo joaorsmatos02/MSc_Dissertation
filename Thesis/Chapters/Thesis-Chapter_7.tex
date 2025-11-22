@@ -16,7 +16,7 @@ In this chapter, we evaluate the externalization of C/S and state merging polici
 
 \section{Experimental Setup}
 
-To achieve an even testing ground, the baseline results were obtained using a version of \gls{avd} from March 2025 \footnote{Commit \href{https://github.com/icemonster/AutoVulnDetectPrivate/commit/ef273dad854d5ad9b50e3119311aa74d53c43f25}{\texttt{ef273dad854d5ad9b50e3119311aa74d53c43f25}}}, with the added implementation of support for \texttt{BAP-IL} floating point operations, and other minimal optimizations added in the later versions. The implementation of $CS_{ML}$ and $MC_{ML}$ occurred on top of this version, with no other major changes to the codebase. All tests were run on a virtualized server running Ubuntu 18.04.6 LTS with the Linux 4.15.0-213 kernel. The machine was provisioned with an Intel Xeon E5-2620 v4 CPU @ 2.10 GHz, configured with 16 vCPUs and 32 GB of RAM, and was hosted on a KVM-based virtualization platform. Multithreading was employed, with 8 tests being executed in parallel, accelerating completion times while avoiding scheduling overhead.
+To achieve an even testing ground, the baseline results were obtained using a version of \gls{avd} from March 2025 \footnote{Commit \href{https://github.com/icemonster/AutoVulnDetectPrivate/commit/ef273dad854d5ad9b50e3119311aa74d53c43f25}{\texttt{ef273dad854d5ad9b50e3119311aa74d53c43f25}}}, with the added implementation of support for \texttt{BAP-IL} floating point operations, and other minimal optimizations added in the later versions. The implementation of $CS_{ML}^2$ and $MC_{ML}$ occurred on top of this version, with no other major changes to the codebase. All tests were run on a virtualized server running Ubuntu 18.04.6 LTS with the Linux 4.15.0-213 kernel. The machine was provisioned with an Intel Xeon E5-2620 v4 CPU @ 2.10 GHz, configured with 16 vCPUs and 32 GB of RAM, and was hosted on a KVM-based virtualization platform. Multithreading was employed, with 8 tests being executed in parallel, accelerating completion times while avoiding scheduling overhead.
 
 \subsection{Datasets}
 
@@ -24,7 +24,7 @@ As previously mentioned, the testing framework supports the \gls{cgc} and \gls{s
 
 \section{Measuring Performance Overhead (RQ1)}
 
-To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of \gls{avd} and on the modified version with $CS_{ML}$ and $MC_{ML}$, running on policies identic to the original built-ins (such as the original C/S policy depicted in Section~\ref{policy:avd_formal}). 
+To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of \gls{avd} and on the modified version with $CS_{ML}^2$ and $MC_{ML}$, running on policies identic to the original built-ins (such as the original C/S policy depicted in Section~\ref{policy:avd_formal}). 
 
 \smallskip
 In this context, the computation is precisely the same between the different versions, with equal coverage and correctness results. The interesting aspects are the differences in total and execution times, as well as memory usage.
@@ -46,7 +46,7 @@ In this context, the computation is precisely the same between the different ver
             \shortstack{Total}, 
             \shortstack{Execution}
         },
-        ymin=0, ymax=750,
+        ymin=0, ymax=1500,
         ylabel={Time (hours)},
         axis y line*=left,
         axis x line*=bottom,
@@ -68,31 +68,31 @@ In this context, the computation is precisely the same between the different ver
 
     % Plot data
     \addplot+[pattern=crosshatch dots] coordinates {
-        (total1,503.4)
-        (exec1,61.5) 
+        (total1,1201.59)
+        (exec1,317.34) 
         (spacer,0)
         (total2,459.5) 
         (exec2,203.6)
     };
     \addplot+[pattern=north east lines] coordinates {
-        (total1,529.6)
-        (exec1,77.3) 
+        (total1,1224.7)
+        (exec1,328.67) 
         (spacer,0)
         (total2,484.4) 
         (exec2,208.8)
     };
     \addplot+[pattern=crosshatch] coordinates {
-        (total1,562.1)
-        (exec1,76.7) 
+        (total1,1248.3)
+        (exec1,321.7) 
         (spacer,0)
         (total2,494) 
         (exec2,215.1)
     };
 
-    \legend{Baseline, $CS_{ML}$, $CS_{ML} + MC_{ML}$}
+    \legend{Baseline, $CS_{ML}^2$, $CS_{ML}^2 + MC_{ML}$}
     \end{axis}
   \end{tikzpicture}
-  \caption{Total and execution time comparisons between baseline \gls{avd} and the modified versions with $CS_{ML}$ and $MC_{ML}$ running the original policies. Total time includes the \texttt{BAP-IL} lift, \gls{dsl} compilation(s), testing and run times (as well as input and trace generation times for \gls{cgc}). Execution time only includes the actual run time.}
+  \caption{Total and execution time comparisons between baseline \gls{avd} and the modified versions with $CS_{ML}^2$ and $MC_{ML}$ running the original policies. Total time includes the \texttt{BAP-IL} lift, \gls{dsl} compilation(s), testing and run times (as well as input and trace generation times for \gls{cgc}). Execution time only includes the actual run time.}
   \label{fig:graph_added_time}
 \end{figure}
 
@@ -140,10 +140,10 @@ In this context, the computation is precisely the same between the different ver
           (ram2,701.1)
       };
   
-      \legend{Baseline, $CS_{ML}$, $CS_{ML} + MC_{ML}$}
+      \legend{Baseline, $CS_{ML}^2$, $CS_{ML}^2 + MC_{ML}$}
       \end{axis}
     \end{tikzpicture}
-    \caption{Average maximum memory usage per challenge between baseline \gls{avd} and the modified versions with $CS_{ML}$ and $MC_{ML}$ running the original policies.}
+    \caption{Average maximum memory usage per challenge between baseline \gls{avd} and the modified versions with $CS_{ML}^2$ and $MC_{ML}$ running the original policies.}
     \label{fig:datasets}
   \end{figure}
 
@@ -155,7 +155,7 @@ In this context, the computation is precisely the same between the different ver
     }
   ]
       \baselineskip 18pt
-      From the data gathered, we can conclude that the additions of $CS_{ML}$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to \gls{avd} (5.2\% increase in total time by adding $CS_{ML}$ in \gls{cgc} and 11.7\% between baseline and the version with both languages; slightly less for \gls{svcomp}). This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}$, likely due to its more invasive nature in the path predicate computation. It is also more concerning with regards to execution time, given that memory consumption, although increased, is still relatively low.
+      From the data gathered, we can conclude that the additions of $CS_{ML}^2$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to \gls{avd} (1.92\% increase in total time by adding $CS_{ML}^2$ in \gls{cgc} and 3.89\% between baseline and the version with both languages; slightly more for \gls{svcomp}). This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}^2$, likely due to its more invasive nature in the path predicate computation. It is also more concerning with regards to execution time, given that memory consumption, although increased, is still relatively low.
 \end{custombar}
 
 \section{Comparing Policies (RQ2)}
@@ -172,8 +172,8 @@ We start by presenting the overall results of the different C/S policies evaluat
 \begin{tabular}{|r||r|r|r|r|r|r|}
 \hline
 \backslashbox{Policy}{Results} & Execution Time (h) & Timeouts & Avg. Paths & Avg. Instructions & Unique \\ \hline \hline
-Baseline                       &     203.6      &   2074    &   62.3     &  12239.0 & 176.6  \\ \hline
-\gls{avd} Default              &     208.8      &  2082     &   49.1     &  18280.5 & 162.4  \\ \hline
+Baseline                       &     203.6      &   2074    &   62.3     &  84059.8 & 202  \\ \hline
+\gls{avd} Default              &     208.8      &  2082     &   49.1     &  69825.5 & 194.1  \\ \hline
 \hline
 Total Concretization           &      66.3      &  381      &     1     &   3401.2  & 103.6   \\ \hline 
 Total Propagation              &     225.9      &  2281     &    185.5   &  82727.8 & 179.8  \\ \hline
@@ -182,16 +182,16 @@ CP                             &     225.5      &  2288     &   160.8    &  7654
 PC                             &     220.1      &  2231     &   183.2    &  74588.6 & 198.0    \\ \hline
 PP*                            &     215.1      &  2175     &   161.2    &  77313.7 & 181.5  \\ \hline
 \hline
-DART                           &     194.1      &  1892     &   63.6     &  11783.3 & 169.1  \\ \hline
-Adaptive                       &     140.6      &   724     &   54.5     &  47832.8 & 175.2  \\ \hline
+DART                           &     194.1      &  1892     &   63.6     &  68781.4 & 191.7  \\ \hline
+Adaptive                       &     140.6      &   724     &   54.5     &  53262.4 & 177.8  \\ \hline
 \end{tabular}
-\caption{Results for each policy tested. \gls{avd} default refers to the original concretization policy replicated in $CS_{ML}$.}
+\caption{Results for each policy tested. \gls{avd} Default refers to the original concretization policy replicated in $CS_{ML}^2$.}
 \label{tbl:csml_general}
 \end{table}
 
 \subsubsection{Total Policies}
 
-For $CS_{ML}$, we start by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found in the path predicate computation, is expected to have the best possible performance and worst coverage. In theory, this policy should correspond exactly to a single concrete execution of each binary, with a single explored path. On the other hand, the total propagation policy, which never concretizes and instead propagates all symbolic values, is expected to show the worst performance and best coverage, as it should explore all possible paths in the binary. These results are presented in Figure~\ref{fig:total_concretization_propagation}.
+For $CS_{ML}^2$, we start by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found in the path predicate computation, is expected to have the best possible performance and worst coverage. In theory, this policy should correspond exactly to a single concrete execution of each binary, with a single explored path. On the other hand, the total propagation policy, which never concretizes and instead propagates all symbolic values, is expected to show the worst performance and best coverage, as it should explore all possible paths in the binary. These results are presented in Figure~\ref{fig:total_concretization_propagation}.
 
 \begin{figure}[ht]
     \centering
@@ -359,31 +359,31 @@ As expected, total concretization has the lowest recall and number of timeouts. 
 
 \subsection{State Merging Policies}
 
-Moving to the evaluation of state merging policies, the original \gls{avd} concretization was used in conjunction with the different $MC_{ML}$ policies to maintain consistency of the results. Due to the previous merging of states, less branching will occur, and thus the reported number of paths explored is generally lower when merging. Although this does not affect completeness nor correctness, it can be misleading, so we will focus on execution time and the number of instructions executed. We start by presenting the overall results, summarized in Table~\ref{tbl:mcml_general}.
+Moving to the evaluation of state merging policies, the original \gls{avd} concretization recreated in $CS_{ML}^2$ (\gls{avd} Default) was used in conjunction with the different $MC_{ML}$ policies to maintain consistency of the results. Due to the previous merging of states, less branching will occur, and thus the reported number of paths and total instructions explored are generally lower when merging. Although this does not affect completeness nor correctness, it can be misleading, so we will focus on execution time and the number of instructions executed. We start by presenting the overall results, summarized in Table~\ref{tbl:mcml_general}.
 
 \renewcommand{\arraystretch}{1.2}
 \begin{table}[h]
 \centering
 \begin{tabular}{|r||r|r|r|r|r|r|}
 \hline
-\backslashbox{Policy}{Results} & Execution Time (h) & Timeouts & Avg. Instructions & Unique \\ \hline \hline
-Baseline                       &     203.6      &   2074     &  12239.0 & 176.6  \\ \hline
-No Merging                     &     215.1      &  2194      &  21536.6 & 170.8  \\ \hline
+\backslashbox{Policy}{Results} & Execution Time (h) & Timeouts & Unique \\ \hline \hline
+Baseline                       &     203.6      &   2074   & 202  \\ \hline
+No Merging                     &     215.1      &  2194   & 167.2 \\ \hline
 \hline
-Total Merging                  &     233.8      &  2410    &   37836.6  & 96.0 \\ \hline
+Total Merging                  &     233.8      &  2410   & 96.0 \\ \hline
 \hline
-\gls{qce} ($r=10$)                    &   227.4      &   138.5  &   41919.0 & 125.2   \\ \hline
-\gls{qce} ($r=100$)             &   229.2    &  2337 &  37885.6         & 103.8   \\ \hline
+\gls{qce} ($r=10$)             &   227.4        &   138.5  & 125.2 \\ \hline
+\gls{qce} ($r=100$)            &   229.2        &  2337    & 103.8  \\ \hline
 \hline
-Veritesting ($r=10$)            &   235.5    &   2425    &  40324.6     & 93.1 \\ \hline
-Veritesting ($r=100$)          &     222.2      &  2236   &  40077.1    & 104.7 \\ \hline
+Veritesting ($r=10$)           &   235.5        &   2425   & 93.1 \\ \hline
+Veritesting ($r=100$)          &     222.2      &  2236    & 104.7 \\ \hline
 \end{tabular}
 \caption{Results for each policy tested. Veritesting and \gls{qce} policies were tested with  $\beta = 0.5$ and $\kappa = 2$. No merging refers to the original \gls{avd} behaviour replicated with our \glspl{dsl}.}
 \label{tbl:mcml_general}
 \end{table}
 
 \subsubsection{Total Policies}
-Similarly to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the No Merging policy (i.e., the original \gls{avd} policy running through $CS_{ML}$). It results in a higher execution time than the original \gls{avd} no-merging policy (233.8 vs 215.1 hours).
+Similarly to the previous section, we start by evaluating the extreme of total merging. The total merging policy merges all states whenever possible, with its main comparison point being the No Merging policy (i.e., the original \gls{avd} policy running through $CS_{ML}^2$). It results in a higher execution time than the original \gls{avd} no-merging policy (233.8 vs 215.1 hours).
 
 \subsubsection{Literature Policies}
 
@@ -492,12 +492,12 @@ None of these beats the overall baseline, but looking closely at the results, we
   }
 ]
     \baselineskip 18pt
-    Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. 
+    Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}^2$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. 
     The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses from one set to the other, suggesting the existence of a policy that can capture these gains without the more negative results.
 \end{custombar}
 
 \section{Optimizing Results (RQ3)}
-The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the Veritesting policy with $r = 100$. Taking into account the previous results, we choose the adaptive C/S policy, which shows very competitive correctness, execution time and completeness results, along with the second lowest amount of timeouts registered.
+The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}^2$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the Veritesting policy with $r = 100$. Taking into account the previous results, we choose the adaptive C/S policy, which shows very competitive correctness, execution time and completeness results, along with the second lowest amount of timeouts registered.
 
 \smallskip
 Since it has already been established that some test classes react negatively to merging, we focus our testing on the classes that benefit from it, as the remaining ones would be optimal following a different strategy (i.e., no merging, from the ones tested). Results are presented in Figure~\ref{fig:final_subplots_hours}.
