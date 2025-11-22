@@ -9,8 +9,6 @@ politicas novas que eu fiz -> adaptive
 numeros de instruções executadas inconsistentes -> por causa de antes não reportar nos timeouts
 temos de ter os resultados todos á mão (cuidado com cgc default)
 
-tabela com precision e recall do adaptive só com os desafios que terminam sem timeout no avd default/baseline/dart
-
 -----------------------------------------------
 para versão final:
 -----------------------------------------------
@@ -29,3 +27,11 @@ mudar nome da secção "advanced features"
 mudar parts() para \mathbb{P} (e o trocar o conjunto dos placeholders para outra coisa qualquer)
 adicionar gdb(server?) aos esquemas do avd
 link da extensão no marketplace (https://marketplace.visualstudio.com/items?itemName=JoaoMatos.se-modeling-languages)
+
+
+na intro falta referencias
+related work -> avd vai para background
+csml é background
+4.3.3 -> usar numa regra concretização
+adicionar politica não estática
+ref para o qce ao especificar q
