@@ -17,9 +17,9 @@ Colocar uma política CSML nao estática logo no início com as outras equaçõe
 Colocar as referências ao q do QCE e melhorar a explicação da regra q
 tabela da correcao separada por categoria
 melhorar figura da concretização? (talvez remover só; se manter ent adicionar tb uma para o merge)
----
 AVD passar para o background.
 Passar a discussão do CSML para background
+---
 mudar os graficos de barras para o outro
 ---
 

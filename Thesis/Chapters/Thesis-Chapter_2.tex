@@ -147,7 +147,7 @@ Programs with \emph{feasible vulnerabilities} may be exploited by malicious acto
 
 \section{AutoVulnDetect} \label{sec:avd}
 
-\gls{avd}~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It uses angr's executable loader to load the binary and its libraries and performs guided symbolic execution, optionally making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a \emph{fuzzer}\footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs that reveal interesting paths. Then, \gls{avd} can be used to \emph{``symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior''}.
+\gls{avd}~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It performs guided symbolic execution, optionally making use of execution traces to follow a specific path. Although it can also perform pure symbolic execution, it is intended to be used in conjunction with a \emph{fuzzer}\footnote{Refer to Section~\ref{sec:fuzzing} for more information on fuzzing} to first obtain sensible inputs that reveal interesting paths. Then, \gls{avd} can be used to \emph{``symbolically execute program paths close to the ones executed by the mentioned inputs to ﬁnd the reason why the binary had such behavior''}.
  
 \input{Schemes/avd}
 
@@ -239,7 +239,7 @@ Low-level analysis tools are usually created to work over a higher level represe
     \label{fig:asm-bapil-hello}
 \end{figure}
 
-\subsection{Path Predicate Computation} \label{sec:path_predicate}
+\subsubsection{Path Predicate Computation} \label{sec:path_predicate}
 \gls{avd} computes $\pi$ through the execution of \texttt{BAP-IL} instructions. The path predicate computation semantics are similar to a concrete execution, differing only by the existance of logical formulae replacing the concrete values. To describe the semantics used in \gls{avd}, we will make use of the symbolic state notation previously defined in Section~\ref{sec:sym_state}, along with some additions. The \emph{alloc} function is defined as follows:
 $$
 \text{alloc}(var) =
@@ -288,7 +288,7 @@ Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instructi
 
 \section{\texorpdfstring{$CS_{ML}$}{CSML}}
 
-$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} (Concretization and Symbolization Modeling Language), as introduced in Section~\ref{sec:history}, is a \emph{rule-based} \gls{dsl} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It allows users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
+$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} (Concretization and Symbolization Modeling Language) is a \emph{rule-based} \gls{dsl} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It interferes in the path predicate computation algorithm, allowing users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
 
 \smallskip
 A $CS_{ML}$ policy is an ordered set of rules, each of the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:
