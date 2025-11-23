@@ -18,15 +18,15 @@ Colocar uma política CSML nao estática logo no início com as outras equaçõe
 Colocar as referências ao q do QCE e melhorar a explicação da regra q
 ---
 mudar os graficos de barras para o outro
+tabela da correcao separada por categoria
 ---
 
 passar no grammarly e rever formatação manualmente
 
 melhorar figura da concretização? (talvez remover só; se manter ent adicionar tb uma para o merge)
-tabela da correcao separada por categoria
 Faltam referências na introdução
-Passar a discussão do CSML para background
 
+Passar a discussão do CSML para background
 Mapear para as categorias oficiais da SVComp
 Venn diagrama das coberturas
 Caracterização de que políticas são boas em que situações

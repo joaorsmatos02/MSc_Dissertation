@@ -267,7 +267,7 @@
   {Appendix \thechapter.}
   {1em}
   {}
-\titlespacing*{\chapter}{0pt}{-10pt}{10pt}
+\titlespacing*{\chapter}{0pt}{-40pt}{10pt}
 \appendix
 \renewcommand{\chaptermark}[1]{\markboth{Appendix \thechapter.\ #1}{}}
 %% First Appendix
@@ -283,7 +283,9 @@
 %% Third Appendix
 \pdfbookmark[1]{Appendix C}{appendix}
 \input{./Chapters/AppendixC.tex}
-
+%% Fourth Appendix
+\pdfbookmark[1]{Appendix D}{appendix}
+\input{./Chapters/AppendixD.tex}
 
 % -----------------------------------------------------------------------------
 % And this is THE END of the IST Thesis Document
