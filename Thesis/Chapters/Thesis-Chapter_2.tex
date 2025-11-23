@@ -285,3 +285,51 @@ Furthermore, let $sz: I \mapsto \mathbb{N}$ be a function that maps an instructi
     \end{mathparpagebreakable}
 \end{mdframed}
 \captionof{figure}{Excerpt of the path predicate computation algorithm used in \gls{avd}, based in the semantics of \texttt{BAP-IL}~\cite{BIL}. The full version is available in Appendix~\ref{app:path}. $\vdash$ denotes the evaluation of a \texttt{BAP-IL} instruction or expression and $\leadsto$ representing the path predicate computation itself. For brevity, $\lozenge_a$ represents any possible \texttt{BAP} arithmetic operation ($aop$ in the grammar).}
+
+\section{\texorpdfstring{$CS_{ML}$}{CSML}}
+
+$CS_{ML}$~\cite{david2016specification,david2016deobfuscation} (Concretization and Symbolization Modeling Language), as introduced in Section~\ref{sec:history}, is a \emph{rule-based} \gls{dsl} designed for specifying concretization and symbolization (C/S) policies in symbolic execution. It allows users to define policies in a concise and high-level way, making it easier to control how symbolic engines approximate program behavior.
+
+\smallskip
+A $CS_{ML}$ policy is an ordered set of rules, each of the form $guard \Rightarrow d$, where the guard determines whether the decision $d \in D$ should be applied. Guards are composed of four sequential predicates:
+$$
+\psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem}
+$$
+Each predicate can either match its target through a form of pattern matching or be a wildcard $*$, which always matches. Predicates are evaluated left-to-right, with later predicates only being checked if all previous ones match. Rules are evaluated in order, with the first matching rule selected. If no rule matches, a final $default$ rule provides the fallback behavior.
+
+\begin{itemize}
+    \item $\psi_{loc}$ checks the program location, matching either an exact address or a range $[loc_1..loc_2]$;
+    \item $\psi_{ins}$ matches the current instruction using structural pattern matching;
+    \item $\psi_{expr}$ matches the expression, either through structural pattern matching or by checking subterm relationships (using $\preceq$ for subterm, or $\prec$ for strict subterm);
+    \item $\psi_{mem}$ inspects the runtime memory state, enabling guards to react to current values.
+\end{itemize}
+
+$CS_{ML}$ supports limited information flow between predicates of the same rule through \emph{meta-variables} (e.g., $?e$) and \emph{placeholders} (e.g., $!e$). A meta-variable matches any term and binds it, making it accessible in subsequent predicates via its corresponding placeholder. The anonymous meta-variable $?\star$ discards the match result, and the distinguished placeholder $!_\square$ always refers to the expression currently under evaluation.
+
+\paragraph*{Examples}
+To better understand the expressiveness of $CS_{ML}$, consider the following rule from David et al.~\cite{david2016specification}:
+$$
+* :: \langle ?\star := \texttt{esp } +\; ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
+$$
+This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. In this instance, both the instruction and expression predicates try to \emph{match} the input (denoted by the usage of $\langle \rangle$), while the location and memory predicates are wildcards. The instruction predicate is matched if the current instruction is an assignment to any variable (denoted by $?\star$), of the result of a sum where the left side is \texttt{esp}. The expression on the right side of the sum is unrestricted and its value is captured by the meta-variable $?e$. This meta-variable is then used in the expression predicate: it is matched if the current expression under evaluation is equal to the expression captured by $?e$. The rule then dictates that this expression (the right side of the sum) should be concretized. Another example is:
+$$
+* :: \langle ?i \rangle :: (!_\square \; \times\; ?\star) \prec\; !i  :: * \Rightarrow \mathcal{S}
+$$
+
+In this instance, any instruction is matched and bound to $?i$. Then, unlike the previous example, the expression predicate checks the (strict) subterms of the matched instruction, instead of matching it directly. It looks for a multiplication where the left side is the current expression under evaluation (denoted by $!_\square$) and the right side is unrestricted (denoted by $?\star$). If such a subterm exists, the rule dictates that the current expression should be symbolized. A final example of a full policy is:
+
+\begin{align}
+    &* \;::\; * \;::\; * \;::\; \textit{sym\_byte\_count\_over}(100) \;\Rightarrow\; \mathcal{C} \label{rule:conc_100} \\
+    & [\texttt{0x8040000}..\texttt{0x804FFFF}] \;::\; * \;::\; * \;::\; * \Rightarrow\; \mathcal{C} \label{rule:sym_addr} \\
+    &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default_p}
+\end{align}
+
+this non-static policy states that everything should be concretized if there are more than 100 symbolic bytes in memory (rule~\ref{rule:conc_100}) or the instruction pointer is in the range [\texttt{0x8040000}..\texttt{0x804FFFF}] (rule~\ref{rule:sym_addr}), propagating everything else (rule~\ref{rule:default_p}). 
+
+\paragraph*{Rule Consistency and Soundness}
+A C/S policy is \emph{well-defined} if it behaves deterministically and is defined for every possible input (i.e., it is total).
+A $CS_{ML}$ rule is considered well-defined when it is properly typed and uses placeholders consistently and correctly.
+
+\begin{property}[soundness]
+    A set of well-defined $CS_{ML}$ rules defines a well-defined C/S policy.
+\end{property}

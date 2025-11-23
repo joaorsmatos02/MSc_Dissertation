@@ -184,7 +184,7 @@ In this model, all memory accesses remain symbolic. This enables the engine to e
     \item[--] \textbf{MemSight}~\cite{borzacchiello2019memory} avoids concretization by using symbolic-to-data mappings. On reads, it returns an \texttt{ITE} (if-then-else) expression over all possible values, avoiding commitment to a single address.
 \end{itemize}
 
-\input{Schemes/memory_concretization}
+%\input{Schemes/memory_concretization}
 
 In Example~\ref{alg:validate_array}, the choice of concretization strategy impacts the number of explored paths. With concretization on writes, variables such as $y$ and $z$ are concretized early (Lines~\ref{alg:w1}--\ref{alg:w2}), simplifying the analysis but potentially skipping feasible paths. Fully symbolic execution retains maximal flexibility, enabling exploration of all feasible behaviors at the cost of increased complexity and runtime.
 

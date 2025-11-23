@@ -7,7 +7,6 @@ mudar parts() para \wp
 mudar o nome do nosso csml ($CS_{ML}^2$)
 corrigir tempos CGC e instruções SVCOMP
 retirar instruções totais da tabela do merge? -> se n metemos os paths ent tb não faz muito sentido ter as instruções totais, tb vão ser sempre menos. also como os caminhos não são priorizados da mesma forma, vai sempre haver diferenças
-AVD passar para o background.
 Deixar na tese os casos de exclusão dos desafios
 Mostrar uma regra de CSML que só é possível de escrever na nova mas não na velha
 adicionar gdb(server?) aos esquemas do avd
@@ -16,17 +15,18 @@ mudar parte da testing framework para refletir as mudanças
 Colocar um exemplo que tenha o predicado da página 34
 Colocar uma política CSML nao estática logo no início com as outras equações para contrastar com as estáticas
 Colocar as referências ao q do QCE e melhorar a explicação da regra q
----
-mudar os graficos de barras para o outro
 tabela da correcao separada por categoria
+melhorar figura da concretização? (talvez remover só; se manter ent adicionar tb uma para o merge)
+---
+AVD passar para o background.
+Passar a discussão do CSML para background
+mudar os graficos de barras para o outro
 ---
 
 passar no grammarly e rever formatação manualmente
 
-melhorar figura da concretização? (talvez remover só; se manter ent adicionar tb uma para o merge)
 Faltam referências na introdução
 
-Passar a discussão do CSML para background
 Mapear para as categorias oficiais da SVComp
 Venn diagrama das coberturas
 Caracterização de que políticas são boas em que situações
