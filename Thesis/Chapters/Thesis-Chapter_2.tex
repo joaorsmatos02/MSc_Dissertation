@@ -76,7 +76,7 @@ x[y] \neq 1 \land x[y-1] \mod 2 = 0 \land x[z-1] \mod 2 = 0
 $$
 
 \subsection{State} \label{sec:sym_state}
-As the path predicate $\pi$ is constructed, the symbolic execution engine $S$ maintains and reasons over the symbolic state of the program $P$.This state includes the current instruction pointer $I$, the alphabet of symbols, $\Sigma$, as well as two memory abstraction functions. These are the symbolic heap function $\varphi$ that models the program's dynamically allocated memory, mapping symbols to their respective positions, and the symbolic store function $\sigma$ that maps memory addresses to their contents. Their domains can be defined as follows:
+As the path predicate $\pi$ is constructed, the symbolic execution engine $S$ maintains and reasons over the symbolic state of the program $P$. This state includes the current instruction pointer $I$, the alphabet of symbols, $\Sigma$, as well as two memory abstraction functions. These are the symbolic heap function $\varphi$ that models the program's dynamically allocated memory, mapping symbols to their respective positions, and the symbolic store function $\sigma$ that maps memory addresses to their contents. Their domains can be defined as follows:
 \begin{align*}
     \varphi:& \quad \Sigma \mapsto Addr & \quad \sigma:& \quad Addr \mapsto Val \\
            & \quad x \mapsto addr(x) & \quad & \quad x \mapsto val(x)
