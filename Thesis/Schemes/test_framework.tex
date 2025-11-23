@@ -16,7 +16,7 @@
     \draw  (15.75,7.25) rectangle  node {\large \texttt{run\_all.py}} (19.75,5.75);
     \draw  (22.25,4.5) rectangle  node {\large \texttt{time\_execution.py}} (26.25,3);
     \draw  (22.25,8.5) rectangle  node {\large \texttt{find\_fault.py}} (26.25,7);
-    \draw  (28.75,7.25) rectangle  node {\large \texttt{APG.py}} (32.75,5.75);
+    \draw  (28.75,7.5) rectangle  node {\large \texttt{APG.py}} (32.75,6);
     \draw [->, >=Stealth] (21,7.75) -- (22.25,7.75);
     \node [font=\large] at (17.75,9.5) {Layer 3};
     \node [font=\large] at (24.25,9.75) {Layer 2};
@@ -25,34 +25,42 @@
     \draw  (15.75,4.25) rectangle  node {\large \texttt{--svcomp=\{u,c,m\}}} (19.75,3.5);
     \draw  (22.25,3) rectangle  node[align=center] {\large \texttt{--svcomp=\{*\}}\\\texttt{--cgc=\{*\}}} (26.25,1.5);
     \draw  (22.25,7) rectangle  node[align=center] {\large \texttt{--svcomp=\{*\}}\\\texttt{--cgc=\{*\}}} (26.25,5.5);
-    \draw  (28.75,5.75) rectangle  node {\large \texttt{--getPovInputs}} (32.75,5);
-    \draw  (28.75,5) rectangle  node {\large \texttt{--getPovTraces}} (32.75,4.25);
-    \draw  (28.75,3.5) rectangle  node {\large \texttt{--analyzeChall}} (32.75,2.75);
-    \draw  (28.75,2.75) rectangle  node {\large \texttt{--chall=\{*\}}} (32.75,2);
+    \draw  (28.75,6) rectangle  node {\large \texttt{--getPovInputs}} (32.75,5.25);
+    \draw  (28.75,5.25) rectangle  node {\large \texttt{--getPovTraces}} (32.75,4.5);
+    \draw  (28.75,3.75) rectangle  node {\large \texttt{--analyzeChall}} (32.75,3);
+    \draw  (28.75,3) rectangle  node[align=center] {\large \texttt{--svcomp=\{*\}}\\\texttt{--cgc=\{*\}}} (32.75,1.5);
     \draw (19.75,5.5) to[short] (21,5.5);
     \draw (21,5.5) to[short] (21,7.75);
     \draw (19.75,4.5) to[short] (21,4.5);
     \draw (21,4.5) to[short] (21,3.75);
     \draw [->, >=Stealth] (21,3.75) -- (22.25,3.75);
-    \draw [->, >=Stealth] (26.75,6.5) -- (28.75,6.5);
+    \draw [->, >=Stealth] (26.75,6.75) -- (28.75,6.75);
     \draw [ dashed] (34.5,0.5) rectangle  node {\large Symbolic Engine}  (38.5,-1);
     \draw [ dashed] (34.5,8.75) rectangle  node {\large \texttt{gdbserver}}  (38.5,7.25);
     \draw [ dashed] (34.5,6) rectangle  node {\large \texttt{tester.py}}  (38.5,4.5);
     \draw [ dashed] (34.5,3.25) rectangle  node {\large \texttt{PIN}}  (38.5,1.75);
-    \draw [->, >=Stealth, dashed] (32.75,5.25) -- (34.5,5.25);
-    \draw [->, >=Stealth, dashed] (33.5,2.5) -- (34.5,2.5);
-    \draw [dashed] (32.75,4.5) -- (33.5,4.5);
-    \draw [dashed] (33.5,4.5) -- (33.5,2.5);
+    \draw [->, >=Stealth, dashed] (32.75,5.5) -- (34.5,5.5);
+    \draw [->, >=Stealth, dashed] (34,2.5) -- (34.5,2.5);
+    \draw [dashed] (32.75,4.75) -- (34,4.75);
+    \draw [dashed] (34,4.75) -- (34,2.5);
     \draw [->, >=Stealth, dashed] (26.25,8) -- (34.5,8);
     \node [font=\large] at (30.25,8.25) {\texttt{--cgc}};
-    \draw  (28.75,4.25) rectangle  node {\large \texttt{--liftChall}} (32.75,3.5);
+    \draw  (28.75,4.5) rectangle  node {\large \texttt{--liftChall}} (32.75,3.75);
     
     
     \draw  (15.75,3.5) rectangle  node {\large \texttt{--cgc}} (19.75,2.75);
     
     \draw [->, >=Stealth, dashed] (32.75,-0.25) -- (34.5,-0.25);
     \draw  (28.75,0.5) rectangle  node {\large connector} (32.75,-1);
-    \draw [->, >=Stealth] (30.75,2) -- (30.75,0.5);
+    
+    \draw (26.25,6) to[short] (27.75,6);
+    \draw [dashed] (33.25,4) -- (33.25,-0.25);
+    \draw (28.75,3.25) to[short] (27.75,3.25);
+    \draw (28.75,4) to[short] (27.75,4);
+    \draw [dashed] (32.75,4) -- (33.25,4);
+    \draw [dashed] (32.75,3.25) -- (33.25,3.25);
+    \draw (27.75,6) to[short] (27.75,-0.25);
+    \draw [->, >=Stealth] (27.75,-0.25) -- (28.75,-0.25);
     \end{circuitikz}
     }%
     \caption{Architecture of the testing framework. The dashed components represent accesses to external tools, separate from the framework itself. Labeled arrows or arrows spawning from a particular flag represent interactions bound to that option. Flags in separate boxes may be used in conjunction.}

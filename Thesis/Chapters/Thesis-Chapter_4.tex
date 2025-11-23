@@ -91,7 +91,15 @@ $$
 * :: \langle ?i \rangle :: (!_\square \; \times\; ?\star) \prec\; !i  :: * \Rightarrow \mathcal{S}
 $$
 
-In this instance, any instruction is matched and bound to $?i$. Then, unlike the previous example, the expression predicate checks the (strict) subterms of the matched instruction, instead of matching it directly. It looks for a multiplication where the left side is the current expression under evaluation (denoted by $!_\square$) and the right side is unrestricted (denoted by $?\star$). If such a subterm exists, the rule dictates that the current expression should be symbolized.
+In this instance, any instruction is matched and bound to $?i$. Then, unlike the previous example, the expression predicate checks the (strict) subterms of the matched instruction, instead of matching it directly. It looks for a multiplication where the left side is the current expression under evaluation (denoted by $!_\square$) and the right side is unrestricted (denoted by $?\star$). If such a subterm exists, the rule dictates that the current expression should be symbolized. A final example of a full policy is:
+
+\begin{align}
+    &* \;::\; * \;::\; * \;::\; \textit{sym\_byte\_count\_over}(100) \;\Rightarrow\; \mathcal{C} \label{rule:conc_100} \\
+    & [\texttt{0x8040000}..\texttt{0x804FFFF}] \;::\; * \;::\; * \;::\; * \Rightarrow\; \mathcal{C} \label{rule:sym_addr} \\
+    &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default_p}
+\end{align}
+
+this non-static policy states that everything should be concretized if there are more than 100 symbolic bytes in memory (rule~\ref{rule:conc_100}) or the instruction pointer is in the range [\texttt{0x8040000}..\texttt{0x804FFFF}] (rule~\ref{rule:sym_addr}), propagating everything else (rule~\ref{rule:default_p}). 
 
 \paragraph*{Rule Consistency and Soundness}
 A C/S policy is \emph{well-defined} if it behaves deterministically and is defined for every possible input (i.e., it is total).
@@ -274,7 +282,7 @@ The language specified above allows us to express the original policy implemente
 \begin{align}
     &* \;::\; \langle ?a \rangle \;::\; (?\star~\textbf{with}~[!_\square, ?\star] : ?\star \leftarrow ?\star) \preceq~!a \;::\; * \;\Rightarrow\; \mathcal{C} \label{rule:store} \\
     &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \preceq~!a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
-    &* \;::\; \langle \texttt{ESP}:\textbf{imm} \langle \text{0x20} \rangle :=~?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \label{rule:esp} \\
+    &* \;::\; \langle \texttt{ESP}:\textbf{imm} \langle \texttt{0x20} \rangle :=~?a \rangle \;::\; \langle !a \rangle \;::\; * \;\Rightarrow\; \mathcal{P}[2] \label{rule:esp} \\
     &\text{default} \;\Rightarrow\; \mathcal{P} \label{rule:default}
 \end{align}
 here, in rule~\ref{rule:store}, the current instruction is saved in the $?a$ placeholder and checked for the inclusion of a \texttt{store} operation as a subterm (denoted by $mem~\textbf{with}~[addr, endian] : nat \leftarrow val$ in the \texttt{BAP-IL} syntax~\cite{BIL}, shown in Appendix~\ref{chapter:appendixA}). It then specifies that, if the current instruction ($!_\square$) under evaluation represents the target address, then should be concretized. Rule~\ref{rule:load} works similarly, this time limiting the propagation of the source address in \texttt{load} operations (denoted by $mem~[addr, endian]~:~nat$). Rule~\ref{rule:esp} denotes that when assigning a value to \texttt{ESP} (or \texttt{RSP} for 64 bit binaries) only up to 2 values should be considered, if the new value is symbolic (\gls{avd} considers the minimum and maximum values). Finally, rule~\ref{rule:default} establishes propagation as the default behavior. Note how rules \ref{rule:load} and \ref{rule:esp} utilize the added expressiveness of $\mathcal{P}$ added in $CS_{ML}^2$ and are not expressible in the original $CS_{ML}$ language.
@@ -301,10 +309,16 @@ where \emph{fresh} denotes a new symbolic variable.  The $\vdash_{cs^\bullet}$ v
 $CS_{ML}^2$ introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description only allowed for chains of one type of operator (either all subterms or all strict subterms), and only allowed the use of anonymous metavariables in these terms. For example, now the following expression predicate is accepted:
 
 $$
-\psi_{exp} = \text{RAX:imm} \langle \text{0x40} \rangle \prec \; ?h \; \preceq \; !u 
+\psi_{exp} = \texttt{RAX}:\textbf{imm} \langle \texttt{0x40} \rangle \preceq \; ?h \; \times \; !_\square \prec \; !u
 $$
 
-with the value matched by $?h$ being made available to further predicates.
+with the value matched by $?h$ being made available to further predicates. For instance:
+
+$$
+* :: \langle ?u \rangle :: \texttt{RAX}:\textbf{imm} \langle \texttt{0x40} \rangle \preceq \; ?h \; \times \; !_\square \prec \; !u :: \textit{is\_sym}(!h)  \Rightarrow \mathcal{C}
+$$
+
+means that the current expression is concretized if it is being multiplied by some symbolic expression which contains \texttt{RAX}.
 
 \smallskip
 Additionally, the concretization decision is refined by introducing domain-sensitive modifiers [min], [max], and [avg], which constrain the selection of values from the candidate domain $\mathbb{V}$. This results in more predictible choices, which may be useful in optimization or cost-sensitive contexts. A further refinement is introduced in the propagation operator, which now supports a bounded form $\mathcal{P}[n;x..y]$ that limits the number of propagated values to at most $n$, optionally within a specified value range $[x, y]$, or equal to some value. This option offers a middle ground between full propagation and concretization, balancing precision and performance. This addition makes it possible to specify the original \gls{avd} C/S policy seen in Section~\ref{policy:avd_formal}.
@@ -469,7 +483,7 @@ The compiler developed for $CS_{ML}^2$ is able to pre-compute the decisions for 
 
 \begin{verbatim} 
     csml_compiler.py [-h] [-p P] [-b B] [-o O] [--mem-file MEM_FILE] 
-                        [--mem-class MEM_CLASS] [-W] [--workers WORKERS]
+                     [--mem-class MEM_CLASS] [-W] [--workers WORKERS]
 \end{verbatim}
 
 It takes as input a valid policy in \texttt{-p}, a \texttt{BAP-IL} file in \texttt{-b}, and \texttt{--mem-file} and \texttt{--mem-class} specify the location and name of a \texttt{class} of memory functions. Optionally, an output file path may be specified in \texttt{-o}, which defaults to the same path as \texttt{B} if not provided, and a number of worker threads to use in compilation, which defaults to 2. Lastly, the optional flag \texttt{-W} enables the printing of warnings thrown during the parsing stage, on top of the ever-present errors.

@@ -12,20 +12,20 @@ Deixar na tese os casos de exclusão dos desafios
 Mostrar uma regra de CSML que só é possível de escrever na nova mas não na velha
 adicionar gdb(server?) aos esquemas do avd
 meter cores de volta nos prints de output
+mudar parte da testing framework para refletir as mudanças
+Colocar um exemplo que tenha o predicado da página 34
+Colocar uma política CSML nao estática logo no início com as outras equações para contrastar com as estáticas
+Colocar as referências ao q do QCE e melhorar a explicação da regra q
 ---
 mudar os graficos de barras para o outro
+---
 
 passar no grammarly e rever formatação manualmente
 
 melhorar figura da concretização? (talvez remover só; se manter ent adicionar tb uma para o merge)
 tabela da correcao separada por categoria
-mudar parte da testing framework para refletir as mudanças
-
 Faltam referências na introdução
 Passar a discussão do CSML para background
-Colocar um exemplo que tenha o predicado da página 34
-Colocar uma política CSML nao estática logo no início com as outras equações para contrastar com as estáticas
-Colocar as referências ao q do QCE e melhorar a explicação da regra q
 
 Mapear para as categorias oficiais da SVComp
 Venn diagrama das coberturas

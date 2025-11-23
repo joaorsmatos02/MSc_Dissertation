@@ -202,7 +202,7 @@ $$
 This reduces the number of explored paths from five to three, avoiding unnecessary splits in execution while increasing the complexity of the path predicate. In essence, merging creates a unified state using conditional expressions (e.g., \textbf{ite} or disjunctions) that encode the behavior of all original states. However, merging is not always beneficial: poorly chosen merges can increase solver complexity, negating the performance gains. The development of effective heuristics that estimate the impact of merging is important to ensure that doing so is beneficial.
 
 \begin{itemize}
-    \item[--] \textbf{Query count estimation}~\cite{kuznetsov2012efficient} statically approximates the impact of merging by estimating how often symbolic variables will appear in future constraint solver queries. Merging variables that are already symbolic usually results in increased complexity, so if these variables are expected to appear often, merging is avoided.
+    \item[--] \textbf{\gls{qce}}~\cite{kuznetsov2012efficient} statically approximates the impact of merging by estimating how often symbolic variables will appear in future constraint solver queries. Merging variables that are already symbolic usually results in increased complexity, so if these variables are expected to appear often, merging is avoided.
     \item[--] \textbf{Veritesting}~\cite{avgerinos2014enhancing} classifies statements into ``easy'' and ``hard'', where the former are straightforward to analyze and the latter include indirect jumps, system calls or other complex operations. Merging is advised for sequences of easy statements, while hard statements explored symbolically per-path, as the increased variable complexity may slow the execution.
 \end{itemize}
 

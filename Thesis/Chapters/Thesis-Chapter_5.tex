@@ -35,7 +35,7 @@ Given the necessity to balance the tradeoffs in state merging, the decision of i
 
 \subsection{Existing strategies}
 \subsubsection{\gls{qce}} \label{sec:qce}
-At the core of \gls{qce} is the function \( q(I', c) \), which estimates how many queries will be generated after a program location \( I' \).
+At the core of \gls{qce}~\cite{kuznetsov2012efficient} is the function \( q(I', c) \), which estimates how many queries will be generated after a program location \( I' \).
 The function takes a cost function \( c \) that assigns a numeric cost to each instruction, and recursively explores the program’s future control flow.
 At conditional branches, each path is assumed to be taken with a fixed probability \( \beta \):
 
@@ -246,7 +246,7 @@ The look-ahead predicate $\psi_{la}$ is a boolean formula of the form:
 $$
 \psi_{la} \triangleq \varrho \; \text{bool\_op} \; \varrho
 $$
-where $\varrho$ represents a numeric operation potentially involving calls to auxiliary patterns via the $q$ function defined below, and $\text{bool\_op} \in \{<, >, =, \neq\}$, matching if and only if the logical expression evaluates to \emph{True}. The $q$ function is defined as:
+where $\varrho$ represents a numeric operation potentially involving calls to auxiliary patterns via the $q$ function defined below, and $\text{bool\_op} \in \{<, >, =, \neq\}$, matching if and only if the logical expression evaluates to \emph{True}. The $q$ function is an extension of the homonym funcion present in \gls{qce}~\cite{kuznetsov2012efficient}, described in Section~\ref{sec:qce}, and is defined as:
 $$
 q: \mathbb{L}oc \times (\mathbb{I}ns \cup \{\varnothing\}) \times (\mathbb{E}xp \cup \{\varnothing\}) \times AP \times Arg^* \times \mathbb{N} \mapsto \mathbb{Q}
 $$
@@ -432,8 +432,8 @@ The compiler developed for $MC_{ML}$ has the following flag specification:
 
 \begin{verbatim}
     mcml_compiler.py [-h] [-p P] [-b B] [-o O] [--stat-file STAT_FILE]
-                        [--stat-class STAT_CLASS] [--run-file RUN_FILE]
-                        [--run-class RUN_CLASS] [-W] [--workers WORKERS]
+                     [--stat-class STAT_CLASS] [--run-file RUN_FILE]
+                     [--run-class RUN_CLASS] [-W] [--workers WORKERS]
 \end{verbatim}
 
 with most flags being shared with the $CS_{ML}^2$ compiler presented in Section~\ref{sec:csml_compiler}, except for the addition of separate parameters for runtime and static check function classes. These results may also be interpreted:
