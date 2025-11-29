@@ -197,7 +197,7 @@ For $CS_{ML}^2$, we start by analysing the two extremes of total concretization 
   \centering
 
   % ---------- Left subfigure ----------
-  \begin{subfigure}[t]{0.45\textwidth}
+  \begin{subfigure}[t]{0.35\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[ 
@@ -219,29 +219,30 @@ For $CS_{ML}^2$, we start by analysing the two extremes of total concretization 
           legend style={
               at={(0.5,-0.3)},
               anchor=north,
-              legend columns=2,
+              legend columns=1,
               /tikz/every even column/.append style={column sep=1em}
           }
       ]
-        \addplot+[pattern=dots]              coordinates {(time,208.8)};
-        \addplot+[pattern=north east lines]  coordinates {(time,66.3)};
-        \addplot+[pattern=crosshatch]        coordinates {(time,225.9)};
-        \legend{\gls{avd} Default, Total Concretization, Total Propagation}
+        \addplot+[pattern=dots]              coordinates {(time,203.6)};
+        \addplot+[pattern=north east lines]              coordinates {(time,208.8)};
+        \addplot+[pattern=crosshatch]  coordinates {(time,66.3)};
+        \addplot+[pattern=crosshatch dots]        coordinates {(time,225.9)};
+        \legend{Baseline, \gls{avd} Default, Total Concretization, Total Propagation}
       \end{axis}
     \end{tikzpicture}
 
     \caption{Execution time when using total concretization and total propagation C/S policies.}
   \end{subfigure}
   \hfill
-  \begin{subfigure}[t]{0.50\textwidth}
+  \begin{subfigure}[t]{0.60\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[
           xlabel={Time (s)},
-          ylabel={Challenges Complated ($\leq$ time)},
+          ylabel={Challenges Completed ($\leq$ time)},
           grid=both,
-          height=5cm,
-          width=8cm,
+          height=6cm,
+          width=9.5cm,
           legend pos=south east,
           legend style={font=\small},
           cycle list={
@@ -249,7 +250,7 @@ For $CS_{ML}^2$, we start by analysing the two extremes of total concretization 
               {red, dashed, ultra thick},
               {ForestGreen, dotted, ultra thick},
               {orange, dash dot, ultra thick},
-              {violet, densely dashed, ultra thick},
+              {magenta, densely dashed, ultra thick},
           }
       ]
         \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
@@ -283,7 +284,7 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
   \centering
 
   % ---------- Left subfigure ----------
-  \begin{subfigure}[t]{0.45\textwidth}
+  \begin{subfigure}[t]{0.35\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[ 
@@ -305,30 +306,31 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
           legend style={
               at={(0.5,-0.3)},
               anchor=north,
-              legend columns=-1,
+              legend columns=2,
               /tikz/every even column/.append style={column sep=1em}
           }
       ]
-        \addplot+[pattern=dots]               coordinates {(time,208.8)};
-        \addplot+[pattern=north east lines]   coordinates {(time,225.5)};
-        \addplot+[pattern=crosshatch]         coordinates {(time,220.1)};
-        \addplot+[pattern=crosshatch dots]    coordinates {(time,215.1)};
-        \legend{\gls{avd} Default, CP, PC, PP*}
+        \addplot+[pattern=dots]              coordinates {(time,203.6)};
+        \addplot+[pattern=north east lines]               coordinates {(time,208.8)};
+        \addplot+[pattern=crosshatch]   coordinates {(time,225.5)};
+        \addplot+[pattern=crosshatch dots]         coordinates {(time,220.1)};
+        \addplot+[pattern=north west lines]    coordinates {(time,215.1)};
+        \legend{Baseline, \gls{avd} Default, CP, PC, PP*}
       \end{axis}
     \end{tikzpicture}
 
     \caption{Execution time when using the CP, PC, and PP* C/S policies.}
   \end{subfigure}
   \hfill
-  \begin{subfigure}[t]{0.50\textwidth}
+  \begin{subfigure}[t]{0.60\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[
           xlabel={Time (s)},
-          ylabel={Challenges Complated ($\leq$ time)},
+          ylabel={Challenges Completed ($\leq$ time)},
           grid=both,
-          height=5cm,
-          width=8cm,
+          height=6cm,
+          width=9.5cm,
           legend pos=south east,
           legend style={font=\small},
           cycle list={
@@ -336,7 +338,7 @@ Next, we evaluate some policies presented by David et al.~\cite{david2016specifi
               {red, dashed, ultra thick},
               {ForestGreen, dotted, ultra thick},
               {orange, dash dot, ultra thick},
-              {violet, densely dashed, ultra thick},
+              {magenta, densely dashed, ultra thick},
           }
       ]
         \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
@@ -373,7 +375,7 @@ Finally, we evaluate two slightly different policies. The first is the policy us
   \centering
 
   % ---------- Left subfigure ----------
-  \begin{subfigure}[t]{0.45\textwidth}
+  \begin{subfigure}[t]{0.35\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[ 
@@ -395,29 +397,30 @@ Finally, we evaluate two slightly different policies. The first is the policy us
           legend style={
               at={(0.5,-0.3)},
               anchor=north,
-              legend columns=-1,
+              legend columns=2,
               /tikz/every even column/.append style={column sep=1em}
           }
       ]
-        \addplot+[pattern=dots] coordinates {(time,208.8)};
-        \addplot+[pattern=north east lines] coordinates {(time,194.1)};
-        \addplot+[pattern=crosshatch] coordinates {(time,140.6)};
-        \legend{\gls{avd} Default, DART, Adaptive}
+        \addplot+[pattern=dots]              coordinates {(time,203.6)};
+        \addplot+[pattern=north east lines] coordinates {(time,208.8)};
+        \addplot+[pattern=crosshatch] coordinates {(time,194.1)};
+        \addplot+[pattern=crosshatch dots] coordinates {(time,140.6)};
+        \legend{Baseline, \gls{avd} Default, DART, Adaptive}
       \end{axis}
     \end{tikzpicture}
 
     \caption{Execution times.}
   \end{subfigure}
   \hfill
-  \begin{subfigure}[t]{0.50\textwidth}
+  \begin{subfigure}[t]{0.60\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[
           xlabel={Time (s)},
           ylabel={Challenges Completed ($\leq$ time)},
           grid=both,
-          height=5cm,
-          width=8cm,
+          height=6cm,
+          width=9.5cm,
           legend pos=south east,
           legend style={font=\small},
           cycle list={
@@ -425,7 +428,7 @@ Finally, we evaluate two slightly different policies. The first is the policy us
               {red, dashed, ultra thick},
               {ForestGreen, dotted, ultra thick},
               {orange, dash dot, ultra thick},
-              {violet, densely dashed, ultra thick},
+              {magenta, densely dashed, ultra thick},
               }
       ]
         \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};
@@ -513,12 +516,13 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
   \centering
 
   % ---------- Left subfigure ----------
-  \begin{subfigure}[t]{0.45\textwidth}
+  \begin{subfigure}[t]{0.35\textwidth}
     \centering
     \begin{tikzpicture}
+      % First axis: bars
       \begin{axis}[ 
           height=5cm,
-          width=7cm,
+          width=6cm,
           ybar,
           bar width=12pt,
           symbolic x coords={r10, r100},
@@ -528,37 +532,61 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
           ylabel={Time (h)},
           axis y line*=left,
           axis x line*=bottom,
-          enlarge x limits=0.4,
+          enlarge x limits=0.6,
           cycle list={
-              {fill=white, draw=black},
-              {fill=white, draw=black}
+              {pattern=dots, draw=black},
+              {pattern=north east lines, draw=black}
           },
           legend style={
               at={(0.5,-0.3)},
               anchor=north,
-              legend columns=-1,
+              legend columns=2,
               /tikz/every even column/.append style={column sep=1em}
           }
       ]
-        \addplot+[pattern=dots]               coordinates {(r10,215.1)(r100,215.1)};
-        \addplot+[pattern=north east lines]   coordinates {(r10,227.3)(r100,229.2)};
-        \addplot+[pattern=crosshatch]         coordinates {(r10,235.6)(r100,222.2)};
-        \legend{No Merging, QCE, Veritesting}
+          % Bars with legend entries
+          \addplot coordinates {(r10,227.3)(r100,229.2)};
+          \addlegendentry{QCE}
+          \addplot coordinates {(r10,235.6)(r100,222.2)};
+          \addlegendentry{Veritesting}
+      \end{axis}
+  
+      % Second axis: horizontal lines
+      \begin{axis}[
+          height=5cm,
+          width=6cm,
+          symbolic x coords={r10, r100},
+          xtick=data,
+          xticklabels={},
+          ymin=0, ymax=300,
+          axis y line=none,
+          axis x line=none,
+          legend style={
+              at={(0.5,-0.5)}, anchor=north, legend columns=2,
+              /tikz/every even column/.append style={column sep=1em}
+          }
+      ]
+          % Horizontal lines
+          \addplot[blue, thick] coordinates {(r10,203.6) (r100,203.6)};
+          \addlegendentry{Baseline}
+          \addplot[red, dashed] coordinates {(r10,215.1)(r100,215.1)};
+          \addlegendentry{No Merging}
       \end{axis}
     \end{tikzpicture}
+  
 
     \caption{Execution time per challenge when using query count estimation and veritesting, with $\beta = 0.5, \kappa = 2$.}
   \end{subfigure}
   \hfill
-  \begin{subfigure}[t]{0.50\textwidth}
+  \begin{subfigure}[t]{0.60\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[
           xlabel={Time (s)},
-          ylabel={Challenges Complated ($\leq$ time)},
+          ylabel={Challenges Completed ($\leq$ time)},
           grid=both,
-          height=5cm,
-          width=8cm,
+          height=6cm,
+          width=9.5cm,
           thick,
           legend pos=south east,
           legend style={font=\small},
@@ -567,7 +595,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
               {red, dashed, ultra thick},
               {ForestGreen, dotted, ultra thick},
               {orange, dash dot, ultra thick},
-              {violet, densely dashed, ultra thick},
+              {magenta, densely dashed, ultra thick},
           }
       ]
         \addplot+[no marks, thick] table [x=time, y=cumulative, col sep=space] {Data/baseline.dat};

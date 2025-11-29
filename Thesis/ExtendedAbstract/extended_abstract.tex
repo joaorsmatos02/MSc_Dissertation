@@ -385,9 +385,9 @@ $$
 
 In this instance, any instruction is matched and bound to $?i$. Then, unlike the previous example, the expression predicate checks the (strict) subterms of the matched instruction, instead of matching it directly. It looks for a multiplication where the left side is the current expression under evaluation (denoted by $!_\square$) and the right side is unrestricted (denoted by $?\star$). If such a subterm exists, the rule dictates that the current expression should be symbolized.
 
-\subsection{Revised \texorpdfstring{$CS_{ML}$}{CSML} for AVD}
+\subsection{\texorpdfstring{$CS_{ML}^2$}{CSML2} for AVD}
 
-We extend $CS_{ML}$ to support \texttt{BAP-IL}, the intermediate language used in AVD, providing richer instruction semantics and better compatibility than the original \texttt{DBA}-based design. Key revisions include:
+We extend $CS_{ML}$ to support \texttt{BAP-IL}, the intermediate language used in AVD, providing richer instruction semantics and better compatibility than the original \texttt{DBA}-based design. We dub our version as $CS_{ML}^2$, with key revisions including:
 
 \begin{itemize}
     \item Mixed chains of subterm and strict subterm relations in expression predicates, allowing flexible pattern matching of nested expressions;
@@ -421,7 +421,7 @@ This decouples symbolic reasoning from policy specification, allowing precise co
 
 \subsection{Implementation}
 
-The revised $CS_{ML}$ is implemented in \texttt{python}, using \texttt{Lark} for parsing. Parsing proceeds in three stages:
+$CS_{ML}^2$ is implemented in \texttt{python}, using \texttt{Lark} for parsing. Parsing proceeds in three stages:
 
 \begin{enumerate}
     \item \textbf{Syntax analysis}: The raw text is converted into an abstract syntax tree (AST).
@@ -449,7 +449,7 @@ This allows static context to be pre-matched, returning a lambda function for dy
 
 \subsection{Summary}
 
-The revised $CS_{ML}$ and modular C/S framework provide a flexible, sound, and efficient mechanism to manage path explosion in symbolic execution. By supporting rich \texttt{BAP-IL} semantics, fine-grained policy rules, and precompiled decision structures, this approach enables scalable analysis of real-world binaries within AVD. Additionally, the design is extensible to other symbolic execution engines, allowing custom strategies for different architectures or analysis goals without modifying the core symbolic engine.
+$CS_{ML}^2$ provides a flexible, sound, and efficient mechanism to manage path explosion in symbolic execution. By supporting rich \texttt{BAP-IL} semantics, fine-grained policy rules, and precompiled decision structures, this approach enables scalable analysis of real-world binaries within AVD. Additionally, the design is extensible to other symbolic execution engines, allowing custom strategies for different architectures or analysis goals without modifying the core symbolic engine.
 
 \section{State Merging}
 Along with the concretization of symbolic variables, the merging of execution states is one of the main strategies to mitigate path explosion. The potential of state merging is more interesting, however, as merging different states into one does not necessarily equate to limiting the execution, unlike the former.
@@ -546,7 +546,7 @@ $\begin{array}{l}
 The static context is evaluated for each instruction, with the merge being unadvised if indirect jumps or external (\textbf{special}) calls are found.
 
 \subsection{Implementation}
-The implementation of $MC_{ML}$ largely follows the same princiles as the $CS_{ML}$ implementation, with a parser, interpreter and compiler. The most noteworthy difference lies in the compiled structure. The chunk scheme was kept, but results are now stored per location, with a pair (instruction, placeholders) for each address in the program. This simpler method contrasts with the more complex flat tree structure used in $CS_{ML}.$
+The implementation of $MC_{ML}$ largely follows the same princiles as the $CS_{ML}^2$ implementation, with a parser, interpreter and compiler. The most noteworthy difference lies in the compiled structure. The chunk scheme was kept, but results are now stored per location, with a pair (instruction, placeholders) for each address in the program. This simpler method contrasts with the more complex flat tree structure used in $CS_{ML}^2$.
 
 \subsection{Performing the Merge}
 
@@ -602,7 +602,7 @@ When lifting code into \texttt{BAP-IL}, \texttt{if-else} constructs are represen
 where the jump leads to the \texttt{else} branch. To increase merge opportunities, AVD prioritizes execution along the \texttt{then} branch until it exits the conditional, then temporarily deprioritizes it to let the \texttt{else} branch catch up. The two paths meet at the post-conditional instruction, allowing the merge policy to determine whether to unify them.
 
 \subsection{Summary}
-$MC_{ML}$ is a simple but powerful language for describing state merging policies in symbolic execution. Similarly to $CS_{ML}$, it was implemented externally to AVD, sharing components with it and allowing for straightforward porting to other engines. Furthermore, the implementation of state merging in AVD follows a lossless algorithm, with merged states encoding all information of their predecessors.
+$MC_{ML}$ is a simple but powerful language for describing state merging policies in symbolic execution. Similarly to $CS_{ML}^2$, it was implemented externally to AVD, sharing components with it and allowing for straightforward porting to other engines. Furthermore, the implementation of state merging in AVD follows a lossless algorithm, with merged states encoding all information of their predecessors.
 
 \section{Testing Framework}
 
@@ -725,7 +725,7 @@ To evaluate our work, we established 3 research questions:
 
 \subsection{RQ1}
 
-To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of AVD and on the modified version with $CS_{ML}$ and $MC_{ML}$, running on policies identical to the original built-ins.
+To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of AVD and on the modified version with $CS_{ML}^2$ and $MC_{ML}$, running on policies identical to the original built-ins.
 
 \begin{figure}[ht]
   \centering
@@ -747,7 +747,7 @@ To evaluate the performance overhead of using external C/S and state merging pol
         },
         ylabel={Time (hours)},
         axis lines=left,
-        ymin=0, ymax=750,
+        ymin=0, ymax=1500,
         enlarge x limits=0.6, % balanced centering
         legend to name=sharedlegend_cgc_svcomp,
         legend style={
@@ -764,21 +764,21 @@ To evaluate the performance overhead of using external C/S and state merging pol
 
         % CGC data
         \addplot+[pattern=crosshatch dots] coordinates {
-            (total1,503.4)
-            (exec1,61.5)
+            (total1,1201.59)
+            (exec1,317.34)
         };
 
         \addplot+[pattern=north east lines] coordinates {
-            (total1,529.6)
-            (exec1,77.3)
+            (total1,1224.7)
+            (exec1,328.67)
         };
 
         \addplot+[pattern=crosshatch] coordinates {
-            (total1,562.1)
-            (exec1,76.7)
+            (total1,1248.3)
+            (exec1,321.7)
         };
 
-        \legend{Baseline, $CS_{ML}$, $CS_{ML} + MC_{ML}$}
+        \legend{Baseline, $CS_{ML}^2$, $CS_{ML}^2 + MC_{ML}$}
       \end{axis}
     \end{tikzpicture}
   \end{minipage}
@@ -838,11 +838,11 @@ To evaluate the performance overhead of using external C/S and state merging pol
     \ref{sharedlegend_cgc_svcomp}
   \endNoHyper
 
-  \caption{Total and execution time comparisons (in hours) between baseline AVD and the modified versions with $CS_{ML}$ and $MC_{ML}$ for both CGC and SVCOMP. Total time includes the \texttt{BAP-IL} lift, DSL compilation(s), testing, and run times (as well as input and trace generation for CGC); execution time only includes actual run time.}
+  \caption{Total and execution time comparisons (in hours) between baseline AVD and the modified versions with $CS_{ML}^2$ and $MC_{ML}$ for both CGC and SVCOMP. Total time includes the \texttt{BAP-IL} lift, DSL compilation(s), testing, and run times (as well as input and trace generation for CGC); execution time only includes actual run time.}
   \label{fig:graph_cgc_svcomp_stacked}
 \end{figure}
 
-The additions of $CS_{ML}$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to AVD. This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}$, likely due to its more invasive nature in the path predicate computation.
+The additions of $CS_{ML}^2$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to AVD. This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}^2$, likely due to its more invasive nature in the path predicate computation.
 
 \subsection{RQ2}
 
@@ -896,10 +896,10 @@ set of different scenarios with multiple execution paths.
     
       \end{axis}
     \end{tikzpicture}
-    \caption{Execution time of different concretization policies expressed in $CS_{ML}$.}
+    \caption{Execution time of different concretization policies expressed in $CS_{ML}^2$.}
 \end{figure}
 
-We started by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found, and the total propagation policy, which introduces no additional approximation. We also tested the policy of the DART~\cite{godefroid2005dart} symbolic engine, which partially concretizes arithmetic operations, as well as a new policy created by us: the adaptive policy. The latter applies the original AVD policy during the first minute of execution, switching to total concretization after. The correctness results for each of these, along with the original AVD policy replicated in $CS_{ML}$ are presented in Table~\ref{tbl:policy_results}.
+We started by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found, and the total propagation policy, which introduces no additional approximation. We also tested the policy of the DART~\cite{godefroid2005dart} symbolic engine, which partially concretizes arithmetic operations, as well as a new policy created by us: the adaptive policy. The latter applies the original AVD policy during the first minute of execution, switching to total concretization after. The correctness results for each of these, along with the original AVD policy replicated in $CS_{ML}^2$ are presented in Table~\ref{tbl:policy_results}.
 
 \begin{table}[H]
 \centering
@@ -1000,11 +1000,11 @@ None of these beats baseline overall, but looking closely at the results, we can
   \label{fig:mcml_compare_folders}
 \end{figure}
 
-Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses from one set to the other, suggesting the existence of a policy that can capture these gains without the more negative results.
+Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}^2$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses from one set to the other, suggesting the existence of a policy that can capture these gains without the more negative results.
 
 \subsection{RQ3}
 
-The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy. Choosing the fastest $CS_{ML}$ policy is less straightforward, as faster policies present more results, resulting in more positives, but also in more negatives. To back up a choice, we computed the \emph{precision} and \emph{recall} of each policy, as shown in Table~\ref{tbl:policy_precision_recall}.
+The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}^2$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy. Choosing the optimal $CS_{ML}^2$ policy is less straightforward, as faster policies present more results, resulting in more positives, but also in more negatives. To back up a choice, we computed the \emph{precision} and \emph{recall} of each policy, as shown in Table~\ref{tbl:policy_precision_recall}.
 
 \begin{table}[h]
 \centering
@@ -1100,10 +1100,10 @@ The combination of the adaptive C/S policy with the veritesting merging policy, 
 Symbolic execution illustrates both the power and the limitations of program analysis: while theoretically capable of exhaustively exploring all program behaviors, its practical use is severely constrained by path explosion. In this work, we focused on mitigating this issue through concretization and state merging and, more importantly, on externalizing these strategies so they can be flexibly configured rather than hard-coded.
 
 \smallskip
-Our contributions include extending the AVD symbolic execution engine with support for modular concretization and merging policies via the $CS_{ML}$ and $MC_{ML}$ DSLs. We further developed supporting infrastructure, including interpreters, compilers, and a test framework, that enables systematic evaluation on benchmarks from SV-COMP and CGC. Results confirm that concretization offers performance gains at the cost of completeness, while merging can yield mixed outcomes depending on the chosen policy.
+Our contributions include extending the AVD symbolic execution engine with support for modular concretization and merging policies via the $CS_{ML}^2$ and $MC_{ML}$ DSLs. We further developed supporting infrastructure, including interpreters, compilers, and a test framework, that enables systematic evaluation on benchmarks from SV-COMP and CGC. Results confirm that concretization offers performance gains at the cost of completeness, while merging can yield mixed outcomes depending on the chosen policy.
 
 \smallskip
-The main achievement lies in enabling symbolic execution to be tailored to different use cases—favoring speed in time-limited competition settings or completeness in real-world verification scenarios. Looking ahead, future work includes exploring additional policies, enhancing $CS_{ML}$ with mechanisms inspired by $MC_{ML}$, and automating policy selection based on program characteristics.
+The main achievement lies in enabling symbolic execution to be tailored to different use cases—favoring speed in time-limited competition settings or completeness in real-world verification scenarios. Looking ahead, future work includes exploring additional policies, enhancing $CS_{ML}^2$ with mechanisms inspired by $MC_{ML}$, and automating policy selection based on program characteristics.
 
 %%
 %% The acknowledgments section is defined using the "acks" environment
