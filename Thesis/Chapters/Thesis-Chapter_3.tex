@@ -17,7 +17,7 @@ In this chapter, we review the work that has shaped this field, focusing on foun
     \item Constraint solving: how can the time spent on solver queries be minimized?
 \end{itemize}
 
-We begin with a general overview of the evolution of symbolic execution, observing the strategies employed to mitigate these issues. Then, we focus on the symbolic execution engine that will serve as the basis for our work, as well as the relevant features of symbolic execution studied in further chapters.
+We begin with a general overview of the evolution of symbolic execution, observing the strategies employed to mitigate these issues. Then, we focus on the relevant features of symbolic execution that will be further studied in the upcoming chapters.
 
 \section{Historical Overview} \label{sec:history} % a history of symbolic execution
 
@@ -35,12 +35,12 @@ James C. King pioneered the work in this area, introducing symbolic execution as
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{\gls{clp}}
-An important advancement from this initial concept was the application of methods from \gls{clp}, first introduced by Jaffar and Lassez~\cite{jaffar1987constraint}, to the modeling of path predicates. Early symbolic execution relied on rudimentary methods such as manual reasoning or basic decision procedures to solve these constraints, which resulted in limited scalability. \gls{clp} allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field.
+An important advancement from this initial concept was the application of methods from \gls{clp}, first introduced by Jaffar and Lassez~\cite{jaffar1987constraint}, to the modeling of path predicates. Early symbolic execution relied on rudimentary methods, such as manual reasoning and basic decision procedures, to address these constraints, resulting in limited scalability. \gls{clp} allowed symbolic engines to make use of constraint solvers, taking advantage of all the work done in this field.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Lazy Initialization}
-Another development was the revision of the symbolic execution algorithm through the use of \emph{lazy initialization}~\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. This enables functions to be called with uninitialized arguments, which were only assigned values as needed. The technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs.
+Another development was the revision of the symbolic execution algorithm using \emph{lazy initialization}~\cite{khurshid2003generalized}. This approach initializes memory spaces for program components only as they are required during execution, rather than pre-allocating memory. This enables functions to be called with uninitialized arguments, which are assigned values only as needed. The technique reduces the overall memory footprint, allowing symbolic execution to scale to more complex programs.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -48,59 +48,59 @@ Another development was the revision of the symbolic execution algorithm through
 \begin{custombar}[DART]
     \baselineskip 18pt
     DART~\cite{godefroid2005dart} introduces \emph{concolic execution}, a hybrid of concrete and symbolic reasoning. More specifically, \emph{dynamic symbolic execution} is employed, with concrete execution (starting with random inputs) driving the symbolic part (which collects the path predicate). 
-    Another interesting property of DART is that the system environment is taken into account. Both external and library functions are recognized alongside the program's own functions. When the executed program tries to make a call to a library function, the engine will actually execute it with concrete arguments that satisfy the path predicate, as these functions are recognized as part of the program, although not defined in it. Applying this concept to Example~\ref{alg:validate_array}, the call to the assert function on Line~\ref{alg:assert} would be executed concretely with the argument $false$. If, instead, a call to an external function is made, then a random value of the required type is concretized and returned, as these functions are defined as part of the program's external interface and are controlled by the environment. Referring back to Example~\ref{alg:validate_array}, if instead of invoking the assert function, for example, an external function that returns an integer was called, the system would use a random integer as its return value rather than executing the function.
+    Another interesting property of DART is that it takes the system environment into account. Both external and library functions are recognized alongside the program's own functions. When the executed program tries to call a library function, the engine will actually execute it with concrete arguments that satisfy the path predicate, since these functions are recognized as part of the program, even though they are not defined in it. Applying this concept to Example~\ref{alg:validate_array}, the call to the assert function on Line~\ref{alg:assert} would be executed concretely with the argument $false$. If, instead, a call is made to an external function, a random value of the required type is generated and returned, as these functions are defined as part of the program's external interface and are controlled by the environment. Referring back to Example~\ref{alg:validate_array}, if, instead of invoking the assert function, an external function that returns an integer were called, the system would use a random integer as its return value rather than executing the function.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Function Summaries}
-Godefroid and Patrice~\cite{godefroid2007compositional} expanded on DART, proposing a compositional approach that enables the usage of \emph{function summaries}. These summaries capture the effects of a function's invocation on a formula, combining the constraints on its inputs with the observed outputs. Summaries help mitigate path explosion by removing the need to step into every function. They can be applied to functions that are called repeatedly or are not in the scope of the analysis, such as the library functions, which were executed in DART, or other external functions, which could compromise the execution with their randomly assigned outputs. By assuming the correctness of underlying functions, this approach reduces the number of paths and states, minimizing resource usage while preserving the scope of the analysis.
+Godefroid and Patrice~\cite{godefroid2007compositional} expanded on DART, proposing a compositional approach that enables the usage of \emph{function summaries}. These summaries capture the effects of a function's invocation on a formula, combining the constraints on its inputs with the observed outputs. Summaries help mitigate path explosion by removing the need to step into every function. They can be applied to functions that are called repeatedly or are not in the scope of the analysis, such as library functions executed in DART or other external functions, which could compromise the execution with their randomly assigned outputs. By assuming the correctness of underlying functions, this approach reduces the number of paths and states, minimizing resource usage while preserving the scope of the analysis.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
 \begin{custombar}[EXE]
     \baselineskip 18pt
-    EXE~\cite{cadar2008exe} introduced a \emph{constraint independence} optimization that exploits the fact that the set of constraints can frequently be divided into multiple independent subsets of constraints. A pair of constraints is considered independent if it does not share operands, allowing it to be separated into different formulae. This allows EXE to more easily identify and discard irrelevant constraints and to scope solver calls to only the relevant portions of the path predicate, also caching previous results to minimize calls to the solver.
+    EXE~\cite{cadar2008exe} introduced a \emph{constraint independence} optimization that exploits the fact that the set of constraints can frequently be divided into multiple independent subsets of constraints. A pair of constraints is considered independent if it does not share operands, allowing it to be separated into different formulae. This allows EXE to more easily identify and discard irrelevant constraints and to scope solver calls to only the relevant portions of the path predicate, while caching previous results to minimize solver calls.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Compositional Symbolic Execution}
-Anand et al.~\cite{anand2008demand} propose a type of symbolic execution which aims to improve the scalability by being performed \emph{compositionally}. The execution of lower-level functions is encoded in reusable summaries, expanding this concept to sections of code that are part of the core execution, instead of just peripheric. These are expressed through preconditions over their inputs and postconditions over outputs and are employed when executing higher-level functions, thus allowing for better scalability. Experiments using this method revealed that although the time per execution increases, the number of executions needed to find a bug decreases.
+Anand et al.~\cite{anand2008demand} propose a type of symbolic execution which aims to improve the scalability by being performed \emph{compositionally}. The execution of lower-level functions is encoded in reusable summaries, expanding this concept to sections of code that are part of the core execution, rather than just peripheral. These are expressed as preconditions over their inputs and postconditions over their outputs and are employed when executing higher-level functions, thereby enabling better scalability. Experiments using this method revealed that although the time per execution increases, the number of executions needed to find a bug decreases.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
 \begin{custombar}[KLEE]
     \baselineskip 18pt
-    One of KLEE's~\cite{cadar2008klee} innovations over EXE was the sharing portions of the heap between multiple states (\emph{``similar to sharing portions of page tables across fork()''}), made possible by implementing the heap as an immutable map. This approach also provides the benefit of allowing the heap to be cloned in constant time, as the shared portions don't need to be duplicated.
+    One of KLEE's~\cite{cadar2008klee} innovations over EXE was the sharing portions of the heap between multiple states (\emph{``similar to sharing portions of page tables across fork()''}), made possible by implementing the heap as an immutable map. This approach also allows the heap to be cloned in constant time, since the shared portions don't need to be duplicated.
 
     \smallskip
     \noindent
-    Several query optimization strategies were also implemented, such as the rewriting of certain expressions or the simplification of the constraint set during execution (e.g. \verb|2*x - x = x|). It also presented \emph{Implied Value Concretization}, a technique that allows symbolic variables to become concrete without loss of generality, through reasoning over their constraints (e.g. \verb|x + 1 = 10| $\Rightarrow$ \verb|x = 9|).
+    Several query optimization strategies were also implemented, such as rewriting certain expressions or simplifying the constraint set during execution (e.g., \verb|2*x - x = x|). It also presented \emph{Implied Value Concretization}, a technique that allows symbolic variables to become concrete without loss of generality by reasoning over their constraints (e.g., \verb|x + 1 = 10| $\Rightarrow$ \verb|x = 9|).
 
     \smallskip
     \noindent
-    Additionally, it introduced state prioritization strategies to manage path explosion, focusing execution on paths more likely to uncover bugs. It assigns probabilities to paths based on their length and on the branch arity, favoring paths that have been explored fewer times.
+    Additionally, it introduced state prioritization strategies to manage path explosion, focusing execution on paths more likely to uncover bugs. It assigns probabilities to paths based on their length and branch arity, favoring those that have been explored fewer times.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Loop Summaries}
-The notion of summary was further expanded by Godefroid et al.~\cite{godefroid2011automatic}, introducing the summarization of loops. This type of summary is built by reasoning about the loop conditions and the current state of the symbolic variables, helping avoid having to run every iteration of a loop individually. Pre and post-conditions are computed in a formula of the form $pre_{loop} \land post_{loop}$, with $pre_{loop}$ defining the set of executions covered by the summary (e.g. $pre_{loop} = (x_0 > 0)$ characterizing the instances where a loop runs at least once) and $post_{loop}$ (partially) capturing the effect of those executions (e.g. $post_{loop} = (x = 2*x_0)$ defining the value of $x$ after the loop to be twice of what it previously was ).
+The notion of summary was further expanded by Godefroid et al.~\cite{godefroid2011automatic}, introducing the summarization of loops. This type of summary is built by reasoning about the loop conditions and the current state of the symbolic variables, helping avoid running each iteration of a loop individually. Pre and postconditions are computed in a formula of the form $pre_{loop} \land post_{loop}$, with $pre_{loop}$ defining the set of executions covered by the summary (e.g. $pre_{loop} = (x_0 > 0)$ characterizing the instances where a loop runs at least once) and $post_{loop}$ (partially) capturing the effect of those executions (e.g. $post_{loop} = (x = 2*x_0)$ defining the value of $x$ after the loop to be twice of what it previously was ).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Efficient State Merging}
-Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization seen in KLEE. The authors introduced two new developments to mitigate path explosion. First, \emph{Query count estimation} consists of a process to statically estimate each symbolic variable's impact on solver queries following a potential merge point, by calculating the number of times it will appear in said queries, with two states being merged when differing variables are not expected to appear often in the futures. Then, \emph{dynamic state merging} is introduced, a technique that \emph{``explores paths independently of each other and uses a similarity metric to identify on-the-fly opportunities for merging''}. Both methods are employed and states are merged when the result promises that it would be advantageous.
+Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization seen in KLEE. The authors introduced two new developments to mitigate path explosion. First, \emph{Query count estimation} consists of a process to statically estimate each symbolic variable's impact on solver queries following a potential merge point, by calculating the number of times it will appear in said queries, with two states being merged when differing variables are not expected to appear often in the futures. Then, \emph{dynamic state merging} is introduced, a technique that \emph{``explores paths independently of each other and uses a similarity metric to identify on-the-fly opportunities for merging''}. Both methods are employed, and states are merged when the result promises that it would be advantageous.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
 \begin{custombar}[S$^2$E]
     \baselineskip 18pt
-    S$^2$E~\cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \emph{selective symbolic execution} where, unlike the model introduced by DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. A sophisticated mechanism was created to seamlessly switch between symbolic and concrete executions, which ensures their consistency.
+    S$^2$E~\cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \emph{selective symbolic execution} where, unlike the model introduced by DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. A sophisticated mechanism was created to seamlessly switch between symbolic and concrete executions, ensuring consistency.
 
     \smallskip
     \noindent
@@ -112,7 +112,7 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 \smallskip
 \begin{custombar}[MAYHEM]
     \baselineskip 18pt
-    MAYHEM~\cite{cha2012unleashing} uses \emph{hybrid} symbolic execution to switch between online (purely symbolic) and offline (concolic) execution modes. It makes use of a \emph{checkpointing} system: the analysis is started in online mode, but upon reaching a predefined memory limit, switches to offline to save on memory, and a checkpoint is created and later used to start another online execution. This allows for better memory management without having to re-execute instructions. On top of this, path selection heuristics are put in place, prioritizing paths with unexplored code for maximum coverage.
+    MAYHEM~\cite{cha2012unleashing} uses \emph{hybrid} symbolic execution to switch between online (purely symbolic) and offline (concolic) execution modes. It uses a \emph{checkpointing} system: the analysis starts in online mode, switches to offline upon reaching a predefined memory limit to save memory, and creates a checkpoint that is later used to start another online execution. This allows for better memory management without having to re-execute instructions. On top of this, path selection heuristics are implemented to prioritize paths with unexplored code for maximum coverage.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -125,13 +125,13 @@ Sen et al.~\cite{sen2015multise} presented a new technique for performing state 
 \smallskip
 \begin{custombar}[BINSEC/SE]
     \baselineskip 18pt
-    BINSEC/SE~\cite{david2016binsec} uses execution traces from the binary being analyzed to perform its symbolic execution. These are obtained through a tracer called PINSEC and allow for the retrieval of function parameters and return values from some library functions automatically. They also facilitate the retrieval of the concrete values of any register/memory location, as well as the injection of concrete and symbolic values in these locations.
+    BINSEC/SE~\cite{david2016binsec} uses execution traces from the binary being analyzed to perform its symbolic execution. These are obtained through a tracer called PINSEC and allow for the retrieval of function parameters and return values from some library functions automatically. They also facilitate the retrieval of concrete values from any register/memory location, as well as the injection of concrete and symbolic values into these locations.
 \end{custombar}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Modular Policies}
-David et al.~\cite{david2016specification} proposed and implemented in BINSEC/SE a mechanism to specify policies of symbolization and concretization, $CS_{ML}$, allowing it to be parameterized by an arbitrary policy. This method allows for a separation of concerns between the main algorithm behind the execution and the policies for the handling of variables, which can be fine-tuned for specific programs. The results showed that the overhead introduced is very low and that, although some policies are generally better than others, none of them was universally better, validating the creation of a method to switch between them and adapt to different contexts.
+David et al.~\cite{david2016specification} proposed and implemented in BINSEC/SE a mechanism to specify policies of symbolization and concretization, $CS_{ML}$, allowing it to be parameterized by an arbitrary policy. This method allows for a separation of concerns between the main algorithm behind the execution and the policies for the handling of variables, which can be fine-tuned for specific programs. The results showed that the overhead introduced is very low and that, although some policies are generally better than others, none is universally better, validating the development of a method to switch between them and adapt to different contexts.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -142,7 +142,7 @@ David et al.~\cite{david2016specification} proposed and implemented in BINSEC/SE
 
     \smallskip
     \noindent
-    angr is also capable of generating \emph{Control Flow Graphs} (CFGs), which represent the paths that can be taken through the program. CFGs are used to perform \emph{Value-Set Analysis} (VSA): an \emph{``analysis technique that combines numeric analysis and pointer analysis for binary programs''} that is used to approximate possible values that may be held in memory or registers at certain points of execution. Another interesting property is the implementation of a crash reproduction system, with the intent of recovering \emph{``missing relationships between input values (i.e.,
+    angr is also capable of generating \emph{Control Flow Graphs} (CFGs), which represent the paths that can be taken through the program. CFGs are used to perform \emph{Value-Set Analysis} (VSA): an \emph{``analysis technique that combines numeric analysis and pointer analysis for binary programs''} that is used to approximate possible values that may be held in memory or registers at specific points of execution. Another interesting property is the implementation of a crash reproduction system, with the intent of recovering \emph{``missing relationships between input values (i.e.,
     values that the attacker sends) and output values (i.e., values
     that the attacker leaks from the application)''}.
 \end{custombar}
@@ -150,7 +150,7 @@ David et al.~\cite{david2016specification} proposed and implemented in BINSEC/SE
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \paragraph*{Symbolic Memory Mapping}
-Borzacchiello et al.~\cite{borzacchiello2019memory} introduced a new approach for symbolic memory, MemSight, which expands on previous models by mapping symbolic address expressions (instead of address instances) to data. This method expands the notion of value summary, effectively introducing location summaries that maintain the possible locations of a value in a compact form, instead of employing concretization.
+Borzacchiello et al.~\cite{borzacchiello2019memory} introduced a new approach for symbolic memory, MemSight, that expands on previous models by mapping symbolic address expressions (rather than address instances) to data. This method extends the notion of value summary, effectively introducing location summaries that compactly capture the possible locations of a value, rather than employing concretization.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -163,27 +163,27 @@ In this section, we discuss the existing path explosion mitigation strategies th
 A concretization strategy concerns deciding \emph{when and how to concretize symbolic values}. During symbolic execution, certain values, such as pointer addresses or inputs from external sources, may be unknown or symbolic. To proceed with execution, engines must choose whether to evaluate these values concretely (by selecting a specific value) or symbolically (by encoding all possible values).
 
 \smallskip
-In Example~\ref{alg:validate_array}, the choice of concretization strategy impacts the number of explored paths. With concretization on writes, variables such as $y$ and $z$ are concretized early (Lines~\ref{alg:w1}--\ref{alg:w2}), simplifying the analysis but potentially skipping feasible paths. Fully symbolic execution retains maximal flexibility, enabling exploration of all feasible behaviors at the cost of increased complexity and runtime.
+In Example~\ref{alg:validate_array}, the choice of concretization strategy impacts the number of explored paths. With concretization on writes, variables such as $y$ and $z$ are concretized early (Lines~\ref{alg:w1}--\ref{alg:w2}), simplifying the analysis but potentially skipping feasible paths. Entirely symbolic execution retains maximal flexibility, enabling exploration of all feasible behaviors at the cost of increased complexity and runtime.
 
 \smallskip
-The decision to concretize affects performance, path coverage, and, consequently, precision. Over-concretization reduces path explosion but may cause the engine to miss behaviors. Under-concretization preserves full program behavior but can be computationally infeasible. Most engines strike a balance using one of three main strategies:
+The decision to concretize affects performance, path coverage, and, consequently, precision. Over-concretization reduces path explosion but may cause the engine to miss behaviors. Under-concretization preserves full program behavior but can be computationally infeasible. Some possible strategies include:
 
 \paragraph*{Concretize on reads and writes}
-In this strategy, concretization occurs every time memory is accessed: on both read and write operations. This may significantly reduce the number of explored paths, improving resource consumption, but at the cost of completeness.
+In this strategy, concretization occurs whenever memory is accessed, for both read and write operations. This may significantly reduce the number of explored paths, improving resource consumption, but at the cost of completeness.
 
 \begin{itemize}
-    \item[--] \textbf{KLEE}~\cite{cadar2008klee} performs soft address concretization by creating a branch for each memory object they may point to. This approach does not reduce the search space, but simplifies solver calls while increasing the number of states in queue.
-    \item[--] \textbf{AVD}~\cite{nuno2019automatic} concretizes symbolic  addresses on writes and considers only a subset of the possible addresses when reading from memory.
+    \item[--] \textbf{KLEE}~\cite{cadar2008klee} performs soft address concretization by creating a branch for each memory object they may point to. This approach does not reduce the search space, but simplifies solver calls while increasing the number of states in the queue.
+    \item[--] \textbf{AVD}~\cite{nuno2019automatic} concretizes symbolic addresses on writes and considers only a subset of the possible addresses when reading from memory.
 \end{itemize}
 
 \paragraph*{Concretize on writes only}
-This approach concretizes memory accesses only when writing to memory. It preserves symbolic reads, allowing better analysis of data flow, while simplifying some memory modeling overhead on writes.
+This approach concretizes memory accesses only when writing to memory. It preserves symbolic reads, enabling better data-flow analysis, while reducing some memory-modeling overhead for writes.
 
 \begin{itemize}
     \item[--] \textbf{MAYHEM}~\cite{cha2012unleashing} and \textbf{angr}~\cite{shoshitaishvili2016state} concretize the target address during write operations but use symbolic expressions to represent possible values during reads.
 \end{itemize}
 
-\paragraph*{Avoid concretization (fully symbolic)}
+\paragraph*{Avoid concretization}
 In this model, all memory accesses remain symbolic. This enables the engine to explore all feasible behaviors, maximizing coverage. However, it may lead to severe path explosion, with high memory and CPU usage.
 
 \begin{itemize}
@@ -205,17 +205,17 @@ $$
 \textbf{ite}(x[y{-}1] \bmod 2 = 0 \land x[z{-}1] \bmod 2 = 0,~\textbf{return }1,~\textbf{return }0)
 $$
 
-This reduces the number of explored paths from five to three, avoiding unnecessary splits in execution while increasing the complexity of the path predicate. In essence, merging creates a unified state using conditional expressions (e.g., \textbf{ite} or disjunctions) that encode the behavior of all original states. However, merging is not always beneficial: poorly chosen merges can increase solver complexity, negating the performance gains. The development of effective heuristics that estimate the impact of merging is important to ensure that doing so is beneficial.
+This reduces the number of explored paths from 5 to 3, avoiding unnecessary splits during execution while increasing the complexity of the path predicate. In essence, merging creates a unified state using conditional expressions (e.g., \textbf{ite} or disjunctions) that encode the behavior of all original states. However, merging is not always beneficial: poorly chosen merges can increase solver complexity, negating the performance gains. Developing effective heuristics to estimate the impact of merging is critical to ensure that doing so is beneficial.
 
 \begin{itemize}
     \item[--] \textbf{\gls{qce}}~\cite{kuznetsov2012efficient} statically approximates the impact of merging by estimating how often symbolic variables will appear in future constraint solver queries. Merging variables that are already symbolic usually results in increased complexity, so if these variables are expected to appear often, merging is avoided.
-    \item[--] \textbf{Veritesting}~\cite{avgerinos2014enhancing} classifies statements into ``easy'' and ``hard'', where the former are straightforward to analyze and the latter include indirect jumps, system calls or other complex operations. Merging is advised for sequences of easy statements, while hard statements explored symbolically per-path, as the increased variable complexity may slow the execution.
+    \item[--] \textbf{Veritesting}~\cite{avgerinos2014enhancing} classifies statements into ``easy'' and ``hard'', where the former are straightforward to analyze and the latter include indirect jumps, system calls, or other complex operations. Merging is advised for sequences of easy statements, while hard statements are explored symbolically per path, as the increased variable complexity may slow the execution.
 \end{itemize}
 
-Effective merging further depends on a strategy to perform the merge itself, which may or may not result in a loss of precision. Various approaches have been proposed:
+Effective merging further depends on the strategy used to perform the merge itself, which may or may not result in a loss of precision. Various approaches have been proposed:
 
 \begin{itemize}
-    \item[--] \textbf{Sen et al.}~\cite{sen2015multise} introduce a variable-to-value mapping model, allowing efficient representation and merging of multiple possible variable assignments.
+    \item[--] \textbf{Sen et al.}~\cite{sen2015multise} introduce a variable-to-value mapping model that enables efficient representation and merging of multiple possible variable assignments.
     \item[--] \textbf{angr}~\cite{shoshitaishvili2016state} merges states by comparing their memory contents; differing objects are abstracted using \textbf{ite} expressions to encode possible values.
 \end{itemize}
 
@@ -246,7 +246,7 @@ angr                        &    writes      &  yes    \\ \hline
 
 \section{Related Concepts}
 
-Symbolic execution is part of a broader set of methodologies in program analysis. In this section, we go over some complementary concepts that enhance or intersect with this field of study.
+Symbolic execution is part of a broader set of methodologies in program analysis. In this section, we discuss complementary concepts that enhance or intersect with this field of study.
 
 \paragraph*{Instrumentation}
 \emph{Instrumentation} involves the insertion of monitoring or analysis code into a program to observe its behavior during execution. It is widely used in debugging, performance profiling, and testing to collect detailed runtime information. There are two types of instrumentation:
@@ -254,18 +254,18 @@ Symbolic execution is part of a broader set of methodologies in program analysis
     \item \textbf{Static instrumentation}: modifies the program before execution (e.g., by altering the binary or source code).
     \item \textbf{Dynamic instrumentation}: operates during runtime (e.g., using frameworks like PIN~\cite{reddi2004pin} or DynamoRIO).
 \end{itemize}
-Instrumentation is crucial for enabling techniques like symbolic execution and fuzzing, as it helps track coverage, monitor state transitions, or identify critical program points.
+Instrumentation is crucial for enabling techniques such as symbolic execution and fuzzing, as it helps track coverage, monitor state transitions, and identify critical program points.
 
 \paragraph*{Fuzzing} \label{sec:fuzzing}
-\emph{Fuzzing} is an automated software testing technique that generates and feeds random or semi-random inputs to a program to identify vulnerabilities, such as crashes or memory errors. There are two main types: 
+\emph{fuzzing} is an automated software testing technique that generates and feeds random or semi-random inputs to a program to identify vulnerabilities, such as crashes or memory errors. There are two main types: 
 \begin{itemize}
     \item \textbf{Black-box fuzzing}: treats the program as a black box and does not require knowledge of its internals.
-    \item \textbf{White-box fuzzing}: utilizes symbolic or concolic execution to explore paths systematically.
+    \item \textbf{White-box fuzzing}: uses symbolic or concolic execution to explore paths systematically.
 \end{itemize}
-Coverage-guided fuzzing, like AFL~\cite{fioraldi2023dissecting}, combines lightweight instrumentation with input mutation to maximize code coverage. Fuzzing complements symbolic execution by quickly testing straightforward paths while symbolic execution can focus on deeper, more complex execution paths.
+Coverage-guided fuzzing, like AFL~\cite{fioraldi2023dissecting}, combines lightweight instrumentation with input mutation to maximize code coverage. Fuzzing complements symbolic execution by quickly testing straightforward paths, while symbolic execution can focus on deeper, more complex execution paths.
 
 \paragraph*{Model Checking}
-\emph{Model checking} is a formal verification technique that systematically explores all possible states of a program or system to verify properties such as correctness or safety. By representing the program as a state-transition system, model checking algorithms exhaustively analyze state spaces to detect violations of specified properties. While powerful, model checking also faces challenges with scalability due to the path explosion problem.
+\emph{Model checking} is a formal verification technique that systematically explores all possible states of a program or system to verify properties such as correctness or safety. By representing the program as a state-transition system, model checking algorithms exhaustively analyze state spaces to detect violations of specified properties. While powerful, model checking also faces scalability challenges due to the path explosion problem.
 
 \smallskip
 It is closely related to symbolic execution, as both techniques explore execution paths; however, model checking focuses more on exhaustive analysis, while symbolic execution uses constraint solving to scale better in certain scenarios. There has been research on using model checkers to perform symbolic execution, like Khurshid et al.~\cite{khurshid2003generalized} described, defining a \emph{``source to source translation to instrument a program, which enables standard model checkers to perform symbolic execution of the program''}
