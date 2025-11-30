@@ -18,12 +18,11 @@ Colocar as referências ao q do QCE e melhorar a explicação da regra q
 tabela da correcao separada por categoria
 melhorar figura da concretização? (talvez remover só; se manter ent adicionar tb uma para o merge)
 Faltam referências na introdução
----
 mudar os graficos de barras para os outros
+---
 AVD passar para o background.
 Passar a discussão do CSML para background -> e o qce/veritesting?
 ---
-
 passar no grammarly e rever formatação manualmente
 
 Mapear para as categorias oficiais da SVComp # https://sv-comp.sosy-lab.org/2025/rules.php

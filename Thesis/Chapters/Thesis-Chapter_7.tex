@@ -626,7 +626,7 @@ Next, we evaluate query count estimation~\cite{kuznetsov2012efficient} and verit
 \end{figure}
 
 
-As can be seen, the performance of these policies varies with the choice of the $r$ parameter. For instance, the Veritesting policy with $r = 10$ had an execution time of 235.5 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while Veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.4 to 229.2 hours of runtime. 
+As can be seen, the performance of these policies varies with the choice of the $r$ parameter. For instance, the Veritesting policy with $r = 10$ had an execution time of 235.6 hours and an improved time of 222.2 hours with $r = 100$. Interestingly, while Veritesting is improved, QCE actually shows worse performance with $r = 100$, going from 227.4 to 229.2 hours of runtime. 
 
 \smallskip
 None of these beats the overall baseline, but looking closely at the results, we can see that there are very different reactions to state merging between sets of tests. Looking at some of the test sets, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results. These are depicted in Figure~\ref{fig:mcml_compare_folders}.
@@ -638,7 +638,7 @@ None of these beats the overall baseline, but looking closely at the results, we
         width=10cm,
         height=6cm,
         ybar,
-        ylabel={Time (minutes)},
+        ylabel={Time (m)},
         bar width=12pt,
         symbolic x coords={memsafety,ntdrivers,list-ext-properties},
         xtick=data,
@@ -774,7 +774,7 @@ Since it has already been established that some test classes react negatively to
             (mem,0.139)
         };
 
-        \legend{Baseline, Original Policies, Adaptive, Veritesting, Veritesting + Adaptive}
+        \legend{Baseline, Original Policies, Adaptive, Veritesting + \gls{avd} Default, Veritesting + Adaptive}
       \end{axis}
     \end{tikzpicture}
   \end{minipage}
@@ -843,7 +843,7 @@ Since it has already been established that some test classes react negatively to
     \ref{sharedlegend_final}
   \endNoHyper
 
-  \caption{Execution time comparisons between baseline and various policy combinations for select test sets.}
+  \caption{Execution time comparisons between baseline and various policy combinations for select test sets. Original policies refers to the \gls{avd} default policy replicated in $CS_{ML}^2$, combined with a no merging policy in $MC_{ML}$. Results for the number of challenges completed within time bounds are presented in Figure~\ref{fig:combined_results}.}
   \label{fig:final_subplots_hours}
 \end{figure}
 

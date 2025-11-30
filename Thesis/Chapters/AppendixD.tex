@@ -1,8 +1,12 @@
 % This is Appendix D
 % !TEX root = ../main.tex
 % #############################################################################
-\chapter{Correctness Results}
+\chapter{Results}
 \label{chapter:appendixD}
+
+\section{Correctness}
+
+This Section contains the full correctness results for the $CS_{ML}^2$ policies tested, divided into the \gls{svcomp} categories supported. These results are complementary to the ones presented in Table~\ref{tbl:policy_correctness}.
 
 \begin{table}[h]
     \centering
@@ -63,7 +67,131 @@
     \hline
     
     \end{tabular}}
-    \caption{Combined correctness results across all categories.}
+    \caption{Combined correctness results across all supported categories.}
     \label{tbl:policy_overall}
     \end{table}
+    
+\section{Combined Policies}
+
+This Section presents graphs depicting the number of challenges completed within given time bounds when combining different policies. These are complementary to the graphs presented in Figure~\ref{fig:final_subplots_hours}.
+\bigskip
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+    
+    % ----- Create a 3×2 grid: (1,1)(1,2)
+    %                          (2,1)(2,2)
+    %                          (3,1)(3,2)
+    % We leave (3,2) empty and put the legend there.
+    
+    \begin{groupplot}[
+        group style={
+          group size=2 by 3,
+          vertical sep=1.2cm,
+          horizontal sep=1.2cm,
+        },
+        xlabel={Time (s)},
+        ylabel={Challenges Completed ($\leq$ time)},
+        xlabel near ticks,
+        ylabel near ticks,
+        grid=both,
+        height=5cm,
+        width=8.5cm,
+        cycle list={
+          {blue, solid, thick},
+          {red, dashed, thick},
+          {ForestGreen, dotted, thick},
+          {orange, dash dot, thick},
+          {magenta, densely dashed, thick},
+        },
+        title style={font=\small},
+        every axis plot/.append style={thick},
+    ]
+    
+    % ===== FIRST ROW =====
+    \nextgroupplot[
+        title={(a) \texttt{array-memsafety}}, xlabel={}, ylabel={}
+    ]
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/array-memsafety/baseline.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/array-memsafety/original_policies.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/array-memsafety/adaptive.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/array-memsafety/veritesting.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/array-memsafety/veritesting_adaptive.dat};
+    
+    \nextgroupplot[
+        title={(b) \texttt{hardness-nfm22}}, xlabel={}, ylabel={}
+    ]
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/hardness-nfm22/baseline.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/hardness-nfm22/original_policies.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/hardness-nfm22/adaptive.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/hardness-nfm22/veritesting.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/hardness-nfm22/veritesting_adaptive.dat};
+    
+    % ===== SECOND ROW =====
+    \nextgroupplot[
+        title={(c) \texttt{loop-acceleration}}, xlabel={}, ylabel={}
+    ]
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/loop-acceleration/baseline.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/loop-acceleration/original_policies.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/loop-acceleration/adaptive.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/loop-acceleration/veritesting.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/loop-acceleration/veritesting_adaptive.dat};
+    
+    \nextgroupplot[
+        title={(d) \texttt{memsafety-ext}}, xlabel={}, ylabel={}
+    ]
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/memsafety-ext/baseline.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/memsafety-ext/original_policies.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/memsafety-ext/adaptive.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/memsafety-ext/veritesting.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/memsafety-ext/veritesting_adaptive.dat};
+    
+    % ===== THIRD ROW =====
+    \nextgroupplot[
+        title={(e) \texttt{nla-digbench-scaling}}, xlabel={}, ylabel={}
+    ]
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/nla-digbench-scaling/baseline.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/nla-digbench-scaling/original_policies.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/nla-digbench-scaling/adaptive.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/nla-digbench-scaling/veritesting.dat};
+      \addplot+[no marks, thick] table [x=time, y=cumulative] {Data/nla-digbench-scaling/veritesting_adaptive.dat};
+    
+    % (3,2) — empty plot for the legend
+    \nextgroupplot[
+        axis lines=none,
+        xtick=\empty, ytick=\empty,
+        enlarge x limits=false,
+        enlarge y limits=false,
+        legend columns=1,
+        legend style={
+            draw=black,
+            at={(0.5,0.5)},
+            anchor=center,
+            font=\small
+        }
+    ]
+
+    % Dummy plots for legend
+    \addplot+[blue, solid, thick] coordinates {(0,0)};
+    \addplot+[red, dashed, thick] coordinates {(0,0)};
+    \addplot+[ForestGreen, dotted, thick] coordinates {(0,0)};
+    \addplot+[orange, dash dot, thick] coordinates {(0,0)};
+    \addplot+[magenta, densely dashed, thick] coordinates {(0,0)};
+    
+    \legend{
+        Baseline,
+        Original Policies,
+        Adaptive,
+        Veritesting + AVD Default,
+        Veritesting + Adaptive
+    }
+    
+    \end{groupplot}
+    
+    \end{tikzpicture}
+    
+    \caption{Number of challenges completed within specified time bounds, for different categories. On each graph, the $x$ axis represents time in seconds, while $y$ axis represents the number of challenges completing in at most $x$ seconds. The absence of plots for certain policies in graph (d) indicates that all challenges timed out.}
+    \label{fig:combined_results}
+\end{figure}
     
