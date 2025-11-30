@@ -57,9 +57,9 @@
     \node [font=\large] at (18.75,11.75) {};
     \draw [->, >=Stealth] (20,11.25) -- (20,12.25);
     \draw [short] (23.75,11.25) -- (23.75,9.5);
-    \node [font=\Large] at (13.25,7.75) {Concretize on reads and writes};
-    \node [font=\Large] at (22,7.75) {Concretize on writes};
-    \node [font=\Large] at (30.75,7.75) {No concretization};
+    \node [font=\Large] at (13,19.75) {Concretize on reads and writes};
+    \node [font=\Large] at (22,19.75) {Concretize on writes};
+    \node [font=\Large] at (30.75,19.75) {No concretization};
     \node [font=\large] at (11.5,10) {\texttt{// x = sym}};
     \node [font=\large] at (28.75,10) {\texttt{// x = sym}};
     \node [font=\large] at (23,18.25) {\texttt{// y = sym}};
@@ -75,6 +75,6 @@
     \node [font=\large] at (28.75,9) {\texttt{// x = sym}};
     \end{circuitikz}
     }%
-    \caption{Different memory concretization strategies applied to selected variables from Example~\ref{alg:validate_array}.}
+    \caption{Different memory concretization strategies applied to selected variables from Example~\ref{alg:validate_array}. On top, we can see the effects of direct value concretization applied to the \texttt{y} variable when reading from memory. The bottom code snippets show the effects of writing to an address that depends on the value of \texttt{x}, on this same variable.}
     \label{fig:memory_concretization}
 \end{figure}

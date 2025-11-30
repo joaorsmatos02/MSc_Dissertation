@@ -623,19 +623,23 @@
 \usepackage{lmodern} % i cannot use this font, but it looks so much better ;-;
 
 \usepackage{mdframed}
-\newmdenv[
-	leftline=true, % Enables a vertical bar on the left
-	rightline=false,
-	topline=false,
-	bottomline=false,
-	linecolor=black, % Color of the vertical bar
-	linewidth=1pt, % Width of the vertical bar
-	innerleftmargin=10pt, % Space between text and vertical bar
-	innertopmargin=10pt, % Space above the text inside the box
-	innerbottommargin=10pt, % Space below the text inside the box
-	frametitlefont=\bfseries, % Style for the title text
-	frametitlebackgroundcolor=white % Background color for the title
-]{custombar}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{custombar}[1][]{
+    enhanced,                    % enables advanced features
+    breakable,                   % allows the box to split across pages
+    left=10pt,                   % inner left margin
+    top=10pt,                    % inner top margin
+    bottom=10pt,                 % inner bottom margin
+    colframe=black,              % color of the frame (left bar)
+    colback=white,               % background color inside the box
+    frame hidden,                % hide the full frame
+    borderline west={1pt}{0pt}{black}, % left vertical line
+    title=#1,                    % optional title
+    fonttitle=\bfseries,         % title font
+    coltitle=black,              % title color
+    sharp corners,               % optional: remove rounded corners
+}
+
 
 \newtheorem{definition}{Definition}
 \newtheorem{property}{Property}

@@ -23,7 +23,7 @@ We begin with a general overview of the evolution of symbolic execution, observi
 
 James C. King pioneered the work in this area, introducing symbolic execution as a technique bridging the gap between program testing, which validates correctness for specific inputs, and formal proofs, which verify correctness for all inputs~\cite{king1976symbolic}. The idea of analyzing a program using arbitrary symbols as input was first presented, as well as several fundamental concepts that remain central to the field today, including computation states, path predicates, and the symbolic execution tree: a graph where branching corresponds to \verb|if| statements in the program.
 
-\begin{custombar}[frametitle=EFFIGY]
+\begin{custombar}[EFFIGY]
     \baselineskip 18pt
     EFFIGY~\cite{king1976symbolic}, an early symbolic execution tool implemented for a simplified programming language, demonstrated the feasibility of symbolic execution for program analysis, even given the computational constraints of its era. 
 
@@ -45,7 +45,7 @@ Another development was the revision of the symbolic execution algorithm through
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
-\begin{custombar}[frametitle=DART]
+\begin{custombar}[DART]
     \baselineskip 18pt
     DART~\cite{godefroid2005dart} introduces \emph{concolic execution}, a hybrid of concrete and symbolic reasoning. More specifically, \emph{dynamic symbolic execution} is employed, with concrete execution (starting with random inputs) driving the symbolic part (which collects the path predicate). 
     Another interesting property of DART is that the system environment is taken into account. Both external and library functions are recognized alongside the program's own functions. When the executed program tries to make a call to a library function, the engine will actually execute it with concrete arguments that satisfy the path predicate, as these functions are recognized as part of the program, although not defined in it. Applying this concept to Example~\ref{alg:validate_array}, the call to the assert function on Line~\ref{alg:assert} would be executed concretely with the argument $false$. If, instead, a call to an external function is made, then a random value of the required type is concretized and returned, as these functions are defined as part of the program's external interface and are controlled by the environment. Referring back to Example~\ref{alg:validate_array}, if instead of invoking the assert function, for example, an external function that returns an integer was called, the system would use a random integer as its return value rather than executing the function.
@@ -59,7 +59,7 @@ Godefroid and Patrice~\cite{godefroid2007compositional} expanded on DART, propos
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
-\begin{custombar}[frametitle=EXE]
+\begin{custombar}[EXE]
     \baselineskip 18pt
     EXE~\cite{cadar2008exe} introduced a \emph{constraint independence} optimization that exploits the fact that the set of constraints can frequently be divided into multiple independent subsets of constraints. A pair of constraints is considered independent if it does not share operands, allowing it to be separated into different formulae. This allows EXE to more easily identify and discard irrelevant constraints and to scope solver calls to only the relevant portions of the path predicate, also caching previous results to minimize calls to the solver.
 \end{custombar}
@@ -72,7 +72,7 @@ Anand et al.~\cite{anand2008demand} propose a type of symbolic execution which a
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
-\begin{custombar}[frametitle=KLEE]
+\begin{custombar}[KLEE]
     \baselineskip 18pt
     One of KLEE's~\cite{cadar2008klee} innovations over EXE was the sharing portions of the heap between multiple states (\emph{``similar to sharing portions of page tables across fork()''}), made possible by implementing the heap as an immutable map. This approach also provides the benefit of allowing the heap to be cloned in constant time, as the shared portions don't need to be duplicated.
 
@@ -98,7 +98,7 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
-\begin{custombar}[frametitle=S$^2$E]
+\begin{custombar}[S$^2$E]
     \baselineskip 18pt
     S$^2$E~\cite{chipounov2012s2e} employed a new type of concolic execution in the form of  \emph{selective symbolic execution} where, unlike the model introduced by DART, S$^2$E could dynamically decide when and where to apply symbolic execution, allowing efficient exploration of relevant execution paths while ignoring irrelevant ones. A sophisticated mechanism was created to seamlessly switch between symbolic and concrete executions, which ensures their consistency.
 
@@ -110,7 +110,7 @@ Kuznetsov et al.~\cite{kuznetsov2012efficient} refined the path prioritization s
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
-\begin{custombar}[frametitle=MAYHEM]
+\begin{custombar}[MAYHEM]
     \baselineskip 18pt
     MAYHEM~\cite{cha2012unleashing} uses \emph{hybrid} symbolic execution to switch between online (purely symbolic) and offline (concolic) execution modes. It makes use of a \emph{checkpointing} system: the analysis is started in online mode, but upon reaching a predefined memory limit, switches to offline to save on memory, and a checkpoint is created and later used to start another online execution. This allows for better memory management without having to re-execute instructions. On top of this, path selection heuristics are put in place, prioritizing paths with unexplored code for maximum coverage.
 \end{custombar}
@@ -123,7 +123,7 @@ Sen et al.~\cite{sen2015multise} presented a new technique for performing state 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
-\begin{custombar}[frametitle=BINSEC/SE]
+\begin{custombar}[BINSEC/SE]
     \baselineskip 18pt
     BINSEC/SE~\cite{david2016binsec} uses execution traces from the binary being analyzed to perform its symbolic execution. These are obtained through a tracer called PINSEC and allow for the retrieval of function parameters and return values from some library functions automatically. They also facilitate the retrieval of the concrete values of any register/memory location, as well as the injection of concrete and symbolic values in these locations.
 \end{custombar}
@@ -136,7 +136,7 @@ David et al.~\cite{david2016specification} proposed and implemented in BINSEC/SE
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \smallskip
-\begin{custombar}[frametitle=angr]
+\begin{custombar}[angr]
     \baselineskip 18pt
     angr~\cite{shoshitaishvili2016state} is perhaps the most complete symbolic engine currently, with support for binaries of several architectures. It implements several strategies seen so far, such as dynamic symbolic execution, based on MAYHEM's model.
 
@@ -160,13 +160,20 @@ In this section, we discuss the existing path explosion mitigation strategies th
 
 \subsection{Concretization}
 
-A concretization strategy concerns deciding \emph{when and how to concretize symbolic values}. During symbolic execution, certain values, such as pointer addresses or inputs from external sources, may be unknown or symbolic. To proceed with execution, engines must choose whether to evaluate these values concretely (by selecting a specific value) or symbolically (by encoding all possible values). The decision to concretize affects performance, path coverage, and precision. Over-concretization reduces path explosion but may cause the engine to miss behaviors. Under-concretization preserves full program behavior but can be computationally infeasible. Most engines strike a balance using one of three main strategies:
+A concretization strategy concerns deciding \emph{when and how to concretize symbolic values}. During symbolic execution, certain values, such as pointer addresses or inputs from external sources, may be unknown or symbolic. To proceed with execution, engines must choose whether to evaluate these values concretely (by selecting a specific value) or symbolically (by encoding all possible values).
+
+\smallskip
+In Example~\ref{alg:validate_array}, the choice of concretization strategy impacts the number of explored paths. With concretization on writes, variables such as $y$ and $z$ are concretized early (Lines~\ref{alg:w1}--\ref{alg:w2}), simplifying the analysis but potentially skipping feasible paths. Fully symbolic execution retains maximal flexibility, enabling exploration of all feasible behaviors at the cost of increased complexity and runtime.
+
+\smallskip
+The decision to concretize affects performance, path coverage, and, consequently, precision. Over-concretization reduces path explosion but may cause the engine to miss behaviors. Under-concretization preserves full program behavior but can be computationally infeasible. Most engines strike a balance using one of three main strategies:
 
 \paragraph*{Concretize on reads and writes}
-In this strategy, concretization occurs every time memory is accessed: on both read and write operations. This reduces the number of explored paths significantly, improving performance, but at the cost of completeness.
+In this strategy, concretization occurs every time memory is accessed: on both read and write operations. This may significantly reduce the number of explored paths, improving resource consumption, but at the cost of completeness.
 
 \begin{itemize}
-    \item[--] \textbf{KLEE}~\cite{cadar2008klee} performs address concretization by creating a branch for each memory object they may point to.
+    \item[--] \textbf{KLEE}~\cite{cadar2008klee} performs soft address concretization by creating a branch for each memory object they may point to. This approach does not reduce the search space, but simplifies solver calls while increasing the number of states in queue.
+    \item[--] \textbf{AVD}~\cite{nuno2019automatic} concretizes symbolic  addresses on writes and considers only a subset of the possible addresses when reading from memory.
 \end{itemize}
 
 \paragraph*{Concretize on writes only}
@@ -174,7 +181,6 @@ This approach concretizes memory accesses only when writing to memory. It preser
 
 \begin{itemize}
     \item[--] \textbf{MAYHEM}~\cite{cha2012unleashing} and \textbf{angr}~\cite{shoshitaishvili2016state} concretize the target address during write operations but use symbolic expressions to represent possible values during reads.
-    \item[--] \textbf{AVD}~\cite{nuno2019automatic} follows a similar strategy, concretizing write addresses and preserving a symbolic (but narrowed) set of possible addresses during reads.
 \end{itemize}
 
 \paragraph*{Avoid concretization (fully symbolic)}
@@ -184,9 +190,9 @@ In this model, all memory accesses remain symbolic. This enables the engine to e
     \item[--] \textbf{MemSight}~\cite{borzacchiello2019memory} avoids concretization by using symbolic-to-data mappings. On reads, it returns an \texttt{ITE} (if-then-else) expression over all possible values, avoiding commitment to a single address.
 \end{itemize}
 
-%\input{Schemes/memory_concretization}
+Figure~\ref{fig:memory_concretization} showcases these possible approaches to concretization.
 
-In Example~\ref{alg:validate_array}, the choice of concretization strategy impacts the number of explored paths. With concretization on writes, variables such as $y$ and $z$ are concretized early (Lines~\ref{alg:w1}--\ref{alg:w2}), simplifying the analysis but potentially skipping feasible paths. Fully symbolic execution retains maximal flexibility, enabling exploration of all feasible behaviors at the cost of increased complexity and runtime.
+\input{Schemes/memory_concretization}
 
 \subsection{State Merging} \label{sec:merging}
 
