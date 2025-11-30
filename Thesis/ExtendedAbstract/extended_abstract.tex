@@ -203,16 +203,16 @@
 Since its introduction in 1978, the x86 instruction set has become one of the most widely used, with millions of binaries compiled across its 16, 32, and 64-bit variants. As software complexity has grown, so too have security concerns: in 2024 alone, nearly 40,000 vulnerabilities were reported in major applications~\cite{nvd}. This highlights the need for tools that can detect flaws before they are exploited.
 
 \smallskip
-Symbolic execution is a powerful technique for vulnerability detection, analyzing programs by exploring their paths through symbolic inputs. However, its practical use is hindered by, among others, the path explosion problem, where the number of execution states grows exponentially with program complexity. Two major mitigation strategies exist: concretization, which restricts exploration by replacing symbolic values with concrete ones, and state merging, which reduces states by merging them into a single, yet more complex representation. Both approaches improve scalability but require careful balance.
+Symbolic execution is a powerful technique for vulnerability detection that analyzes programs by exploring their paths through symbolic inputs. However, its practical use is hindered by, among other things, the path explosion problem, in which the number of execution states grows exponentially with program complexity. Two major mitigation strategies exist: concretization, which restricts exploration by replacing symbolic values with concrete ones, and state merging, which reduces states by merging them into a single, yet more complex representation. Both approaches improve scalability but require careful balance.
 
 \smallskip
-In practice, symbolic execution tools typically implement fixed strategies, limiting flexibility and comparative study. To address this, we extend the AVD symbolic execution engine with a modular approach. Specifically, we integrate a modified version of the rule-based concretization language $CS_{ML}$, and we introduce $MC_{ML}$, the first language for specifying state merging policies, to the best of our knowledge. We also add state merging support to AVD, and develop a dedicated test framework, enabling systematic evaluation using SV-COMP and CGC benchmarks.
+In practice, symbolic execution tools typically implement fixed strategies, limiting flexibility and comparative study. To address this, we extend the AVD symbolic execution engine with a modular approach. Specifically, we integrate a modified version of the rule-based concretization language $CS_{ML}$, and introduce $MC_{ML}$, the first language for specifying state merging policies, to the best of our knowledge. We also add state merging support to AVD and develop a dedicated test framework, enabling systematic evaluation using SV-COMP and CGC benchmarks.
 
 \section{Background}
-Symbolic execution is a program analysis technique that systematically explores program behaviors by treating inputs as \emph{symbolic values} rather than fixed concrete data. Instead of running the program once with given inputs, a symbolic execution engine explores all feasible execution paths, deriving logical constraints that characterize the conditions under which each path may occur. This allows for systematic detection of errors, reasoning about vulnerabilities, among other uses.
+Symbolic execution is a program analysis technique that systematically explores program behaviors by treating inputs as \emph{symbolic values} rather than fixed concrete data. Instead of running the program once with given inputs, a symbolic execution engine explores all feasible execution paths, deriving logical constraints that characterize the conditions under which each path may occur. This allows for systematic error detection, reasoning about vulnerabilities, and other uses.
 
 \smallskip
-Let $P$ be a finite program with input vector $v$. A symbolic execution engine $S$ replaces $v$ with symbolic variables, representing all possible valuations of $v$ simultaneously. As $P$ executes symbolically, $S$ maintains a \emph{path predicate} $\pi_\rho$, a logical formula representing the conditions under which execution follows path $\rho$.  
+Let $P$ be a finite program with input vector $v$. A symbolic execution engine $S$ replaces $v$ with symbolic variables that represent all possible valuations of $v$ simultaneously. As $P$ executes symbolically, $S$ maintains a \emph{path predicate} $\pi_\rho$, a logical formula representing the conditions under which execution follows path $\rho$.  
 
 \smallskip
 At each branch instruction, $S$ consults an SMT solver to check feasibility: if both conditions ($\pi \land c$ and $\pi \land \lnot c$) are satisfiable, execution forks. Thus, every feasible path corresponds to a satisfiable path predicate:
@@ -259,8 +259,12 @@ One of the main limitations of symbolic execution is \emph{path explosion}: the 
     \item \textbf{Verification:} reasoning about completeness of execution across all feasible paths.  
 \end{itemize}  
 
+\subsection{AutoVulnDetect}
+
+AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It has no support for state merging but applies concretization on both reads and writes, whenever the address in question is evaluated to a symbolic value. When storing a value, the destination address is concretized to a single, randomly chosen value that satisfies $\pi$. In the case of loads, a set of up to 100 address possibilities is considered, and if the stack pointer becomes symbolic, then only the maximum and minimum values are considered.
+
 \section{Related Work}
-Over the years, various strategies have been conceived to mitigate path explosion, with concretization and state merging being two of the most popular.
+Over the years, various strategies have been developed to mitigate path explosion, with concretization and state merging among the most popular.
 
 \subsection{Concretization}
 
@@ -286,18 +290,14 @@ All accesses remain symbolic, maximizing coverage but risking severe path explos
 
 \subsection{State Merging}
 
-State merging reduces path explosion by combining multiple execution states into one using conditional expressions. Proper merging reduces redundant exploration while maintaining symbolic precision, while poor merging can increase solver complexity. Some techniques that attempt to predict the impact of state merging include:
+State merging reduces path explosion by combining multiple execution states into a single state using conditional expressions. Proper merging reduces redundant exploration while maintaining symbolic precision, while poor merging can increase solver complexity. Some techniques that attempt to predict the impact of state merging include:
 
 \begin{itemize}
     \item \textbf{Query count estimation}~\cite{kuznetsov2012efficient} predicts merge impact by estimating solver queries.
     \item \textbf{Veritesting}~\cite{avgerinos2014enhancing} merges sequences of ``easy'' statements, leaving complex ones symbolic.
 \end{itemize}
 
-It is also necessary to define a merging strategy to actually perform the merge, after the relevant memory states are selected.
-
-\subsection{AutoVulnDetect}
-
-AVD~\cite{nuno2019automatic} is a modern symbolic engine developed in IST. It has no support for state merging but applies concretization on both reads and writes, whenever the address in question is evaluated to a symbolic value. When storing a value, the destination address is concretized to a single, randomly chosen value that satisfies $\pi$. In the case of loads, a set of up to 100 address possibilities is considered and if the stack pointer becomes symbolic, then only the maximum and minimum values are considered.
+It is also necessary to define a merge strategy to perform the merge after the relevant memory states are selected.
 
 \subsection{Summary}
 
@@ -327,7 +327,7 @@ AVD & writes & no \\ \hline
 Symbolic execution of binaries faces an inherent combinatorial explosion due to the vast number of possible execution paths. Each conditional branch multiplies the number of feasible paths, quickly overwhelming resources. Concretization and symbolization are critical techniques to manage this complexity by either replacing symbolic values with concrete values (\emph{under-approximation}) or introducing new symbolic variables (\emph{over-approximation}). 
 
 \smallskip
-Concretization reduces path explosion by enforcing feasible values consistent with path predicates. For instance, when a symbolic pointer is known to point within a specific stack frame, concretizing the offset can prevent the engine from exploring thousands of impossible addresses. Symbolization, on the other hand, enables reasoning about unknown inputs, system calls, or external functions, allowing the engine to maintain generality in computations that depend on unknown data. Propagation, the default operation, maintains expressions symbolically without approximation, preserving generality but not reducing the search space. 
+Concretization reduces path explosion by enforcing values that are feasible with respect to path predicates. For instance, when a symbolic pointer is known to point within a specific stack frame, concretizing the offset can prevent the engine from exploring thousands of impossible addresses. Symbolization, on the other hand, enables reasoning about unknown inputs, system calls, or external functions, allowing the engine to maintain generality in computations that depend on unknown data. Propagation, the default operation, maintains expressions symbolically without approximation, preserving generality but not reducing the search space. 
 
 \subsection{Concretization Policies}
 
@@ -339,16 +339,16 @@ A concretization policy dictates the handling of expressions during computation,
     \item $\mathcal{P}$: \emph{Propagation}. The expression is evaluated normally, and the policy is recursively applied to its subterms.
 \end{itemize}
 
-\subsubsection*{Modularization}
-In conventional symbolic engines, decisions to concretize, symbolize, or propagate values are often hard-coded, limiting flexibility. Hard-coded rules cannot easily adapt to different binary structures or specific analysis goals. To address this, we introduce a modular framework where \emph{concretization/symbolization (C/S) policies} are formally specified as functions:
+\subsubsection{Modularization}
+In conventional symbolic engines, decisions about concretizing, symbolizing, or propagating values are often hard-coded, limiting flexibility. Hard-coded rules cannot easily adapt to different binary structures or specific analysis goals. To address this, we introduce a modular framework where \emph{concretization/symbolization (C/S) policies} are formally specified as functions:
 
 \[
 pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{M}em \mapsto D
 \]
 
-where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$ and $\mathbb{M}em$ respectly represent the set of possible locations, instructions, expressions, and memory states of the domain the symbolic engine operates in, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Policies are applied dynamically during execution, enabling flexible and programmable approximations tailored to the current program context. This separation of concerns allows symbolic execution engines to optimize exploration without modifying the core engine.
+where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$, and $\mathbb{M}em$ respectly represent the set of possible locations, instructions, expressions, and memory states of the domain the symbolic engine operates in, and $D \triangleq \{\mathcal{C}, \mathcal{S}, \mathcal{P}\}$ the set of possible decisions. Policies are applied dynamically during execution, enabling flexible and programmable approximations tailored to the current program context. This separation of concerns allows symbolic execution engines to optimize exploration without modifying the core engine.
 
-\subsection{\texorpdfstring{$CS_{ML}$}{CSML}}
+\subsubsection{\texorpdfstring{$CS_{ML}$}{CSML}}
 
 $CS_{ML}$~\cite{david2016specification,david2016deobfuscation} is a rule-based language designed to define C/S policies over DBA~\cite{bardin2011bincoa,djoudi2015binsec}, with fine-grained control. Each rule has the general form:
 
@@ -378,14 +378,14 @@ To better understand the expressiveness of $CS_{ML}$, consider the following rul
 $$
 * :: \langle ?\star := \texttt{esp } +\; ?e \rangle :: \langle !e \rangle :: * \Rightarrow \mathcal{C}
 $$
-This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. In this instance, both the instruction and expression predicates try to \emph{match} the input (denoted by the usage of $\langle \rangle$), while the location and memory predicates are wildcards. The instruction predicate is matched if the current instruction is an assignment to any variable (denoted by $?\star$), of the result of a sum where the left side is \texttt{esp}. The expression on the right side of the sum is unrestricted and its value is captured by the meta-variable $?e$. This meta-variable is then used in the expression predicate: it is matched if the current expression under evaluation is equal to the expression captured by $?e$. The rule then dictates that this expression (the right side of the sum) should be concretized. Another example is:
+This rule demonstrates the use of meta-variables (prefixed with ``?''), placeholders (prefixed with ``!''), and the anonymous meta-variable ``$?\star$'', whose value is not reused. In this instance, both the instruction and expression predicates try to \emph{match} the input (denoted by the usage of $\langle \rangle$), while the location and memory predicates are wildcards. The instruction predicate is matched if the current instruction is an assignment to any variable (denoted by $?\star$), of the result of a sum where the left side is \texttt{esp}. The expression on the right side of the sum is unrestricted, and its value is captured by the meta-variable $?e$. This meta-variable is then used in the expression predicate: it is matched if the current expression under evaluation is equal to the expression captured by $?e$. The rule then dictates that this expression (the right side of the sum) should be concretized. Another example is:
 $$
 * :: \langle ?i \rangle :: (!_\square \; \times\; ?\star) \prec\; !i  :: * \Rightarrow \mathcal{S}
 $$
 
 In this instance, any instruction is matched and bound to $?i$. Then, unlike the previous example, the expression predicate checks the (strict) subterms of the matched instruction, instead of matching it directly. It looks for a multiplication where the left side is the current expression under evaluation (denoted by $!_\square$) and the right side is unrestricted (denoted by $?\star$). If such a subterm exists, the rule dictates that the current expression should be symbolized.
 
-\subsection{\texorpdfstring{$CS_{ML}^2$}{CSML2} for AVD}
+\subsection{\texorpdfstring{$CS_{ML}^2$}{CSML2}}
 
 We extend $CS_{ML}$ to support \texttt{BAP-IL}, the intermediate language used in AVD, providing richer instruction semantics and better compatibility than the original \texttt{DBA}-based design. We dub our version as $CS_{ML}^2$, with key revisions including:
 
@@ -397,6 +397,7 @@ We extend $CS_{ML}$ to support \texttt{BAP-IL}, the intermediate language used i
 \end{itemize}
 
 Some of these updates are present in the original AVD policy, which is not expressable in $CS_{ML}$:
+
 \begin{align*}
     &* \;::\; \langle ?a \rangle \;::\; (?\star~\textbf{with}~[!_\square, ?\star] : ?\star \leftarrow ?\star) \preceq~!a \;::\; * \;\Rightarrow\; \mathcal{C} \\
     &* \;::\; \langle ?a \rangle \;::\; (?\star [!_\square, ?\star] : ?\star) \preceq~!a \;::\; * \;\Rightarrow\; \mathcal{P}[100] \label{rule:load} \\
@@ -426,7 +427,7 @@ $CS_{ML}^2$ is implemented in \texttt{python}, using \texttt{Lark} for parsing. 
 \begin{enumerate}
     \item \textbf{Syntax analysis}: The raw text is converted into an abstract syntax tree (AST).
     \item \textbf{Semantic checks}: The AST is verified for determinism, type safety, and completeness.
-    \item \textbf{Transformation to python objects}: Rules are compiled into data structures ready for dynamic evaluation.
+    \item \textbf{Transformation to \texttt{python} objects}: Rules are compiled into data structures ready for dynamic evaluation.
 \end{enumerate}
 
 The interpreter evaluates the $pol$ function deterministically, querying external memory functions as needed. This separation ensures that policy evaluation remains efficient, even for complex symbolic expressions.
@@ -439,8 +440,8 @@ To reduce runtime overhead, policies are \emph{compiled} into pre-evaluated deci
 cmpl\_pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \mapsto (\mathbb{M}em \mapsto D)
 \]
 
-This allows static context to be pre-matched, returning a lambda function for dynamic memory evaluation. The compiled format (\texttt{.ccsml}) stores flat decision trees in chunks to optimize memory usage, along with a serialized \texttt{python} object that automates their usage. The last 8 bytes contain the starting offset of this object.
-\medskip
+This allows static context to be pre-matched, returning a lambda function for dynamic memory evaluation. The compiled format (\texttt{.ccsml}) stores flat decision trees in chunks to optimize memory usage, along with a serialized \texttt{python} object that automates their usage. The last 8 bytes contain the object's starting offset.
+\bigskip
 
 {
 \scalebox{0.9}{\input{Schemes/ccsml}}
@@ -452,7 +453,7 @@ This allows static context to be pre-matched, returning a lambda function for dy
 $CS_{ML}^2$ provides a flexible, sound, and efficient mechanism to manage path explosion in symbolic execution. By supporting rich \texttt{BAP-IL} semantics, fine-grained policy rules, and precompiled decision structures, this approach enables scalable analysis of real-world binaries within AVD. Additionally, the design is extensible to other symbolic execution engines, allowing custom strategies for different architectures or analysis goals without modifying the core symbolic engine.
 
 \section{State Merging}
-Along with the concretization of symbolic variables, the merging of execution states is one of the main strategies to mitigate path explosion. The potential of state merging is more interesting, however, as merging different states into one does not necessarily equate to limiting the execution, unlike the former.
+Along with the concretization of symbolic variables, the merging of execution states is one of the main strategies to mitigate path explosion. The potential of state merging is more interesting, however, as merging different states into one does not necessarily limit execution, unlike the former.
 
 \smallskip
 State merging combines execution states $q_1$ and $q_2$ into $q_3$ without losing precision, trading simpler states for fewer, more complex ones. For $q_1 = (\Sigma_1, I_1, \varphi_1, \sigma_1, \pi_1)$ and $q_2 = (\Sigma_2, I_2, \varphi_2, \sigma_2, \pi_2)$:
@@ -470,13 +471,13 @@ State merging combines execution states $q_1$ and $q_2$ into $q_3$ without losin
 Precise merging increases solver complexity but can reduce overall execution time when merging judiciously.
 
 \subsection{Merge Policies}
-Merge policies govern \emph{if} and \emph{when} to merge states. Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen to actually perform the merge. 
+Merge policies govern \emph{if} and \emph{when} to merge states. Given the necessity of balancing trade-offs in state merging, the decision of whether and when to merge states is just as important as the strategy used to perform the merge. 
 
 \smallskip
-Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This design choice not only makes it difficult to directly compare different policies, but it also mpossibilitates their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
+Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This design choice not only makes it difficult to directly compare different policies, but it also makes it impossible to fine-tune them for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
 
-\subsubsection*{Modularization}
-A merging decision should be made taking into account the memory contents, location and current instruction of both states, but also the execution context surrounding them, providing the ability to foresee the effects of the potential merge. A merge policy may formalized as a function:
+\subsubsection{Modularization}
+A merging decision should be made taking into account the memory contents, location, and current instruction of both states, but also the execution context surrounding them, providing the ability to foresee the effects of the potential merge. A merge policy may be formalized as a function:
 
 \[
 m\_pol: \mathbb{L}oc^2 \times \mathbb{I}nstr^2 \times \mathbb{E}xpr^2 \times \mathbb{C}ont^2 \times \mathbb{M}em^2 \to \{\mathcal{M}, \mathcal{K}\}
@@ -491,7 +492,7 @@ $MC_{ML}$ (Merge Conditions Modeling Language) is our rule-based DSL for specify
 \begin{enumerate}
     \item \textbf{Static pattern}: reasons about compile-time information and attribute scores based on program structure;
     \item \textbf{Runtime pattern}: compares dynamic execution states, such as variable values and memory contents;
-    \item \textbf{Auxiliary patterns}: optional, reusable rule schemas, returning rational scores that can be queried by static patterns.
+    \item \textbf{Auxiliary patterns}: optional, reusable rule schemas, returning rational scores that static patterns can query.
 \end{enumerate}
 
 These patterns differ in their composition. Guards in the static pattern take the form:
@@ -510,7 +511,7 @@ where:
 \begin{itemize}
     \item $\psi_{name}$ matches the name of the variable, either against a fixed string or its presence in the contents of a previously saved meta-variable;
     \item $\psi_{cont}$ compares the contents of the variable between states;
-    \item $\psi_{rf}$ calls a predefined function, optionally taking as input contents of saved placeholders.
+    \item $\psi_{rf}$ calls a predefined function, optionally taking as input the contents of saved placeholders.
 \end{itemize}
 
 \smallskip
@@ -518,10 +519,12 @@ The mandatory static and runtime patterns yield scores, which are summed to reac
 $$
 mc := n
 $$
-defining a threshold, where if the sum of static and runtime pattern scores is below the bound $n$, merging is advised, otherwise it is rejected.
+defining a threshold, where if the sum of static and runtime pattern scores is below the bound $n$, merging is advised; otherwise, it is rejected.
 
 \subsubsection*{Example}
-The veritesting~\cite{avgerinos2014enhancing} policy may be specified in $MC_{ML}$ like so:
+The veritesting~\cite{avgerinos2014enhancing} policy may be specified in $MC_{ML}$ like seen in Figure~\ref{fig:veritesting}.
+\bigskip
+
 \begin{center}
 \fbox{%
 $\begin{array}{l}
@@ -540,17 +543,18 @@ $\begin{array}{l}
    \text{default} \Rightarrow 0
 \end{array}$%
 }
+\label{fig:veritesting}
 \captionof{figure}{The veritesting policy expressed in $MC_{ML}$}
 \end{center}
 
 The static context is evaluated for each instruction, with the merge being unadvised if indirect jumps or external (\textbf{special}) calls are found.
 
 \subsection{Implementation}
-The implementation of $MC_{ML}$ largely follows the same princiles as the $CS_{ML}^2$ implementation, with a parser, interpreter and compiler. The most noteworthy difference lies in the compiled structure. The chunk scheme was kept, but results are now stored per location, with a pair (instruction, placeholders) for each address in the program. This simpler method contrasts with the more complex flat tree structure used in $CS_{ML}^2$.
+The implementation of $MC_{ML}$ largely follows the same principles as the $CS_{ML}^2$ implementation, with a parser, interpreter, and compiler. The most noteworthy difference lies in the compiled structure. The chunk scheme was kept, but results are now stored per location, with a pair (instruction, placeholders) for each program address. This simpler method contrasts with the more complex flat tree structure used in $CS_{ML}^2$.
 
 \subsection{Performing the Merge}
 
-During symbolic execution, the merge policy is invoked whenever two states reach the same instruction pointer and share the same heap layout ($\varphi_1 = \varphi_2 \land I_1 = I_2$). This constraint simplifies the merged state’s execution. If a location is missing in the \texttt{BAP-IL} representation, only the runtime score contributes to the merge decision (the static score is taken as zero).
+During symbolic execution, the merge policy is invoked whenever two states reach the same instruction pointer and share the same heap layout ($\varphi_1 = \varphi_2 \land I_1 = I_2$). This constraint simplifies execution of the merged state. If a location is missing in the \texttt{BAP-IL} representation, only the runtime score contributes to the merge decision (the static score is taken as zero).
 
 \paragraph*{Alphabet.}
 The merged state $q_m$ inherits the union of both alphabets:
@@ -577,7 +581,7 @@ The merged predicate is then:
 This preserves shared constraints and merges diverging conditions via logical disjunction.
 
 \paragraph*{Symbolic Store.}
-Merging stores is handled using \emph{non-deterministic value summaries with a time dimension}~\cite{steinhoefel2020precise}. For each address $addr$, with $\sigma_1(addr)=x$ and $\sigma_2(addr)=y$, a fresh symbolic variable $t_{addr}$ encodes the origin of the value:
+Merging stores is handled using \emph{nondeterministic value summaries with a time dimension}~\cite{steinhoefel2020precise}. For each address $addr$, with $\sigma_1(addr)=x$ and $\sigma_2(addr)=y$, a fresh symbolic variable $t_{addr}$ encodes the origin of the value:
 \[
 \pi_m = \pi_m \land
   ((t_{addr}=1 \land \bigwedge extra_1) \lor
@@ -599,10 +603,10 @@ When lifting code into \texttt{BAP-IL}, \texttt{if-else} constructs are represen
 \[
 \mathbf{if} (expr)\; \mathbf{jmp}\; addr\; \mathbf{else}\; ()
 \]
-where the jump leads to the \texttt{else} branch. To increase merge opportunities, AVD prioritizes execution along the \texttt{then} branch until it exits the conditional, then temporarily deprioritizes it to let the \texttt{else} branch catch up. The two paths meet at the post-conditional instruction, allowing the merge policy to determine whether to unify them.
+where the jump leads to the \texttt{else} branch. To increase merge opportunities, AVD prioritizes execution along the \texttt{then} branch until the conditional exits, then temporarily deprioritizes it to let the \texttt{else} branch catch up. The two paths meet at the post-conditional instruction, allowing the merge policy to determine whether to unify them.
 
 \subsection{Summary}
-$MC_{ML}$ is a simple but powerful language for describing state merging policies in symbolic execution. Similarly to $CS_{ML}^2$, it was implemented externally to AVD, sharing components with it and allowing for straightforward porting to other engines. Furthermore, the implementation of state merging in AVD follows a lossless algorithm, with merged states encoding all information of their predecessors.
+$MC_{ML}$ is a simple yet powerful language for describing state merging policies in symbolic execution. Similarly to $CS_{ML}^2$, it was implemented externally to AVD, sharing components with it and allowing for straightforward porting to other engines. Furthermore, the implementation of state merging in AVD follows a lossless algorithm, with merged states encoding all information of their predecessors.
 
 \section{Testing Framework}
 
@@ -613,11 +617,11 @@ Testing symbolic execution engines is inherently complex due to their Turing-com
     \item \textbf{Performance Testing}: measures execution time, memory consumption, path coverage, and scalability in non-instrumented runs.
 \end{enumerate}
 
-These two dimensions collectively evaluate completeness, precision, and resource efficiency. For AVD, soundness is verified implicitly since detected vulnerabilities are re-tested through concrete executions before being confirmed.
+These two dimensions collectively evaluate completeness, precision, and resource efficiency. For AVD, soundness is verified implicitly, as detected vulnerabilities are re-tested through concrete executions before confirmation.
 
 \subsection{Test Binaries}
 
-Test programs are drawn from the CGC~\cite{CGCCORPUS} and SV-COMP~\cite{svcomp} benchmark suites. CGC challenges model realistic, vulnerability-prone software, with associated proof-of-vulnerability (POV) files for generating concrete inputs and traces. In contrast, SV-COMP programs are small, synthetic benchmarks designed to test specific semantic properties under symbolic analysis.
+Test programs are drawn from the CGC~\cite{CGCCORPUS} and SV-COMP~\cite{svcomp} benchmark suites. CGC challenges model realistic, vulnerability-prone software, with associated proof-of-vulnerability (POV) files to generate concrete inputs and traces. In contrast, SV-COMP programs are small, synthetic benchmarks designed to test specific semantic properties under symbolic analysis.
 
 \subsection{Test Specification}
 
@@ -658,20 +662,19 @@ The framework follows a layered design, where each layer depends only on lower o
 
 \subsubsection*{Execution Model and Shared Resources}
 
-All layers communicate through standardized JSON I/O and a shared configuration file defining global parameters such as timeouts and port allocations. Subprocess management is centralized: each subprocess is monitored for completion or failure, with safe termination via \texttt{SIGTERM} (graceful) or \texttt{SIGKILL} (forced) after a timeout. Interrupts (\texttt{SIGINT}/\texttt{Ctrl+C}) propagate downward through the layers, allowing controlled shutdown of all resources.
+All layers communicate via standardized JSON I/O and a shared configuration file that defines global parameters, such as timeouts and port allocations. Subprocess management is centralized: each subprocess is monitored for completion or failure, with safe termination via \texttt{SIGTERM} (graceful) or \texttt{SIGKILL} (forced) after a timeout. Interrupts (\texttt{SIGINT}/\texttt{Ctrl+C}) propagate downward through the layers, allowing controlled shutdown of all resources.
 
 \subsubsection*{Layer 1: Execution Backend}
 
-The first layer manages binary preparation and concrete input generation for CGC challenges, using \texttt{APG.py} as its core interface. It supports the following major tasks:
+The first layer manages binary preparation and interactions with the symbolic engine, using \texttt{APG.py} and an extensible connector to the engine. It supports the following major tasks:
 
 \begin{itemize}
-    \item \textbf{Environment validation:} runs POLLs to ensure binary functionality;
     \item \textbf{Input generation:} uses POVs to produce exploit-triggering inputs;
     \item \textbf{Trace extraction:} executes inputs under Intel PIN~\cite{reddi2004pin} instrumentation to obtain execution traces;
-    \item \textbf{Lifting and compilation:} prepares symbolic execution by lifting the binary to \texttt{BAP-IL}~\cite{brumley2011bap} and compiling engine rules;
+    \item \textbf{Lifting:} prepares symbolic execution by lifting the binary to an intermediate language and performing pre-execution tasks;
 \end{itemize}
 
-Each POV analysis is bounded by a 5-hour timeout, ensuring comparability between runs.
+By default, each POV analysis is bounded by a 5-hour timeout, and on SV-COMP challenges each run is limited to 5 minutes.
 
 \subsubsection*{Layer 2: Analysis}
 
@@ -725,7 +728,7 @@ To evaluate our work, we established 3 research questions:
 
 \subsection{RQ1}
 
-To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of AVD and on the modified version with $CS_{ML}^2$ and $MC_{ML}$, running on policies identical to the original built-ins.
+To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of AVD and on the modified version with $CS_{ML}^2$ and $MC_{ML}$, running with policies identical to the original built-ins.
 
 \begin{figure}[ht]
   \centering
@@ -916,7 +919,7 @@ AVD Default         & 1050 & 4804 & 84  & 502 & 2082 \\ \hline
 \label{tbl:policy_results}
 \end{table}
 
-Moving on to the evaluation of state merging policies, the original AVD concretization was used in conjunction with the different $MC_{ML}$ policies to keep the consistency of results. These are presented in Figure~\ref{fig:csml_results}.
+Moving on to the evaluation of state merging policies, the original AVD concretization was used in conjunction with the different $MC_{ML}$ policies to maintain consistency in the results. These are presented in Figure~\ref{fig:csml_results}.
 
 \begin{figure}
     \centering
@@ -950,7 +953,7 @@ Moving on to the evaluation of state merging policies, the original AVD concreti
   \label{fig:csml_results}
 \end{figure}
 
-None of these beats baseline overall, but looking closely at the results, we can see there are very different reactions to state merging between sets of tests. Looking at some of the test sets, such as the ones depicted in Figure~\ref{fig:mcml_compare_folders}, we can see accentuated differences in performance deltas, which are present with all policies, but especially noticeable in the query count estimation results.
+None of these beats baseline overall, but looking closely at the results, we can see that there are very different reactions to state merging across test sets. Looking at some test sets, such as those depicted in Figure~\ref{fig:mcml_compare_folders}, we can see accentuated differences in performance deltas across all policies, especially in query count estimation results.
 
 \begin{figure}[ht]
   \centering
@@ -996,15 +999,15 @@ None of these beats baseline overall, but looking closely at the results, we can
     \legend{Baseline, No Merging, QCE}
     \end{axis}
   \end{tikzpicture}
-  \caption{Execution time comparisons between baseline and merging with the query count estimation strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets show very different reactions to state merging, with drastic improvements and time losses.}
+  \caption{Execution time comparisons between baseline and merging with the query count estimation strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets exhibit very different reactions to state merging, with both drastic improvements and significant time losses.}
   \label{fig:mcml_compare_folders}
 \end{figure}
 
-Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}^2$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses from one set to the other, suggesting the existence of a policy that can capture these gains without the more negative results.
+Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}^2$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses between sets, suggesting a policy that can capture these gains without the more negative results.
 
 \subsection{RQ3}
 
-The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}^2$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy. Choosing the optimal $CS_{ML}^2$ policy is less straightforward, as faster policies present more results, resulting in more positives, but also in more negatives. To back up a choice, we computed the \emph{precision} and \emph{recall} of each policy, as shown in Table~\ref{tbl:policy_precision_recall}.
+The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}^2$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy. Choosing the optimal $CS_{ML}^2$ policy is less straightforward: faster policies yield more results, leading to more positives but also more negatives. To back up a choice, we computed the \emph{precision} and \emph{recall} of each policy, as shown in Table~\ref{tbl:policy_precision_recall}.
 
 \begin{table}[h]
 \centering
@@ -1021,10 +1024,10 @@ AVD Default    & 0.926 & 0.676 \\ \hline
 \label{tbl:policy_precision_recall}
 \end{table}
 
-As shown in Table~\ref{tbl:policy_precision_recall}, the adaptive policy achieves the best precision and a competitive recall. It shows a notable reduction in timeouts (724) compared to all other approaches (typically above 1800), and consequently an improvement in execution time, being second only to total concretization. Therefore, considering both correctness and efficiency, the adaptive policy offers the best overall performance among all evaluated strategies.
+As shown in Table~\ref{tbl:policy_precision_recall}, the adaptive policy achieves the best precision and a competitive recall. It shows a notable reduction in timeouts (724) compared to all other approaches (typically above 1800) and, consequently, an improvement in execution time, ranking second only to total concretization. Therefore, considering both correctness and efficiency, the adaptive policy offers the best overall performance among all evaluated strategies.
 
 \smallskip
-Since it has already been established that some test classes react negatively to merging, we focus our testing on the classes that benefit from it, as the remaining ones would be optimal following a different strategy (i.e., no merging, from the ones tested). Results are presented in Figure~\ref{fig:final_subplots_hours}.
+Since it has already been established that some test classes react negatively to merging, we focus our testing on the classes that benefit from it, as the remaining ones would be optimal with a different strategy (i.e., no merging, as tested). Results are presented in Figure~\ref{fig:final_subplots_hours}.
 
 \begin{figure}[H]
     \centering
@@ -1093,7 +1096,7 @@ Since it has already been established that some test classes react negatively to
     \label{fig:final_subplots_hours}
 \end{figure}
 
-The combination of the adaptive C/S policy with the veritesting merging policy, akin to the previous merging results, shows improvements in some test sets. Interestingly, even in some sets where merging alone did not improve performance, the combination of both policies resulted in better execution times. In the majority of the tests, our best results were achieved using the adaptive policy without merging, which consistently beats the baseline, but in some cases, a good merging policy can complement it, further improving execution times.
+The combination of the adaptive C/S policy with the veritesting merging policy, akin to the previous merging results, shows improvements in some test sets. Interestingly, even in some sets where merging alone did not improve performance, the combination of both policies resulted in better execution times. In the majority of tests, our best results were achieved with the adaptive policy without merging, which consistently beats the baseline. However, in some cases, a good merging policy can complement it, further improving execution times.
 
 \section{Conclusion}
 
