@@ -209,6 +209,8 @@ Symbolic execution is a powerful technique for vulnerability detection that anal
 In practice, symbolic execution tools typically implement fixed strategies, limiting flexibility and comparative study. To address this, we extend the AVD symbolic execution engine with a modular approach. Specifically, we integrate a modified version of the rule-based concretization language $CS_{ML}$, and introduce $MC_{ML}$, the first language for specifying state merging policies, to the best of our knowledge. We also add state merging support to AVD and develop a dedicated test framework, enabling systematic evaluation using SV-COMP and CGC benchmarks.
 
 \section{Background}
+
+\subsection{Symbolic Execution}
 Symbolic execution is a program analysis technique that systematically explores program behaviors by treating inputs as \emph{symbolic values} rather than fixed concrete data. Instead of running the program once with given inputs, a symbolic execution engine explores all feasible execution paths, deriving logical constraints that characterize the conditions under which each path may occur. This allows for systematic error detection, reasoning about vulnerabilities, and other uses.
 
 \smallskip
@@ -640,7 +642,7 @@ S(b, i) \leadsto t
 \]
 meaning $S$ must reproduce the same trace as the concrete execution. Failure to do so indicates a simulation error in $S$.
 
-\subsection{Software Verification Competition (SV-COMP)}
+\subsubsection{Software Verification Competition (SV-COMP)}
 
 SV-COMP tests are distributed as pairs $(b, \vartheta)$, where $\vartheta$ is a configuration file specifying architecture, expected verdicts, and verification properties. These properties describe safety and liveness constraints formalized in linear temporal logic. Most notably:
 

@@ -117,7 +117,7 @@ A symbolic state $q_\rho$ encapsulates all data necessary to resume or continue 
             }
         }
         $\vec{i} \gets \text{solve}(\pi_{\rho})$\;
-        \If{$\pi_\rho$ is satisfiable}{
+        \If{$\pi_\rho$ \text{ is satisfiable}}{
             $res \gets res \cup \{(\vec{i}, \rho)\}$\;
         }
     }
@@ -171,7 +171,7 @@ To mitigate path explosion, \gls{avd} employs several strategies. When writing t
 \subsection{Computation}
 
 \subsubsection{Intermediate Language}
-Low-level analysis tools are usually created to work over a higher-level representation of the analysis subject. This is especially true when the tool aims to support multiple architectures. If there is a function that maps a program's instructions to the required intermediate language, then it can be analyzed, regardless of whether it was compiled for a \gls{cisc} or \gls{risc}. In the case of \texttt{x86}, the instruction set is so complex that simply enumerating all possible instructions is non-trivial, making tools that aim to symbolically execute programs for this architecture greatly benefit from an intermediate language. For \gls{avd}, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation.
+Low-level analysis tools are usually created to work over a higher-level representation of the analysis subject. This is especially the case when the tool aims to support multiple architectures. If there is a function that maps a given program's instructions to equivalents in the required intermediate language, then it can be analyzed, regardless of whether it was compiled for a \gls{cisc} or a \gls{risc}. In the case of \texttt{x86}, the instruction set is so complex that simply enumerating all possible instructions is non-trivial, making tools that aim to symbolically execute programs for this architecture greatly benefit from an intermediate language. For \gls{avd}, \texttt{BAP-IL}~\cite{BIL} was chosen as this intermediate representation.
 
 \renewcommand{\arraystretch}{1.1}
 \begin{figure}[h!]

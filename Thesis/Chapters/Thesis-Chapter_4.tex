@@ -486,7 +486,7 @@ The compiler for $CS_{ML}^2$ can precompute decisions for every expression, as d
                      [--mem-class MEM_CLASS] [-W] [--workers WORKERS]
 \end{verbatim}
 
-It takes as input a valid policy in \texttt{-p}, a \texttt{BAP-IL} file in \texttt{-b}, and \texttt{--mem-file} and \texttt{--mem-class} specify the location and name of a \texttt{class} of memory functions. Optionally, an output file path may be specified in \texttt{-o}, which defaults to the same path as \texttt{B} if not provided, and a number of worker threads to use in compilation, which defaults to 2. Lastly, the optional flag \texttt{-W} enables the printing of warnings thrown during the parsing stage, on top of the ever-present errors.
+It takes as input a valid policy in \texttt{-p}, a \texttt{BAP-IL} file in \texttt{-b}, and \texttt{--mem-file} and \texttt{--mem-class} specify the location and name of a \texttt{class} of memory functions. Optionally, an output file path may be specified in \texttt{-o}, which defaults to the same path as \texttt{B} if not provided, and a number of worker threads to use in compilation, which defaults to 2. Lastly, the optional flag \texttt{-W} enables the printing of warnings thrown during the parsing stage, on top of the ever-present errors, like shown in Figure~\ref{fig:csml_messages}.
 
 \begin{figure}[H]
     \centering
