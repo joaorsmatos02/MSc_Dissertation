@@ -28,10 +28,10 @@ I_3 &= ite(b, I_1, I_2), \\
 with $q_3 = (\Sigma_3, I_3, \pi_3, \varphi_3, \sigma_3)$ capable of replacing $q_1$ and $q_2$ without any loss of precision. The common theme regarding precise state merging is that the merged state is more complex than the states it originated from. This is unavoidable as the new state must combine the paths taken by each of them, as well as encoding the symbolic expressions on either of the ancestors. More often than not, this results in a more complex path predicate and symbolic memory contents.
 
 \smallskip
-This increased complexity of the merged state makes its execution slower than either of the states it originated from, with increased solver times. Merging may be worthwhile, but only in scenarios where this merged state, although slower, is still executed faster than the sum of its parents' times. The technique, thus, represents a tradeoff between a lower number of more complex states and a higher number of simpler ones.
+This increased complexity of the merged state makes its execution slower than either of the states it originated from, leading to longer solver times. Merging may be worthwhile, but only in scenarios where this merged state, although slower, is still executed faster than the sum of its parents' times. The technique thus represents a trade-off between fewer, more complex states and more, simpler ones.
 
 \section{Merge Policies}
-Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen to actually perform the merge. We first discuss some of the strategies presented in Section~\ref{sec:merging} in greater detail, then justify the need for an external policy mechanism and formalize it.
+Given the necessity to balance the tradeoffs in state merging, the decision of if and when to merge states is just as important as the strategy chosen actually to perform the merge. We first discuss in greater detail some of the strategies presented in Section~\ref{sec:merging}, then justify the need for an external policy mechanism and formalize it.
 
 \subsection{Existing strategies}
 \subsubsection{\gls{qce}} \label{sec:qce}
@@ -79,10 +79,10 @@ q_1 \sim_{\text{QCE}} q_2 \;\equiv\; \forall v \in H(I):\; \sigma_1(v) = \sigma_
 That is, two states are similar if every hot variable either has the same value in both states or is symbolic in at least one of them.
 
 \subsubsection{Veritesting}
-Veritesting~\cite{avgerinos2014enhancing} follows the same idea, but takes a different approach. Instead of deciding dynamically when to merge, it identifies mergeable regions of code statically: straight-line sections without system calls, indirect jumps, or other ``difficult'' instructions. These regions are executed statically, with all internal branches merged into one state before symbolic execution resumes. In contrast to query count estimation, veritesting does not depend on the contents of the current states, but rather solely on the syntactic structure of the program.
+Veritesting~\cite{avgerinos2014enhancing} follows the same idea, but takes a different approach. Instead of deciding dynamically when to merge, it identifies mergeable code regions statically: straight-line sections without system calls, indirect jumps, or other ``difficult'' instructions. These regions are executed statically, with all internal branches merged into one state before symbolic execution resumes. In contrast to query count estimation, veritesting does not depend on the contents of the current states, but rather solely on the syntactic structure of the program.
 
 \subsubsection{Discussion}
-Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This makes it impossible to directly compare complex heuristics, like query count estimation, to simpler ones, such as veritesting, running on the same engine without significant effort in implementing both independently. Furthermore, it prevents their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
+Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This makes it impossible to directly compare complex heuristics, such as query count estimation, with simpler ones, such as veritesting, on the same engine without significant effort to implement both independently. Furthermore, it prevents their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
 
 \subsection{Modularization of Merge Policies}
 A merge policy determines if two distinct execution states $q_1$ and $q_2$ should be merged: whether they should be removed from the execution queue and replaced by a single new state $q_3$, derived from them. This decision should be made taking into account the memory contents $M = (\varphi, \sigma)$, location $I$, and current instruction $i$ of both states, but also the execution contexts $c$ surrounding them, providing the ability to foresee the effects of the potential merge. The policy may then be defined as a function:
@@ -94,7 +94,7 @@ where $\mathbb{L}oc$, $\mathbb{I}nstr$, $\mathbb{E}xpr$, and $\mathbb{M}em$ resp
     \item $\mathcal{M}$: $q_1$ and $q_2$ should be merged according to some merge strategy and replaced by the resulting state, $q_3$;
     \item $\mathcal{K}$: $q_1$ and $q_2$ should be kept in the queue in their current form.
 \end{itemize}
-The merge policy $m\_pol$ may then be queried to provide decisions regarding any pair of pending states, for example, while reordering the queue, or upon appending new states to it.
+The merge policy $m\_pol$ may then be queried to provide decisions for any pair of pending states, for example, during queue reordering or when appending new states.
 
 \section{$MC_{ML}$}
 The modularization of state merging policies is achieved through the creation of a new rule-based \gls{dsl} inspired by $CS_{ML}$, named $MC_{ML}$ (Merge Conditions Modeling Language). It can be seen as an expansion of the former, with a domain shift from C/S to merge policies. We specify this new language in Section~\ref{sec:mcml_specification}, but start by explaining the additions made to the \texttt{BAP-IL} specification that make it possible.
@@ -206,7 +206,7 @@ In addition to the sets previously defined in Section~\ref{sec:bap_meta_place}, 
 
 \subsubsection{Auxiliary Patterns}
 
-Auxiliary patterns provide reusable, parameterized rule schemas that can be queried by the static pattern. They serve as intermediate computations, returning rational scores used in determining static decisions. An auxiliary pattern $ap$ may be formalized as a function:
+Auxiliary patterns provide reusable, parameterized rule schemas that the static pattern can query. They serve as intermediate computations, returning rational scores that are used to determine static decisions. An auxiliary pattern $ap$ may be formalized as a function:
 $$
 ap: \mathbb{L}oc \times \mathbb{I}ns \times (\mathbb{E}xp \cup \{\varnothing\}) \times (Arg \cup \{\varnothing\}) \mapsto \mathbb{Q}
 $$
@@ -278,7 +278,7 @@ The static decision $D_s$ may be a rational numeric expression, potentially incl
 \[
 D_s \triangleq \; !x \succ \; ?y
 \]
-where the contents of a previously matched meta-variable $x$ (accessed via $!x$) are stored into $?y$. Meta-variables in static decisions are not matched directly by the rule but act as containers for placeholders, which can be expanded during rule evaluation.
+where the contents of a previously matched meta-variable $x$ (accessed via $!x$) are stored into $?y$. Meta-variables in static decisions are not matched directly by the rule but serve as containers for placeholders that can be expanded during rule evaluation.
 
 \subsubsection{Runtime Pattern}
 The runtime pattern reasons over the dynamic context provided to the policy, directly comparing $q_1$ and $q_2$. It consists of rules of the form:
@@ -331,7 +331,7 @@ An $MC_{ML}$ pattern is considered \emph{well-defined} if its rules are well-typ
 \end{property}
 
 \subsection{Usage}
-Since we are interested in studying precise state merging, $MC_{ML}$ is primarily intended to be used between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents; instead simply attributes a score to the input information based on its own characteristics. The language was designed around being able to statically attribute a score to a given location, then dynamically compare 2 states at that location to determine if they should be merged.
+Since we are interested in precise state merging, $MC_{ML}$ is primarily intended for use between states at the same instruction pointer. For this reason, unlike the runtime pattern, the static pattern does not directly compare locations and their contents; instead, it attributes a score to the input information based on its own characteristics. The language was designed to statically assign a score to a given location, then dynamically compare 2 states at that location to determine whether they should be merged.
 
 \smallskip
 Nevertheless, it is possible to use $MC_{ML}$ to compare different locations by using it to independently attribute scores to each and subsequently comparing them through some custom procedure.
@@ -405,7 +405,7 @@ The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{t
 New semantic checks were added to find and report $MC_{ML}$ specific errors and warnings in these policies, for instance, checking if all mandatory patterns were defined, no names were repeated, arguments were passed and used consistently, among others.
 
 \subsection{Interpretation and Compilation}
-The interpreter developed for $MC_{ML}$ computes the $m\_pol$~\eqref{eq:merge_policy_func} function, similarly to how the $CS_{ML}^2$ interpreter computes $pol$~\eqref{eq:policy_function}. Both runtime and static check functions are likewise externally defined and provided to the interpreter upon its creation. To improve performance, the implementation of the $q$ function makes use of memoization for results of auxiliary pattern calls, avoiding repeated identical executions.
+The interpreter developed for $MC_{ML}$ computes the $m\_pol$~\eqref{eq:merge_policy_func} function, similarly to how the $CS_{ML}^2$ interpreter computes $pol$~\eqref{eq:policy_function}. Both runtime and static check functions are likewise externally defined and provided to the interpreter upon its creation. To improve performance, the implementation of the $q$ function uses memoization for the results of auxiliary pattern calls, avoiding repeated identical executions.
 
 \smallskip
 To facilitate compilation, $m\_pol$ was subdivided in two functions:
@@ -454,7 +454,7 @@ with the output showing the static score of the provided address, as well as the
 \subsection{Integration Into AVD}
 \subsubsection{Performing the Merge}
 
-During symbolic execution, the merge policy is queried whenever a new memory is appended to the execution queue, between pairs of states at the same instruction pointer. Additionally, two states are only considered if they share the same heap allocation structure, which greatly simplifies the execution of the merged state (i.e., formally, $\varphi_1 = \varphi_2 \land I_1 = I_2$). In the event that some program location is not present on the program's \texttt{BAP-IL} file and thus cannot be compiled, only the runtime score is considered in the decision (i.e., the static score is assumed to be 0).
+During symbolic execution, the merge policy is queried whenever a new memory is appended to the execution queue, between pairs of states at the same instruction pointer. Additionally, two states are only considered if they share the same heap allocation structure, which greatly simplifies the execution of the merged state (i.e., formally, $\varphi_1 = \varphi_2 \land I_1 = I_2$). If some program location is not present on the program's \texttt{BAP-IL} file and thus cannot be compiled, only the runtime score is considered in the decision (i.e., the static score is assumed to be 0).
 
 \paragraph{Alphabet} When two states $q_1$ and $q_2$ are selected for being merged, the alphabet $\Sigma_m$ of the merged state $q_m$ is defined as:
 
@@ -473,10 +473,10 @@ $$
    \Big( \bigwedge_{r \in \textit{extra}_1} r \;\oplus\; \bigwedge_{r \in \textit{extra}_2} r \Big)
 $$
 
-\paragraph{Symbolic Store} To merge symbolic stores, we explored the possibility of using value summaries~\cite{sen2015multise}, as introduced in Section~\ref{sec:history}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction that leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used in \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behaviors of conditionals and value summaries: a guard possibly being true means that the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without a guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
+\paragraph{Symbolic Store} To merge symbolic stores, we explored the possibility of using value summaries~\cite{sen2015multise}, as introduced in Section~\ref{sec:history}, due to their simplicity. These are usually implemented as mappings between symbols and conditional \texttt{if-then-else} expressions, where each guard represents a restriction that leads to a possible value. This type of implementation, however, is flawed. Most \gls{smt} solvers, including \texttt{z3}, which is used in \gls{avd}, only evaluate chains of \texttt{ite} expressions until the first guard that must always be true in the current context. That is, if some guard in the expression cannot be falsified, the evaluation will stop. There is a mismatch between the behavior of conditionals and that of value summaries: a guard being true means the corresponding value is possible, not the exact one. Furthermore, \texttt{z3} conditionals always require a value on the \texttt{else} branch, meaning either one value would have to be put without a guard, or some new value would need to be added to the list of possibilities, neither of which is what we want.
 
 \smallskip
-To solve the first issue, we implemented non-deterministic value summaries with a \emph{time dimension}~\cite{steinhoefel2020precise}. When merging the value of some address $addr$, with $\sigma_1(addr) = x$ and $\sigma_2(addr) = y$, $x \neq y$, an auxiliary symbolic variable $t_{addr}$ (the time dimension of $addr$) is created and its values are bound to each state's restricions: $\pi_m = \pi_m \land ((t_{addr} = 1 \land \bigwedge_{r \in extra_1} r) \lor (t_{addr} = 2 \land \bigwedge_{r \in extra_2} r))$. Then, the following value summary is created for $addr$ and added to $\sigma_m(addr)$:
+To solve the first issue, we implemented nondeterministic value summaries with a \emph{time dimension}~\cite{steinhoefel2020precise}. When merging the value of some address $addr$, with $\sigma_1(addr) = x$ and $\sigma_2(addr) = y$, $x \neq y$, an auxiliary symbolic variable $t_{addr}$ (the time dimension of $addr$) is created. Its values are bound to each state's restricions: $\pi_m = \pi_m \land ((t_{addr} = 1 \land \bigwedge_{r \in extra_1} r) \lor (t_{addr} = 2 \land \bigwedge_{r \in extra_2} r))$. Then, the following value summary is created for $addr$ and added to $\sigma_m(addr)$:
 
 $$
 \sigma_m(addr) = \{(t_{addr} = 1 | x), (t_{addr} = 2 | y)\}
@@ -528,9 +528,9 @@ $$
 where the $\mathbf{jmp} \; addr$ statement represents the jump to the \texttt{else} branch, this \textbf{if} statement being followed by the \texttt{then} branch. Identifying the end of the \texttt{else} branch is not trivial, but the \texttt{then} branch is always terminated by an unconditional jump to it.
 
 \smallskip
-Since these statements are prime locations for state merging, to increase the number of potential merges in \gls{avd}, its state priorization strategy suffered some small changes. When branching in these conditions, the state following the overarching \texttt{then} branch is prioritized until the end of the branch. When it exits the \texttt{if} statement, it is then deprioritized to allow the state following the \texttt{else} branch to catch up to it. These two states will meet at the instruction following the \texttt{if-else}, allowing the policy to dictate if they should be merged.
+Since these statements are prime locations for state merging, to increase the number of potential merges in \gls{avd}, its state prioritization strategy underwent minor changes. When branching in these conditions, the state following the overarching \texttt{then} branch is prioritized until the end of the branch. When it exits the \texttt{if} statement, it is deprioritized to allow the state following the \texttt{else} branch to catch up. These two states will meet at the instruction following the \texttt{if-else}, allowing the policy to dictate if they should be merged.
 
 \subsection{Summary}
-The implementations of $CS_{ML}^2$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in the class diagram of the main components in the implementation depicted in Appendix~\ref{chapter:appendixC}. Despite the shared components, it is possible to modify or port just one of the languages, and the process is straightforward. Policy files are easily selected through the global \emph{config} file, and their compilation and usage are done completely automatically by the engine. The final representation of \gls{avd}'s architecture is presented in Figure~\ref{fig:avd_csml_mcml}. To further aid in the development of policies using these languages, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \gls{linting} and syntax highlight support to both \texttt{.csml} and \texttt{.mcml} files.
+The implementations of $CS_{ML}^2$ and $MC_{ML}$ are external to \gls{avd} and easily portable to other symbolic engines. Several components are shared between them, as represented in the class diagram of the main components in the implementation depicted in Appendix~\ref{chapter:appendixC}. Despite the shared components, it is possible to modify or port just one of the languages, and the process is straightforward. Policy files are easily selected via the global \emph{config} file, and their compilation and use are handled entirely automatically by the engine. The final representation of \gls{avd}'s architecture is presented in Figure~\ref{fig:avd_csml_mcml}. To further aid the development of policies using these languages, a \emph{Visual Studio Code} extension~\cite{joaoextension} was developed in parallel, providing both \gls{linting} and syntax highlighting support for both \texttt{.csml} and \texttt{.mcml} files.
 
 \input{Schemes/avd_csml_mcml.tex}
