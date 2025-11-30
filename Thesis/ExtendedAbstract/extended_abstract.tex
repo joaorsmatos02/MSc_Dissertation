@@ -273,7 +273,7 @@ Concretization decides \emph{when and how symbolic values are replaced with conc
 \paragraph*{Concretize on reads and writes}  
 All memory accesses are concretized, reducing paths but lowering completeness.  
 \begin{itemize}
-    \item \textbf{KLEE}~\cite{cadar2008klee} concretizes addresses per memory object they may point to, simplifying execution.
+    \item \textbf{AVD}~\cite{nuno2019automatic} concretizes symbolic addresses on writes and considers only a subset of the possible addresses when reading from memory.
 \end{itemize}
 
 \paragraph*{Concretize on writes only}  
@@ -316,7 +316,7 @@ S$^2$E & reads \& writes & no \\
 MAYHEM & writes & no \\ 
 BINSEC/SE & reads \& writes & no \\ 
 angr & writes & yes \\ 
-AVD & writes & no \\ \hline
+AVD & reads \& writes & no \\ \hline
 \end{tabular}
 \caption{Memory policies of symbolic execution tools.}
 \label{tbl:policies}
@@ -340,7 +340,7 @@ A concretization policy dictates the handling of expressions during computation,
 \end{itemize}
 
 \subsubsection{Modularization}
-In conventional symbolic engines, decisions about concretizing, symbolizing, or propagating values are often hard-coded, limiting flexibility. Hard-coded rules cannot easily adapt to different binary structures or specific analysis goals. To address this, we introduce a modular framework where \emph{concretization/symbolization (C/S) policies} are formally specified as functions:
+In conventional symbolic engines, decisions about concretizing, symbolizing, or propagating values are often hard-coded, limiting flexibility. Hard-coded rules cannot easily adapt to different binary structures or specific analysis goals. To address this, we introduce a modular framework where concretization and symbolization (C/S) policies are formally specified as functions:
 
 \[
 pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{M}em \mapsto D
@@ -589,9 +589,9 @@ Merging stores is handled using \emph{nondeterministic value summaries with a ti
 \]
 and
 \[
-\sigma_m(addr) = \{(t_{addr}=1 \mid x), (t_{addr}=2 \mid y)\}
+\sigma_m(addr) = \text{if } t_{addr}=1 \text{ then } x \text{ else if } t_{addr}=2 \text{ then } y \text{ else } \textit{dummy}
 \]
-An unconstrained variable $dummy_{addr}$ is added as an \texttt{else} branch, with the restriction $\pi_m = \pi_m \land \sigma_m(addr) \neq dummy_{addr}$ to preserve soundness.  
+With an unconstrained variable \textit{dummy} being added in the \texttt{else} branch, with the restriction $\pi_m = \pi_m \land \sigma_m(addr) \neq dummy_{addr}$ to circumvent solver restrictions and preserve soundness.  
 Thus, the merged state is defined as:
 \[
 q_m = (\Sigma_m, I_1, \varphi_1, \sigma_m, \pi_m)
