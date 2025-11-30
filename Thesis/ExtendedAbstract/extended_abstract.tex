@@ -730,9 +730,9 @@ To evaluate our work, we established 3 research questions:
 
 \subsection{RQ1}
 
-To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of AVD and on the modified version with $CS_{ML}^2$ and $MC_{ML}$, running with policies identical to the original built-ins.
+To evaluate the performance overhead of using external C/S and state merging policies, we executed both challenge sets on the baseline version of AVD and on the modified version with $CS_{ML}^2$ and $MC_{ML}$, running with policies identical to the original built-ins. Results are shown in Figure~\ref{fig:graph_cgc_svcomp_stacked}.
 
-\begin{figure}[ht]
+\begin{figure}[ht!]
   \centering
 
   % --- Top plot: CGC ---
@@ -847,17 +847,14 @@ To evaluate the performance overhead of using external C/S and state merging pol
   \label{fig:graph_cgc_svcomp_stacked}
 \end{figure}
 
+\smallskip
 The additions of $CS_{ML}^2$ and $MC_{ML}$ introduced a relatively low but non-trivial overhead to AVD. This overhead in execution time is generally more pronounced with the introduction of $CS_{ML}^2$, likely due to its more invasive nature in the path predicate computation.
 
 \subsection{RQ2}
 
-Having determined the added performance overhead of using external policies, we now turn our attention
-to evaluating the effectiveness of different C/S and state merging policies. Since CGC challenges are
-designed to be executed following a single path, they are not suitable for evaluating the impact of
-different policies. Therefore, we focus our analysis on the SV-COMP challenges, which contain an ample
-set of different scenarios with multiple execution paths.
+Having determined the added performance overhead of using external policies, we now turn our attention to evaluating the effectiveness of different C/S and state merging policies. Since CGC challenges are designed to be executed following a single path, they are not suitable for evaluating the impact of different policies. Therefore, we focus our analysis on the SV-COMP challenges, which contain an ample set of different scenarios with multiple execution paths. Figure~\ref{fig:csml_results} shows these results.
 
-\begin{figure}[H]
+\begin{figure}[ht!]
     \centering
     \begin{tikzpicture}
       \begin{axis}[
@@ -902,11 +899,12 @@ set of different scenarios with multiple execution paths.
       \end{axis}
     \end{tikzpicture}
     \caption{Execution time of different concretization policies expressed in $CS_{ML}^2$.}
+    \label{fig:csml_results}
 \end{figure}
 
 We started by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found, and the total propagation policy, which introduces no additional approximation. We also tested the policy of the DART~\cite{godefroid2005dart} symbolic engine, which partially concretizes arithmetic operations, as well as a new policy created by us: the adaptive policy. The latter applies the original AVD policy during the first minute of execution, switching to total concretization after. The correctness results for each of these, along with the original AVD policy replicated in $CS_{ML}^2$ are presented in Table~\ref{tbl:policy_results}.
 
-\begin{table}[H]
+\begin{table}[ht!]
 \centering
 \begin{tabular}{|c||c|c|c|c|c|}
 \hline
@@ -921,9 +919,9 @@ AVD Default         & 1050 & 4804 & 84  & 502 & 2082 \\ \hline
 \label{tbl:policy_results}
 \end{table}
 
-Moving on to the evaluation of state merging policies, the original AVD concretization was used in conjunction with the different $MC_{ML}$ policies to maintain consistency in the results. These are presented in Figure~\ref{fig:csml_results}.
+Moving on to the evaluation of state merging policies, the original AVD concretization was used in conjunction with the different $MC_{ML}$ policies to maintain consistency in the results. These are presented in Figure~\ref{fig:mcml_results}.
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \begin{tikzpicture}
       \begin{axis}[ 
@@ -952,7 +950,7 @@ Moving on to the evaluation of state merging policies, the original AVD concreti
       \end{axis}
     \end{tikzpicture}
   \caption{Average execution time of different state merging policies expressed in $MC_{ML}$, with $\beta = 0.5, \kappa = 2$, and $r = 100$.}
-  \label{fig:csml_results}
+  \label{fig:mcml_results}
 \end{figure}
 
 None of these beats baseline overall, but looking closely at the results, we can see that there are very different reactions to state merging across test sets. Looking at some test sets, such as those depicted in Figure~\ref{fig:mcml_compare_folders}, we can see accentuated differences in performance deltas across all policies, especially in query count estimation results.
@@ -1031,7 +1029,7 @@ As shown in Table~\ref{tbl:policy_precision_recall}, the adaptive policy achieve
 \smallskip
 Since it has already been established that some test classes react negatively to merging, we focus our testing on the classes that benefit from it, as the remaining ones would be optimal with a different strategy (i.e., no merging, as tested). Results are presented in Figure~\ref{fig:final_subplots_hours}.
 
-\begin{figure}[H]
+\begin{figure}[ht!]
     \centering
     \begin{tikzpicture}
       \begin{axis}[
