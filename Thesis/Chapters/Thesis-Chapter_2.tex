@@ -16,10 +16,10 @@ In this chapter, we review some of the core concepts in symbolic execution, prov
     \begin{algorithm}[H]
         \caption{Function  validate\_array(x,y,z)}\label{alg:validate_array}
         \KwIn{$x$: integer array pointer; $y$, $z$: integers}
-        \KwOut{true if $x$ is valid, false otherwise}
+        \KwOut{$true$ if $x$ is valid, $false$ otherwise}
          $x[y] \gets  0$\; \label{alg:w1}
          $x[z] \gets  1$\; \label{alg:w2}
-        \If{ x[y] = 1}{
+        \If{$x[y] = 1$}{
              assert($false$)\; \label{alg:assert}
         }
          $l \gets  false$\; \label{alg:l}
@@ -113,11 +113,11 @@ A symbolic state $q_\rho$ encapsulates all data necessary to resume or continue 
         \While{$q_\rho$ is not finished}{
             step $q_\rho$\;
             \If{$q_\rho$ branched}{
-                $queue \gets queue \cup \textit{new branches of } q_\rho$\;
+                $queue \gets queue \cup \text{new branches of } q_\rho$\;
             }
         }
-        $\vec{i} \gets \text{solve}(\pi_{\rho})$\;
-        \If{$\pi_\rho$ \text{ is satisfiable}}{
+        $\vec{i} \gets$ solve($\pi_{\rho}$)\;
+        \If{$\pi_\rho$ is satisfiable}{
             $res \gets res \cup \{(\vec{i}, \rho)\}$\;
         }
     }

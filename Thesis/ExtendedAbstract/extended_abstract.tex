@@ -295,7 +295,7 @@ All accesses remain symbolic, maximizing coverage but risking severe path explos
 State merging reduces path explosion by combining multiple execution states into a single state using conditional expressions. Proper merging reduces redundant exploration while maintaining symbolic precision, while poor merging can increase solver complexity. Some techniques that attempt to predict the impact of state merging include:
 
 \begin{itemize}
-    \item \textbf{Query count estimation}~\cite{kuznetsov2012efficient} predicts merge impact by estimating solver queries.
+    \item \textbf{\gls{qce}}~\cite{kuznetsov2012efficient} predicts merge impact by estimating solver queries.
     \item \textbf{Veritesting}~\cite{avgerinos2014enhancing} merges sequences of ``easy'' statements, leaving complex ones symbolic.
 \end{itemize}
 
@@ -524,7 +524,7 @@ $$
 defining a threshold, where if the sum of static and runtime pattern scores is below the bound $n$, merging is advised; otherwise, it is rejected.
 
 \subsubsection*{Example}
-The veritesting~\cite{avgerinos2014enhancing} policy may be specified in $MC_{ML}$ like seen in Figure~\ref{fig:veritesting}.
+The Veritesting~\cite{avgerinos2014enhancing} policy may be specified in $MC_{ML}$ like seen in Figure~\ref{fig:Veritesting}.
 \bigskip
 
 \begin{center}
@@ -545,8 +545,8 @@ $\begin{array}{l}
    \text{default} \Rightarrow 0
 \end{array}$%
 }
-\label{fig:veritesting}
-\captionof{figure}{The veritesting policy expressed in $MC_{ML}$}
+\label{fig:Veritesting}
+\captionof{figure}{The Veritesting policy expressed in $MC_{ML}$}
 \end{center}
 
 The static context is evaluated for each instruction, with the merge being unadvised if indirect jumps or external (\textbf{special}) calls are found.
@@ -902,7 +902,7 @@ Having determined the added performance overhead of using external policies, we 
     \label{fig:csml_results}
 \end{figure}
 
-We started by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found, and the total propagation policy, which introduces no additional approximation. We also tested the policy of the DART~\cite{godefroid2005dart} symbolic engine, which partially concretizes arithmetic operations, as well as a new policy created by us: the adaptive policy. The latter applies the original AVD policy during the first minute of execution, switching to total concretization after. The correctness results for each of these, along with the original AVD policy replicated in $CS_{ML}^2$ are presented in Table~\ref{tbl:policy_results}.
+We started by analysing the two extremes of total concretization and propagation. The total concretization policy, which always concretizes all symbolic values found, and the total propagation policy, which introduces no additional approximation. We also tested the policy of the DART~\cite{godefroid2005dart} symbolic engine, which partially concretizes arithmetic operations, as well as a new policy created by us: the Adaptive policy. The latter applies the original AVD policy during the first minute of execution, switching to total concretization after. The correctness results for each of these, along with the original AVD policy replicated in $CS_{ML}^2$ are presented in Table~\ref{tbl:policy_results}.
 
 \begin{table}[ht!]
 \centering
@@ -953,7 +953,7 @@ Moving on to the evaluation of state merging policies, the original AVD concreti
   \label{fig:mcml_results}
 \end{figure}
 
-None of these beats baseline overall, but looking closely at the results, we can see that there are very different reactions to state merging across test sets. Looking at some test sets, such as those depicted in Figure~\ref{fig:mcml_compare_folders}, we can see accentuated differences in performance deltas across all policies, especially in query count estimation results.
+None of these beats baseline overall, but looking closely at the results, we can see that there are very different reactions to state merging across test sets. Looking at some test sets, such as those depicted in Figure~\ref{fig:mcml_compare_folders}, we can see accentuated differences in performance deltas across all policies, especially in \gls{qce} results.
 
 \begin{figure}[ht]
   \centering
@@ -999,15 +999,15 @@ None of these beats baseline overall, but looking closely at the results, we can
     \legend{Baseline, No Merging, QCE}
     \end{axis}
   \end{tikzpicture}
-  \caption{Execution time comparisons between baseline and merging with the query count estimation strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets exhibit very different reactions to state merging, with both drastic improvements and significant time losses.}
+  \caption{Execution time comparisons between baseline and merging with the \gls{qce} strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets exhibit very different reactions to state merging, with both drastic improvements and significant time losses.}
   \label{fig:mcml_compare_folders}
 \end{figure}
 
-Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}^2$ policies like total propagation are considerably slower, while others, like the adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses between sets, suggesting a policy that can capture these gains without the more negative results.
+Looking at these results, we can conclude that the choice of policies does measurably impact performance. Compared to baseline, $CS_{ML}^2$ policies like total propagation are considerably slower, while others, like the Adaptive policy, are significantly faster, with less than half the timeouts and decent correctness. The $MC_{ML}$ policies tested did not vary so much overall, but we found great differences when inspecting some challenge sets. The same policy and setup may show significant performance gains or losses between sets, suggesting a policy that can capture these gains without the more negative results.
 
 \subsection{RQ3}
 
-The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}^2$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the veritesting policy. Choosing the optimal $CS_{ML}^2$ policy is less straightforward: faster policies yield more results, leading to more positives but also more negatives. To back up a choice, we computed the \emph{precision} and \emph{recall} of each policy, as shown in Table~\ref{tbl:policy_precision_recall}.
+The last goal of our evaluation is to determine the effects of combining non-default $CS_{ML}^2$ and $MC_{ML}$ policies. Since merging policies have no meaningful effect on correctness, we choose the fastest one: the Veritesting policy. Choosing the optimal $CS_{ML}^2$ policy is less straightforward: faster policies yield more results, leading to more positives but also more negatives. To back up a choice, we computed the \emph{precision} and \emph{recall} of each policy, as shown in Table~\ref{tbl:policy_precision_recall}.
 
 \begin{table}[h]
 \centering
@@ -1024,7 +1024,7 @@ AVD Default    & 0.926 & 0.676 \\ \hline
 \label{tbl:policy_precision_recall}
 \end{table}
 
-As shown in Table~\ref{tbl:policy_precision_recall}, the adaptive policy achieves the best precision and a competitive recall. It shows a notable reduction in timeouts (724) compared to all other approaches (typically above 1800) and, consequently, an improvement in execution time, ranking second only to total concretization. Therefore, considering both correctness and efficiency, the adaptive policy offers the best overall performance among all evaluated strategies.
+As shown in Table~\ref{tbl:policy_precision_recall}, the Adaptive policy achieves the best precision and a competitive recall. It shows a notable reduction in timeouts (724) compared to all other approaches (typically above 1800) and, consequently, an improvement in execution time, ranking second only to total concretization. Therefore, considering both correctness and efficiency, the Adaptive policy offers the best overall performance among all evaluated strategies.
 
 \smallskip
 Since it has already been established that some test classes react negatively to merging, we focus our testing on the classes that benefit from it, as the remaining ones would be optimal with a different strategy (i.e., no merging, as tested). Results are presented in Figure~\ref{fig:final_subplots_hours}.
@@ -1096,7 +1096,7 @@ Since it has already been established that some test classes react negatively to
     \label{fig:final_subplots_hours}
 \end{figure}
 
-The combination of the adaptive C/S policy with the veritesting merging policy, akin to the previous merging results, shows improvements in some test sets. Interestingly, even in some sets where merging alone did not improve performance, the combination of both policies resulted in better execution times. In the majority of tests, our best results were achieved with the adaptive policy without merging, which consistently beats the baseline. However, in some cases, a good merging policy can complement it, further improving execution times.
+The combination of the Adaptive C/S policy with the Veritesting merging policy, akin to the previous merging results, shows improvements in some test sets. Interestingly, even in some sets where merging alone did not improve performance, the combination of both policies resulted in better execution times. In the majority of tests, our best results were achieved with the Adaptive policy without merging, which consistently beats the baseline. However, in some cases, a good merging policy can complement it, further improving execution times.
 
 \section{Conclusion}
 

@@ -79,10 +79,10 @@ q_1 \sim_{\text{QCE}} q_2 \;\equiv\; \forall v \in H(I):\; \sigma_1(v) = \sigma_
 That is, two states are similar if every hot variable either has the same value in both states or is symbolic in at least one of them.
 
 \subsubsection{Veritesting}
-Veritesting~\cite{avgerinos2014enhancing} follows the same idea, but takes a different approach. Instead of deciding dynamically when to merge, it identifies mergeable code regions statically: straight-line sections without system calls, indirect jumps, or other ``difficult'' instructions. These regions are executed statically, with all internal branches merged into one state before symbolic execution resumes. In contrast to query count estimation, veritesting does not depend on the contents of the current states, but rather solely on the syntactic structure of the program.
+Veritesting~\cite{avgerinos2014enhancing} follows the same idea, but takes a different approach. Instead of deciding dynamically when to merge, it identifies mergeable code regions statically: straight-line sections without system calls, indirect jumps, or other ``difficult'' instructions. These regions are executed statically, with all internal branches merged into one state before symbolic execution resumes. In contrast to \gls{qce}, Veritesting does not depend on the contents of the current states, but rather solely on the syntactic structure of the program.
 
 \subsubsection{Discussion}
-Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This makes it impossible to directly compare complex heuristics, such as query count estimation, with simpler ones, such as veritesting, on the same engine without significant effort to implement both independently. Furthermore, it prevents their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
+Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This makes it impossible to directly compare complex heuristics, such as \gls{qce}, with simpler ones, such as Veritesting, on the same engine without significant effort to implement both independently. Furthermore, it prevents their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
 
 \subsection{Modularization of Merge Policies}
 A merge policy determines if two distinct execution states $q_1$ and $q_2$ should be merged: whether they should be removed from the execution queue and replaced by a single new state $q_3$, derived from them. This decision should be made taking into account the memory contents $M = (\varphi, \sigma)$, location $I$, and current instruction $i$ of both states, but also the execution contexts $c$ surrounding them, providing the ability to foresee the effects of the potential merge. The policy may then be defined as a function:
@@ -103,7 +103,7 @@ The modularization of state merging policies is achieved through the creation of
 The principle behind $MC_{ML}$ is the usage of various \emph{patterns} to form a policy capable of providing verdicts. The composition of these patterns corresponds to the computation of the previously defined $m\_pol$~\eqref{eq:merge_policy_func} function. We define three distinct types of patterns: static, runtime, and auxiliary, with the presence of the static and runtime patterns being obligatory, and the auxiliary patterns being optional. The specification of each pattern is prefixed by the string ``pattern \{name\}'', where \{name\} must be ``static'' or ``runtime'', respectively for the static and runtime patterns, and unique for every auxiliary pattern. The mandatory patterns produce a score based on the input provided, with the merge being advised if the sum of these scores is below a fixed threshold. As previously established, each of the predicates in these patterns benefits from the possible use of wildcards, which always match. Additionally, every pattern is terminated by a \emph{default} rule, in the event no other rule matches.
 
 \smallskip
-As an example, consider the veritesting~\cite{avgerinos2014enhancing} and query count estimation~\cite{kuznetsov2012efficient} policies expressed in $MC_{ML}$ as presented in Figure~\ref{fig:mcml-policies}.
+As an example, consider the Veritesting~\cite{avgerinos2014enhancing} and \gls{qce}~\cite{kuznetsov2012efficient} policies expressed in $MC_{ML}$ as presented in Figure~\ref{fig:mcml-policies}.
 
 %\setlength{\fboxsep}{1em}
 \begin{figure}[h!]
@@ -131,7 +131,7 @@ As an example, consider the veritesting~\cite{avgerinos2014enhancing} and query 
             \end{minipage}
         }
         \caption{Veritesting}
-        \label{fig:veritesting}
+        \label{fig:Veritesting}
     \end{subfigure}
     \hfill
     % Right figure
@@ -163,21 +163,21 @@ As an example, consider the veritesting~\cite{avgerinos2014enhancing} and query 
             \end{array}$
             \end{minipage}
         }
-        \caption{Query Count Estimation}
+        \caption{\gls{qce}}
         \label{fig:query-count}
     \end{subfigure}
     \caption{Different merge policies expressed in $MC_{ML}$. The ``$?\star'?\star$'' construct represents a \texttt{BAP-IL} integer, differing from the original grammar as explained at the end of Section~\ref{sec:csml_syntax}.}
     \label{fig:mcml-policies}
 \end{figure}
 
-In veritesting, for each code location, the upcoming context is scanned for indirect jumps and \textbf{special} calls, and a merge is advised if none are found within the specified \emph{reach}. Query count estimation is presented with $\alpha = 0.5$ in this example. It selects the ``hot'' variables at every location by comparing the number of upcoming conditionals within reach (pattern $t$) to the number of conditional expressions that depend on each variable at the current location (pattern $add$). Then, the runtime pattern compares the values of these ``hot'' variables on the states being tested for a possible merge. It is only advised if all of these variables have the same value across states, or are symbolic in at least one of them. The external \textit{is\_sym} function is trivially defined, and \textit{depends\_on\_var} may be computed as shown in Algorithm~\ref{alg:depends_on}.
+In Veritesting, for each code location, the upcoming context is scanned for indirect jumps and \textbf{special} calls, and a merge is advised if none are found within the specified \emph{reach}. \gls{qce} is presented with $\alpha = 0.5$ in this example. It selects the ``hot'' variables at every location by comparing the number of upcoming conditionals within reach (pattern $t$) to the number of conditional expressions that depend on each variable at the current location (pattern $add$). Then, the runtime pattern compares the values of these ``hot'' variables on the states being tested for a possible merge. It is only advised if all of these variables have the same value across states, or are symbolic in at least one of them. The external \textit{is\_sym} function is trivially defined, and \textit{depends\_on\_var} may be computed as shown in Algorithm~\ref{alg:depends_on}.
 
 \begin{center}
     \begin{minipage}{.7\textwidth}
         \begin{algorithm}[H]
             \caption{depends\_on\_var} \label{alg:depends_on}
             \KwIn{a variable $v$, a code block $B = (i_0, i_1, \dots, i_n)$, an expression $E$}
-            \KwOut{true if $E$ depends on $v$, False otherwise}
+            \KwOut{true if $E$ depends on $v$, $false$ otherwise}
             $D \gets \{v\}$ \tcp{set of dependent variables}
             \For{$(addr, ins) \in B[0:n-1]$}{
                 \If{$ins$ is an assignment $x \gets e$}{
@@ -188,10 +188,10 @@ In veritesting, for each code location, the upcoming context is scanned for indi
             }
             \For{$expr \in \text{expressions}(E)$}{
                 \If{$expr$ contains some variable in $D$}{
-                    \KwRet{True}
+                    \KwRet{$true$}
                 }
             }
-            \KwRet{False}
+            \KwRet{$false$}
         \end{algorithm}
     \end{minipage}
 \end{center}
@@ -383,7 +383,7 @@ The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\
     \label{fig:mcml_grammar}
 \end{figure}
 
-The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii} are still valid for \texttt{BAP-IL} and $MC_{ML}$ respectively, with the added mapping between the ``is in'' operator $\succ$ and \texttt{>-}. For instance, the veritesting policy defined in Figure~\ref{fig:veritesting} could be typed as:
+The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii} are still valid for \texttt{BAP-IL} and $MC_{ML}$ respectively, with the added mapping between the ``is in'' operator $\succ$ and \texttt{>-}. For instance, the Veritesting policy defined in Figure~\ref{fig:Veritesting} could be typed as:
 
 \begin{verbatim}
     mc := 0
