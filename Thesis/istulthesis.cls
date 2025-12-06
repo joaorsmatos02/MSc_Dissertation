@@ -315,6 +315,22 @@
 	\cleardoublepage
 }
 
+\newcommand{\makespine}{
+	\newpage
+	\thispagestyle{empty}
+	\begin{tikzpicture}[remember picture, overlay]
+		\newlength{\spinewidth}\setlength\spinewidth{2.5cm}
+		\path (current page.north) coordinate (spinenorth) ++(-0.5\spinewidth,0) coordinate (spinenorthwest) ++(\spinewidth,0) coordinate (spinenortheast);
+		\path (current page.south) coordinate (spinesouth) ++(-0.5\spinewidth,0) coordinate (spinesouthwest) ++(\spinewidth,0) coordinate (spinesoutheast);
+		\path (spinenorth) -- coordinate (spinecenter) (spinesouth);
+		\path (spinesouth) ++(0,2cm) coordinate (logopos); 
+		%
+		\path [draw, dashed, darkgray] (spinenorthwest) -- (spinenortheast) -- (spinesoutheast) -- (spinesouthwest) -- cycle;
+		\node [rotate = 90, anchor = west, inner sep = 0pt] at (logopos) {\includegraphics[trim = {172.4pt 202.7pt 172.6pt 201.4pt}, clip, height = 0.4\spinewidth]{Images/IST_A_CMYK_POS.pdf}};
+		\node at (spinecenter) [rotate = 90, anchor = center, align = center, inner sep = 0pt] {\textbf{\large{Controlling Path Explosion in x86 Symbolic Execution}}\\\textbf{João Ricardo Silva Matos}};
+	\end{tikzpicture}
+}
+
 \newcommand{\tblc}[1]{\makebox[\linewidth][c]{#1}}
 %
 \let\@afterindentfalse\@afterindenttrue

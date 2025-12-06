@@ -35,9 +35,7 @@ Given the necessity to balance the tradeoffs in state merging, the decision of i
 
 \subsection{Existing strategies}
 \subsubsection{\gls{qce}} \label{sec:qce}
-At the core of \gls{qce}~\cite{kuznetsov2012efficient} is the function \( q(I', c) \), which estimates how many queries will be generated after a program location \( I' \).
-The function takes a cost function \( c \) that assigns a numeric cost to each instruction, and recursively explores the program’s future control flow.
-At conditional branches, each path is assumed to be taken with a fixed probability \( \beta \):
+At the core of \gls{qce}~\cite{kuznetsov2012efficient} is the function \( q(I', c) \), which estimates how many queries will be generated after a program location \( I' \). The function takes a cost function \( c \) that assigns a numeric cost to each instruction, and recursively explores the program’s future control flow. At conditional branches, each path is assumed to be taken with a fixed probability \( \beta \):
 
 \[
 q(I', c) =
@@ -51,30 +49,21 @@ q(I', c) =
 
 where \( succ(I') = I' + sz(I') \) denotes the next instruction. When loops or recursive calls have unknown iteration counts, a maximum bound \( \kappa \) is used. Two query estimates are derived from \( q \):
 
-\[
-\begin{aligned}
-Q_{add}(I, v) &= q\big(I, \lambda(I', e). \text{ite}((I, v) \lhd (I', e), 1, 0)\big)\\[3pt]
-Q_t(I) &= q\big(I, \lambda(I', e).1\big)
-\end{aligned}
-\]
+$$
+Q_{add}(I, v) = q\big(I, \lambda(I', e). \text{ite}((I, v) \lhd (I', e), 1, 0)\big) \qquad Q_t(I) = q\big(I, \lambda(I', e).1\big)
+$$
 
-\( Q_{add}(I, v) \) estimates the additional number of queries that would be made if variable \( v \) were made symbolic at location \( I \), while \( Q_t(I) \) is the total number of queries expected after \( I \).
-The predicate \( (I, v) \lhd (I', e) \) evaluates to true if the expression \( e \) at \( I' \) may depend on \( v \).
+\( Q_{add}(I, v) \) estimates the additional number of queries that would be made if variable \( v \) were made symbolic at location \( I \), while \( Q_t(I) \) is the total number of queries expected after \( I \). The predicate \( (I, v) \lhd (I', e) \) evaluates to true if the expression \( e \) at \( I' \) may depend on \( v \). A variable is considered \emph{hot} if making it symbolic would substantially increase the number of future queries. Formally, the set of hot variables at location \( I \) is:
 
-\smallskip
-A variable is considered \emph{hot} if making it symbolic would substantially increase the number of future queries. Formally, the set of hot variables at location \( I \) is:
-
-\[
+$$
 H(I) = \{\, v \in \Sigma \;\mid\; Q_{add}(I, v) > \alpha \cdot Q_t(I) \,\}
-\]
+$$
 
-where \( \alpha \) is a tunable threshold controlling how sensitive the heuristic is to changes in query count. Once the hot variables have been identified, QCE defines when two states \( q_1 \) and \( q_2 \) at the same location \( I \) can be considered similar.
-Let their symbolic stores be \( \sigma_1 \) and \( \sigma_2 \).
-Then:
+where \( \alpha \) is a tunable threshold controlling how sensitive the heuristic is to changes in query count. Once the hot variables have been identified, QCE defines when two states \( q_1 \) and \( q_2 \) at the same location \( I \) can be considered similar. Let their symbolic stores be \( \sigma_1 \) and \( \sigma_2 \). Then:
 
-\[
+$$
 q_1 \sim_{\text{QCE}} q_2 \;\equiv\; \forall v \in H(I):\; \sigma_1(v) = \sigma_2(v) \;\lor\; \textit{is\_sym}(\sigma_1(v)) \;\lor\; \textit{is\_sym}(\sigma_2(v))
-\]
+$$
 
 That is, two states are similar if every hot variable either has the same value in both states or is symbolic in at least one of them.
 
@@ -253,8 +242,8 @@ $$
  where $AP$ is the set of defined auxiliary patterns. It maps a call to an auxiliary pattern with the arguments $Arg^*$ to the upcoming execution context, producing a rational score by aggregating outputs along the control-flow path. It is defined recursively as follows:
 
 \[
-\makebox[\linewidth][c]{%
-$q(I, i, e, f, a, r) =
+\resizebox{\textwidth}{!}{$
+q(I, i, e, f, a, r) =
 \begin{cases}
 0 & \text{if } instr(I) = \text{halt} \lor r \leq 0\\[1mm]
 \beta \cdot q(succ(I), f, a, r-1) + \beta \cdot q(I', f, a, r-1) + f(I, i^+, e^+, a) & \text{if } instr(I) = \text{if } (x) \text{ goto } I'\\[1mm]
@@ -262,8 +251,8 @@ $q(I, i, e, f, a, r) =
 f(I, i^+, e^+, a) & \text{if } instr(I) = \text{jmp } \alpha \land \alpha \notin \mathbb{L}oc\\[1mm]
 q(I', f, a, r-1) + f(I, i^+, e^+, a) & \text{if } instr(I) = \text{jmp } I'\\[1mm]
 q(succ(I), f, a, r-1) + f(I, i^+, e^+, a) & \text{otherwise}
-\end{cases}$%
-}
+\end{cases}
+$}
 \]
 
 where $f(I, i^+, e^+, a)$ should be interpreted as calling the auxiliary pattern for each instruction and expression in the current location $I$. The auxiliary pattern receives expressions if it is expression-based; otherwise, it only receives instructions. On the initial $q$ call, only expressions or instructions after the provided $e$ and $i$ at location $I$ are considered, while on recursive calls, the exploration starts from the beginning of the location, omitting these arguments. Branching uncertainty is weighted by $\beta$, loops are bounded by $\kappa$, and the reach parameter $r$ limits recursion depth. For example:
@@ -344,41 +333,42 @@ In this section, we describe the implementation of $MC_{ML}$. Similarly to $CS_{
 The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\ref{sec:csml_parsing}, similarly being composed of the syntax and semantic checks, followed by a transformation step, achieved through the \texttt{Lark} library~\cite{lark}. In this instance, the grammar used in parsing is shown in Figure~\ref{fig:mcml_grammar}.
 
 \begin{figure}[h!]
-    \[
-    \fbox{%
-      $\begin{array}{rl}
-          \text{policy}           & ::= \text{statement}^+ \\
-          \text{statement}        & ::= \text{mc } \;|\; \text{ pattern\_aux } \;|\; \text{ pattern\_static } \;|\; \text{ pattern\_runtime } \\
-          \text{mc}               & ::= \text{mc := int} \\
-          \text{pattern\_aux}     & ::= \text{pattern name args?: aux\_rules} \\
-          \text{pattern\_static}  & ::= \text{pattern static: static\_rules} \\
-          \text{pattern\_runtime} & ::= \text{pattern runtime: runtime\_rules} \\
-          \\
-          \text{args}             & ::= (\mathbb{M} (, \mathbb{M})^*) \\
-          \text{aux\_rules}       & ::= \text{aux\_rule}^* \; \text{default} \\
-          \text{aux\_rule}        & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr}? :: \psi_{sc} \Rightarrow \text{num} \\
-          \text{default}          & ::= \text{default} \Rightarrow \text{num} \\
-          \psi_{sc}               & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
-          \\
-          \text{static\_rules}    & ::= \text{static\_rule}^* \; \text{static\_default} \\
-          \text{static\_rule}     & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{la} \Rightarrow \text{static\_dec} \\
-          \text{static\_default}  & ::= \text{default} \Rightarrow \text{static\_dec} \\
-          \text{static\_dec}      & ::= \text{save\_in} \;|\; \text{q\_call\_op} \\
-          \text{save\_in}         & ::= \mathbb{P} \succ \mathbb{M}\\
-          \text{q\_call\_op}      & ::= \text{q\_call} \;|\; \text{num} \;|\; \text{q\_call\_op num\_op q\_call\_op} \\
-          \text{num\_op}          & ::= + \; | - | \times | \div |\; \% \\
-          \text{q\_call}          & ::= \text{q(pattern}((\texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P})^*)?) \\
-          \psi_{la}               & ::= \text{q\_call\_op op q\_call\_op} \;|\; *\\
-          \\
-          \text{runtime\_rules}   & ::= \text{runtime\_rule}^* \text{ default} \\
-          \text{runtime\_rule}    & ::= \psi_{name} :: \psi_{cont} :: \psi_{rf} \Rightarrow \text{num} \\
-          \psi_{name}             & ::= \; !n \prec \mathbb{P} \;|\; \langle \text{var} \rangle \;|\; * \\
-          \psi_{cont}             & ::= \; !c_x \text{ bool\_op } !c_y  \;|\; * \\
-          \text{bool\_op}         & ::= \; > | < | = | \neq \\
-          \psi_{rf}               & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
-      \end{array}$%
+    \centering
+    \resizebox{.65\textwidth}{!}{%
+    \fbox{$
+    \begin{array}{rl}
+        \text{policy}           & ::= \text{statement}^+ \\
+        \text{statement}        & ::= \text{mc } \;|\; \text{ pattern\_aux } \;|\; \text{ pattern\_static } \;|\; \text{ pattern\_runtime } \\
+        \text{mc}               & ::= \text{mc := int} \\
+        \text{pattern\_aux}     & ::= \text{pattern name args?: aux\_rules} \\
+        \text{pattern\_static}  & ::= \text{pattern static: static\_rules} \\
+        \text{pattern\_runtime} & ::= \text{pattern runtime: runtime\_rules} \\
+        \\
+        \text{args}             & ::= (\mathbb{M} (, \mathbb{M})^*) \\
+        \text{aux\_rules}       & ::= \text{aux\_rule}^* \; \text{default} \\
+        \text{aux\_rule}        & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr}? :: \psi_{sc} \Rightarrow \text{num} \\
+        \text{default}          & ::= \text{default} \Rightarrow \text{num} \\
+        \psi_{sc}               & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
+        \\
+        \text{static\_rules}    & ::= \text{static\_rule}^* \; \text{static\_default} \\
+        \text{static\_rule}     & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{la} \Rightarrow \text{static\_dec} \\
+        \text{static\_default}  & ::= \text{default} \Rightarrow \text{static\_dec} \\
+        \text{static\_dec}      & ::= \text{save\_in} \;|\; \text{q\_call\_op} \\
+        \text{save\_in}         & ::= \mathbb{P} \succ \mathbb{M}\\
+        \text{q\_call\_op}      & ::= \text{q\_call} \;|\; \text{num} \;|\; \text{q\_call\_op num\_op q\_call\_op} \\
+        \text{num\_op}          & ::= + \; | - | \times | \div |\; \% \\
+        \text{q\_call}          & ::= q\text{(pattern}((\texttt{BAP}_i^\mathbb{P} \cup \texttt{BAP}_e^\mathbb{P})^*)?) \\
+        \psi_{la}               & ::= \text{q\_call\_op op q\_call\_op} \;|\; *\\
+        \\
+        \text{runtime\_rules}   & ::= \text{runtime\_rule}^* \text{ default} \\
+        \text{runtime\_rule}    & ::= \psi_{name} :: \psi_{cont} :: \psi_{rf} \Rightarrow \text{num} \\
+        \psi_{name}             & ::= \; !n \prec \mathbb{P} \;|\; \langle \text{var} \rangle \;|\; * \\
+        \psi_{cont}             & ::= \; !c_x \text{ bool\_op } !c_y  \;|\; * \\
+        \text{bool\_op}         & ::= \; > | < | = | \neq \\
+        \psi_{rf}               & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
+    \end{array}
+    $}%
     }
-    \]
     \caption{Grammar used to parse the $MC_{ML}$ language. Some symbols are shared with the $CS_{ML}^2$ grammar~\ref{fig:csml_grammar} and were omitted.}
     \label{fig:mcml_grammar}
 \end{figure}
@@ -392,8 +382,7 @@ The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{t
     * :: <jmp ??'??> :: * -> 0
     * :: <jmp ??> :: * -> 1
     * :: <special (??)> :: * -> 1
-    default -> 0 
-    // a low score is given if there are no indirect jumps or specials next to it
+    default -> 0 // a low score is given if no specials or indirect jumps are in reach
 
     pattern static:
     default -> q(A)
@@ -405,20 +394,19 @@ The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{t
 New semantic checks were added to find and report $MC_{ML}$ specific errors and warnings in these policies, for instance, checking if all mandatory patterns were defined, no names were repeated, arguments were passed and used consistently, among others.
 
 \subsection{Interpretation and Compilation}
-The interpreter developed for $MC_{ML}$ computes the $m\_pol$~\eqref{eq:merge_policy_func} function, similarly to how the $CS_{ML}^2$ interpreter computes $pol$~\eqref{eq:policy_function}. Both runtime and static check functions are likewise externally defined and provided to the interpreter upon its creation. To improve performance, the implementation of the $q$ function uses memoization for the results of auxiliary pattern calls, avoiding repeated identical executions.
-
-\smallskip
-To facilitate compilation, $m\_pol$ was subdivided in two functions:
-\begin{equation}
-    m\_pol_s: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{C}ont \mapsto (\mathbb{Q}, \iqm, \iexcl)
-\end{equation}
-\begin{equation}
-    m\_pol_r: \mathbb{M}em^2 \times \mathbb{Q} \times \iqm \times \iexcl \mapsto D
-\end{equation}
+The interpreter developed for $MC_{ML}$ computes the $m\_pol$~\eqref{eq:merge_policy_func} function, similarly to how the $CS_{ML}^2$ interpreter computes $pol$~\eqref{eq:policy_function}. Both runtime and static check functions are likewise externally defined and provided to the interpreter upon its creation. To improve performance, the implementation of the $q$ function uses memoization for the results of auxiliary pattern calls, avoiding repeated identical executions.To facilitate compilation, $m\_pol$ was subdivided in two functions:
+\begin{equation*}
+    \begin{aligned}
+        m_{\text{pol}_s}:\, &\mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \times \mathbb{C}ont 
+            \mapsto (\mathbb{Q}, \iqm, \iexcl) \\
+        m_{\text{pol}_r}:\, &\mathbb{M}em^2 \times \mathbb{Q} \times \iqm \times \iexcl 
+            \mapsto D
+    \end{aligned}
+\end{equation*}
 $m\_pol_s$ corresponds to the static portion of the policy, attributing a score based on the static context and additionally returning a pair of substitution functions, reflecting the meta-variable contents stored as part of the static pattern decisions $D_s$. $m\_pol_r$ takes this output, as well as the two memory states being tested, and returns the adequate decision $D \in \{\mathcal{M,K}\}$. 
 
 \smallskip
-\begin{wrapfigure}{r}{.5\textwidth}
+\begin{wrapfigure}[10]{r}{.5\textwidth}
     \centering
     \input{Schemes/mccml.tex}
     \caption{\texttt{.mccml} file structure. The file type is identifiable by its unique magic number, depicting ``MCCML''.}
