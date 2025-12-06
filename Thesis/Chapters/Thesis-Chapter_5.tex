@@ -68,7 +68,7 @@ $$
 That is, two states are similar if every hot variable either has the same value in both states or is symbolic in at least one of them.
 
 \subsubsection{Veritesting}
-Veritesting~\cite{avgerinos2014enhancing} follows the same idea, but takes a different approach. Instead of deciding dynamically when to merge, it identifies mergeable code regions statically: straight-line sections without system calls, indirect jumps, or other ``difficult'' instructions. These regions are executed statically, with all internal branches merged into one state before symbolic execution resumes. In contrast to \gls{qce}, Veritesting does not depend on the contents of the current states, but rather solely on the syntactic structure of the program.
+Veritesting\ follows the same idea, but takes a different approach. Instead of deciding dynamically when to merge, it identifies mergeable code regions statically: straight-line sections without system calls, indirect jumps, or other ``difficult'' instructions. These regions are executed statically, with all internal branches merged into one state before symbolic execution resumes. In contrast to \gls{qce}, Veritesting does not depend on the contents of the current states, but rather solely on the syntactic structure of the program.
 
 \subsubsection{Discussion}
 Much like with concretization, tools that implement a merging policy generally do so through hard-coded procedures. This makes it impossible to directly compare complex heuristics, such as \gls{qce}, with simpler ones, such as Veritesting, on the same engine without significant effort to implement both independently. Furthermore, it prevents their fine-tuning for individual tests and scenarios where they might be more adequate. The same reasoning behind $CS_{ML}$ can then be applied here, justifying the need for an independent, external specification mechanism for merging policies.
@@ -373,24 +373,32 @@ The parsing of $MC_{ML}$ policies follows the same principles shown in Section~\
     \label{fig:mcml_grammar}
 \end{figure}
 
-The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii} are still valid for \texttt{BAP-IL} and $MC_{ML}$ respectively, with the added mapping between the ``is in'' operator $\succ$ and \texttt{>-}. For instance, the Veritesting policy defined in Figure~\ref{fig:Veritesting} could be typed as:
+The \texttt{ascii} conversion presented in Tables~\ref{tab:bap_ascii}~and~\ref{tab:csml_ascii} are still valid for \texttt{BAP-IL} and $MC_{ML}$ respectively, with the added mapping between the ``is in'' operator $\succ$ and \texttt{>-}. For instance, the Veritesting policy defined in Figure~\ref{fig:Veritesting} could be typed as shown in Figure~\ref{fig:veritesting_mcml}.
 
-\begin{verbatim}
+\begin{figure}[ht]
+    \centering
+    \begin{minipage}{\linewidth}
+    \begin{verbatim}
     mc := 0
-
+    
     pattern A:
     * :: <jmp ??'??> :: * -> 0
     * :: <jmp ??> :: * -> 1
     * :: <special (??)> :: * -> 1
     default -> 0 // a low score is given if no specials or indirect jumps are in reach
-
+    
     pattern static:
     default -> q(A)
-
+    
     pattern runtime:
     default -> 0
-\end{verbatim}
-
+    \end{verbatim}
+    \end{minipage}
+    \caption{Veritesting~\cite{avgerinos2014enhancing} policy typed in $MC_{ML}$}
+    \label{fig:veritesting_mcml}
+\end{figure}
+    
+\smallskip
 New semantic checks were added to find and report $MC_{ML}$ specific errors and warnings in these policies, for instance, checking if all mandatory patterns were defined, no names were repeated, arguments were passed and used consistently, among others.
 
 \subsection{Interpretation and Compilation}

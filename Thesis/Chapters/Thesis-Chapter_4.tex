@@ -26,7 +26,6 @@ The complexity of fully simulating the execution of an x86 binary where every po
     \end{tabular}
     \caption{Path predicate propagation, concretization, and symbolization, inspired by~\cite{david2016specification}.}
 \end{table}
-    
 
 \subsection{Concretization}
 
@@ -337,32 +336,33 @@ The parsing of $CS_{ML}^2$ policies was facilitated through the use of the \text
 When performing syntactic analysis, the policy is split into tokens according to a grammar, creating an \gls{ast} in the process.
 
 \begin{figure}[h!]
-    \[
-    \fbox{%
-      $\begin{array}{rl}
-          \text{policy}        & ::= \text{rules} \;? \; \text{default} \\
-          \text{rules}         & ::= \text{rule}^+ \\
-          \text{rule}          & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem} \Rightarrow \text{dec} \\
-          \text{default}       & ::= \text{default} \Rightarrow \text{dec} \\
-          \text{dec}           & ::= \text{concretize} \;|\; \text{simbolize} \;|\; \text{propagate} \\
-          \\
-          \text{concretize}    & ::= \mathcal{C} \;|\; \mathcal{C} [\text{val}] \\
-          \text{symbolize}     & ::= \mathcal{S} \;|\; \mathcal{S} [\text{range}] \\
-          \text{propagate}     & ::= \mathcal{P} \;|\; \mathcal{P}[\text{range}] \;|\; \mathcal{P}[\text{num}] \;|\; \mathcal{P}[\text{num} \, ; \, \text{range}] \\
-          \\
-          \text{val}           & ::= \text{min} \;|\; \text{max} \;|\; \text{avg} \\
-          \text{range}         & ::= \texttt{BAP}_e^\mathbb{P} \;|\; \texttt{BAP}_e^\mathbb{P} .. \texttt{BAP}_e^\mathbb{P} \\
-          \\
-          \psi_{loc}              & ::= \text{loc} \;|\; [\text{loc} .. \text{loc}] \;|\; * \\
-          \psi_{ins}           & ::= \langle \texttt{BAP}_i^\mathbb{M,P} \rangle \;|\; * \\
-          \psi_{expr}          & ::= \langle \texttt{BAP}_e^{\mathbb{M,P}} \rangle \;|\; \text{subterm} \;|\; \text{strict\_subterm} \;|\; * \\
-          \psi_{mem}           & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
-          \\
-          \text{subterm}       & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M,P}}) \preceq \texttt{BAP}_e^{\mathbb{M,P}} \\
-          \text{strict\_subterm} & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M,P}}) \prec \texttt{BAP}_e^{\mathbb{M,P}} \\
-      \end{array}$%
+    \centering
+    \resizebox{.65\textwidth}{!}{%
+    \fbox{$
+    \begin{array}{rl}
+        \text{policy}        & ::= \text{rules} \;? \; \text{default} \\
+        \text{rules}         & ::= \text{rule}^+ \\
+        \text{rule}          & ::= \psi_{loc} :: \psi_{ins} :: \psi_{expr} :: \psi_{mem} \Rightarrow \text{dec} \\
+        \text{default}       & ::= \text{default} \Rightarrow \text{dec} \\
+        \text{dec}           & ::= \text{concretize} \;|\; \text{simbolize} \;|\; \text{propagate} \\
+        \\
+        \text{concretize}    & ::= \mathcal{C} \;|\; \mathcal{C} [\text{val}] \\
+        \text{symbolize}     & ::= \mathcal{S} \;|\; \mathcal{S} [\text{range}] \\
+        \text{propagate}     & ::= \mathcal{P} \;|\; \mathcal{P}[\text{range}] \;|\; \mathcal{P}[\text{num}] \;|\; \mathcal{P}[\text{num} \, ; \, \text{range}] \\
+        \\
+        \text{val}           & ::= \text{min} \;|\; \text{max} \;|\; \text{avg} \\
+        \text{range}         & ::= \texttt{BAP}_e^\mathbb{P} \;|\; \texttt{BAP}_e^\mathbb{P} .. \texttt{BAP}_e^\mathbb{P} \\
+        \\
+        \psi_{loc}              & ::= \text{loc} \;|\; [\text{loc} .. \text{loc}] \;|\; * \\
+        \psi_{ins}           & ::= \langle \texttt{BAP}_i^\mathbb{M,P} \rangle \;|\; * \\
+        \psi_{expr}          & ::= \langle \texttt{BAP}_e^{\mathbb{M,P}} \rangle \;|\; \text{subterm} \;|\; \text{strict\_subterm} \;|\; * \\
+        \psi_{mem}           & ::= \mathcal{F}(\texttt{BAP}_e^\mathbb{P}) \;|\; * \\
+        \\
+        \text{subterm}       & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M,P}}) \preceq \texttt{BAP}_e^{\mathbb{M,P}} \\
+        \text{strict\_subterm} & ::= (\text{subterm} \;|\; \text{strict\_subterm} \;|\; \texttt{BAP}_e^{\mathbb{M,P}}) \prec \texttt{BAP}_e^{\mathbb{M,P}} \\
+      \end{array}%
+    $}%
     }
-    \]
     \caption{Grammar used to parse the $CS_{ML}^2$ language.}
     \label{fig:csml_grammar}
 \end{figure}
@@ -408,8 +408,12 @@ The grammar developed for $CS_{ML}^2$ is represented in Figure~\ref{fig:csml_gra
     \end{minipage}
 \end{figure}
 
-For example, in practice, the original \gls{avd} policy presented in Section~\ref{policy:avd_formal} is typed as:
-\begin{verbatim}
+\smallskip
+For example, in practice, the original \gls{avd} policy presented in Section~\ref{policy:avd_formal} is typed as shown in Figure~\ref{fig:avd_default_csml}.
+\begin{figure}[ht]
+    \centering
+    \begin{minipage}{\linewidth}
+    \begin{verbatim}
     // concretize store address
     * :: <?a> :: (?? with [!!, ??] : ?? <- ??) =< !a :: * -> C
     // consider up to 100 address possibilities when loading
@@ -417,8 +421,12 @@ For example, in practice, the original \gls{avd} policy presented in Section~\re
     // consider up to 2 (min and max) values for symbolic ESP 
     * :: <ESP:imm<0x20> := ?a> :: <!a> :: * -> P[2]
     default -> P // propagate all else
-\end{verbatim}
-for 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the syntax parser. The full core \texttt{BAP-IL} grammar was implemented, along with several forms of \emph{syntactic sugar} to improve usability, such as an \textbf{if} statement without an \textbf{else} branch. The only exception is the memory value syntax $v[w \leftarrow v' : sz]$, which was excluded due to its deviation from the \texttt{python} implementation of \texttt{BAP-IL}. In that context, memory is treated imperatively via a global variable (typically named \texttt{mem}), updated through explicit store operations and read through loads. The $v[w \leftarrow v' : sz]$ construct, by contrast, represents a functional update to memory and is primarily used in the formal semantics and symbolic evaluation rules of BIL, rather than in lifted code. Aside from this exception, the complete \texttt{BIL} syntax~\cite{BIL} is supported and usable for pattern matching. Each part of it was ported as closely as possible to the formal specification, with a small exception for the \emph{word} syntax, where the ``:'' separator was replaced with ``\texttt{'}''. This change was made to avoid confusion with the \emph{var} notation, which was aggravated by the use of placeholders and meta-variables on either side of the separator.
+    \end{verbatim}
+    \end{minipage}
+    \caption{Default \gls{avd} policy typed in $CS_{ML}^2$}
+    \label{fig:avd_default_csml}
+\end{figure}
+For 32 bit programs (\texttt{ESP} is replaced with \texttt{RSP} for 64 bits). The text after \verb|//| is considered a \emph{comment} and is ignored by the syntax parser. The full core \texttt{BAP-IL} grammar was implemented, along with several forms of \emph{syntactic sugar} to improve usability, such as an \textbf{if} statement without an \textbf{else} branch. The only exception is the memory value syntax $v[w \leftarrow v' : sz]$, which was excluded due to its deviation from the \texttt{python} implementation of \texttt{BAP-IL}. In that context, memory is treated imperatively via a global variable (typically named \texttt{mem}), updated through explicit store operations and read through loads. The $v[w \leftarrow v' : sz]$ construct, by contrast, represents a functional update to memory and is primarily used in the formal semantics and symbolic evaluation rules of BIL, rather than in lifted code. Aside from this exception, the complete \texttt{BIL} syntax~\cite{BIL} is supported and usable for pattern matching. Each part of it was ported as closely as possible to the formal specification, with a small exception for the \emph{word} syntax, where the ``:'' separator was replaced with ``\texttt{'}''. This change was made to avoid confusion with the \emph{var} notation, which was aggravated by the use of placeholders and meta-variables on either side of the separator.
 
 \paragraph*{Semantics}
 Semantic checks are performed over the \gls{ast}, diagnosing more complex problems that cannot be captured in the syntactic analysis. For instance, these include:
