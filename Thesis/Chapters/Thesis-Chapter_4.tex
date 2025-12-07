@@ -305,19 +305,13 @@ To accommodate the usage of dynamic C/S policies, the path predicate computation
 where \emph{fresh} denotes a new symbolic variable. The $\vdash_{cs^\bullet}$ variant denotes the evaluation of a construct with a direct query to $pol$, while $\vdash_{cs^\circ}$ does not apply the policy directly, although it may still be applied in sub-evaluations (if any exist).
 
 \subsection{Comparison to \texorpdfstring{$CS_{ML}$}{CSML}}
-$CS_{ML}^2$ introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description allowed only chains of a single type of operator (either all subterms or all strict subterms) and only the use of anonymous metavariables in these terms. For example, now the following expression predicate is accepted:
-
-$$
-\psi_{exp} = \texttt{RAX}:\textbf{imm} \langle \texttt{0x40} \rangle \preceq \; ?h \; \times \; !_\square \prec \; !u
-$$
-
-with the value matched by $?h$ being made available to further predicates. For instance:
+$CS_{ML}^2$ introduces several modifications aimed at improving both expressiveness and practical applicability. First, expression predicates now support mixed chains of subterm and strict subterm relations, allowing for fine-grained structural constraints that more accurately capture complex symbolic patterns. This is complemented by a more permissive treatment of metavariables, allowing both regular and anonymous symbols. The original description allowed only chains of a single type of operator (either all subterms or all strict subterms) and only the use of anonymous metavariables in these terms. For example, now the following rule is accepted:
 
 $$
 * :: \langle ?u \rangle :: \texttt{RAX}:\textbf{imm} \langle \texttt{0x40} \rangle \preceq \; ?h \; \times \; !_\square \prec \; !u :: \textit{is\_sym}(!h)  \Rightarrow \mathcal{C}
 $$
 
-means that the current expression is concretized if it is being multiplied by some symbolic expression which contains \texttt{RAX}.
+specifying that the current expression is concretized if it is being multiplied by some symbolic expression which contains \texttt{RAX}.
 
 \smallskip
 Additionally, the concretization decision is refined by introducing domain-sensitive modifiers [min], [max], and [avg], which constrain the selection of values from the candidate domain $\mathbb{V}$. This results in more predictable choices, which may be helpful in optimization or cost-sensitive contexts. A further refinement is introduced in the propagation operator, which now supports a bounded form $\mathcal{P}[n;x..y]$ that limits the number of propagated values to at most $n$, optionally within a specified value range $[x, y]$, or equal to some value. This option offers a middle ground between full propagation and concretization, balancing precision and performance. This addition makes it possible to specify the original \gls{avd} C/S policy seen in Section~\ref{policy:avd_formal}.
