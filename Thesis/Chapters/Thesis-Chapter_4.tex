@@ -450,9 +450,9 @@ Although the parser correctly interprets the rules and allows the interpreter to
 
 \paragraph*{Compilation} \label{sec:compilation}
 As previously established, the decision process in $CS_{ML}^2$ takes into account static context, in the form of a location $I \in \mathbb{L}oc$, an instruction $i \in \mathbb{I}nstr$, and an expression $e \in \mathbb{E}xpr$. While all of these are available in the \texttt{BAP-IL} file, the decision process may also take into account the current memory state $S \in \mathbb{M}em$, which is undefined before the execution and cannot be used to pre-compute results. As such, the $CS_{ML}^2$ compilation function $cmpl\_pol$ is defined as:
-\begin{equation}
-    cmpl\_pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \mapsto (\mathbb{M}em \mapsto D) \label{eq:compilation_function}
-\end{equation}
+\begin{equation*}
+    cmpl\_pol: \mathbb{L}oc \times \mathbb{I}nstr \times \mathbb{E}xpr \mapsto (\mathbb{M}em \mapsto D)
+\end{equation*}
 where $cmpl\_pol(I,i,e)$ receives the static context and returns a \emph{lambda function} $\lambda: \mathbb{M}em \mapsto D$ that receives the dynamic context and uses it to calculate the decision. Much like in $pol$~\eqref{eq:policy_function}, the static context is used to match $\psi_{loc}$, $\psi_{ins}$ and $\psi_{exp}$, but because the value to match with $\psi_{mem}$ is not available, the decision cannot be instantly declared. For this reason, $\lambda$ is returned and is used to compute the decision during execution, with access to the memory state. This function works as follows:
 \begin{itemize}
     \item If the decision does not depend on the memory state, then it is returned;
@@ -524,7 +524,7 @@ where \texttt{--interpret-result} takes the \texttt{.ccsml} file path and \textt
 \begin{figure}[H]
     \centering
     \includegraphics[scale=0.5]{Images/ccsml.png}
-    \caption{Interpretation of a compiled \texttt{.ccsml} file, at address \texttt{134513686}. When a decision cannot be statically determined, the chain of memory functions to call is shown.}
+    \caption{Interpretation of a compiled \texttt{.ccsml} file, at address \texttt{0x80482C9}. When a decision cannot be statically determined, the chain of memory functions to call is shown.}
     \label{fig:interpret}
 \end{figure}
 

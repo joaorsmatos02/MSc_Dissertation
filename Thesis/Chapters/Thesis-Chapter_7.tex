@@ -454,6 +454,7 @@ Given that these policies represent extremes in coverage, it is expected that th
 \renewcommand{\arraystretch}{1.2}
 \begin{table}[h]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{|c||c|c|c|c|c|c|c|}
 \hline
 \backslashbox{Policy}{Results} & TP & TN & FP & FN & TO & Precision & Recall \\ \hline \hline
@@ -470,6 +471,7 @@ PP*                  & 9/804/232   & 0/34/4838  & 2/47/35  & 0/47/403 & 2175 & 0
 DART                 & 9/923/212   & 0/31/4873  & 2/67/27  & 0/16/456 & 1892 & 0.923 & 0.708 \\ \hline
 Adaptive             & 33/946/526  & 0/55/5713  & 2/59/56  & 0/105/490 & 724 & 0.928 & 0.717 \\ \hline
 \end{tabular}
+}
 \caption{Correctness results for the different C/S policies evaluated. Timeouts are treated as unknown results and are placed in a separate column. The three values in each cell respectively represent the results for the \texttt{mem-cleanup}, \texttt{mem-safety}, and \texttt{unreach-call} categories of \gls{svcomp}.}
 \label{tbl:policy_correctness}
 \end{table}
