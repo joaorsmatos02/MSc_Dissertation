@@ -295,7 +295,7 @@ All accesses remain symbolic, maximizing coverage but risking severe path explos
 State merging reduces path explosion by combining multiple execution states into a single state using conditional expressions. Proper merging reduces redundant exploration while maintaining symbolic precision, while poor merging can increase solver complexity. Some techniques that attempt to predict the impact of state merging include:
 
 \begin{itemize}
-    \item \textbf{\gls{qce}}~\cite{kuznetsov2012efficient} predicts merge impact by estimating solver queries.
+    \item \textbf{QCE}~\cite{kuznetsov2012efficient} predicts merge impact by estimating solver queries.
     \item \textbf{Veritesting}~\cite{avgerinos2014enhancing} merges sequences of ``easy'' statements, leaving complex ones symbolic.
 \end{itemize}
 
@@ -953,7 +953,7 @@ Moving on to the evaluation of state merging policies, the original AVD concreti
   \label{fig:mcml_results}
 \end{figure}
 
-None of these beats baseline overall, but looking closely at the results, we can see that there are very different reactions to state merging across test sets. Looking at some test sets, such as those depicted in Figure~\ref{fig:mcml_compare_folders}, we can see accentuated differences in performance deltas across all policies, especially in \gls{qce} results.
+None of these beats baseline overall, but looking closely at the results, we can see that there are very different reactions to state merging across test sets. Looking at some test sets, such as those depicted in Figure~\ref{fig:mcml_compare_folders}, we can see accentuated differences in performance deltas across all policies, especially in QCE results.
 
 \begin{figure}[ht]
   \centering
@@ -999,7 +999,7 @@ None of these beats baseline overall, but looking closely at the results, we can
     \legend{Baseline, No Merging, QCE}
     \end{axis}
   \end{tikzpicture}
-  \caption{Execution time comparisons between baseline and merging with the \gls{qce} strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets exhibit very different reactions to state merging, with both drastic improvements and significant time losses.}
+  \caption{Execution time comparisons between baseline and merging with the QCE strategy, with $\beta = 0.5, \kappa = 2$, and $r = 10$. Different test sets exhibit very different reactions to state merging, with both drastic improvements and significant time losses.}
   \label{fig:mcml_compare_folders}
 \end{figure}
 
