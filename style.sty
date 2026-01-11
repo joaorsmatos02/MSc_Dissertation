@@ -1,0 +1,43 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style}[My LaTeX style]
+
+%% Programming Languages
+
+\newcommand{\proglang}[1]{\texttt{#1}}
+\newcommand{\python}{\proglang{Python}}
+\newcommand{\java}{\proglang{Java}}
+\newcommand{\cpp}{\proglang{C++}}
+\newcommand{\assembly}{\proglang{Assembly}}
+
+%% Highligh Env
+
+\RequirePackage{tcolorbox}
+\tcbuselibrary{breakable, skins}
+\newtcolorbox{highlight}[1][]{ % usage: \begin{highlight}[Optional Title] ... \end{highlight}
+  enhanced,                         % enables advanced features
+  breakable,                        % allows the box to split across pages
+  left=10pt,                        % inner left margin
+  top=10pt,                         % inner top margin
+  bottom=10pt,                      % inner bottom margin
+  colframe=black,                   % color of the frame (left bar)
+  colback=white,                    % background color inside the box
+  frame hidden,                     % hide the full frame
+  borderline west={1pt}{0pt}{black},% left vertical line
+  title=#1,                         % optional title
+  fonttitle=\bfseries,              % title font
+  coltitle=black,                   % title color
+  sharp corners,                    % remove rounded corners
+}
+
+%% Pseudo-Algorithm
+
+\RequirePackage[linesnumbered,ruled]{algorithm2e} % usage: \begin{algorithm} ... \end{algorithm}
+\RequirePackage{amsmath,amssymb}
+\SetNlSty{}{}{:} % line number style
+\newcommand{\var}[1]{\ensuremath{#1}} % standardize formatting; only variables, functions and symbols should be in math mode
+\newcommand{\func}[1]{\ensuremath{\mathit{#1}}}
+\newcommand{\assign}[2]{%
+  \ensuremath{#1 \gets #2}%
+} % standardize assignment operator
+\newcommand{\true}{\ensuremath{\text{true}}}
+\newcommand{\false}{\ensuremath{\text{false}}}
