@@ -1,6 +1,14 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{style}[My LaTeX style]
 
+%% For Figures
+% https://tikzmaker.com/
+
+%% General Styles
+
+\newcommand{\cs}[1]{\texttt{#1}} % computer style
+\newcommand{\ms}[1]{\ensuremath{\mathit{#1}}} % math style
+
 %% Programming Languages
 
 \newcommand{\proglang}[1]{\texttt{#1}}
@@ -34,10 +42,9 @@
 \RequirePackage[linesnumbered,ruled]{algorithm2e} % usage: \begin{algorithm} ... \end{algorithm}
 \RequirePackage{amsmath,amssymb}
 \SetNlSty{}{}{:} % line number style
-\newcommand{\var}[1]{\ensuremath{#1}} % standardize formatting; only variables, functions and symbols should be in math mode
+\newcommand{\var}[1]{\ensuremath{\mathit{#1}}} % standardize formatting; only variables, functions, constants and symbols should be in math mode
+\newcommand{\const}[1]{\ensuremath{\mathit{#1}}}
 \newcommand{\func}[1]{\ensuremath{\mathit{#1}}}
 \newcommand{\assign}[2]{%
   \ensuremath{#1 \gets #2}%
 } % standardize assignment operator
-\newcommand{\true}{\ensuremath{\text{true}}}
-\newcommand{\false}{\ensuremath{\text{false}}}
